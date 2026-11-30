@@ -1,5 +1,5 @@
 
-import { Input as ShadcnInput, Button } from "antd";
+import { Button } from "antd";
 
 import React, { useCallback, useRef, useState } from "react";
 
@@ -225,8 +225,8 @@ export const LUTLoader: React.FC<LUTLoaderProps> = ({
   return (
     <div className="space-y-3">
       {/* Hidden file input */}
-      <ShadcnInput
-        ref={fileInputRef as any}
+      <input
+        ref={fileInputRef}
         type="file"
         accept={".cube,.3dl"}
         className="hidden"
@@ -276,7 +276,7 @@ export const LUTLoader: React.FC<LUTLoaderProps> = ({
               aria-label={t("{slotPrefix}LUT colour space", { slotPrefix })}
               value={lutData.space ?? "srgb"}
               onChange={(event) => handleSpaceChange(event.target.value as NonNullable<LUTData["space"]>)}
-              className="h-7 w-full rounded-[6px] border border-border bg-bg-1 px-1.5 text-[11px] text-fg"
+              className="h-7 w-full rounded-md border border-border bg-bg-1 px-1.5 text-[11px] text-fg"
             >
               <option value="srgb">{t("Display (sRGB / Rec.709)")}</option>
               <option value="linear">{t("Scene linear (1.0 = SDR white)")}</option>
@@ -299,7 +299,7 @@ export const LUTLoader: React.FC<LUTLoaderProps> = ({
         <div className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-start gap-2 border border-red-500/20 bg-red-500/10">
           <AlertCircle
             size={14}
-            className="text-red-500 flex-shrink-0 mt-0.5"
+            className="text-red-500 shrink-0 mt-0.5"
           />
           <span className="font-normal text-[10px] text-red-400">
             {error}

@@ -68,7 +68,7 @@ export const AiTab: React.FC<AiTabProps> = ({
                 clipId={clipId}
                 maxWordsPerLine={captionWordsPerLine}
               />
-              <Input
+              <input
                 ref={srtInputRef}
                 type="file"
                 aria-label={t("Import SRT or VTT file")}

@@ -13,9 +13,7 @@ import {
   Settings,
   Link2,
 } from "@video-app/icons/lucide-compat";
-import { usePhoneEditor } from "../../../hooks/usePhoneEditor";
 import { useUIStore } from "../../../stores/ui-store";
-import { MobileAIResultCard } from "../mobile/MobileAIResultCard";
 import { useChatStore, CONTINUE_NOTICE_PATTERN } from "../../../stores/chat-store";
 import { useOnboardingDraft } from "../../onboarding/ai/draft-store";
 import { useProjectStore } from "../../../stores/project-store";
@@ -34,8 +32,6 @@ import { aiModelLabel, aiProviderLabel, isConnectionReady } from "./ai-connectio
 import { ConnectionStatus } from "../AIConnectionStatus";
 import { CHAT_STARTER_PROMPTS } from "../../onboarding/ai/starter-prompts";
 import { cn } from "@video-app/utils/cn";
-
-const MobileAISheet = lazy(() => import("../mobile/MobileAISheet").then(module => ({ default: module.MobileAISheet })));
 
 const CoachMarks = lazy(() => import("../../onboarding/ai/CoachMarks"));
 
@@ -104,7 +100,6 @@ function EmptyState({
 export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
   const t = useT();
   useEffect(observeAIHistory, []);
-  const phone = usePhoneEditor();
   const connectionOpen = useEditorWorkspaceStore(s => s.aiConnectionOpen);
   const open = useUIStore(s => s.panels.agentChat?.visible ?? false);
   const [draft, setDraft] = useState("");
@@ -214,10 +209,8 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
                 : []),
             ];
   const conversation = <>
-    {messages.length === 0 ? <EmptyState hasOpenProject={hasOpenProject} compact={phone}/> : messages.map((message, index) =>
-      phone && message.editSummary ? <MobileAIResultCard key={message.id} message={message}
-        isLatest={index === messages.length - 1} kept={keptTurn === message.id} onKeep={() => setKeptTurn(message.id)}/>
-      : <ChatMessage key={message.id} message={message} pending={busy && index === messages.length - 1 && message.role === "assistant"}/>
+    {messages.length === 0 ? <EmptyState hasOpenProject={hasOpenProject} compact={false}/> : messages.map((message, index) =>
+      <ChatMessage key={message.id} message={message} pending={busy && index === messages.length - 1 && message.role === "assistant"}/>
     )}
     {keepGoing && <ShadcnButton htmlType="button" type="default" size="small" disabled={busy} onClick={() => void useChatStore.getState().send("Continue where you left off.")}
       className="mt-2 h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg">{t("Keep going")}</ShadcnButton>}
@@ -230,12 +223,6 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
   </>;
   const configured = isConnectionReady(connection);
   const providerName = aiProviderLabel(connection.provider, connection.baseUrl);
-  if (phone) return <Suspense fallback={null}><MobileAISheet open={open && !connectionOpen} onOpenChange={next => { if (!next) { if (onClose) onClose(); else useUIStore.getState().setPanelVisible("agentChat", false); } }}
-    draft={draft} onDraftChange={setDraft} activity={messages} error={error} pendingConfirm={pendingConfirm}
-    provider={<Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: actionMenuItems, className: "w-64" }}><ShadcnButton type="text" className="mobile-ai-provider" aria-label={t("AI connection and conversation actions")}>
-      <span className={configured ? "is-configured" : ""} aria-hidden/><span>{configured ? `${providerName} · ${aiModelLabel(connection.provider, connection.model)}` : t("Connect a model")}</span>
-    </ShadcnButton></Dropdown>}
-    auxiliary={auxiliary}>{conversation}</MobileAISheet></Suspense>;
   return (
     <div className="workspace-chat relative flex h-full flex-col bg-bg-1" data-tour="ai-chat">
       <header className="workspace-chat-header">

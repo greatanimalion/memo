@@ -55,10 +55,6 @@ import {
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore, ZOOM_PRESETS } from "../../stores/timeline-store";
 import { useCompactEditor } from "../../hooks/useCompactEditor";
-import { usePhoneEditor } from "../../hooks/usePhoneEditor";
-import { usePhoneTimeline } from "./mobile/usePhoneTimeline";
-import { phoneTrackLayout, phoneKeyframesHeight, phoneDecorationScroll } from "./mobile/mobile-timeline-layout";
-import "./mobile/mobile-timeline.css";
 import { useUIStore } from "../../stores/ui-store";
 import { toast } from "../../stores/notification-store";
 import { useEngineStore } from "../../stores/engine-store";
@@ -154,8 +150,7 @@ const TLTool = ({
 export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }) => {
   const t = useT();
   const compact = useCompactEditor();
-  const phone = usePhoneEditor();
-  const headerWidth = phone ? 0 : compact ? 108 : 169;
+  const headerWidth = compact ? 108 : 169;
   const containerRef = useRef<HTMLDivElement>(null);
   const tracksRef = useRef<HTMLDivElement>(null);
   const trackHeadersRef = useRef<HTMLDivElement>(null);
@@ -320,32 +315,24 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
     automationLaneTracks: state.automationLaneTracks,
   })));
 
-  const timelineInset = phone ? viewportWidth / 2 : 0;
+  const timelineInset = 0;
   const scrollX = viewportScrollX - timelineInset;
-  const onPhoneScroll = usePhoneTimeline(phone, tracksRef, pixelsPerSecond, viewportWidth);
-  const [phoneTrackScale, setPhoneTrackScale] = useState(1);
 
   const getTrackHeight = useCallback((id: string, type?: string, name?: string) => {
-    if (phone) {
-      const track = tracks.find(track => track.id === id);
-      return phoneTrackLayout({ type: type as typeof tracks[number]["type"], name: name ?? "" }, phoneTrackScale).row
-        + (track && expandedTracks.has(id) ? phoneKeyframesHeight(track) : 0);
-    }
     const height = getStoredTrackHeight(id, type, name);
     return compact ? Math.max(48, height) : height;
-  }, [phone, compact, getStoredTrackHeight, tracks, expandedTracks, phoneTrackScale]);
+  }, [compact, getStoredTrackHeight]);
 
-  // A track with its automation lanes expanded occupies extra rows below its clip lane (not on phones).
+  // A track with its automation lanes expanded occupies extra rows below its clip lane.
   const getRowHeight = useCallback((id: string, type?: string, name?: string) =>
-    getTrackHeight(id, type, name) + (!phone && automationLaneTracks[id] ? AUTOMATION_LANES_HEIGHT : 0),
-    [getTrackHeight, phone, automationLaneTracks]);
+    getTrackHeight(id, type, name) + (automationLaneTracks[id] ? AUTOMATION_LANES_HEIGHT : 0),
+    [getTrackHeight, automationLaneTracks]);
 
   const scrubAudio = useScrubAudioStore((s) => s.enabled);
   const toggleScrubAudio = useScrubAudioStore((s) => s.toggle);
   const tool = useEditorWorkspaceStore(s => s.timelineTool);
-  const navTools = useTimelineNavTools(tracksRef, !phone);
+  const navTools = useTimelineNavTools(tracksRef, true);
   const [showLayersPanel, setShowLayersPanel] = useState(false);
-  const [phoneOptionsOpen, setPhoneOptionsOpen] = useState(false);
   const [trackLayerQuery, setTrackLayerQuery] = useState("");
   const [trackLayerFilter, setTrackLayerFilter] =
     useState<TrackLayerFilter>("all");
@@ -604,7 +591,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
         const pointerX = e.clientX - rect.left;
         const { pixelsPerSecond: pps, setZoom: applyZoom } =
           useTimelineStore.getState();
-        const inset = phone ? el.clientWidth / 2 : 0;
+        const inset = 0;
         const timeAtCursor = (pointerX + el.scrollLeft - inset) / pps;
         const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
         const next = Math.max(
@@ -614,9 +601,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
         if (next === pps) return;
         applyZoom(next);
         requestAnimationFrame(() => {
-          el.scrollLeft = phone
-            ? useTimelineStore.getState().playheadPosition * next
-            : Math.max(0, timeAtCursor * next - pointerX);
+          el.scrollLeft = Math.max(0, timeAtCursor * next - pointerX);
         });
       } else if (e.shiftKey && e.deltaY !== 0) {
         e.preventDefault();
@@ -625,7 +610,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [phone]);
+  }, []);
 
   const handleTrackDragStart = useCallback(
     (e: React.DragEvent, trackId: string) => {
@@ -823,7 +808,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
   const handleBoxSelectionStart = useCallback(
     (e: React.MouseEvent) => {
       if (e.button !== 0) return;
-      if (phone || (e.target as HTMLElement).closest("[data-timeline-clip]")) return;
+      if ((e.target as HTMLElement).closest("[data-timeline-clip]")) return;
 
       const rect = tracksRef.current?.getBoundingClientRect();
       if (!rect) return;
@@ -841,7 +826,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
         additive: e.shiftKey || e.metaKey || e.ctrlKey,
       });
     },
-    [phone, scrollX, scrollY],
+    [scrollX, scrollY],
   );
 
   const handleBoxSelectionMove = useCallback(
@@ -1111,7 +1096,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
       <Popover
         trigger="click"
         arrow={false}
-        content={<div className={cn("w-[720px] max-w-[calc(100vw-24px)] p-0", phone && "mobile-timeline-advanced-popover")} aria-label={t("More timeline tools")}>
+        content={<div className={cn("w-[720px] max-w-[calc(100vw-24px)] p-0")} aria-label={t("More timeline tools")}>
           <div className="workspace-timeline-advanced">      <div className="flex items-center h-12 px-4 gap-4 bg-bg-1 border-b border-border shrink-0 relative z-50">
             <TLTool onClick={undo} disabled={!canUndo()} title={t("Undo (⌘Z)")}>
               <Undo2 size={16} aria-hidden />
@@ -1189,7 +1174,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
               arrow={false}
               styles={{ body: { padding: 0 } }}
               content={
-                <div aria-label={t("Track layers")} className={cn("w-[340px] max-w-[calc(100vw-24px)] p-0", phone && "mobile-track-layers-popover")}>
+                <div aria-label={t("Track layers")} className={cn("w-[340px] max-w-[calc(100vw-24px)] p-0")}>
                   <div className="flex items-center justify-between px-3 py-2.5 border-b border-border bg-bg-2">
                     <span className="text-xs font-semibold text-fg">{t("Track Layers")}</span>
                     <span className="text-[10px] tabular-nums text-fg-3">
@@ -1321,7 +1306,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
                                 </span>
                               )}
                               <div data-track-layer-actions className="flex gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                                {phone && track.clips.some(clip => clip.keyframes?.length) && <ShadcnButton type="text" size="small" aria-pressed={expandedTracks.has(track.id)} onClick={() => useTimelineStore.getState().toggleTrackExpanded(track.id)} htmlType="button" aria-label={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} title={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                                {track.clips.some(clip => clip.keyframes?.length) && <ShadcnButton type="text" size="small" aria-pressed={expandedTracks.has(track.id)} onClick={() => useTimelineStore.getState().toggleTrackExpanded(track.id)} htmlType="button" aria-label={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} title={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
                                   {<ChevronDown size={12} aria-hidden />}
                                 </ShadcnButton>}
                                 <ShadcnButton type="text" size="small" onClick={() => startTrackRename(track.id, name)} htmlType="button" aria-label={t("Rename {name}", { name })} title={t("Rename {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
@@ -1452,22 +1437,20 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
 
                 <TLTool
                   onClick={() => {
-                    if (phone) { setPhoneTrackScale(1.35); return; }
                     setTrackHeight(64);
                     useTimelineStore.setState({ trackHeights: {} });
                   }}
-                  active={phone ? phoneTrackScale > 1 : trackHeight >= 52}
+                  active={trackHeight >= 52}
                   title={t("Large tracks")}
                 >
                   <Rows3 size={16} />
                 </TLTool>
                 <TLTool
                   onClick={() => {
-                    if (phone) { setPhoneTrackScale(1); return; }
                     setTrackHeight(40);
                     useTimelineStore.setState({ trackHeights: {} });
                   }}
-                  active={phone ? phoneTrackScale === 1 : trackHeight < 52}
+                  active={trackHeight < 52}
                   title={t("Compact tracks")}
                 >
                   <Rows2 size={16} />
@@ -1504,24 +1487,11 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
   return (
     <div
       data-tour="timeline"
-      data-phone-timeline={phone || undefined}
       className="h-full bg-tl-bg flex flex-col min-h-0 relative overflow-hidden"
     >
-      {!phone && <SequenceTabs />}
+      <SequenceTabs />
       {/* ── Timeline toolbar (mock: 48px line-icon tools + emerald zoom slider) ── */}
-      {phone ? <Popover
-        open={phoneOptionsOpen}
-        onOpenChange={setPhoneOptionsOpen}
-        trigger="click"
-        arrow={false}
-        content={<div className={"mobile-timeline-options"}>
-          {onOpenMedia && <ShadcnButton htmlType="button" type="default" className="mobile-timeline-import" onClick={() => { setPhoneOptionsOpen(false); useEditorWorkspaceStore.getState().setSection("media"); onOpenMedia(); }}><Plus size={16} aria-hidden />{t("Add media")}</ShadcnButton>}
-          <TimelineRangeActions duration={project.timeline.duration} frameRate={project.settings.frameRate} />
-          {timelineToolbar}
-        </div>}
-      >
-        <ShadcnButton htmlType="button" type="text" className="mobile-timeline-add" aria-label={t("Add media or open timeline tools")}><Plus size={20} aria-hidden /></ShadcnButton>
-      </Popover> : timelineToolbar}
+      {timelineToolbar}
 
       <div
         ref={containerRef}
@@ -1529,7 +1499,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
         onClick={handleBackgroundClick}
       >
         <div className="workspace-timeline-ruler-row flex shrink-0">
-          <div hidden={phone} style={{ width: headerWidth, height: (compact ? 44 : 26) + RENDER_STATUS_BAR_HEIGHT, paddingTop: RENDER_STATUS_BAR_HEIGHT }} className="bg-bg-1 border-b border-r border-border shrink-0">
+          <div style={{ width: headerWidth, height: (compact ? 44 : 26) + RENDER_STATUS_BAR_HEIGHT, paddingTop: RENDER_STATUS_BAR_HEIGHT }} className="bg-bg-1 border-b border-r border-border shrink-0">
             <TimelineRangeActions duration={project.timeline.duration} frameRate={project.settings.frameRate} />
           </div>
           <div className="flex-1 overflow-hidden relative bg-bg-1">
@@ -1542,7 +1512,6 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
               <RenderStatusBar pixelsPerSecond={pixelsPerSecond} width={timelineDuration * pixelsPerSecond} />
               <TimeRuler
                 duration={timelineDuration}
-                phone={phone}
                 rangeDuration={project.timeline.duration}
                 frameRate={project.settings.frameRate}
                 pixelsPerSecond={pixelsPerSecond}
@@ -1577,7 +1546,6 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
           <div
             ref={trackHeadersRef}
             data-testid="timeline-track-headers-scroll"
-            hidden={phone}
             style={{ width: headerWidth }}
             className="bg-bg-1 border-r border-border shrink-0 z-20 overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain"
             onDragOverCapture={handleTrackDragOver}
@@ -1783,10 +1751,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
                 <Fragment key={track.id}>
                   <TrackLane
                     track={track}
-                    phone={phone}
                     audioDivider={audioDividerTrackIds.has(track.id)}
-                    phoneTrackScale={phoneTrackScale}
-                    trackTopInset={phone ? 6 : 0}
                     allTracks={visualOrderTracks}
                     pixelsPerSecond={pixelsPerSecond}
                     selectedClipIds={laneSelectedIds.get(track.id) ?? NO_SELECTED_CLIPS}
@@ -1804,7 +1769,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
                     onTrimTextClip={handleTrimTextClip}
                     onMoveTextClip={handleMoveTextClip}
                     onTrimShapeClip={handleTrimShapeClip}
-                    scrollX={Math.floor((phone ? phoneDecorationScroll(scrollX) : scrollX) / LANE_SCROLL_BUCKET) * LANE_SCROLL_BUCKET}
+                    scrollX={Math.floor(scrollX / LANE_SCROLL_BUCKET) * LANE_SCROLL_BUCKET}
                     trackHeight={getTrackHeight(track.id, track.type, track.name)}
                     onResizeTrack={setTrackHeightById}
                     onKeyframeSelect={handleKeyframeSelect}
@@ -1814,7 +1779,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
                     onSelectTransition={handleSelectTransition}
                     selectedTransitionId={selectedTransitionId}
                   />
-                  {!phone && automationLaneTracks[track.id] ? (
+                  {automationLaneTracks[track.id] ? (
                     <TrackAutomationRows track={track} pixelsPerSecond={pixelsPerSecond} width={Math.max(1, timelineDuration * pixelsPerSecond)} />
                   ) : null}
                 </Fragment>
@@ -1882,16 +1847,13 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
           </div>
         </div>
 
-        {!phone && <RemotePlayheads pixelsPerSecond={pixelsPerSecond} scrollX={scrollX} headerOffset={headerWidth} />}
+        <RemotePlayheads pixelsPerSecond={pixelsPerSecond} scrollX={scrollX} headerOffset={headerWidth} />
         <Playhead
           pixelsPerSecond={pixelsPerSecond}
           scrollX={scrollX}
           headerOffset={headerWidth}
-          phone={phone}
-          phoneHeight={Math.max(166, totalTracksHeight + 6)}
         />
       </div>
-      {phone && project.timeline.duration > 0 && selectedClipIds.length === 0 && <div className="mobile-timeline-hint" style={{ top: Math.max(200, totalTracksHeight + 40) }}>{t("Tap a clip to edit it · Pinch to zoom")}</div>}
       {!compact && <StereoOutputMeters />}
     </div>
   );

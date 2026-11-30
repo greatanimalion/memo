@@ -15,14 +15,12 @@ export function previewViewportSize(element: HTMLElement, content: PreviewSize):
   };
 }
 
-export function previewFrameSize(viewport: PreviewSize, canvas: PreviewSize, zoom: number, phone: boolean): PreviewSize {
+export function previewFrameSize(viewport: PreviewSize, canvas: PreviewSize, zoom: number): PreviewSize {
   if (viewport.width <= 0 || viewport.height <= 0) return { width: 0, height: 0 };
   const aspectRatio = canvas.width / canvas.height;
   let width = Math.max(1, viewport.width);
   let height = width / aspectRatio;
-  // The authored phone viewport rounds to whole CSS pixels. Its frame may
-  // retain a subpixel remainder that the phone stage deliberately clips.
-  if ((phone ? Math.round(height) : height) > viewport.height) {
+  if (height > viewport.height) {
     height = Math.max(1, viewport.height);
     width = height * aspectRatio;
   }

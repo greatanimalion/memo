@@ -437,7 +437,7 @@ export function WorkspaceGraphicsPanel({
                 <Upload size={14} />
                 {t("Import & Add Sticker")}
               </Button>
-              <Input
+              <input
                 ref={svgInput}
                 className="hidden"
                 type="file"

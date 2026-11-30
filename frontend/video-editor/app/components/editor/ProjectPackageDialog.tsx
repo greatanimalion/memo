@@ -408,7 +408,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
             </p>
           </section>
           <section className="space-y-3" aria-label={t("Open a project backup")}>
-            <Input
+            <input
               ref={input}
               type="file"
               accept=".oreelpack"

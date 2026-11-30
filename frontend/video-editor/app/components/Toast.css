@@ -1,7 +1,6 @@
 .app-toast-viewport { top: 16px; right: 16px; width: min(384px, calc(100vw - 32px)); }
 body:has(.editor-shell) .app-toast-viewport { top: 56px; }
 body:has(.editor-compact) .app-toast-viewport { top: 60px; }
-body:has(.editor-phone) .app-toast-viewport { top: calc(env(safe-area-inset-top, 0px) + 64px); }
 .app-toast-progress > div {
   background: currentColor; transform-origin: left; transition: none;
   animation: app-toast-countdown var(--toast-duration) linear forwards;

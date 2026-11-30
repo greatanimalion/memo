@@ -19,7 +19,6 @@ import { CaptionStyleCards } from "./inspector/CaptionStyleCards";
 import { CaptionWorkspace } from "./CaptionWorkspace";
 import { CaptionQcPanel } from "./CaptionQcPanel";
 import { createCaptionSourceSummarySelector } from "../../services/caption-source";
-import { usePhoneEditor } from "../../hooks/usePhoneEditor";
 import { TextPresetPreview, type PreviewLine } from "./TextPresetPreview";
 import {
   addLowerThird,
@@ -91,7 +90,6 @@ export function WorkspaceTextPanel({
   const tab = useEditorWorkspaceStore((s) => s.textSource);
   const setTab = useEditorWorkspaceStore((s) => s.setTextSource);
   const [showAll, setShowAll] = useState(false);
-  const phone = usePhoneEditor();
   const mobileCaptionsOpen = useEditorWorkspaceStore(s => s.mobileCaptionsOpen);
   const [captionMounted, setCaptionMounted] = useState(tab === "captions" || mobileCaptionsOpen);
   useEffect(() => { if (tab === "captions" || mobileCaptionsOpen) setCaptionMounted(true); }, [tab, mobileCaptionsOpen]);
@@ -140,7 +138,7 @@ export function WorkspaceTextPanel({
       <WorkspaceTabs
         label="Text sections"
         value={tab}
-        onChange={value => { setTab(value); if (phone && value === "captions") useEditorWorkspaceStore.getState().setMobileCaptionsOpen(true); }}
+        onChange={value => { setTab(value); }}
         options={[
           { value: "text", label: "Text" },
           { value: "captions", label: "Captions" },
@@ -238,7 +236,7 @@ export function WorkspaceTextPanel({
                 <CaptionStyleCards presets={CAPTION_STYLE_PRESETS} value={captionStyle} onChange={setCaptionStyle} referenceStyles />
                 <Button type="primary"
                   className="workspace-caption-generate w-full h-8"
-                  onClick={() => { setTab("captions"); if (phone) useEditorWorkspaceStore.getState().setMobileCaptionsOpen(true); }}
+                  onClick={() => { setTab("captions"); }}
                 >
                   {t("Generate captions")}
                 </Button>

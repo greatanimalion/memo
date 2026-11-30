@@ -1,8 +1,5 @@
 // @ts-nocheck
 import { useLatch } from "./use-latch";
-import { usePhoneEditor } from "../../hooks/usePhoneEditor";
-import { MobileEditorHeader } from "./mobile/MobileEditorHeader";
-import "./mobile/mobile-editor.css";
 import { useAIConnectionStore } from "../../stores/ai-connection-store";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { DesktopExportButton } from "../../desktop/editor/DesktopExportButton";
@@ -52,7 +49,6 @@ const ProjectPackageDialog = lazy(() => import("./ProjectPackageDialog").then((m
 
 export const Toolbar: React.FC = () => {
   const t = useT();
-  const phone = usePhoneEditor();
   const isDesktop = typeof window !== "undefined" && window.openreel?.platform === "desktop";
   const nativePlatform = /Mac/i.test(navigator.platform) ? "darwin" : /Win/i.test(navigator.platform) ? "win32" : "linux";
   const project = useProjectStore((state) => state.project);
@@ -292,21 +288,13 @@ export const Toolbar: React.FC = () => {
   );
 
   return (
-    <header className={`${phone ? "mobile-editor-header" : "workspace-topbar flex items-center border-b border-border"} shrink-0 z-30 relative ${isDesktop ? `workspace-native-${nativePlatform}` : ""}`} style={isDesktop ? { WebkitAppRegion: "drag" } as React.CSSProperties : undefined}>
+    <header className={`workspace-topbar flex items-center border-b border-border shrink-0 z-30 relative ${isDesktop ? `workspace-native-${nativePlatform}` : ""}`} style={isDesktop ? { WebkitAppRegion: "drag" } as React.CSSProperties : undefined}>
       {aiConnectionLatched && (
         <Suspense fallback={null}>
           <AIConnectionDialog />
         </Suspense>
       )}
-      {phone ? <MobileEditorHeader
-        onAI={() => useUIStore.getState().setPanelVisible("agentChat", true)}
-        onExport={() => { if (exportState.isExporting) handleCancelExport(); else { if (exportState.error) resetError(); openExportDialog(); } }}
-        exportLabel={exportState.isExporting ? `${Math.round(exportState.progress)}%` : exportState.error ? "Retry" : exportState.complete ? "Saved" : "Export"}
-        exportDisabled={exportState.complete}
-        exportControl={isDesktop ? <span className="mobile-native-export"><DesktopExportButton compact /></span> : <EditorExportControl
-          state={exportState} disabled={false} compact onOpen={openExportDialog} onCancel={handleCancelExport} onDismissError={resetError} />}
-        menu={<EditorMenuBar onExport={openExportDialog} onQuickExport={handleQuickExport} onCompress={() => setIsCompressOpen(true)}/>}
-      /> : <><ProjectSwitcher trigger={<ShadcnButton type="text" className="workspace-brand p-0 h-auto" aria-label={t("Project menu")}>
+      <ProjectSwitcher trigger={<ShadcnButton type="text" className="workspace-brand p-0 h-auto" aria-label={t("Project menu")}>
         <img src={`${import.meta.env.BASE_URL}icons/editor-reel.svg`} alt="" />OpenReel
       </ShadcnButton>} />
       <EditorMenuBar onExport={openExportDialog} onQuickExport={handleQuickExport} onCompress={() => setIsCompressOpen(true)} />
@@ -339,7 +327,6 @@ export const Toolbar: React.FC = () => {
       </div>
 
       {isDesktop && <WindowControls platform={nativePlatform} />}
-      </>}
       {/* ─── Auxiliary popups & dialogs ───────────────────────── */}
       {compressLatched && (
         <Suspense fallback={null}>

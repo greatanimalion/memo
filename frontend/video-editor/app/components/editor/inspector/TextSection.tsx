@@ -430,7 +430,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             onChange={(fontFamily) => handleStyleChange({ fontFamily })}
           />
           <div className="min-w-0 w-full">
-            <Input
+            <input
               ref={fontInputRef}
               type="file"
               accept={FONT_FILE_ACCEPT}

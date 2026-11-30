@@ -48,7 +48,6 @@ export const TimeRuler: React.FC<TimeRulerProps> = ({
   snapPoints,
   rangeDuration = 0,
   frameRate = 30,
-  phone = false,
   markers,
   selectedMarkerId,
   onCreateRangeMarker,
@@ -86,7 +85,6 @@ export const TimeRuler: React.FC<TimeRulerProps> = ({
   }, [beatState.beatMarkers, visibleStart, visibleEnd]);
 
   const getTickConfig = () => {
-    if (phone && safePixelsPerSecond <= 40 && safePixelsPerSecond > 15) return { minor: 2, major: 2, labelEvery: 2 };
     if (safePixelsPerSecond > 500) {
       return { minor: 0.01, major: 0.1, labelEvery: 0.5 };
     }
@@ -264,9 +262,9 @@ export const TimeRuler: React.FC<TimeRulerProps> = ({
           <span
             key={`tick-${tick.time}`}
             className="absolute top-[4px] text-[10px] font-medium text-fg-muted whitespace-nowrap pointer-events-none"
-            style={{ left: `${tick.time * safePixelsPerSecond + (phone ? -12 : 6)}px` }}
+            style={{ left: `${tick.time * safePixelsPerSecond + 6}px` }}
           >
-            {phone ? `${Math.floor(tick.time / 60)}:${String(Math.floor(tick.time % 60)).padStart(2, "0")}` : formatTimecode(Math.max(0, tick.time), frameRate)}
+            {formatTimecode(Math.max(0, tick.time), frameRate)}
           </span>
         ) : null,
       )}

@@ -6,18 +6,6 @@ import { toast } from "../../stores/notification-store";
 import { ArrowLeft, ChevronRight, Menu } from "lucide-react";
 import { Button, Dropdown } from "antd";
 
-import {
-  Menubar,
-  MenubarContent,
-  MenubarItem,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarTrigger,
-  MenubarSub,
-  MenubarSubTrigger,
-  MenubarSubContent,
-} from "@openreel/ui/components/menubar";
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore } from "../../stores/timeline-store";
 import { useUIStore } from "../../stores/ui-store";
@@ -420,6 +408,45 @@ export function EditorMenuBar({
         : []),
     ],
   };
+  // 把内部 Entry 结构翻译成 antd Dropdown 的 items：说明文字放在第二行，快捷键右对齐。
+  const toMenuItems = (entries: Entry[]): any[] =>
+    entries.map((entry, index): any => {
+      if (!entry) return { type: "divider", key: `divider-${index}` };
+      if ("children" in entry) {
+        return {
+          key: entry.label,
+          disabled: entry.disabled,
+          label: (
+            <span className="flex w-full items-center gap-2">
+              <span>{t(entry.label)}</span>
+              <ChevronRight className="ml-auto h-4 w-4" />
+            </span>
+          ),
+          children: entry.heading
+            ? [{
+              type: "group",
+              key: `${entry.label}-group`,
+              label: t(entry.heading),
+              children: toMenuItems(entry.children),
+            }]
+            : toMenuItems(entry.children),
+        };
+      }
+      return {
+        key: entry.label,
+        disabled: entry.disabled,
+        onClick: entry.action,
+        label: (
+          <span className="flex flex-col items-start">
+            <span className="flex w-full items-center gap-6">
+              <span>{t(entry.label)}</span>
+              {entry.shortcut && <span className="ml-auto text-xs tracking-widest opacity-60">{entry.shortcut}</span>}
+            </span>
+            {entry.description && <span className="text-xs opacity-60">{t(entry.description)}</span>}
+          </span>
+        ),
+      };
+    });
   const compactParent = compactPath.length > 1
     ? menus[compactPath[0]]?.find(entry => entry?.label === compactPath[1])
     : undefined;
@@ -427,42 +454,20 @@ export function EditorMenuBar({
     ? compactParent.children : menus[compactPath[0]] ?? [];
   return (
     <>
-      <Menubar
-        aria-label={t("Application menu")}
-        className="workspace-menu h-auto space-x-0 border-0 rounded-none bg-transparent p-0 shadow-none"
-      >
+      <div aria-label={t("Application menu")} className="workspace-menu">
         {Object.entries(menus).map(([label, entries]) => (
-          <MenubarMenu key={label}>
-            <MenubarTrigger className="workspace-menu-trigger font-normal">
+          <Dropdown
+            key={label}
+            trigger={["click"]}
+            placement="bottomLeft"
+            menu={{ items: toMenuItems(entries) }}
+          >
+            <button type="button" className="workspace-menu-trigger cursor-pointer border-0 font-normal">
               {t(label)}
-            </MenubarTrigger>
-            <MenubarContent className="min-w-56">
-              {entries.map((entry, i) =>
-                entry && "children" in entry ? (
-                  <MenubarSub key={entry.label}>
-                    <MenubarSubTrigger disabled={entry.disabled}>{t(entry.label)}</MenubarSubTrigger>
-                    <MenubarSubContent className="min-w-64">
-                      <div className="px-2 py-1 text-xs text-fg-muted">{entry.heading ?? t("Entire timeline")}</div>
-                      {entry.children.map(child => <MenubarItem key={child.label} onSelect={child.action} className="flex-col items-start">
-                        <span>{t(child.label)}</span><span className="text-xs text-fg-muted">{t(child.description ?? "")}</span>
-                      </MenubarItem>)}
-                    </MenubarSubContent>
-                  </MenubarSub>
-                ) : entry ? (
-                  <MenubarItem key={entry.label} onSelect={entry.action} disabled={entry.disabled}>
-                    {t(entry.label)}
-                    {entry.shortcut && (
-                      <MenubarShortcut>{entry.shortcut}</MenubarShortcut>
-                    )}
-                  </MenubarItem>
-                ) : (
-                  <MenubarSeparator key={i} />
-                ),
-              )}
-            </MenubarContent>
-          </MenubarMenu>
+            </button>
+          </Dropdown>
         ))}
-      </Menubar>
+      </div>
       <Dropdown
   trigger={["click"]}
   onOpenChange={open => { if (!open) setCompactPath([]); }}
@@ -471,7 +476,7 @@ export function EditorMenuBar({
           )) : [[({ label: (<><ArrowLeft />{t("Back to {name}", { name: t(compactPath.length > 1 ? compactPath[0] : "application menu") })}</>), onClick: () => (event => { event.preventDefault(); setCompactPath(path => path.slice(0, -1)); })({ preventDefault() {}, stopPropagation() {} } as any) })], [{ type: "divider" }], [{ label: (<>{t(compactPath.at(-1) ?? "")}{compactPath.length > 1 ? ` · ${compactParent && "children" in compactParent && compactParent.heading ? compactParent.heading : t("Entire timeline")}` : ""}</>), disabled: true }], compactEntries.map((entry, index) => entry ? (
               ({ key: entry.label, label: (<><span>{t(entry.label)}</span>{"children" in entry ? <ChevronRight className="ml-auto" /> : <>
                   {t(entry.description ?? "") && <span className="text-xs text-fg-muted">{t(entry.description ?? "")}</span>}
-                  {entry.shortcut && <DropdownMenuShortcut>{entry.shortcut}</DropdownMenuShortcut>}
+                  {entry.shortcut && <span className="ml-auto text-xs tracking-widest opacity-60">{entry.shortcut}</span>}
                 </>}</>), onClick: () => (event => { if ("children" in entry) { event.preventDefault(); setCompactPath(path => [...path, entry.label]); } else entry.action(); })({ preventDefault() {}, stopPropagation() {} } as any), disabled: entry.disabled })
             ) : { type: "divider" })]))], className: "w-64 max-w-[calc(100vw-16px)] max-h-[75vh]" }}
   placement="bottomLeft"

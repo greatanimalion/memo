@@ -343,7 +343,7 @@ className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-
       )}
 
       <div className="pt-2 border-t border-border">
-        <Input
+        <input
           ref={fileInputRef}
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"

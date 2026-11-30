@@ -382,7 +382,7 @@ const GroupSection: React.FC<{
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Input
+            <input
               ref={input}
               className="hidden"
               type="file"

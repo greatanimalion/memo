@@ -39,7 +39,6 @@ import { useInspectorNavigationStore } from "../../stores/inspector-navigation-s
 import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
 import { useEditorInitialization } from "../../hooks/useEditorInitialization";
 import { useCompactEditor } from "../../hooks/useCompactEditor";
-import { usePhoneEditor } from "../../hooks/usePhoneEditor";
 import { usePreviewProxyPreference } from "../../hooks/use-preview-proxy-preference";
 import { startProxyIngest } from "../../services/proxy-ingest";
 import { useMediaWaveforms } from "../../hooks/use-media-waveforms";
@@ -60,8 +59,6 @@ const ChangesPanel = React.lazy(() => import("./chat/ChangesPanel").then(module 
 const ChatPanel = React.lazy(() =>
   import("./chat/ChatPanel").then((module) => ({ default: module.ChatPanel })),
 );
-const MobileEditorTools = React.lazy(() => import("./mobile/MobileEditorTools").then(module => ({ default: module.MobileEditorTools })));
-
 const NO_SELECTED_ITEMS: never[] = [];
 
 /** Retry a dynamic import once (stale chunk hash, flaky network) before surfacing the error. */
@@ -173,7 +170,6 @@ registerSmoothKeyframeRefresh(refreshSmoothKeyframesAfterEdit);
 export const EditorInterface: React.FC = () => {
   const t = useT();
   const compact = useCompactEditor();
-  const phone = usePhoneEditor();
   const tourRequested = useTourHostRequested();
   const tourHostWanted = tourRequested || (typeof window !== "undefined" && window.openreel?.platform !== "desktop");
   const [compactPanel, setCompactPanel] = useState<"timeline" | "media" | "inspector" | "chat">("timeline");
@@ -377,15 +373,6 @@ export const EditorInterface: React.FC = () => {
 
   // ── Layout state (resizable columns and timeline band) ──────────
   const rootRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!phone || !root) return;
-    const resize = () => { if (root.clientWidth > 0) root.style.setProperty("--phone-preview-height", `${Math.round(root.clientWidth * 9 / 16)}px`); };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [phone, initialized]);
   const resizeRef = useRef<ResizeTarget | null>(null);
   const [mediaWidth, setMediaWidth] = useDockSize("mediaWidth");
   const [inspectorWidth, setInspectorWidth] = useDockSize("inspectorWidth");
@@ -396,9 +383,9 @@ export const EditorInterface: React.FC = () => {
   useEffect(() => {
     if (chatVisible) {
       setHasOpenedChat(true);
-      if (compact) setCompactPanel(phone ? "timeline" : "chat");
+      if (compact) setCompactPanel("chat");
     }
-  }, [chatVisible, compact, phone]);
+  }, [chatVisible, compact]);
   useEffect(() => {
     if (handledInspectorRequest.current === inspectorRequest) return;
     handledInspectorRequest.current = inspectorRequest;
@@ -408,7 +395,7 @@ export const EditorInterface: React.FC = () => {
     }
   }, [inspectorRequest, compact, setPanelVisible]);
   const openCompactPanel = (panel: typeof compactPanel) => {
-    setCompactPanel(phone && panel === "chat" ? "timeline" : panel);
+    setCompactPanel(panel);
     setPanelVisible("agentChat", panel === "chat");
     if (panel === "chat") setHasOpenedChat(true);
   };
@@ -547,9 +534,7 @@ export const EditorInterface: React.FC = () => {
   const gridStyle: React.CSSProperties = compact
     ? {
         gridTemplateColumns: "minmax(0, 1fr)",
-        gridTemplateRows: phone
-          ? `calc(var(--phone-preview-height, 219px) + 48px) ${compactPanel === "media" ? "48px " : ""}minmax(0, 1fr)`
-          : compactPanel === "media" ? "minmax(180px, 40%) 48px minmax(0, 1fr)" : "minmax(220px, 48%) minmax(0, 1fr)",
+        gridTemplateRows: compactPanel === "media" ? "minmax(180px, 40%) 48px minmax(0, 1fr)" : "minmax(220px, 48%) minmax(0, 1fr)",
         gridTemplateAreas: compactPanel === "media" ? "'stage' 'rail' 'media'" : `'stage' '${compactPanel}'`,
       }
     : {
@@ -564,17 +549,11 @@ export const EditorInterface: React.FC = () => {
     <div
       ref={rootRef}
       data-compact-panel={compact ? compactPanel : undefined}
-      data-platform={phone ? /Android/i.test(navigator.userAgent) ? "android" : "ios" : undefined}
-      className={`editor-shell w-full h-full bg-bg text-fg overflow-hidden font-sans select-none relative z-20 flex flex-col ${compact ? "editor-compact" : ""} ${phone ? "editor-phone" : ""}`}
+      className={`editor-shell w-full h-full bg-bg text-fg overflow-hidden font-sans select-none relative z-20 flex flex-col ${compact ? "editor-compact" : ""}`}
     >
       <Toolbar />
       <ProjectLockBanner />
       <MissingFontsBanner />
-
-      {phone && compactPanel !== "timeline" && <div className="mobile-panel-heading">
-        <ShadcnButton type="text" onClick={() => openCompactPanel("timeline")}>{t("Back to timeline")}</ShadcnButton>
-        <span>{compactPanel === "media" ? t("Library") : compactPanel === "chat" ? t("AI assist") : t("Clip controls")}</span>
-      </div>}
 
       <div className="editor-body flex-1 min-h-0 flex">
 
@@ -663,7 +642,7 @@ export const EditorInterface: React.FC = () => {
 
             <div
               id="editor-panel-chat"
-              hidden={phone || !chatVisible || (compact && compactPanel !== "chat")}
+              hidden={!chatVisible || (compact && compactPanel !== "chat")}
               className="editor-panel bg-bg-1 min-w-0 min-h-0 overflow-hidden workspace-surface"
               style={{ gridArea: "chat" }}
             >
@@ -699,7 +678,7 @@ export const EditorInterface: React.FC = () => {
           className="editor-panel bg-tl-bg min-w-0 min-h-0 overflow-hidden flex flex-col workspace-surface"
           style={{ gridArea: "timeline" }}
         >
-          {compact && !phone && hasSelection && (
+          {compact && hasSelection && (
             <ShadcnButton type="text" size="small" htmlType="button" onClick={() => openCompactPanel("inspector")} className="h-auto shrink-0 whitespace-normal rounded-none p-0 text-xs font-normal leading-[1.4] text-accent bg-accent/10">
               {t("Edit selected clip · trim, captions, audio & effects")}
             </ShadcnButton>
@@ -741,14 +720,11 @@ export const EditorInterface: React.FC = () => {
       </div>
       </div>
 
-      {!phone && (
-        <footer data-testid="editor-status-bar" className="flex h-7 shrink-0 items-center justify-between border-t border-border bg-bg-1 px-1">
-          <BackgroundTasksIndicator />
-        </footer>
-      )}
+      <footer data-testid="editor-status-bar" className="flex h-7 shrink-0 items-center justify-between border-t border-border bg-bg-1 px-1">
+        <BackgroundTasksIndicator />
+      </footer>
 
-      {phone && <React.Suspense fallback={<div style={{ height: 66, flexShrink: 0 }} role="status" aria-label={t("Loading mobile tools")}/>}><MobileEditorTools onPanel={openCompactPanel}/></React.Suspense>}
-      {compact && !phone && (
+      {compact && (
         <nav aria-label={t("Editor workspace")} className="editor-workspace-tabs">
           {([
             ["timeline", "Timeline"], ["media", "Media"], ["inspector", "Edit"], ["chat", "AI"],

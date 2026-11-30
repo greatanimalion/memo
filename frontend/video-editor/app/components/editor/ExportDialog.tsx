@@ -100,7 +100,6 @@ import type { ExportDeliveryMode } from "../../services/export-runner";
 import { getUseExportPreviews, setUseExportPreviews } from "../../services/export-queue/export-queue-activity";
 import { useRenderCacheSnapshot } from "../../services/render-cache-service";
 import { formatFrameTimecode } from "../../utils/frame-timecode";
-import { usePhoneEditor } from "../../hooks/usePhoneEditor";
 import { ExportCaptionOptions } from "./ExportCaptionOptions";
 import { ExportStillPanel } from "./ExportStillPanel";
 import { ExportBroadcastOptions } from "./ExportBroadcastOptions";
@@ -112,12 +111,6 @@ import type { CaptionExportSettings } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
 import { cn } from "@video-app/utils/cn";
-
-const MobileExportSheet = lazy(() =>
-  import("./mobile/MobileExportSheet").then((module) => ({
-    default: module.MobileExportSheet,
-  })),
-);
 
 const settingsFormatIsWebm = (settings: { format?: string }): boolean => settings.format === "webm";
 
@@ -439,7 +432,6 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
   onExportAudio,
 }) => {
   const t = useT();
-  const phone = usePhoneEditor();
   const [advanced, setAdvanced] = useState(false);
   useEffect(() => {
     if (!isOpen) setAdvanced(false);
@@ -1173,37 +1165,6 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 
   if (!isOpen) return null;
 
-  if (phone && !advanced)
-    return (
-      <Suspense fallback={null}>
-        <MobileExportSheet
-          open
-          onOpenChange={(open) => {
-            if (!open) onClose();
-          }}
-          settings={effectiveSettings}
-          onSettingsChange={updateMobileSettings}
-          duration={duration}
-          onExport={handleExport}
-          onAdvanced={openAdvanced}
-          disabled={exportDisabled}
-          checking={checkingCapability}
-          error={validationError ?? capabilityError}
-          adjustment={
-            webExportAdjustment?.wasAdjusted
-              ? webExportAdjustment.settings
-              : null
-          }
-          nativeEncoderRequired={guardrailActive}
-          fallbackAcknowledged={h264FallbackAcknowledged}
-          onAcknowledgeFallback={() => setH264FallbackAcknowledged(true)}
-          section={exportSection}
-          delivery={delivery}
-          onAddToQueue={onAddToQueue ? handleAddToQueue : undefined}
-        />
-      </Suspense>
-    );
-
   return (
     <Modal
   open={isOpen}
@@ -1217,7 +1178,6 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
   destroyOnHidden
   className={cn(
           "flex h-[min(820px,calc(100dvh-32px))] w-[1000px] max-w-[calc(100vw-32px)] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg p-0 text-fg",
-          phone && "mobile-export-advanced",
         )}
 >
         <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left [@media(max-height:760px)]:py-2.5")}>
@@ -1244,7 +1204,6 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 aria-label={t("Close export dialog")}
                 className={cn(
                   "size-7 shrink-0 text-fg-muted",
-                  phone && "size-11",
                 )}
                onClick={() => ((open) => {
         if (!open) onClose();

@@ -206,7 +206,7 @@ const PanelButton: React.FC<{
     aria-label={label}
     onClick={onClick}
     disabled={isDisabled}
-    className={`h-auto justify-start whitespace-normal [&_svg]:size-[14px] ${className ?? ""}`}
+    className={`h-auto justify-start whitespace-normal [&_svg]:size-3.5 ${className ?? ""}`}
   >
     {children ?? label}
   </ShadcnButton>
@@ -1577,7 +1577,7 @@ export const AssetsPanel: React.FC = () => {
           <LoadingIndicator message={importProgress || "Importing media..."} />
         )}
 
-        <Input
+        <input
           ref={fileInputRef}
           type="file"
           aria-label={t("Import media")}

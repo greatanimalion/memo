@@ -35,7 +35,6 @@ import { useProjectStore } from "../../../stores/project-store";
 import { toast } from "../../../stores/notification-store";
 import { dropSourceRange } from "../../../services/source-monitor-commands";
 import { mediaDisplayDuration } from "@openreel/core";
-import { phoneTrackLayout } from "../mobile/mobile-timeline-layout";
 import { placeSequenceOnTimeline } from "../../../services/sequence-commands";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
@@ -48,10 +47,7 @@ type GraphicClipUnion = ShapeClip | SVGClip | StickerClip;
 
 interface TrackLaneProps {
   track: Track;
-  phone?: boolean;
   audioDivider?: boolean;
-  phoneTrackScale?: number;
-  trackTopInset?: number;
   allTracks: Track[];
   pixelsPerSecond: number;
   selectedClipIds: string[];
@@ -103,10 +99,7 @@ interface TrackLaneProps {
 
 export const TrackLane: React.FC<TrackLaneProps> = React.memo(function TrackLane({
   track,
-  phone = false,
   audioDivider = false,
-  phoneTrackScale = 1,
-  trackTopInset = 0,
   allTracks,
   pixelsPerSecond,
   selectedClipIds,
@@ -449,13 +442,13 @@ export const TrackLane: React.FC<TrackLaneProps> = React.memo(function TrackLane
   const toolGesture = useTimelineToolGesture(laneRef, pixelsPerSecond, onSelectClip);
 
   return (
-    <div className="relative" data-phone-track={phone ? track.type : undefined} style={phone ? { height: trackHeight } : undefined}>
+    <div className="relative">
       <div
         ref={laneRef}
         data-track-lane={track.id}
         data-audio-divider={audioDivider ? "true" : undefined}
         {...toolGesture}
-        style={{ height: phone ? phoneTrackLayout(track, phoneTrackScale).lane : trackHeight }}
+        style={{ height: trackHeight }}
         className={`border-b border-border/50 relative transition-colors ${
           isDragOver
             ? "bg-primary/10 border-primary/30"
@@ -594,7 +587,7 @@ export const TrackLane: React.FC<TrackLaneProps> = React.memo(function TrackLane
         onMouseDown={handleResizeStart}
       />
       {isExpanded && clipsWithKeyframes.length > 0 && (
-        <div className="absolute left-0 right-0" style={{ top: phone ? phoneTrackLayout(track, phoneTrackScale).row : trackHeight }}>
+        <div className="absolute left-0 right-0" style={{ top: trackHeight }}>
           {clipsWithKeyframes.map((clip) => (
             <div
               key={`keyframes-${clip.id}`}

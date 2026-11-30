@@ -7,8 +7,6 @@ interface PlayheadProps {
   pixelsPerSecond: number;
   scrollX: number;
   headerOffset: number;
-  phone?: boolean;
-  phoneHeight?: number;
 }
 
 // Mockup playhead: thin accent vertical line with a downward triangle at the
@@ -18,15 +16,11 @@ export const Playhead: React.FC<PlayheadProps> = ({
   pixelsPerSecond,
   scrollX,
   headerOffset,
-  phone = false,
-  phoneHeight = 166,
 }) => {
-  const position = useTimelineStore(state => suppliedPosition ?? (phone ? 0 : state.playheadPosition));
+  const position = useTimelineStore(state => suppliedPosition ?? state.playheadPosition);
   const pixelPosition = position * pixelsPerSecond - scrollX;
 
   if (pixelPosition < 0) return null;
-
-  if (phone) return <div className="mobile-timeline-playhead" aria-hidden="true" style={{ height: phoneHeight }}><span /></div>;
 
   return (
     <div

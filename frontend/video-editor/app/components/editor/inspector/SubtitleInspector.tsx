@@ -176,7 +176,7 @@ export function SubtitleInspector({ subtitle }: { subtitle: Subtitle }) {
     ...(fontGroups.filter(group => group.families.length > 0).map(group => ({ label: group.name, options: [...(group.families.map(family => ({ value: family, label: family })))] })))
   ]}
 /></Field>
-      <Input ref={fontFile} type="file" aria-label={t("Subtitle font file")} accept={FONT_FILE_ACCEPT} className="sr-only" tabIndex={-1}
+      <input ref={fontFile} type="file" aria-label={t("Subtitle font file")} accept={FONT_FILE_ACCEPT} className="sr-only" tabIndex={-1}
         onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void uploadFont(file); }} />
       <Button htmlType="button" type="default" className="h-8 w-full gap-2 text-xs" onClick={() => fontFile.current?.click()}><Upload size={13} aria-hidden />{t("Upload Custom Font")}</Button>
       <Field label={t("Font Size")}><SubtitleNumberInput label={t("Font Size")} value={style.fontSize} min={12} max={72} onCommit={fontSize => updateStyle({ fontSize })} /></Field>

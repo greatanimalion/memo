@@ -1,5 +1,4 @@
-﻿
-import { Input as ShadcnInput, Button, Popover } from "antd";
+import { Input, Button, Menu, Popover, theme } from "antd";
 
 
 import React, {
@@ -12,15 +11,12 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import {
-  ChevronDown,
   Plus,
   FolderOpen,
-  Clock,
   Check,
   Pencil,
   FileVideo,
 } from "@video-app/icons/lucide-compat";
-
 
 
 
@@ -37,7 +33,6 @@ import { toast } from "../../stores/notification-store";
 import { saveCurrentProjectForReplacement } from "../../services/project-replacement";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
-import { cn } from "@video-app/utils/cn";
 const ProjectPackageDialog = lazy(() => import("./ProjectPackageDialog").then((module) => ({ default: module.ProjectPackageDialog })));
 
 function formatTimeAgo(timestamp: number): string {
@@ -57,6 +52,7 @@ function formatTimeAgo(timestamp: number): string {
 
 export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?: React.ReactNode }> = ({ trigger, menuContent }) => {
   const t = useT();
+  const { token } = theme.useToken();
   const { project, createNewProject, recoverFromAutoSave, renameProject } = useProjectStore();
   const [isOpen, setIsOpen] = useState(false);
   const [savedProjects, setSavedProjects] = useState<AutoSaveMetadata[]>([]);
@@ -156,199 +152,129 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
 
   const otherProjects = savedProjects.filter((s) => s.projectId !== project.id);
 
+  // 两行式菜单项：主标题 + 次要说明，高度交给内容撑开。
+  const twoLineLabel = (title: string, description?: string) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingBlock: 2, minWidth: 0 }}>
+      <span style={{ fontSize: 13, fontWeight: 500 }}>{title}</span>
+      {description && (
+        <span style={{ fontSize: 11.5, lineHeight: "16px", color: token.colorTextTertiary }}>{description}</span>
+      )}
+    </div>
+  );
+  const rowStyle: React.CSSProperties = { height: "auto", paddingBlock: 8, marginInline: 4, borderRadius: 7 };
+
+  const menuItems: any[] = [
+    {
+      key: "backups",
+      icon: <FolderOpen size={15} aria-hidden />,
+      style: rowStyle,
+      label: twoLineLabel(t("Project backups"), t("Download or open a project with media")),
+      onClick: () => {
+        setIsOpen(false);
+        setFilesOpen(true);
+      },
+    },
+    {
+      key: "new",
+      icon: <Plus size={15} aria-hidden />,
+      disabled: isLoading,
+      style: rowStyle,
+      label: twoLineLabel(t("New Project"), t("Start fresh with a new canvas")),
+      onClick: () => { void handleNewProject(); },
+    },
+    ...(otherProjects.length > 0 ? [{
+      type: "group" as const,
+      key: "recent",
+      label: t("Recent Projects"),
+      children: otherProjects.map((save) => ({
+        key: save.id,
+        icon: <FolderOpen size={15} aria-hidden />,
+        disabled: isLoading,
+        style: rowStyle,
+        label: twoLineLabel(save.projectName, formatTimeAgo(save.timestamp)),
+        onClick: () => { void handleSwitchProject(save.id); },
+      })),
+    }] : []),
+  ];
+
   return (
     <div className="relative min-w-0 max-w-full">
       <Popover
-  open={isOpen}
-  onOpenChange={(open) => {
+        open={isOpen}
+        onOpenChange={(open) => {
           setIsOpen(open);
           if (!open) setIsEditing(false);
         }}
-  trigger="click"
-  arrow={false}
-  content={<div aria-label={t("Project menu")}>
-          {
-            <div className="min-w-0 shadow-none border-border text-fg p-0 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-none border-0 bg-bg-1">
-              <div className="p-3 border-b border-border">
-                <span className="text-fg-2 mb-2 text-xs font-medium uppercase tracking-wider">
-                  {t("Current Project")}
-                </span>
-                {isEditing ? (
-                  <div className="flex items-center gap-2">
-                    <ShadcnInput
-                      ref={inputRef as any}
-                      value={editName}
-                      onBlur={handleSaveName}
-                      onKeyDown={handleKeyDown}
-                      aria-label={t("Project name")}
-                      onChange={(event) => setEditName(event.currentTarget.value)}
-                      style={{ width: "100%" }}
-                      className={cn(
-                        "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors placeholder:text-fg-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
-                        "h-7 text-[12px] md:text-[12px]",
-                        "flex-1 bg-background-secondary border-primary text-text-primary",
-                      )}
-                    />
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={handleSaveName}
-                      htmlType="button"
-                      aria-label={t("Save project name")}
-                      title={t("Save project name")}
-                      className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border hover:text-fg bg-primary text-white hover:bg-primary-hover"
-                    >
-                      {<Check className="h-4 w-4" aria-hidden />}
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="min-w-0 rounded-[7px] border shadow-none border-transparent text-fg p-2 group flex items-center gap-2 bg-background-secondary">
-                    <FileVideo className="w-4 h-4 text-primary shrink-0" />
-                    <span className="text-fg flex-1 truncate text-sm font-medium">
-                      {project.name}
-                    </span>
-                    <Button
-                      type="text"
-                      size="small"
-                      onClick={() => setIsEditing(true)}
-                      htmlType="button"
-                      aria-label={t("Rename project")}
-                      title={t("Rename project")}
-                      className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted opacity-0 hover:bg-background-tertiary hover:text-text-primary group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
-                    >
-                      {<Pencil className="h-3.5 w-3.5" aria-hidden />}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-2">
-                <Button
-                  type="text"
-                  onClick={() => {
-                    setIsOpen(false);
-                    setFilesOpen(true);
-                  }}
-                  htmlType="button"
-                  aria-label={t("Project backups")}
-                  className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent p-3 flex w-full items-start gap-3 text-left hover:bg-background-secondary"
-                >
-                  <FolderOpen
-                    className="h-4 w-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <span className="text-fg-2 block text-sm font-medium leading-5">
-                      {t("Project backups")}
-                    </span>
-                    <span className="text-fg-2 font-normal block text-xs leading-4">
-                      {t("Download or open a project with media")}
-                    </span>
-                  </div>
-                </Button>
-                <Button
-                  type="text"
-                  onClick={handleNewProject}
-                  htmlType="button"
-                  aria-label={t("New Project")}
-                  disabled={isLoading}
-                  className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent p-3 group flex w-full items-center gap-3 text-left hover:bg-background-secondary"
-                >
-                  <div className="p-1.5 bg-primary/10 rounded-md text-primary group-hover:bg-primary/20 transition-colors">
-                    <Plus className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <span className="text-fg block text-sm font-medium leading-5">
-                      {t("New Project")}
-                    </span>
-                    <span className="text-fg-2 font-normal block text-xs leading-4">
-                      {t("Start fresh with a new canvas")}
-                    </span>
-                  </div>
-                </Button>
-              </div>
-
-              {otherProjects.length > 0 && (
-                <>
-                  <div className="px-3 py-2 border-t border-border">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-3 h-3" />
-                      <span className="text-fg-2 text-xs font-medium uppercase tracking-wider">
-                        {t("Recent Projects")}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="max-h-64 overflow-y-auto px-2 pb-2">
-                    {otherProjects.map((save) => (
-                      <Button
-                        type="text"
-                        key={save.id}
-                        onClick={() => handleSwitchProject(save.id)}
-                        htmlType="button"
-                        aria-label={t("Open {projectName}", { projectName: save.projectName })}
-                        disabled={isLoading}
-                        className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent p-3 group flex w-full items-center gap-3 text-left hover:bg-background-secondary"
-                      >
-                        <div className="p-1.5 bg-background-tertiary rounded-md text-text-muted group-hover:text-text-secondary transition-colors">
-                          <FolderOpen className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0 space-y-0.5">
-                          <span className="text-fg block truncate text-sm font-medium group-hover:text-primary">
-                            {save.projectName}
-                          </span>
-                          <span className="text-fg-2 font-normal block text-xs leading-4">
-                            {formatTimeAgo(save.timestamp)}
-                          </span>
-                        </div>
-                      </Button>
-                    ))}
-                  </div>
-                </>
-              )}
-              {menuContent && (
-                <div className="border-t border-border p-2">{menuContent}</div>
-              )}
+        trigger="click"
+        arrow={false}
+        placement="bottomLeft"
+        content={<div aria-label={t("Project menu")} style={{ width: 300, maxHeight: "min(70vh, 480px)", overflowY: "auto", color: token.colorText }}>
+          <div style={{ padding: 12, borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
+            <div style={{ marginBottom: 8, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: token.colorTextTertiary }}>
+              {t("Current Project")}
             </div>
-          }
+            {isEditing ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Input
+                  ref={inputRef as any}
+                  size="small"
+                  value={editName}
+                  onBlur={handleSaveName}
+                  onKeyDown={handleKeyDown}
+                  aria-label={t("Project name")}
+                  onChange={(event) => setEditName(event.currentTarget.value)}
+                  style={{ flex: 1, minWidth: 0 }}
+                />
+                <Button
+                  type="primary"
+                  size="small"
+                  onClick={handleSaveName}
+                  aria-label={t("Save project name")}
+                  title={t("Save project name")}
+                  icon={<Check size={13} aria-hidden />}
+                />
+              </div>
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <FileVideo size={15} aria-hidden style={{ flexShrink: 0, color: token.colorPrimary }} />
+                <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13, fontWeight: 500 }}>
+                  {project.name}
+                </span>
+                <Button
+                  type="text"
+                  size="small"
+                  onClick={() => setIsEditing(true)}
+                  aria-label={t("Rename project")}
+                  title={t("Rename project")}
+                  icon={<Pencil size={13} aria-hidden />}
+                />
+              </div>
+            )}
+          </div>
+          <Menu
+            mode="vertical"
+            selectable={false}
+            items={menuItems}
+            style={{ background: "transparent", borderInlineEnd: 0, paddingBlock: 4 }}
+          />
+          {menuContent && (
+            <div style={{ padding: 6, borderTop: `1px solid ${token.colorBorderSecondary}` }}>{menuContent}</div>
+          )}
         </div>}
->
-  <span role="button" tabIndex={0}>{trigger ?? (
-            <Button type="primary"
-              htmlType="button"
-              aria-label={project.name.trim() || undefined}
-              className="inline-flex items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-fg-2 hover:text-fg min-w-0 max-w-full sm:max-w-[200px] justify-start truncate hover:bg-background-secondary"
-            >
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                {
-                  <FileVideo
-                    className="h-4 w-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                }
-              </span>
-              {project.name ? (
-                <span className="truncate">{project.name}</span>
-              ) : null}
-              <span className="flex shrink-0 items-center justify-center">
-                {
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 text-text-muted transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                    aria-hidden
-                  />
-                }
-              </span>
-            </Button>
-          )}</span>
-</Popover>
+      >
+        <span role="button" tabIndex={0}>
+          <Button >项目</Button>
+        </span>
+      </Popover>
       {filesOpen && <ErrorBoundary fallback={createPortal(
-        <div role="alert" className="fixed right-3 top-[72px] z-[10000] max-w-sm rounded-lg border border-border bg-bg-1 p-4 text-sm text-fg shadow-lg">
+        <div role="alert" className="fixed right-3 top-18 z-10000 max-w-sm rounded-lg border border-border bg-bg-1 p-4 text-sm text-fg shadow-lg">
           <p>{t("Project backups couldn’t open. You can keep editing, or save your project and reload the editor to try again.")}</p>
           <Button type="primary" onClick={() => setFilesOpen(false)} htmlType="button" aria-label={t("Dismiss")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg mt-2">
             <span className="truncate">{t("Dismiss")}</span>
           </Button>
         </div>, document.body,
       )}>
-        <Suspense fallback={createPortal(<div role="status" className="fixed right-3 top-[72px] z-[10000] rounded-lg border border-border bg-bg-1 p-4 text-sm text-fg shadow-lg">{t("Opening project backups…")}</div>, document.body)}>
+        <Suspense fallback={createPortal(<div role="status" className="fixed right-3 top-18 z-10000 rounded-lg border border-border bg-bg-1 p-4 text-sm text-fg shadow-lg">{t("Opening project backups…")}</div>, document.body)}>
           <ProjectPackageDialog onClose={() => setFilesOpen(false)} />
         </Suspense>
       </ErrorBoundary>}

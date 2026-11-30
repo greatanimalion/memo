@@ -5,8 +5,6 @@ import { consumedMaskId } from "@openreel/core/video/content-aware-fill/apply";
 import { clipNeedsFrameProcessing, preparePreviewFrame, renderOverlayLayerWithEffects } from "./preview/frame-processing";
 import { inputTransformForClip } from "./preview/clip-input-transform";
 import { masksForStabilizedFrame } from "./preview/stabilized-masks";
-import { usePhoneEditor } from "../../hooks/usePhoneEditor";
-import { MobilePreviewTransport } from "./mobile/MobilePreviewTransport";
 import { Button as ShadcnButton, Dropdown } from "antd";
 
 import { EmptyProjectStart } from "./EmptyProjectStart";
@@ -856,7 +854,6 @@ interface ClipWithPlaceholder {
 
 export const Preview: React.FC = () => {
   const t = useT();
-  const phone = usePhoneEditor();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoAreaRef = useRef<HTMLDivElement>(null);
@@ -1622,8 +1619,8 @@ export const Preview: React.FC = () => {
   );
 
   const previewFrameSize = useMemo(
-    () => fitPreviewFrame(videoAreaSize, { width: programWidth, height: settings.height }, zoomLevel, phone),
-    [settings.height, programWidth, videoAreaSize, zoomLevel, phone],
+    () => fitPreviewFrame(videoAreaSize, { width: programWidth, height: settings.height }, zoomLevel),
+    [settings.height, programWidth, videoAreaSize, zoomLevel],
   );
 
   // Keep a ref to timelineTracks for use in playback effect without causing re-runs
@@ -8764,7 +8761,6 @@ export const Preview: React.FC = () => {
     () => buildPreviewLabelIndex(project, allTextClips, allShapeClips),
     [project, allTextClips, allShapeClips],
   );
-  const phoneFrameRemainder = phone && previewFrameSize.height > videoAreaSize.height && previewFrameSize.height - videoAreaSize.height < 1;
   const previewHeader = (<>
       {/* ── Panel bar header (mockup: 'Player') ───────────────── */}
       {!isMaximized && !isFullscreen && (
@@ -8899,7 +8895,7 @@ export const Preview: React.FC = () => {
       }}
       className="w-full h-full min-h-0 min-w-0 bg-stage-bg flex flex-col relative group overflow-hidden outline-none"
     >
-      {!phone && previewHeader}
+      {previewHeader}
       {ocioDialogOpen && (
         <React.Suspense fallback={null}>
           <OcioDialog onClose={() => setOcioDialogOpen(false)} />
@@ -8950,10 +8946,9 @@ export const Preview: React.FC = () => {
           style={{
             width: `${previewFrameSize.width}px`,
             height: `${previewFrameSize.height}px`,
-            alignSelf: phoneFrameRemainder ? "flex-start" : undefined,
             flexShrink: zoomLevel > 1 ? 0 : undefined,
             maxWidth: zoomLevel > 1 ? "none" : "100%",
-            maxHeight: phoneFrameRemainder || zoomLevel > 1 ? "none" : "100%",
+            maxHeight: zoomLevel > 1 ? "none" : "100%",
           }}
           onMouseMove={!isPlaying ? handleGraphicsMouseMove : undefined}
           onClick={!isPlaying ? handleGraphicsClick : undefined}
@@ -9115,8 +9110,8 @@ export const Preview: React.FC = () => {
                 onFocusCanvas={() => containerRef.current?.focus({ preventScroll: true })}
                 moveStyle={{
                   left: textClipBounds.height < 40
-                    ? textClipBounds.x < (phone ? 78 : 52)
-                      ? `calc(100% + ${phone ? 34 : 12}px)` : phone ? -78 : -52
+                    ? textClipBounds.x < 52
+                      ? `calc(100% + 12px)` : -52
                     : "50%",
                   transform: textClipBounds.height < 40 ? "translateY(-50%)" : "translate(-50%, -50%)",
                 }} />
@@ -9207,7 +9202,7 @@ export const Preview: React.FC = () => {
         {exportState.isExporting && <ExportProgressOverlay progress={exportState.progress} phase={exportState.phase} width={videoAreaSize.width} height={videoAreaSize.height} />}
       </div>
 
-      {phone ? <MobilePreviewTransport position={playheadPosition} duration={actualEndTime} playing={isPlaying} lockedReason={playbackLockedReason ?? null} onTogglePlayback={() => { togglePlayback(); }} onFullscreen={handleFullscreen}>{transportControls}{previewHeader}</MobilePreviewTransport> : transportControls}
+      {transportControls}
     </div>
   );
 };

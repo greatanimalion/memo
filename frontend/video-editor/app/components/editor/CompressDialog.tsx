@@ -285,7 +285,7 @@ function CompressionSession({
           </p>
         </div>
         <div className="min-h-0 space-y-4 overflow-y-auto p-5">
-          <Input
+          <input
             ref={input}
             type="file"
             accept="video/*"

@@ -406,7 +406,7 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                       className={uiCn("min-w-0", undefined)}
                       style={{ width: "100%" }}
                     >
-                      <ShadcnInput
+                      <input
                         ref={shadcnFileInput0}
                         type="file"
                         accept={".json,application/json"}

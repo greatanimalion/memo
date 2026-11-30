@@ -75,6 +75,8 @@ function createDefaultBook(): BookDetail {
 interface WriterState {
   book: BookDetail
   currentChapter: Chapter | null
+  // 当前选中章节 id：进入书籍时默认指向第一章
+  currentChapterId: string | null
   currentVolume: Volume | null,
   selectedVolumeId: string | null
   autoSave: boolean
@@ -130,9 +132,24 @@ export const useWriterStore = create<WriterState>((set, get) => ({
   loadBookById: async (id: string) => {
     try {
       const book = await getBookDetail(id)
+      let chapters = book.chapters || []
+      if (chapters.length === 0) {
+        const firstChapter = createChapterLocal(book.id, '第1章', 1)
+        try {
+          const created = await apiCreateChapter(firstChapter)
+          chapters = [created || firstChapter]
+        } catch {
+          console.error('创建第一章失败')
+          chapters = [firstChapter]
+        }
+      }
+      const first = chapters[0]
       set({
-        book,
+        book: { ...book, chapters },
+        currentChapter: null,
+        currentChapterId: first.id,
       })
+      await get().setCurrentChapter(first.id)
     } catch {
       console.error('加载作品失败')
     }

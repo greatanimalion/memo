@@ -6,7 +6,9 @@ import SettingPage from "@renderer/pages/settings/settings";
 import MemoPage from "@renderer/pages/memo/memo";
 import DiaryPage from "@renderer/pages/diary/diary";
 import PersonPage from "@renderer/pages/person/person";
-import WebPage from "@renderer/pages/web/web";
+// web 页面已注销（保留页面文件，仅移除路由入口）
+// import WebPage from "@renderer/pages/web/web";
+import VideoPage from "@renderer/pages/video/video";
 import BookPage from "@renderer/pages/book/book";
 import CanvasPage from "@renderer/pages/canvas";
 import CanvasProjectPage from "@renderer/pages/canvas/project";
@@ -37,7 +39,9 @@ export const routes: RouteObject[] = [
       { path: "settings", element: <SettingPage /> },
       { path: "diary", element: <DiaryPage /> },
       { path: "person", element: <PersonPage /> },
-      { path: "web", element: <WebPage /> },
+      // web 页面已注销（保留页面文件，仅移除路由入口）
+      // { path: "web", element: <WebPage /> },
+      { path: "video", element: <VideoPage /> },
       { path: "book", element: <BookPage /> },
       { path: "canvas", element: <CanvasPage /> },
       { path: "canvas/:id", element: <CanvasProjectPage /> },

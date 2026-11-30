@@ -5,7 +5,8 @@ import {
   InsertRowAboveOutlined,
   MessageOutlined,
   BookOutlined,
-  GlobalOutlined,
+  // GlobalOutlined,
+  VideoCameraOutlined,
   UserOutlined,
   SettingOutlined,
   AppstoreOutlined,
@@ -43,7 +44,14 @@ const SECTIONS: SectionItem[] = [
     desc: "创作与编辑作品",
     icon: <BookOutlined />,
   },
-  { path: "/web", label: "Web", desc: "收藏常用网站", icon: <GlobalOutlined /> },
+  // web 页面已注销，入口一并移除
+  // { path: "/web", label: "Web", desc: "收藏常用网站", icon: <GlobalOutlined /> },
+  {
+    path: "/video",
+    label: "视频编辑",
+    desc: "基于 OpenReel 剪辑视频",
+    icon: <VideoCameraOutlined />,
+  },
   {
     path: "/person",
     label: "APIKey管理",

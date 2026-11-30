@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"embed"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/wailsapp/wails/v2"
@@ -36,6 +38,17 @@ func main() {
 		Frameless: true,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
+			// 视频编辑器（OpenReel Video）依赖 SharedArrayBuffer（ffmpeg 多线程导出），
+			// 需要跨源隔离响应头；仅对 /video-editor/ 生效，避免影响主应用加载外部资源
+			Middleware: func(next http.Handler) http.Handler {
+				return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					if strings.HasPrefix(r.URL.Path, "/video-editor/") {
+						w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+						w.Header().Set("Cross-Origin-Embedder-Policy", "require-corp")
+					}
+					next.ServeHTTP(w, r)
+				})
+			},
 		},
 		BackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},
 		OnStartup:        app.startup,

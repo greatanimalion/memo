@@ -24,7 +24,12 @@
       "@renderer/*": ["./src/*"],
       "@type": ["./src/types"],
       "@type/*": ["./src/types/*"],
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // 内嵌的 OpenReel 视频编辑器源码（vendor 文件均带 @ts-nocheck，不做类型检查）
+      "@video-app/*": ["./video-editor/app/*"],
+      "@openreel/core": ["./video-editor/packages/core/src/index.ts"],
+      "@openreel/i18n/translate": ["./video-editor/packages/i18n/src/translate.ts"],
+      "@openreel/i18n": ["./video-editor/packages/i18n/src"]
     }
   },
   "include": [

@@ -8,6 +8,7 @@ import {
   MessageOutlined,
   InsertRowAboveOutlined,
   GlobalOutlined,
+  VideoCameraOutlined,
   BookOutlined,
   PictureOutlined,
 } from "@ant-design/icons";
@@ -33,7 +34,7 @@ const Sidebar: React.FC = () => {
       label: "文本编辑器",
       icon: <BookOutlined />,
     },
-    { id: "web" as ViewType, label: "Web", icon: <GlobalOutlined /> },
+    { id: "video" as ViewType, label: "视频编辑器", icon: <VideoCameraOutlined /> },
     { id: "canvas" as ViewType, label: "AI 画布", icon: <PictureOutlined /> },
     { id: "settings" as ViewType, label: "设置", icon: <SettingOutlined /> },
   ];

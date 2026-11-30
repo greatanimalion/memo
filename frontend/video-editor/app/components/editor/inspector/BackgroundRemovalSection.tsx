@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React, { useState, useCallback, useEffect } from "react";
-import { Button, cn } from "@openreel/ui";
-import { Card } from "@openreel/ui";
+import { Button } from "antd";
+
 
 
 import { PropertySlider } from "./shell/PropertySlider";
@@ -25,6 +25,7 @@ import { useProcessingStore } from "../../../services/processing-manager";
 import { ColorSelector } from "../../../motion/components/primitives";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface BackgroundRemovalSectionProps {
   clipId: string;
@@ -161,7 +162,7 @@ export const BackgroundRemovalSection: React.FC<
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
-        <Button onClick={handleToggleEnabled} type="button" aria-label={(settings.enabled ? "On" : "Off").trim() || undefined} disabled={(isInitializing || isProcessing)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (settings.enabled ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"))}>
+        <Button type="primary" onClick={handleToggleEnabled} htmlType="button" aria-label={(settings.enabled ? "On" : "Off").trim() || undefined} disabled={(isInitializing || isProcessing)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (settings.enabled ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"))}>
           {(isInitializing || isProcessing ? (
               <Loader2 size={12} className="animate-spin" />
             ) : undefined) ? <span className="flex h-4 w-4 shrink-0 items-center justify-center">{isInitializing || isProcessing ? (
@@ -172,7 +173,7 @@ export const BackgroundRemovalSection: React.FC<
       </div>
 
       {settings.enabled && (
-        <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-3">
+        <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-3">
           <div>
             <span className="text-fg-2 font-normal mb-2 block text-[10px]">
               {t("Background Mode")}
@@ -181,7 +182,7 @@ export const BackgroundRemovalSection: React.FC<
               {BACKGROUND_MODES.map((mode) => {
                 const ModeIcon = mode.icon;
                 return (
-                  <Button variant="ghost" key={mode.value} onClick={() => updateSettings({ mode: mode.value })} type="button" aria-label={t("{label} background mode", { label: mode.label })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex flex-col items-center gap-1 rounded p-2 transition-colors ${
+                  <Button type="text" key={mode.value} onClick={() => updateSettings({ mode: mode.value })} htmlType="button" aria-label={t("{label} background mode", { label: mode.label })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex flex-col items-center gap-1 rounded p-2 transition-colors ${
                       settings.mode === mode.value
                         ? "bg-primary/20 border border-primary"
                         : "bg-bg-1 hover:bg-background-primary border border-transparent"
@@ -215,7 +216,7 @@ export const BackgroundRemovalSection: React.FC<
               </span>
               <div className="grid grid-cols-8 gap-1 mb-2">
                 {PRESET_COLORS.map((color) => (
-                  <Button variant="ghost" key={color} onClick={() => updateSettings({ backgroundColor: color })} style={{ backgroundColor: color }} type="button" aria-label={t("Use {color} background color", { color })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `w-6 h-6 rounded border-2 transition-all ${
+                  <Button type="text" key={color} onClick={() => updateSettings({ backgroundColor: color })} style={{ backgroundColor: color }} htmlType="button" aria-label={t("Use {color} background color", { color })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `w-6 h-6 rounded border-2 transition-all ${
                       settings.backgroundColor === color
                         ? "border-primary scale-110"
                         : "border-transparent hover:scale-105"
@@ -235,7 +236,7 @@ export const BackgroundRemovalSection: React.FC<
               <span className="text-fg-2 font-normal mb-2 block text-[10px]">
                 {t("Background Image")}
               </span>
-              <Button onClick={() => {
+              <Button type="primary" onClick={() => {
                   const input = document.createElement("input");
                   input.type = "file";
                   input.accept = "image/*";
@@ -251,7 +252,7 @@ export const BackgroundRemovalSection: React.FC<
                     }
                   };
                   input.click();
-                }} type="button" aria-label={t("Choose Image")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full justify-center">
+                }} htmlType="button" aria-label={t("Choose Image")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full justify-center">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ImageIcon size={14} />}</span>
                 <span className="truncate">{t("Choose Image")}</span>
               </Button>
@@ -289,7 +290,7 @@ export const BackgroundRemovalSection: React.FC<
               {t("Background removal is processed in real-time. For best results, export your video after previewing.")}
             </span>
           </div>
-        </Card>
+        </div>
       )}
     </div>
   );

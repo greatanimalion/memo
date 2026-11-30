@@ -1,15 +1,7 @@
-// @ts-nocheck
-import {
-  Button,
-  Textarea,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  ColorPicker,
-  Switch,
-} from "@openreel/ui";
+
+import { Button, Switch, Input, Select, ColorPicker } from "antd";
+const Textarea = Input.TextArea;
+
 import { parseMotionColor, type TextStyle, type FontWeight } from "@openreel/core";
 import { useMemo, useRef } from "react";
 import { useProjectStore } from "../../../stores/project-store";
@@ -65,8 +57,8 @@ export function PrimaryTextProperties({ clipId }: { clipId: string }) {
       />
       <div className="workspace-text-font-row">
         <Select
-          value={style.fontFamily}
-          onValueChange={async (fontFamily) => {
+  value={style.fontFamily}
+  onChange={async (fontFamily) => {
             const edit = beginFontEdit();
             try {
               await ensureFontFamily(fontFamily, style.fontWeight, text.text);
@@ -80,21 +72,12 @@ export function PrimaryTextProperties({ clipId }: { clipId: string }) {
               edit.cancel();
             }
           }}
-        >
-          <SelectTrigger
-            aria-label={t("Font family")}
-            icon={<span aria-hidden="true" className="workspace-text-font-caret">▾</span>}
-          >
-            <SelectValue>{style.fontFamily} · {fontWeights[style.fontWeight]}{style.fontStyle === "italic" ? t(" Italic") : ""}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {fonts.map((f) => (
-              <SelectItem value={f} key={f}>
-                {f}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+  aria-label={t("Font family")}
+  suffixIcon={<span aria-hidden="true" className="workspace-text-font-caret">▾</span>}
+  options={[
+    ...fonts.map((f) => ({ value: f, label: f })),
+  ]}
+/>
         <ValueField
           label={t("Font size")}
           value={style.fontSize}
@@ -109,8 +92,8 @@ export function PrimaryTextProperties({ clipId }: { clipId: string }) {
           {(["left", "center", "right"] as const).map((v) => {
             return (
               <Button
-                variant="ghost"
-                size="icon-sm"
+                type="text"
+                size="small"
                 aria-label={t("Align {v}", { v })}
                 aria-pressed={style.textAlign === v}
                 onClick={() => update({ textAlign: v })}
@@ -123,14 +106,7 @@ export function PrimaryTextProperties({ clipId }: { clipId: string }) {
         </div>
         <label>
           {t("Color")}
-          <ColorPicker
-            label={t("Text color")}
-            value={style.color}
-            showAlpha
-            showValue={false}
-            className="workspace-text-color"
-            onChange={(color) => update({ color })}
-          />
+          <ColorPicker aria-label={t("Text color")} value={(style.color) === "transparent" ? undefined : (style.color)} showText={false} className="workspace-text-color" onChange={(color, css) => ((color) => update({ color }))((color ? (css || color.toHexString()) : "transparent"))} disabledAlpha={false} />
         </label>
       </div>
       <div className="workspace-text-property">
@@ -186,7 +162,7 @@ export function PrimaryTextProperties({ clipId }: { clipId: string }) {
             <Switch
               aria-label={t("Outline")}
               checked={!!style.strokeWidth}
-              onCheckedChange={(enabled) => {
+              onChange={(enabled) => {
                 if (!enabled && style.strokeWidth) remember({ strokeWidth: style.strokeWidth });
                 update({ strokeWidth: enabled ? disabledStyles.current.get(styleKey)?.strokeWidth ?? 2 : 0 });
               }}
@@ -200,7 +176,7 @@ export function PrimaryTextProperties({ clipId }: { clipId: string }) {
             <Switch
               aria-label={t("Shadow")}
               checked={(style.shadowBlur ?? 0) > 0}
-              onCheckedChange={(enabled) => {
+              onChange={(enabled) => {
                 if (!enabled) {
                   if (style.shadowBlur) remember({ shadowBlur: style.shadowBlur });
                   update({ shadowBlur: 0 });
@@ -224,7 +200,7 @@ export function PrimaryTextProperties({ clipId }: { clipId: string }) {
                 !!style.backgroundColor &&
                 style.backgroundColor !== "transparent"
               }
-              onCheckedChange={(enabled) => {
+              onChange={(enabled) => {
                 if (!enabled && style.backgroundColor && style.backgroundColor !== "transparent")
                   remember({ backgroundColor: style.backgroundColor });
                 update({ backgroundColor: enabled ? disabledStyles.current.get(styleKey)?.backgroundColor ?? "#111214" : "transparent" });

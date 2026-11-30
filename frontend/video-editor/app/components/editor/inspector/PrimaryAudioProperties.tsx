@@ -1,14 +1,7 @@
 // @ts-nocheck
 import { useEffect, useRef, useState } from "react";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Button,
-  Switch,
-} from "@openreel/ui";
+import { Button, Switch, Select } from "antd";
+
 import {
   getVolumeAutomationPointsForRange,
   resolveAudibleAudioTarget,
@@ -118,7 +111,7 @@ function EQCurve({ bands, onEdit }: { bands: EQBand[]; onEdit: () => void }) {
   return (
     <div className="workspace-eq-curve">
       <Button
-        variant="ghost"
+        type="text"
         className="workspace-eq-plot"
         aria-label={t("Edit equalizer bands & effects")}
         onClick={onEdit}
@@ -382,8 +375,8 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
             />
             {row.label === "Volume" ? (
               <Button
-                variant="ghost"
-                size="icon-xs"
+                type="text"
+                size="small"
                 className={`workspace-keyframe ${pointAtPlayhead ? "is-set" : ""}`}
                 aria-label={pointAtPlayhead ? t("Remove volume keyframe") : t("Add volume keyframe")}
                 aria-pressed={!!pointAtPlayhead}
@@ -408,7 +401,7 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
               </Button>
             ) : (
               <Button
-                variant="ghost"
+                type="text"
                 className="workspace-keyframe"
                 disabled
                 aria-label={t("{label} keyframes unavailable", { label: row.label })}
@@ -425,28 +418,24 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
         <div className="workspace-eq-heading">
           <h3>{t("Equalizer")}</h3>
           <Select
-            value={
+  value={
               eq?.enabled === false ? "bypassed" : Object.entries(presets).find(
                 ([, p]) => JSON.stringify(p) === JSON.stringify(bands),
               )?.[0] ?? "custom"
             }
-            onValueChange={(value) => {
+  onChange={(value) => {
               if (presets[value]) effect("eq", { bands: presets[value] });
             }}
-          >
-            <SelectTrigger aria-label={t("Equalizer preset")} icon={<span aria-hidden="true">▾</span>}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="flat">{t("Flat")}</SelectItem>
-              {eq?.enabled === false && <SelectItem value="bypassed" disabled>{t("Bypassed")}</SelectItem>}
-              <SelectItem value="music">{t("Music bed · duck mids")}</SelectItem>
-              <SelectItem value="voice">{t("Voice clarity")}</SelectItem>
-              <SelectItem value="custom" disabled>
-                {t("Custom")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+  aria-label={t("Equalizer preset")}
+  icon={<span aria-hidden="true">▾</span>}
+  options={[
+    ({ value: "flat", label: t("Flat") }),
+    ...(eq?.enabled === false && ({ value: "bypassed", disabled: true, label: t("Bypassed") })),
+    ({ value: "music", label: t("Music bed · duck mids") }),
+    ({ value: "voice", label: t("Voice clarity") }),
+    ({ value: "custom", disabled: true, label: t("Custom") })
+  ]}
+/>
         </div>
         <EQCurve
           bands={bands}
@@ -462,7 +451,7 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
         <h3>{t("Enhance")}</h3>
         <div className="workspace-enhancement-row">
           <Button
-            variant="ghost"
+            type="text"
             onClick={() => openEnhancement("audio-ducking")}
           >
             {t("Auto-duck under dialogue")}
@@ -476,7 +465,7 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
             aria-label={t("Auto-duck under dialogue")}
             checked={ducking?.enabled === true}
             disabled={enhancing !== null}
-            onCheckedChange={async (enabled) => {
+            onChange={async (enabled) => {
               setEnhancing("ducking");
               try {
                 await setQuickAudioDucking(clipId, enabled);
@@ -496,7 +485,7 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
           title={t("Measures this clip's integrated loudness (ITU-R BS.1770-4) and sets its clip gain to land on the target. One undo step.")}
         >
           <Button
-            variant="ghost"
+            type="text"
             aria-label={t("Normalize loudness")}
             disabled={enhancing !== null}
             onClick={() => void runNormalize()}
@@ -507,17 +496,18 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
           {normalizeStatus ? (
             <span data-testid="normalize-loudness-status" title={normalizeStatus}>{normalizeStatus}</span>
           ) : null}
-          <Select value={loudnessTarget} onValueChange={setLoudnessTarget}>
-            <SelectTrigger aria-label={t("Loudness target")} icon={<span aria-hidden="true">▾</span>}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="-14">{t("−14 LUFS · streaming")}</SelectItem>
-              <SelectItem value="-16">{t("−16 LUFS · podcast")}</SelectItem>
-              <SelectItem value="-23">{t("−23 LUFS · broadcast")}</SelectItem>
-              <SelectItem value="custom">{t("Custom…")}</SelectItem>
-            </SelectContent>
-          </Select>
+          <Select
+  value={loudnessTarget}
+  onChange={setLoudnessTarget}
+  aria-label={t("Loudness target")}
+  icon={<span aria-hidden="true">▾</span>}
+  options={[
+    ({ value: "-14", label: t("−14 LUFS · streaming") }),
+    ({ value: "-16", label: t("−16 LUFS · podcast") }),
+    ({ value: "-23", label: t("−23 LUFS · broadcast") }),
+    ({ value: "custom", label: t("Custom…") })
+  ]}
+/>
         </div>
         {loudnessTarget === "custom" ? (
           <div className="workspace-audio-property">
@@ -546,7 +536,7 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
         ) : null}
         <div className="workspace-enhancement-row">
           <Button
-            variant="ghost"
+            type="text"
             onClick={() => openEnhancement("background-noise-removal")}
           >
             {t("Noise reduction")}
@@ -556,7 +546,7 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
             aria-label={t("Noise reduction")}
             checked={noise?.enabled === true}
             disabled={enhancing !== null}
-            onCheckedChange={(enabled) => toggleEnhancement("noise", enabled)}
+            onChange={(enabled) => toggleEnhancement("noise", enabled)}
           />
         </div>
       </section>

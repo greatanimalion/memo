@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { v4 as uuidv4 } from "uuid";
 import type { TextScroll } from "@openreel/core";
-import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch } from "@openreel/ui";
+import { Switch, Select } from "antd";
+
 import { ScrollModeGlyph } from "./motion-glyphs";
 import { useProjectStore } from "../../../stores/project-store";
 import { useT } from "@openreel/i18n/react";
@@ -58,26 +59,28 @@ export function TextScrollSection({ clipId }: { clipId: string }) {
       </div>
       {scroll && (
         <>
-          <Label className="flex items-center justify-between gap-2 text-xs font-normal text-fg-2">
+          <label className="flex items-center justify-between gap-2 text-xs font-normal text-fg-2">
             <span>{t("Direction")}</span>
-            <Select value={scroll.direction ?? DIRECTIONS[scroll.mode][0].value}
-              onValueChange={(direction) => void commit({ ...scroll, direction: direction as TextScroll["direction"] })}>
-              <SelectTrigger aria-label={t("Scroll direction")} className="h-7 w-32 rounded-[5px] bg-bg-2 px-2 py-1 text-xs"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {DIRECTIONS[scroll.mode].map((d) => <SelectItem key={d.value} value={d.value}>{t(d.label)}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </Label>
-          <Label className="flex items-center justify-between gap-2 text-xs font-normal text-fg-2">
+            <Select
+  value={scroll.direction ?? DIRECTIONS[scroll.mode][0].value}
+  onChange={(direction) => void commit({ ...scroll, direction: direction as TextScroll["direction"] })}
+  aria-label={t("Scroll direction")}
+  className="h-7 w-32 rounded-[5px] bg-bg-2 px-2 py-1 text-xs"
+  options={[
+    ...(DIRECTIONS[scroll.mode].map((d) => ({ value: d.value, label: t(d.label) })))
+  ]}
+/>
+          </label>
+          <label className="flex items-center justify-between gap-2 text-xs font-normal text-fg-2">
             <span>{t("Start off-screen")}</span>
             <Switch aria-label={t("Start off-screen")} checked={scroll.startOffscreen}
-              onCheckedChange={(startOffscreen) => void commit({ ...scroll, startOffscreen })} />
-          </Label>
-          <Label className="flex items-center justify-between gap-2 text-xs font-normal text-fg-2">
+              onChange={(startOffscreen) => void commit({ ...scroll, startOffscreen })} />
+          </label>
+          <label className="flex items-center justify-between gap-2 text-xs font-normal text-fg-2">
             <span>{t("End off-screen")}</span>
             <Switch aria-label={t("End off-screen")} checked={scroll.endOffscreen}
-              onCheckedChange={(endOffscreen) => void commit({ ...scroll, endOffscreen })} />
-          </Label>
+              onChange={(endOffscreen) => void commit({ ...scroll, endOffscreen })} />
+          </label>
           <p className="text-[10px] text-fg-3">{t("Moves across the whole clip duration. Not applied to 3D titles.")}</p>
         </>
       )}

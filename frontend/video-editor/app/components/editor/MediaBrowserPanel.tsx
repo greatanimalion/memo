@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { ArrowUp, Download, Eye, Film, Folder, FolderOpen, HardDrive, Image as ImageIcon, LayoutGrid, List, Music2, Star } from "@video-app/icons/lucide-compat";
 import type { OpenReelBrowserEntry } from "../../types/global";
 import { useMediaBrowserStore, visibleEntries, type BrowserTypeFilter } from "../../stores/media-browser-store";
@@ -258,7 +259,7 @@ export function MediaBrowserPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col bg-bg-1" data-testid="media-browser" data-backend={backend}>
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border p-2">
-        <Button type="button" variant="ghost" size="icon" aria-label={t("Up one folder")} title={t("Up one folder")} disabled={!listing?.parent} onClick={() => go(listing?.parent ?? null)}>
+        <Button htmlType="button" type="text"  aria-label={t("Up one folder")} title={t("Up one folder")} disabled={!listing?.parent} onClick={() => go(listing?.parent ?? null)}>
           <ArrowUp size={14} aria-hidden="true" />
         </Button>
         {backend === "desktop" ? (
@@ -286,7 +287,7 @@ export function MediaBrowserPanel() {
           </select>
         ) : (
           <>
-            <Button type="button" variant="secondary" size="sm" data-testid="media-browser-open-folder" onClick={() => void chooseWebFolder()}>
+            <Button htmlType="button" type="default" size="small" data-testid="media-browser-open-folder" onClick={() => void chooseWebFolder()}>
               <HardDrive size={13} aria-hidden="true" /> {t("Open folder")}
             </Button>
             {webRoots.length > 1 && (
@@ -297,9 +298,9 @@ export function MediaBrowserPanel() {
           </>
         )}
         <Button
-          type="button"
-          variant="ghost"
-          size="icon"
+          htmlType="button"
+          type="text"
+          
           aria-label={isFavourite ? t("Remove from favourites") : t("Add to favourites")}
           aria-pressed={isFavourite}
           title={isFavourite ? t("Remove from favourites") : t("Add this folder to favourites")}
@@ -310,8 +311,8 @@ export function MediaBrowserPanel() {
           <Star size={14} aria-hidden="true" className={isFavourite ? "fill-current text-accent" : ""} />
         </Button>
         <span className="ml-auto flex items-center gap-0.5">
-          <Button type="button" variant="ghost" size="icon" aria-label={t("Icon view")} aria-pressed={view === "icons"} data-testid="media-browser-view-icons" onClick={() => store.setView("icons")}><LayoutGrid size={14} aria-hidden="true" /></Button>
-          <Button type="button" variant="ghost" size="icon" aria-label={t("List view")} aria-pressed={view === "list"} data-testid="media-browser-view-list" onClick={() => store.setView("list")}><List size={14} aria-hidden="true" /></Button>
+          <Button htmlType="button" type="text"  aria-label={t("Icon view")} aria-pressed={view === "icons"} data-testid="media-browser-view-icons" onClick={() => store.setView("icons")}><LayoutGrid size={14} aria-hidden="true" /></Button>
+          <Button htmlType="button" type="text"  aria-label={t("List view")} aria-pressed={view === "list"} data-testid="media-browser-view-list" onClick={() => store.setView("list")}><List size={14} aria-hidden="true" /></Button>
         </span>
       </div>
 
@@ -369,9 +370,9 @@ export function MediaBrowserPanel() {
           {importing ? importMessage : selected.length ? t("{length} selected", { length: String(selected.length) }) : t("{length} items", { length: String(entries.filter((e) => e.kind !== "dir").length) })}
         </span>
         <Button
-          type="button"
-          variant="ghost"
-          size="sm"
+          htmlType="button"
+          type="text"
+          size="small"
           data-testid="media-browser-preview"
           disabled={selectedEntries.length !== 1 || selectedEntries[0].kind === "dir"}
           title={t("Preview the selected clip in the Source monitor")}
@@ -379,7 +380,7 @@ export function MediaBrowserPanel() {
         >
           <Eye size={13} aria-hidden="true" /> {t("Preview")}
         </Button>
-        <Button type="button" variant="secondary" size="sm" data-testid="media-browser-import" disabled={importing || importable.length === 0} onClick={() => void runImport(importable)}>
+        <Button htmlType="button" type="default" size="small" data-testid="media-browser-import" disabled={importing || importable.length === 0} onClick={() => void runImport(importable)}>
           <Download size={13} aria-hidden="true" /> {t("Import")}{importable.length > 1 ? ` ${importable.length}` : ""}
         </Button>
       </div>

@@ -1,9 +1,11 @@
 // @ts-nocheck
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Lock, Eye, EyeOff, ShieldCheck, AlertTriangle, X } from "@video-app/icons/lucide-compat";
-import { Alert, AlertDescription, Button, Card, Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, Input, Label } from "@openreel/ui";
+import { Button, Input, Modal, Alert } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface MasterPasswordDialogProps {
   isOpen: boolean;
@@ -21,9 +23,9 @@ function PasswordField({ label, value, onChange, visible, onToggle, disabled, pl
   label: string; value: string; onChange: (value: string) => void; visible: boolean; onToggle?: () => void; disabled: boolean; placeholder: string; autoComplete: string;
 }) {
   const id = useId();
-  return <div className="space-y-1.5"><Label htmlFor={id} className="text-xs text-fg-2">{label}</Label><div className="relative">
+  return <div className="space-y-1.5"><label htmlFor={id} className="text-xs text-fg-2">{label}</label><div className="relative">
     <Input id={id} type={visible ? "text" : "password"} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} disabled={disabled} autoComplete={autoComplete} className="h-8 rounded-md bg-bg-2 pr-10 text-xs md:text-xs" />
-    {onToggle && <Button variant="ghost" size="icon-sm" type="button" disabled={disabled} onClick={onToggle} aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`} className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2">{visible ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}</Button>}
+    {onToggle && <Button type="text" size="small" htmlType="button" disabled={disabled} onClick={onToggle} aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`} className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2">{visible ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}</Button>}
   </div></div>;
 }
 
@@ -52,21 +54,25 @@ export function MasterPasswordDialog({ isOpen, onClose, mode, onSubmit }: Master
     } catch (failure) { if (current()) setError(failure instanceof Error ? failure.message : "An error occurred"); }
     finally { if (current()) { inFlight.current = false; setLoading(false); } }
   };
-  return <Dialog open={isOpen} onOpenChange={open => { if (!open) close(); }}>
-    <DialogContent hideCloseButton className="flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[448px] flex-col gap-0 overflow-y-auto rounded-xl border-border bg-bg-1 p-0"
-      onOpenAutoFocus={event => { opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; event.preventDefault(); form.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true }); }}
-      onCloseAutoFocus={event => { event.preventDefault(); if (opener.current?.isConnected) opener.current.focus({ preventScroll: true }); }}
-      onEscapeKeyDown={event => { if (inFlight.current) event.preventDefault(); }} onInteractOutside={event => { if (inFlight.current) event.preventDefault(); }}>
-      <DialogHeader className="border-b border-border px-5 py-4 pr-12 text-left"><DialogTitle className="flex items-center gap-2 text-sm"><Lock size={18} className="text-primary" aria-hidden />{TITLES[mode]}</DialogTitle><DialogDescription className="text-xs leading-5 text-fg-2">{DESCRIPTIONS[mode]}</DialogDescription></DialogHeader>
-      <DialogClose asChild><Button type="button" variant="ghost" size="icon-sm" disabled={loading} aria-label={t("Close")} className="absolute right-3 top-3"><X size={14} aria-hidden /></Button></DialogClose>
+  return <Modal
+  open={isOpen}
+  onCancel={() => (open => { if (!open) close(); })(false)}
+  footer={null}
+  title={null}
+  width={448}
+  closable={false}
+  destroyOnHidden
+  className="flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[448px] flex-col gap-0 overflow-y-auto rounded-xl border-border bg-bg-1 p-0"
+>
+      <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "border-b border-border px-5 py-4 pr-12 text-left")}><h3 className={cn("m-0 text-lg font-semibold", "flex items-center gap-2 text-sm")}><Lock size={18} className="text-primary" aria-hidden />{TITLES[mode]}</h3><p className={cn("m-0 text-sm text-fg-2", "text-xs leading-5 text-fg-2")}>{DESCRIPTIONS[mode]}</p></div>
+      <Button htmlType="button" type="text" size="small" disabled={loading} aria-label={t("Close")} className="absolute right-3 top-3" onClick={() => (open => { if (!open) close(); })(false)}><X size={14} aria-hidden /></Button>
       <form ref={form} id={formId} onSubmit={submit} className="space-y-4 px-5 py-4">
         <PasswordField label={mode === "change" ? t("Current Password") : mode === "setup" ? t("Password") : t("Master Password")} value={password} onChange={setPassword} visible={showPassword} onToggle={() => setShowPassword(value => !value)} disabled={loading} placeholder={mode === "setup" ? t("Min. 8 characters") : mode === "change" ? t("Enter current password") : t("Enter master password")} autoComplete={mode === "setup" ? "new-password" : "current-password"} />
         {mode !== "unlock" && <PasswordField label={mode === "change" ? t("New Password") : t("Confirm Password")} value={mode === "change" ? newPassword : confirmation} onChange={mode === "change" ? setNewPassword : setConfirmation} visible={showNewPassword} onToggle={() => setShowNewPassword(value => !value)} disabled={loading} placeholder={mode === "change" ? t("Min. 8 characters") : t("Repeat password")} autoComplete="new-password" />}
         {mode === "change" && <PasswordField label={t("Confirm New Password")} value={confirmation} onChange={setConfirmation} visible={showNewPassword} disabled={loading} placeholder={t("Repeat new password")} autoComplete="new-password" />}
-        {error && <Alert variant="destructive"><AlertTriangle size={14} aria-hidden /><AlertDescription>{error}</AlertDescription></Alert>}
-        {mode === "setup" && <Card className="flex items-start gap-2 rounded-md bg-bg-2 p-3 shadow-none"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden /><p className="text-[11px] leading-5 text-fg-2">{t("Your password is used to derive an encryption key via PBKDF2 (100k iterations). API keys are encrypted with AES-256-GCM. If you forget this password, stored keys cannot be recovered.")}</p></Card>}
+        {error && <Alert type="info" showIcon description={<>{error}<AlertTriangle size={14} aria-hidden /></>} />}
+        {mode === "setup" && <div className="flex items-start gap-2 rounded-md bg-bg-2 p-3 shadow-none"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden /><p className="text-[11px] leading-5 text-fg-2">{t("Your password is used to derive an encryption key via PBKDF2 (100k iterations). API keys are encrypted with AES-256-GCM. If you forget this password, stored keys cannot be recovered.")}</p></div>}
       </form>
-      <DialogFooter className="flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0"><Button type="button" variant="outline" onClick={close} disabled={loading} className="h-8 text-xs">{t("Cancel")}</Button><Button type="submit" form={formId} disabled={loading} className="h-8 text-xs">{loading ? t("Processing...") : mode === "setup" ? t("Set Password") : mode === "unlock" ? t("Unlock") : t("Change Password")}</Button></DialogFooter>
-    </DialogContent>
-  </Dialog>;
+      <div className={cn("mt-4 flex flex-row justify-end gap-2", "flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0")}><Button htmlType="button" type="default" onClick={close} disabled={loading} className="h-8 text-xs">{t("Cancel")}</Button><Button type="primary" htmlType="submit" form={formId} disabled={loading} className="h-8 text-xs">{loading ? t("Processing...") : mode === "setup" ? t("Set Password") : mode === "unlock" ? t("Unlock") : t("Change Password")}</Button></div>
+    </Modal>;
 }

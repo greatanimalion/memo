@@ -12,15 +12,8 @@ import {
   type EmbeddedCaptionMode,
   type Subtitle,
 } from "@openreel/core";
-import {
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-} from "@openreel/ui";
+import { Switch, Select } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 
 interface ExportCaptionOptionsProps {
@@ -120,66 +113,50 @@ export function ExportCaptionOptions({
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-start sm:justify-start">
-                  <Label htmlFor={`caption-burn-${key}`} className="text-[10px] text-fg-muted">
+                  <label htmlFor={`caption-burn-${key}`} className="text-[10px] text-fg-muted">
                     {hiddenTracks.has(track.id) ? t("Burn in (hidden)") : t("Burn in")}
-                  </Label>
+                  </label>
                   <Switch
                     id={`caption-burn-${key}`}
                     aria-label={t("Burn in {trackName}", { trackName: trackName(track.id, track.language) })}
                     title={hiddenTracks.has(track.id) ? t("This track is hidden in the picture. Choose it with Show in picture in the Transcript panel.") : undefined}
                     disabled={hiddenTracks.has(track.id)}
                     checked={settings.burnIn && !hiddenTracks.has(track.id)}
-                    onCheckedChange={(burnIn) => update(track.id, { burnIn })}
+                    onChange={(burnIn) => update(track.id, { burnIn })}
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <Label className="text-[10px] text-fg-muted">{t("Sidecar file")}</Label>
+                  <label className="text-[10px] text-fg-muted">{t("Sidecar file")}</label>
                   <Select
-                    value={settings.sidecar}
-                    onValueChange={(sidecar) =>
+  value={settings.sidecar}
+  onChange={(sidecar) =>
                       update(track.id, { sidecar: sidecar as CaptionExportFormat | "none" })
                     }
-                  >
-                    <SelectTrigger
-                      className="h-7 w-full text-[11px]"
-                      aria-label={t("Sidecar format for {trackName}", { trackName: trackName(track.id, track.language) })}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none" className="text-xs">
-                        {t("None")}
-                      </SelectItem>
-                      {CAPTION_EXPORT_FORMATS.map((f) => (
-                        <SelectItem key={f} value={f} className="text-xs">
-                          {CAPTION_FORMAT_INFO[f].label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+  className="h-7 w-full text-[11px]"
+  aria-label={t("Sidecar format for {trackName}", { trackName: trackName(track.id, track.language) })}
+  options={[
+    ({ value: "none", className: "text-xs", label: t("None") }),
+    ...(CAPTION_EXPORT_FORMATS.map((f) => (
+                        ({ value: f, className: "text-xs", label: (CAPTION_FORMAT_INFO[f].label) })
+                      )))
+  ]}
+/>
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <Label className="text-[10px] text-fg-muted">{t("Embedded")}</Label>
+                  <label className="text-[10px] text-fg-muted">{t("Embedded")}</label>
                   <Select
-                    value={settings.embedded}
-                    onValueChange={(embedded) =>
+  value={settings.embedded}
+  onChange={(embedded) =>
                       update(track.id, { embedded: embedded as EmbeddedCaptionMode })
                     }
-                  >
-                    <SelectTrigger
-                      className="h-7 w-full text-[11px]"
-                      aria-label={t("Embedded captions for {trackName}", { trackName: trackName(track.id, track.language) })}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(EMBEDDED_LABEL) as EmbeddedCaptionMode[]).map((mode) => (
-                        <SelectItem key={mode} value={mode} className="text-xs">
-                          {EMBEDDED_LABEL[mode]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+  className="h-7 w-full text-[11px]"
+  aria-label={t("Embedded captions for {trackName}", { trackName: trackName(track.id, track.language) })}
+  options={[
+    ...((Object.keys(EMBEDDED_LABEL) as EmbeddedCaptionMode[]).map((mode) => (
+                        ({ value: mode, className: "text-xs", label: (EMBEDDED_LABEL[mode]) })
+                      )))
+  ]}
+/>
                 </div>
               </div>
             </div>

@@ -4,7 +4,8 @@ import { WorkspaceStockPanel } from "./WorkspaceStockPanel";
 import { RecordingsPanel } from "./RecordingsPanel";
 import { AudioLibraryIcon } from "@video-app/icons/audio-library";
 import { WorkspaceTextPanel } from "./WorkspaceTextPanel";
-import { Button as ShadcnButton, Input, ScrollArea, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@openreel/ui";
+import { Button as ShadcnButton, Input, Dropdown } from "antd";
+
 import { MoreHorizontal } from "lucide-react";
 import { MediaLibraryIcon } from "@video-app/icons/media-library";
 import { useEditorWorkspaceStore, type AssetSection } from "../../stores/editor-workspace-store";
@@ -44,7 +45,7 @@ import {
 import { useTtsAudioStore } from "../../stores/tts-store";
 import { toast } from "../../stores/notification-store";
 import { saveFileHandle, saveDirectoryHandle } from "../../services/media-storage";
-import { cn } from "@openreel/ui";
+
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
 
@@ -65,6 +66,7 @@ import { LabelChip, MediaItemContextMenu, MediaOrganizeItems } from "./project-p
 import { ProjectPanelBar, ProjectPanelDialogs, useMediaSelectionCount } from "./project-panel/ProjectPanelBar";
 import { writeMediaDrag } from "./project-panel/dnd";
 import { Scissors } from "@video-app/icons/lucide-compat";
+import { cn } from "@video-app/utils/cn";
 
 
 // Tab panels that most sessions never open: kept out of the editor chunk, fetched on first use.
@@ -186,7 +188,7 @@ const PanelIconButton: React.FC<{
   onClick: (event: React.MouseEvent) => void;
   className?: string;
 }> = ({ label, icon, onClick, className }) => (
-  <ShadcnButton variant="ghost" size="icon-sm" onClick={onClick} type="button" aria-label={label} title={label} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", className)}>
+  <ShadcnButton type="text" size="small" onClick={onClick} htmlType="button" aria-label={label} title={label} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", className)}>
     {icon}
   </ShadcnButton>
 );
@@ -199,8 +201,8 @@ const PanelButton: React.FC<{
   children?: React.ReactNode;
 }> = ({ label, onClick, className, isDisabled, children }) => (
   <ShadcnButton
-    variant="ghost"
-    type="button"
+    type="text"
+    htmlType="button"
     aria-label={label}
     onClick={onClick}
     disabled={isDisabled}
@@ -430,7 +432,7 @@ const MediaThumbnail: React.FC<{
         {/* Hover actions */}
         {isHovered && (
           <div className="flex items-center gap-1 flex-shrink-0">
-            {item.metadata.stockSource && <ShadcnButton size="sm" variant="ghost" onClick={event => { event.stopPropagation(); copyCredits(); }}>{t("Copy credits")}</ShadcnButton>}
+            {item.metadata.stockSource && <ShadcnButton size="small" type="text" onClick={event => { event.stopPropagation(); copyCredits(); }}>{t("Copy credits")}</ShadcnButton>}
             {item.kieaiError ? (
               <PanelIconButton
                 label={t("Retry generation")}
@@ -632,37 +634,16 @@ const MediaThumbnail: React.FC<{
       >
         {item.name}
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <ShadcnButton variant="secondary" size="icon" className="workspace-media-actions"
+      <Dropdown
+  trigger={["click"]}
+  menu={{ items: [...((item.kieaiError ? [({ label: (<><RefreshCw size={14} />{t("Retry generation")}</>), onClick: () => (onRetryKieAI)({ preventDefault() {}, stopPropagation() {} } as any), disabled: !onRetryKieAI })] : (item.isPending ? [({ label: (<>{t("Generation in progress…")}</>), disabled: true })] : (item.isPlaceholder ? [({ label: (<><RefreshCw size={14} />{t("Replace asset")}</>), onClick: () => (onReplace)({ preventDefault() {}, stopPropagation() {} } as any) })] : [[({ label: (<><Plus size={14} />{t("Open in Source monitor")}</>), onClick: () => (onOpenInSource)({ preventDefault() {}, stopPropagation() {} } as any) })], [({ label: (<><Plus size={14} />{t("Add to timeline")}</>), onClick: () => (onAddToTimeline)({ preventDefault() {}, stopPropagation() {} } as any) })], (item.type === "image" && onKieAI ? [({ label: (<><Sparkles size={14} />{t("Create with KieAI")}</>), onClick: () => (onKieAI)({ preventDefault() {}, stopPropagation() {} } as any) })] : [])])))), ...((item.metadata.stockSource ? [({ label: (<>{t("Copy credits")}</>), onClick: () => (copyCredits)({ preventDefault() {}, stopPropagation() {} } as any) })] : [])), ({ key: "k0", label: (<><Trash2 size={14} />{t("Delete")}</>), onClick: () => (onDelete)({ preventDefault() {}, stopPropagation() {} } as any) })] }}
+  placement="bottomRight"
+>
+  <ShadcnButton type="default"  className="workspace-media-actions"
             aria-label={t("Media actions for {name}", { name: item.name })}>
             <MoreHorizontal size={16} />
           </ShadcnButton>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {item.kieaiError ? (
-            <DropdownMenuItem disabled={!onRetryKieAI} onSelect={onRetryKieAI}>
-              <RefreshCw size={14} />{t("Retry generation")}
-            </DropdownMenuItem>
-          ) : item.isPending ? (
-            <DropdownMenuItem disabled>{t("Generation in progress…")}</DropdownMenuItem>
-          ) : item.isPlaceholder ? (
-            <DropdownMenuItem onSelect={onReplace}><RefreshCw size={14} />{t("Replace asset")}</DropdownMenuItem>
-          ) : (
-            <>
-              <DropdownMenuItem onSelect={onOpenInSource}><Plus size={14} />{t("Open in Source monitor")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={onAddToTimeline}><Plus size={14} />{t("Add to timeline")}</DropdownMenuItem>
-              {item.type === "image" && onKieAI && (
-                <DropdownMenuItem onSelect={onKieAI}><Sparkles size={14} />{t("Create with KieAI")}</DropdownMenuItem>
-              )}
-            </>
-          )}
-          {item.metadata.stockSource && <DropdownMenuItem onSelect={copyCredits}>{t("Copy credits")}</DropdownMenuItem>}
-          <MediaOrganizeItems item={item} kind="dropdown" />
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={onDelete}><Trash2 size={14} />{t("Delete")}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+</Dropdown>
     </div>
   );
 };
@@ -1351,18 +1332,16 @@ export const AssetsPanel: React.FC = () => {
             <div className="workspace-media-browser flex flex-col shrink-0">
               <div className="workspace-media-toolbar flex gap-1.5">
                 <label className="workspace-search"><MediaLibraryIcon name="search" /><Input ref={searchInputRef} aria-label={t("Search media")} placeholder={t("Search media")} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label>
-                <ShadcnButton variant="secondary" className="h-[30px] shrink-0 px-2.5 text-[13px] gap-1.5" aria-label={t("Import media")} onClick={triggerFileInput}><MediaLibraryIcon name="import" />{t("Import")}</ShadcnButton>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <ShadcnButton variant="secondary" className="h-[30px] shrink-0 gap-1 px-2 text-xs"><MediaLibraryIcon name="record" />{t("Record")}</ShadcnButton>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={openVoiceOver}><AudioLibraryIcon name="voiceover" />{t("Record voice-over")}</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => openModal("recorder")}><MediaLibraryIcon name="record-start" />{t("Record screen or camera")}</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <ShadcnButton type="default" className="h-[30px] shrink-0 px-2.5 text-[13px] gap-1.5" aria-label={t("Import media")} onClick={triggerFileInput}><MediaLibraryIcon name="import" />{t("Import")}</ShadcnButton>
+                <Dropdown
+  trigger={["click"]}
+  menu={{ items: [({ key: "k1", label: (<><AudioLibraryIcon name="voiceover" />{t("Record voice-over")}</>), onClick: () => (openVoiceOver)({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k2", label: (<><MediaLibraryIcon name="record-start" />{t("Record screen or camera")}</>), onClick: () => (() => openModal("recorder"))({ preventDefault() {}, stopPropagation() {} } as any) })] }}
+  placement="bottomRight"
+>
+  <ShadcnButton type="default" className="h-[30px] shrink-0 gap-1 px-2 text-xs"><MediaLibraryIcon name="record" />{t("Record")}</ShadcnButton>
+</Dropdown>
               </div>
-              <div className="workspace-chips">{[["all","All"],["video","Video"],["audio","Audio"],["image","Images"]].map(([value,label]) => <ShadcnButton key={value} variant="ghost" aria-pressed={mediaFilter===value} onClick={() => setMediaFilter(value)}>{t(label)}</ShadcnButton>)}</div>
+              <div className="workspace-chips">{[["all","All"],["video","Video"],["audio","Audio"],["image","Images"]].map(([value,label]) => <ShadcnButton key={value} type="text" aria-pressed={mediaFilter===value} onClick={() => setMediaFilter(value)}>{t(label)}</ShadcnButton>)}</div>
             </div>
             <ProjectPanelBar data={panelData} selectionCount={mediaSelectionCount} />
             <ProxyIngestPanel />
@@ -1467,9 +1446,9 @@ export const AssetsPanel: React.FC = () => {
                 )}
               </MediaGridView>
             ) : (
-            <ScrollArea
+            <div
               data-empty={filteredItems.length === 0 && mediaItems.length === 0}
-              className={`workspace-media-scroll min-h-0 flex-1 ${isDragOver ? "bg-accent-soft" : ""}`}
+              className={cn("relative overflow-auto", `workspace-media-scroll min-h-0 flex-1 ${isDragOver ? "bg-accent-soft" : ""}`)}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
@@ -1477,15 +1456,15 @@ export const AssetsPanel: React.FC = () => {
               <div className="workspace-media-content px-[10px] pb-3 relative" data-empty={filteredItems.length === 0 && mediaItems.length === 0}>
                 {filteredItems.length === 0 && panelData.visibleBins.length === 0 ? (
                   <>
-                    <ShadcnButton variant="ghost" onClick={triggerFileInput} className="workspace-empty-bin w-full h-auto whitespace-normal" aria-label={t("Import Media")}>
+                    <ShadcnButton type="text" onClick={triggerFileInput} className="workspace-empty-bin w-full h-auto whitespace-normal" aria-label={t("Import Media")}>
                       <span><MediaLibraryIcon name="empty-upload" /></span><strong>{mediaItems.length ? (panelData.searching || mediaFilter !== "all" || showOnlyMissing ? t("No matching media") : t("This bin is empty")) : t("Drop video, audio or images")}</strong>
                       <p>{t("MP4, MOV, WebM, MP3, WAV, PNG, JPG")}<br />{t("Files stay on your device")}</p>
                     </ShadcnButton>
                     {!mediaItems.length && <div className="workspace-other-starts">
                       <h3>{t("OTHER WAYS TO START")}</h3>
-                      <ShadcnButton variant="secondary" className="workspace-start-link" onClick={() => openModal("recorder")}><span className="workspace-start-icon"><MediaLibraryIcon name="record-start" /></span><span>{t("Record screen or camera")}<small>{t("Webcam, screen, or both")}</small></span></ShadcnButton>
-                      <ShadcnButton variant="secondary" className="workspace-start-link" onClick={() => setMediaSource("stock")}><span className="workspace-start-icon"><MediaLibraryIcon name="stock-start" /></span><span>{t("Browse stock footage")}<small>{t("Free clips, music and SFX")}</small></span></ShadcnButton>
-                      <ShadcnButton variant="secondary" className="workspace-start-link" onClick={() => setActiveTab("recipes")}><span className="workspace-start-icon"><MediaLibraryIcon name="recipe-start" /></span><span>{t("Start from a recipe")}<small>{t("Podcast clip, montage, explainer")}</small></span></ShadcnButton>
+                      <ShadcnButton type="default" className="workspace-start-link" onClick={() => openModal("recorder")}><span className="workspace-start-icon"><MediaLibraryIcon name="record-start" /></span><span>{t("Record screen or camera")}<small>{t("Webcam, screen, or both")}</small></span></ShadcnButton>
+                      <ShadcnButton type="default" className="workspace-start-link" onClick={() => setMediaSource("stock")}><span className="workspace-start-icon"><MediaLibraryIcon name="stock-start" /></span><span>{t("Browse stock footage")}<small>{t("Free clips, music and SFX")}</small></span></ShadcnButton>
+                      <ShadcnButton type="default" className="workspace-start-link" onClick={() => setActiveTab("recipes")}><span className="workspace-start-icon"><MediaLibraryIcon name="recipe-start" /></span><span>{t("Start from a recipe")}<small>{t("Podcast clip, montage, explainer")}</small></span></ShadcnButton>
                     </div>}
                   </>
                 ) : null}
@@ -1498,14 +1477,14 @@ export const AssetsPanel: React.FC = () => {
                   </div>
                 )}
               </div>
-            </ScrollArea>
+            </div>
             )}
             <div className="workspace-panel-footer">
               <span>
                 {mediaItems.length === 0 ? t("No media yet") : (mediaItems.length === 1 ? t("1 item") : t("{count} items", { count: mediaItems.length }))}
                 {mediaItems.length > 0 && mediaSizeLabel && ` · ${mediaSizeLabel}`}
               </span>
-              <ShadcnButton variant="ghost" className="p-0 h-auto text-[11px] text-fg-muted" aria-label={t("Sort media")} onClick={cycleNameSort}>
+              <ShadcnButton type="text" className="p-0 h-auto text-[11px] text-fg-muted" aria-label={t("Sort media")} onClick={cycleNameSort}>
                 {panelSort && panelSort.column !== "name"
                   ? t("Sort: {column} {direction}", { column: t(MEDIA_COLUMNS.find(({ id }) => id === panelSort.column)?.title ?? panelSort.column), direction: panelSort.direction === "asc" ? "↑" : "↓" })
                   : t("Sort: {order} ▾", { order: sortOrder === "none" ? t("Recent") : sortOrder === "asc" ? "A–Z" : "Z–A" })}
@@ -1517,7 +1496,7 @@ export const AssetsPanel: React.FC = () => {
       case "settings":
         return <WorkspaceSettingsPanel />;
       case "audio":
-        return <div className="workspace-audio-panel flex flex-col h-full min-h-0"><WorkspaceTabs label="Audio sources" value={audioSource === "tts" ? "voiceover" : audioSource} onChange={setAudioSource} options={[{value:"music",label:"Music"},{value:"sfx",label:"Sound FX"},{value:"voiceover",label:"Voiceover"}]} /><div className="flex-1 min-h-0 overflow-auto" {...workspaceTabPanel("Audio sources",audioSource === "tts" ? "voiceover" : audioSource)}>{audioSource === "voiceover" ? <VoiceOverPanel /> : audioSource === "tts" ? <TextToSpeechPanel /> : <Suspense fallback={null}><MusicLibraryPanel source={audioSource === "sfx" ? "sfx" : "music"} /></Suspense>}</div><div className="workspace-audio-footer p-2.5 border-t border-border flex gap-2"><ShadcnButton variant="secondary" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("voiceover")}><AudioLibraryIcon name="voiceover" className="workspace-audio-icon workspace-audio-voice-icon" />{t("Voiceover")}</ShadcnButton><ShadcnButton variant="secondary" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("tts")}><AudioLibraryIcon name="speech" className="workspace-audio-icon workspace-audio-speech-icon" />{t("Text to speech")}</ShadcnButton></div></div>;
+        return <div className="workspace-audio-panel flex flex-col h-full min-h-0"><WorkspaceTabs label="Audio sources" value={audioSource === "tts" ? "voiceover" : audioSource} onChange={setAudioSource} options={[{value:"music",label:"Music"},{value:"sfx",label:"Sound FX"},{value:"voiceover",label:"Voiceover"}]} /><div className="flex-1 min-h-0 overflow-auto" {...workspaceTabPanel("Audio sources",audioSource === "tts" ? "voiceover" : audioSource)}>{audioSource === "voiceover" ? <VoiceOverPanel /> : audioSource === "tts" ? <TextToSpeechPanel /> : <Suspense fallback={null}><MusicLibraryPanel source={audioSource === "sfx" ? "sfx" : "music"} /></Suspense>}</div><div className="workspace-audio-footer p-2.5 border-t border-border flex gap-2"><ShadcnButton type="default" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("voiceover")}><AudioLibraryIcon name="voiceover" className="workspace-audio-icon workspace-audio-voice-icon" />{t("Voiceover")}</ShadcnButton><ShadcnButton type="default" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("tts")}><AudioLibraryIcon name="speech" className="workspace-audio-icon workspace-audio-speech-icon" />{t("Text to speech")}</ShadcnButton></div></div>;
       case "graphics":
         return <Suspense fallback={null}><WorkspaceGraphicsPanel backgrounds={BACKGROUND_PRESETS} onImportBackground={handleImportBackground} generatingBackground={generatingBackground} /></Suspense>;
       case "text":

@@ -1,12 +1,7 @@
 // @ts-nocheck
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import {
-  Button,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Slider,
-} from "@openreel/ui";
+import { Button, Slider, Popover } from "antd";
+
 import { useShallow } from "zustand/react/shallow";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import { useUIStore } from "../../../stores/ui-store";
@@ -74,30 +69,16 @@ export function TimelineRangeActions({
   };
   return (
     <div className="workspace-timeline-range-actions">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            type="button"
-            className="workspace-timeline-range-summary"
-            aria-label={t("Preview range controls")}
-            title={t("Set preview In and Out points")}
-          >
-            <span>
-              {t("In")} {inTime} {t("· Out")} {outTime}
-            </span>
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          side="top"
-          align="start"
-          className="workspace-timeline-range-popover"
-          aria-label={t("Preview range")}
-        >
+      <Popover
+  open={open}
+  onOpenChange={setOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"workspace-timeline-range-popover"} aria-label={t("Preview range")}>
           <p>{t("Preview range")}</p>
           <Button
-            variant="ghost"
-            type="button"
+            type="text"
+            htmlType="button"
             disabled={disabled}
             aria-label={t("Mark In point")}
             title={t("Mark In at playhead (I)")}
@@ -109,8 +90,8 @@ export function TimelineRangeActions({
             <time>{inTime}</time>
           </Button>
           <Button
-            variant="ghost"
-            type="button"
+            type="text"
+            htmlType="button"
             disabled={disabled}
             aria-label={t("Mark Out point")}
             title={t("Mark Out at playhead (O)")}
@@ -122,8 +103,8 @@ export function TimelineRangeActions({
             <time>{outTime}</time>
           </Button>
           <Button
-            variant="secondary"
-            type="button"
+            type="default"
+            htmlType="button"
             disabled={!marked || locked || exporting}
             aria-label={t("Clear preview range")}
             onClick={() => {
@@ -133,8 +114,20 @@ export function TimelineRangeActions({
           >
             {t("Clear range")}
           </Button>
-        </PopoverContent>
-      </Popover>
+        </div>}
+>
+  <Button
+            type="text"
+            htmlType="button"
+            className="workspace-timeline-range-summary"
+            aria-label={t("Preview range controls")}
+            title={t("Set preview In and Out points")}
+          >
+            <span>
+              {t("In")} {inTime} {t("· Out")} {outTime}
+            </span>
+          </Button>
+</Popover>
     </div>
   );
 }
@@ -264,7 +257,7 @@ export function TimelineRange({
           min={0}
           max={duration}
           step={frame}
-          value={[edge === "in" ? range.start : range.end]}
+          value={edge === "in" ? range.start : range.end}
           disabled={disabled}
           style={
             {
@@ -273,7 +266,7 @@ export function TimelineRange({
                 (edge === "in" ? range.start : range.end) / duration,
             } as CSSProperties
           }
-          onValueChange={([value]) => change(edge, value)}
+          onChange={(value) => change(edge, value)}
           onMouseDown={(event) => event.stopPropagation()}
           onPointerDown={(event) => {
             event.stopPropagation();

@@ -1,9 +1,11 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { ChevronRight } from "lucide-react";
 import { useInspectorNavigationStore } from "../../../../stores/inspector-navigation-store";
 import { useUIStore } from "../../../../stores/ui-store";
+import { cn } from "@video-app/utils/cn";
 
 interface InspectorSectionProps {
   title: string;
@@ -83,14 +85,7 @@ export const InspectorSection: React.FC<InspectorSectionProps> = ({
       onPointerDownCapture={cancelPendingNavigation}
       onKeyDownCapture={cancelPendingNavigation}
     >
-      <Collapsible
-        asChild
-        open={!isCollapsed}
-        onOpenChange={(open) => {
-          cancelPendingNavigation();
-          setIsCollapsed(!open);
-        }}
-      >
+      <div>
         <section
           className={cn(
             "group/inspector-section border-b border-border last:border-b-0",
@@ -103,13 +98,15 @@ export const InspectorSection: React.FC<InspectorSectionProps> = ({
             className="flex min-h-10 min-w-0 items-center justify-between gap-2 px-3.5 py-2.5"
             data-slot="inspector-section-header"
           >
-            <CollapsibleTrigger asChild>
-              <Button
+            <Button
                 ref={triggerRef}
-                variant="ghost"
+                type="text"
                 aria-label={label}
                 className="h-auto min-w-0 flex-1 justify-start p-0 hover:bg-transparent"
-              >
+               onClick={() => ((open) => {
+          cancelPendingNavigation();
+          setIsCollapsed(!open);
+        })(!(!isCollapsed))}>
                 <div className="flex min-w-0 items-center gap-1.5">
                   <ChevronRight
                     size={13}
@@ -119,13 +116,12 @@ export const InspectorSection: React.FC<InspectorSectionProps> = ({
                   <span className="min-w-0 truncate text-[13px] font-semibold text-fg">{title}</span>
                 </div>
               </Button>
-            </CollapsibleTrigger>
           </div>
-          <CollapsibleContent data-slot="inspector-section-body" onAnimationComplete={completeExpansion}>
+          {!isCollapsed ? <>
             <div className="space-y-3 px-3.5 pb-4 pt-0">{children}</div>
-          </CollapsibleContent>
+          </> : null}
         </section>
-      </Collapsible>
+      </div>
     </div>
   );
 };

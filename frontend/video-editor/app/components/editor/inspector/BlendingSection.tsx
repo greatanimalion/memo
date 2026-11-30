@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useMemo } from "react";
-import { Select, SelectTrigger, SelectValue, SelectContent } from "@openreel/ui";
-import { BlendModeSelectItems } from "./BlendModeSelectItems";
+import { Select } from "antd";
+import { blendModeOptions } from "./BlendModeSelectItems";
 import { InlineSlider } from "./shell/InspectorControls";
 import { useProjectStore } from "../../../stores/project-store";
 import type { BlendMode } from "@openreel/core";
@@ -82,13 +82,13 @@ export const BlendingSection: React.FC<BlendingSectionProps> = ({ clipId }) => {
         <div className="relative flex-1">
           <Select
             value={blendMode}
-            onValueChange={(value) =>
+            onChange={(value) =>
               handleBlendModeChange(value as BlendMode)
             }
-          >
-            <SelectTrigger aria-label={t("Blend mode")} className="h-auto w-full rounded-[7px] border border-border bg-transparent px-[10px] py-[8px] text-[13px] font-medium text-fg-2 outline-none focus:border-accent [&>svg]:size-[11px]"><SelectValue /></SelectTrigger>
-            <SelectContent><BlendModeSelectItems /></SelectContent>
-          </Select>
+            aria-label={t("Blend mode")}
+            className="h-auto w-full rounded-[7px] border border-border bg-transparent px-[10px] py-[8px] text-[13px] font-medium text-fg-2 outline-none focus:border-accent [&>svg]:size-[11px]"
+            options={blendModeOptions}
+          />
         </div>
       </div>
 

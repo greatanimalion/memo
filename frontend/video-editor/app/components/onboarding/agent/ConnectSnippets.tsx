@@ -1,7 +1,6 @@
 // @ts-nocheck
 import React, { useCallback, useId, useRef, useState } from "react";
 import { Check, Copy } from "@video-app/icons/lucide-compat";
-import { cn } from "@openreel/ui";
 import { toast } from "../../../stores/notification-store";
 import type { OpenReelMcpStatus } from "../../../types/global";
 import {
@@ -12,6 +11,7 @@ import {
 } from "./mcp-connect";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 type TabId = "claude-code" | "desktop" | "http";
 

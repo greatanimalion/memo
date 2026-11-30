@@ -22,13 +22,14 @@ const openReelPackages = [
   "ui",
   "i18n",
   "agent",
-  "agent-runner",
+  // 以下包当前嵌入页面未使用，已删除，别名一并关闭
+  // "agent-runner",
   "collab",
-  "creation-bindings",
-  "creation-core",
+  // "creation-bindings",
+  // "creation-core",
   "creation-schema",
-  "fxpkg",
-  "image-core",
+  // "fxpkg",
+  // "image-core",
 ];
 
 // onnxruntime-web 的 WASM 运行时统一输出到 dist/ort/（与 OpenReel 原构建一致）

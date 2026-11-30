@@ -2,12 +2,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { MoreHorizontal, Trash2, Pencil, AlignLeft, Link2, Unlink, RefreshCw } from "@video-app/icons/lucide-compat";
-import {
-  Button, Input, ContextMenu, ContextMenuTrigger, ContextMenuContent,
-  ContextMenuItem, ContextMenuCheckboxItem, ContextMenuLabel, ContextMenuSeparator,
-  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
-  DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
-} from "@openreel/ui";
+import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuLabel, ContextMenuSeparator } from "@openreel/ui";
+import { Button, Input, Dropdown } from "antd";
+
 import type { Track } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
 import {
@@ -302,22 +299,17 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
             )}
           </div>
 
-          {compact && <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={t("Options for {value}", { value: track.name || trackInfo.label })}><MoreHorizontal size={18} aria-hidden /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent side="right" align="start" className="w-[220px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" onCloseAutoFocus={event => { if (renameSession.current) event.preventDefault(); }}>
-              {targetKind && <DropdownMenuItem onSelect={toggleTarget}>{t(isTarget ? "Clear source patch" : "Patch source to this track")}</DropdownMenuItem>}
-              {targetKind && <DropdownMenuItem onSelect={() => toggleTrackTargeted(track.id)}>{t(isTargeted ? "Untarget track" : "Target track")}</DropdownMenuItem>}
-              <DropdownMenuItem onSelect={toggleSyncLock}>{t(syncLocked ? "Turn off Sync Lock" : "Turn on Sync Lock")}</DropdownMenuItem>
-              {isVisual && <DropdownMenuItem onSelect={() => void hideTrack(track.id, !track.hidden)}>{t(track.hidden ? "Show track" : "Hide track")}</DropdownMenuItem>}
-              {isAudio && <>
-                <DropdownMenuItem onSelect={() => void muteTrack(track.id, !track.muted)}>{t(track.muted ? "Unmute track" : "Mute track")}</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void soloTrack(track.id, !track.solo)}>{t(track.solo ? "Clear solo" : "Solo track")}</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void setTrackSoloSafe(track.id, track.soloSafe !== true)}>{t(track.soloSafe === true ? "Turn off Solo Safe" : "Turn on Solo Safe")}</DropdownMenuItem>
-              </>}
-              <DropdownMenuItem onSelect={() => void lockTrack(track.id, !track.locked)}>{t(track.locked ? "Unlock track" : "Lock track")}</DropdownMenuItem>
-              <DropdownMenuSeparator />{trackActions("dropdown")}
-            </DropdownMenuContent>
-          </DropdownMenu>}
+          {compact && <Dropdown
+  trigger={["click"]}
+  menu={{ items: [...(targetKind ? [{ label: (<>{t(isTarget ? "Clear source patch" : "Patch source to this track")}</>), onClick: () => (toggleTarget)({ preventDefault() {}, stopPropagation() {} } as any) }] : []), ...(targetKind ? [{ label: (<>{t(isTargeted ? "Untarget track" : "Target track")}</>), onClick: () => (() => toggleTrackTargeted(track.id))({ preventDefault() {}, stopPropagation() {} } as any) }] : []), ({ key: "k0", label: (<>{t(syncLocked ? "Turn off Sync Lock" : "Turn on Sync Lock")}</>), onClick: () => (toggleSyncLock)({ preventDefault() {}, stopPropagation() {} } as any) }), ...(isVisual ? [{ label: (<>{t(track.hidden ? "Show track" : "Hide track")}</>), onClick: () => (() => void hideTrack(track.id, !track.hidden))({ preventDefault() {}, stopPropagation() {} } as any) }] : []), ...(isAudio ? [
+                { label: (<>{t(track.muted ? "Unmute track" : "Mute track")}</>), onClick: () => (() => void muteTrack(track.id, !track.muted))({ preventDefault() {}, stopPropagation() {} } as any) },
+                { label: (<>{t(track.solo ? "Clear solo" : "Solo track")}</>), onClick: () => (() => void soloTrack(track.id, !track.solo))({ preventDefault() {}, stopPropagation() {} } as any) },
+                { label: (<>{t(track.soloSafe === true ? "Turn off Solo Safe" : "Turn on Solo Safe")}</>), onClick: () => (() => void setTrackSoloSafe(track.id, track.soloSafe !== true))({ preventDefault() {}, stopPropagation() {} } as any) },
+              ] : []), ({ key: "k1", label: (<>{t(track.locked ? "Unlock track" : "Lock track")}</>), onClick: () => (() => void lockTrack(track.id, !track.locked))({ preventDefault() {}, stopPropagation() {} } as any) })], className: "w-[220px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" }}
+  placement="bottomRight"
+>
+  <Button type="text" size="small" aria-label={t("Options for {value}", { value: track.name || trackInfo.label })}><MoreHorizontal size={18} aria-hidden /></Button>
+</Dropdown>}
           <div hidden={compact} className="workspace-track-controls flex items-center gap-2.5 shrink-0">
             {track.groupId && (
               <Link2
@@ -327,10 +319,17 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
               />
             )}
             {targetKind === "audio" && channelCount >= 2 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm"
-                    type="button"
+              <Dropdown
+  trigger={["click"]}
+  menu={{ items: [{ key: "k0", label: (<>{t("Patch source audio to {name}", { name: track.name })}</>), disabled: true }, ...(Array.from({ length: channelCount }, (_, channel) => (
+                    ({ key: channel, label: (<>{t(patchedChannel === channel ? "Unpatch" : "Patch")}{patchLabel(channel)}{disabledChannels.includes(channel) ? t(" (off)") : ""}</>), onClick: () => (() => setChannelPatch(channel, channel === patchedChannel ? null : track.id))({ preventDefault() {}, stopPropagation() {} } as any), disabled: track.locked || disabledChannels.includes(channel) })
+                  ))), ...(Array.from({ length: channelCount }, (_, channel) => (
+                    ({ key: `t${channel}`, label: (<>{t(disabledChannels.includes(channel) ? "Switch on" : "Switch off")}{patchLabel(channel)}</>), onClick: () => (() => setChannelEnabled(channel, disabledChannels.includes(channel)))({ preventDefault() {}, stopPropagation() {} } as any) })
+                  )))], className: "w-[200px] [&_[role=menuitem]]:text-xs" }}
+  placement="bottomLeft"
+>
+  <Button type="text" size="small"
+                    htmlType="button"
                     data-track-target={patchedChannel >= 0 ? "true" : undefined}
                     data-source-patch-channel={patchedChannel >= 0 ? patchedChannel : undefined}
                     aria-label={t("Source patch {name}", { name: track.name })}
@@ -342,26 +341,11 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
                   >
                     {patchedChannel >= 0 ? patchLabel(patchedChannel) : "A"}
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[200px] [&_[role=menuitem]]:text-xs" onClick={(e) => e.stopPropagation()}>
-                  <DropdownMenuLabel>{t("Patch source audio to {name}", { name: track.name })}</DropdownMenuLabel>
-                  {Array.from({ length: channelCount }, (_, channel) => (
-                    <DropdownMenuItem key={channel} data-testid={`track-patch-channel-${channel}`} disabled={track.locked || disabledChannels.includes(channel)} onSelect={() => setChannelPatch(channel, channel === patchedChannel ? null : track.id)}>
-                      {t(patchedChannel === channel ? "Unpatch" : "Patch")} {patchLabel(channel)}{disabledChannels.includes(channel) ? t(" (off)") : ""}
-                    </DropdownMenuItem>
-                  ))}
-                  <DropdownMenuSeparator />
-                  {Array.from({ length: channelCount }, (_, channel) => (
-                    <DropdownMenuItem key={`t${channel}`} data-testid={`track-toggle-channel-${channel}`} onSelect={() => setChannelEnabled(channel, disabledChannels.includes(channel))}>
-                      {t(disabledChannels.includes(channel) ? "Switch on" : "Switch off")} {patchLabel(channel)}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+</Dropdown>
             )}
             {targetKind && !(targetKind === "audio" && channelCount >= 2) && (
-              <Button variant="ghost" size="sm"
-                type="button"
+              <Button type="text" size="small"
+                htmlType="button"
                 data-track-target={isTarget ? "true" : undefined}
                 aria-label={isTarget ? t("Untarget {name}", { name: String(track.name) }) : t("Target {name}", { name: String(track.name) })}
                 aria-pressed={isTarget}
@@ -380,8 +364,8 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
               </Button>
             )}
             {isVisual && (
-              <Button variant="ghost" size="sm"
-                type="button"
+              <Button type="text" size="small"
+                htmlType="button"
                 aria-label={track.hidden ? t("Show track") : t("Hide track")}
                 className="h-auto w-auto p-0 text-xs font-normal leading-[1.4] text-fg-muted hover:text-fg-2 transition-colors [&_svg]:size-[11px]"
                 onClick={(e) => {
@@ -394,8 +378,8 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
             )}
             {track.type === "audio" && (
               <>
-                <Button variant="ghost" size="sm"
-                  type="button"
+                <Button type="text" size="small"
+                  htmlType="button"
                   aria-label={track.muted ? t("Unmute {name}", { name: String(track.name) }) : t("Mute {name}", { name: String(track.name) })}
                   aria-pressed={track.muted}
                   title={track.muted ? t("Unmute track") : t("Mute track")}
@@ -409,8 +393,8 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
                 >
                   M
                 </Button>
-                <Button variant="ghost" size="sm"
-                  type="button"
+                <Button type="text" size="small"
+                  htmlType="button"
                   aria-label={track.solo ? t("Clear solo {name}", { name: String(track.name) }) : t("Solo {name}", { name: String(track.name) })}
                   aria-pressed={track.solo}
                   title={track.solo ? t("Clear solo") : t("Solo track")}
@@ -428,8 +412,8 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
                 </Button>
               </>
             )}
-            <Button variant="ghost" size="sm"
-              type="button"
+            <Button type="text" size="small"
+              htmlType="button"
               data-sync-lock={syncLocked ? "on" : "off"}
               aria-label={t("Sync lock {name}", { name: track.name })}
               aria-pressed={syncLocked}
@@ -444,8 +428,8 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
             >
               <RefreshCw aria-hidden />
             </Button>
-            <Button variant="ghost" size="sm"
-              type="button"
+            <Button type="text" size="small"
+              htmlType="button"
               aria-label={track.locked ? t("Unlock") : t("Lock")}
               className={`h-auto w-auto p-0 text-xs font-normal leading-[1.4] transition-colors ${
                 track.locked ? "text-fg-2" : "text-fg-muted hover:text-fg-2"

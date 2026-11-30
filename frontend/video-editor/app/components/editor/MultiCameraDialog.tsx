@@ -1,14 +1,9 @@
 // @ts-nocheck
 import { lazy, Suspense } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@openreel/ui";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { useT } from "@openreel/i18n/react";
+import { Modal } from "antd";
+import { cn } from "@video-app/utils/cn";
 
 const MultiCameraPanel = lazy(() => import("./inspector/MultiCameraPanel"));
 
@@ -18,16 +13,23 @@ export function MultiCameraDialog() {
   const open = useEditorWorkspaceStore((state) => state.multiCameraOpen);
   const setOpen = useEditorWorkspaceStore((state) => state.setMultiCameraOpen);
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="flex max-h-[90dvh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg">
-        <DialogHeader className="shrink-0 border-b border-border px-5 py-4 text-left sm:text-left">
-          <DialogTitle className="text-[15px] font-semibold">
+    <Modal
+  open={open}
+  onCancel={() => setOpen(false)}
+  footer={null}
+  title={null}
+  width={1024}
+  destroyOnHidden
+  className="flex max-h-[90dvh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
+          <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
             {t("Multi-camera editing")}
-          </DialogTitle>
-          <DialogDescription className="text-[12px] leading-5 text-fg-2">
+          </h3>
+          <p className={cn("m-0 text-sm text-fg-2", "text-[12px] leading-5 text-fg-2")}>
             {t("Synchronize camera clips, choose angles, and apply the cut to your timeline.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="min-h-0 overflow-y-auto p-5">
           <Suspense
             fallback={
@@ -39,7 +41,6 @@ export function MultiCameraDialog() {
             <MultiCameraPanel />
           </Suspense>
         </div>
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

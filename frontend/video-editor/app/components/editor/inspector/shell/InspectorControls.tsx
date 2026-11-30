@@ -1,10 +1,12 @@
 // @ts-nocheck
 import React from "react";
-import { Input, Label, Switch, cn } from "@openreel/ui";
+import { Input, Switch } from "antd";
+
 import { useProjectStore } from "../../../../stores/project-store";
 import { useInspectorSelection } from "./InspectorSelection";
 import { PropertySlider } from "./PropertySlider";
 import { useNumericDraft } from "./useNumericDraft";
+import { cn } from "@video-app/utils/cn";
 
 interface NumberFieldEntry {
   axis: string;
@@ -25,12 +27,12 @@ function NumberAxisInput({ label, field }: { label: string; field: NumberFieldEn
     displayValue: field.value,
     onChange: next => field.onChange(String(next)),
   });
-  return <Label className="flex min-w-0 items-center gap-1.5 rounded-[7px] border border-border bg-bg-1 px-2 py-1.5 text-[12px] font-normal leading-[1.4] transition-colors focus-within:border-accent">
+  return <label className="flex min-w-0 items-center gap-1.5 rounded-[7px] border border-border bg-bg-1 px-2 py-1.5 text-[12px] font-normal leading-[1.4] transition-colors focus-within:border-accent">
     <span className="shrink-0 text-[11px] font-semibold uppercase text-fg-muted">{field.axis}</span>
     <Input {...input} aria-label={`${label} ${field.axis}`} inputMode="decimal" type="text"
       className="h-5 w-full min-w-0 border-0 rounded-none p-0 bg-transparent text-[12px] font-medium text-fg-2 outline-none"
     />
-  </Label>;
+  </label>;
 }
 
 export const NumberField: React.FC<NumberFieldProps> = ({ label, fields, className }) => {
@@ -70,5 +72,5 @@ interface InspectorToggleProps {
 
 export const InspectorToggle: React.FC<InspectorToggleProps> = ({ checked, onChange, ariaLabel = "Toggle", isDisabled = false }) =>
   <div className="flex min-w-0 items-center justify-between gap-3 py-1">
-    <Switch checked={checked} onCheckedChange={onChange} aria-label={ariaLabel} disabled={isDisabled} className="workspace-switch flex-none"/>
+    <Switch checked={checked} onChange={onChange} aria-label={ariaLabel} disabled={isDisabled} className="workspace-switch flex-none"/>
   </div>;

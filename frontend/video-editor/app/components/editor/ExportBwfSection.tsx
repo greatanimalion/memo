@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState } from "react";
-import { Button, Input, Label } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { readBwfPrefs, writeBwfPrefs, type BwfPrefs } from "../../services/export-bwf-prefs";
 import { useT } from "@openreel/i18n/react";
 
@@ -31,7 +32,7 @@ export const ExportBwfSection: React.FC<ExportBwfSectionProps> = ({ onExport }) 
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <Label htmlFor="export-bwf-description" className="text-[11px] text-fg-2">{t("Description")}</Label>
+          <label htmlFor="export-bwf-description" className="text-[11px] text-fg-2">{t("Description")}</label>
           <Input
             id="export-bwf-description"
             data-testid="export-bwf-description"
@@ -43,7 +44,7 @@ export const ExportBwfSection: React.FC<ExportBwfSectionProps> = ({ onExport }) 
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="export-bwf-originator" className="text-[11px] text-fg-2">{t("Originator")}</Label>
+          <label htmlFor="export-bwf-originator" className="text-[11px] text-fg-2">{t("Originator")}</label>
           <Input
             id="export-bwf-originator"
             data-testid="export-bwf-originator"
@@ -55,7 +56,7 @@ export const ExportBwfSection: React.FC<ExportBwfSectionProps> = ({ onExport }) 
           />
         </div>
       </div>
-      <Button type="button" size="sm" variant="outline" data-testid="export-bwf-run" onClick={onExport}>
+      <Button htmlType="button" size="small" type="default" data-testid="export-bwf-run" onClick={onExport}>
         {t("Export Broadcast WAV")}
       </Button>
     </section>

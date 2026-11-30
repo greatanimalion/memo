@@ -8,19 +8,13 @@ import {
   type CaptionQcIssue,
   type CaptionQcOptions,
 } from "@openreel/core";
-import {
-  Input,
-  ScrollArea,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+import { Input, Select } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore } from "../../stores/timeline-store";
 import { formatFrameTimecode } from "../../utils/frame-timecode";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 /** Radix Select items cannot have an empty value; the default caption track ("") uses this. */
 const DEFAULT_TRACK_VALUE = "__default__";
@@ -92,18 +86,17 @@ export function CaptionQcPanel() {
     <div className="flex min-h-0 flex-1 flex-col" data-testid="caption-qc-panel">
       <div className="shrink-0 space-y-2 border-b border-border px-2.5 py-2">
         {tracks.length > 1 && (
-          <Select value={activeTrack || DEFAULT_TRACK_VALUE} onValueChange={(v) => setTrackId(v === DEFAULT_TRACK_VALUE ? "" : v)}>
-            <SelectTrigger aria-label={t("Caption track to check")} className="h-7 text-[11px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {tracks.map((track) => (
-                <SelectItem key={track.id || "default"} value={track.id || DEFAULT_TRACK_VALUE}>
-                  {track.id ? `${track.id}${track.language ? ` (${track.language})` : ""}` : t("Default captions")} · {track.cueCount}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+  value={activeTrack || DEFAULT_TRACK_VALUE}
+  onChange={(v) => setTrackId(v === DEFAULT_TRACK_VALUE ? "" : v)}
+  aria-label={t("Caption track to check")}
+  className="h-7 text-[11px]"
+  options={[
+    ...(tracks.map((track) => (
+                ({ value: track.id || DEFAULT_TRACK_VALUE, label: <>{track.id ? `${track.id}${track.language ? ` (${track.language})` : ""}` : t("Default captions")}· {track.cueCount}</> })
+              )))
+  ]}
+/>
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" data-testid="caption-qc-summary">
           <span className={report.errorCount ? "font-medium text-status-error" : "text-fg-3"}>
@@ -149,7 +142,7 @@ export function CaptionQcPanel() {
           </label>
         )}
       </div>
-      <ScrollArea className="min-h-0 flex-1">
+      <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
         {!report.cueCount ? (
           <p className="px-3 py-6 text-center text-[11px] text-fg-3">
             {t("No captions to check. Generate or import captions first.")}
@@ -195,7 +188,7 @@ export function CaptionQcPanel() {
             ))}
           </ul>
         )}
-      </ScrollArea>
+      </div>
     </div>
   );
 }

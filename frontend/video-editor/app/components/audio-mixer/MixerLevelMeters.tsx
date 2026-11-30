@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useT } from "@openreel/i18n/react";
 import type { CSSProperties } from "react";
-import { Progress } from "@openreel/ui";
+import { Progress } from "antd";
+
 import { meterChannelNames, type SignalLevels } from "../../services/audio-mixer-meter";
 import { volumeToDb } from "./types";
 
@@ -49,7 +50,7 @@ export function MixerLevelMeters({
               aria-valuemax={12}
               aria-valuenow={db}
               aria-valuetext={valueText}
-              value={percent}
+              percent={percent}
               className={`h-full w-full rounded-sm bg-bg-2 [&>div]:absolute [&>div]:bottom-0 [&>div]:h-[var(--mixer-level)] [&>div]:!transform-none ${color}`}
               style={{ "--mixer-level": `${percent}%` } as CSSProperties}
             />

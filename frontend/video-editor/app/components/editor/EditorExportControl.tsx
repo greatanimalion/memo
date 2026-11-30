@@ -1,6 +1,7 @@
 // @ts-nocheck
 import type { CSSProperties } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { Check, X } from "lucide-react";
 import type { ExportRunnerState } from "../../services/export-runner";
 import { EditorHeaderIcon } from "./EditorHeaderIcon";
@@ -22,8 +23,8 @@ export function EditorExportControl({ state, disabled, compact = false, style, o
     : status === "exporting" ? `Cancel export (${Math.round(state.progress)}%)`
       : status === "complete" ? "Export saved"
         : disabled ? "Add media or text to the timeline to export" : "Choose export settings";
-  return <Button
-    type="button"
+  return <Button type="primary"
+    htmlType="button"
     className={compact ? "mobile-editor-export" : "workspace-export"}
     data-editor-export-control=""
     data-export-state={status}

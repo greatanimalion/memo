@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useState } from "react";
 import { FolderInput, FolderOutput, Pause, Play, Plus, RotateCcw, Trash2 } from "@video-app/icons/lucide-compat";
-import { Button, Switch } from "@openreel/ui";
+import { Button, Switch } from "antd";
+
 import type { OpenReelWatchFolderConfig, OpenReelWatchFoldersBridge, OpenReelWatchFoldersSnapshot, OpenReelWatchFolderStatus, OpenReelWatchItem } from "../../../types/global";
 import { useT } from "@openreel/i18n/react";
 
@@ -57,7 +58,7 @@ function IngestOptions({ config, onPatch }: { config: OpenReelWatchFolderConfig;
       </label>
       <div className="flex items-center justify-between gap-3 text-xs text-fg-2">
         <span>{t("Create preview proxies for imported media")}</span>
-        <Switch aria-label={t("Create proxies")} checked={config.createProxies} onCheckedChange={(createProxies) => onPatch({ createProxies })} />
+        <Switch aria-label={t("Create proxies")} checked={config.createProxies} onChange={(createProxies) => onPatch({ createProxies })} />
       </div>
     </div>
   );
@@ -117,20 +118,20 @@ function FolderCard({ config, status, items, bridge }: { config: OpenReelWatchFo
             <code className="min-w-0 flex-1 truncate font-mono" title={config.outputDir}>
               {config.outputDir}
             </code>
-            <Button type="button" variant="ghost" className="h-7 px-2 text-xs" onClick={() => void run(() => bridge.pickOutput(config.id))}>
+            <Button htmlType="button" type="text" className="h-7 px-2 text-xs" onClick={() => void run(() => bridge.pickOutput(config.id))}>
               {t("Change")}
             </Button>
           </div>
           <div className="flex items-center justify-between gap-3 text-xs text-fg-2">
             <span className="max-w-sm">{t("Also render .oreel project files (opens each in the editor; the project open now is saved first)")}</span>
-            <Switch aria-label={t("Render project files")} checked={config.includeProjects} onCheckedChange={(includeProjects) => patch({ includeProjects })} />
+            <Switch aria-label={t("Render project files")} checked={config.includeProjects} onChange={(includeProjects) => patch({ includeProjects })} />
           </div>
         </div>
       )}
       <div className="mt-2 flex items-center gap-2 text-xs text-fg-2">
         <span data-testid="watch-folder-summary">{summary(status) || t("Nothing yet")}</span>
         {failed.length > 0 && (
-          <Button type="button" variant="ghost" className="ml-auto h-6 gap-1 px-1.5 text-xs" onClick={() => void run(() => Promise.all(failed.map((item) => bridge.retry(item.id))))}>
+          <Button htmlType="button" type="text" className="ml-auto h-6 gap-1 px-1.5 text-xs" onClick={() => void run(() => Promise.all(failed.map((item) => bridge.retry(item.id))))}>
             <RotateCcw size={11} aria-hidden /> {t("Retry failed")}
           </Button>
         )}
@@ -194,16 +195,16 @@ export const WatchFoldersPanel: React.FC = () => {
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" onClick={() => void add("ingest")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="primary" htmlType="button" onClick={() => void add("ingest")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg">
           <Plus size={14} aria-hidden />
           {t("Add ingest folder")}
         </Button>
-        <Button type="button" onClick={() => void add("export")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="primary" htmlType="button" onClick={() => void add("export")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg">
           <Plus size={14} aria-hidden />
           {t("Add export folder")}
         </Button>
         {snapshot?.items.some((item) => ["done", "failed", "duplicate", "cancelled"].includes(item.state)) && (
-          <Button type="button" variant="ghost" className="h-7 px-2 text-xs text-fg-2 hover:text-fg" onClick={() => void bridge.clearFinished()}>
+          <Button htmlType="button" type="text" className="h-7 px-2 text-xs text-fg-2 hover:text-fg" onClick={() => void bridge.clearFinished()}>
             {t("Clear finished")}
           </Button>
         )}

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useMemo, useRef, useState } from "react";
-import { Button, Popover, PopoverContent, PopoverTrigger } from "@openreel/ui";
+import { Button, Popover } from "antd";
+
 import { Palette } from "@video-app/icons/lucide-compat";
 import { PropertySlider } from "./shell/PropertySlider";
 import { useProjectStore } from "../../../stores/project-store";
@@ -98,19 +99,12 @@ export const MatchColorPopover: React.FC<MatchColorPopoverProps> = ({ clipId }) 
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          aria-label={t("Match Color…")}
-          className="h-7 gap-1 rounded-[7px] border border-border bg-bg-2 px-2 text-[10px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg"
-        >
-          <Palette size={11} aria-hidden />
-          <span>{t("Match Color…")}</span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent side="bottom" align="end" aria-label={t("Match Color")} className="w-[min(280px,calc(100vw-32px))] space-y-3 p-3">
+    <Popover
+  open={open}
+  onOpenChange={setOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"w-[min(280px,calc(100vw-32px))] space-y-3 p-3"} aria-label={t("Match Color")}>
         <p className="text-[10px] leading-snug text-fg-2">
           {t("Match this clip to a reference clip. The reference frame is taken at the playhead when it is over that clip, otherwise from its middle.")}
         </p>
@@ -149,8 +143,8 @@ export const MatchColorPopover: React.FC<MatchColorPopoverProps> = ({ clipId }) 
           }}
         />
         <div className="flex items-center justify-between gap-2">
-          <Button
-            type="button"
+          <Button type="primary"
+            htmlType="button"
             disabled={!selectedReference || busy}
             aria-label={t("Apply match")}
             onClick={() => void runMatch()}
@@ -162,7 +156,17 @@ export const MatchColorPopover: React.FC<MatchColorPopoverProps> = ({ clipId }) 
             <span className="text-[10px] text-fg-3" role="status">{t("Applied. Before/After split is on in the Program monitor.")}</span>
           ) : null}
         </div>
-      </PopoverContent>
-    </Popover>
+      </div>}
+>
+  <Button
+          htmlType="button"
+          type="text"
+          aria-label={t("Match Color…")}
+          className="h-7 gap-1 rounded-[7px] border border-border bg-bg-2 px-2 text-[10px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg"
+        >
+          <Palette size={11} aria-hidden />
+          <span>{t("Match Color…")}</span>
+        </Button>
+</Popover>
   );
 };

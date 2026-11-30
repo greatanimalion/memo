@@ -4,7 +4,9 @@ import { translateNow } from "@openreel/i18n/translate";
 import { useT } from "@openreel/i18n/react";
 import { getPrimarySelectedTrackId } from "./timeline/primary-track";
 import { keyboardShortcuts } from "../../services/keyboard-shortcuts";
-import { Button as ShadcnButton, Input, Slider, Popover as ShadcnPopover, PopoverContent, PopoverTrigger } from "@openreel/ui";
+import { Button as ShadcnButton, Input, Slider, Popover, Dropdown } from "antd";
+import type { MenuProps } from "antd";
+
 import { MousePointer2, Bookmark, MoreHorizontal, Columns2, Link2, Hand } from "lucide-react";
 import React, {
   Fragment,
@@ -49,8 +51,7 @@ import {
   VolumeX,
   Pencil,
 } from "@video-app/icons/lucide-compat";
-import { cn } from "@openreel/ui";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@openreel/ui";
+
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore, ZOOM_PRESETS } from "../../stores/timeline-store";
 import { useCompactEditor } from "../../hooks/useCompactEditor";
@@ -100,18 +101,19 @@ import { AUTOMATION_LANES_HEIGHT } from "./timeline/track-automation-geometry";
 import { RemotePlayheads } from "./timeline/RemotePresence";
 import { placeSequenceOnTimeline } from "../../services/sequence-commands";
 import { addMarkerAtPlayhead, addRangeMarker, editMarker } from "../../services/marker-commands";
+import { cn } from "@video-app/utils/cn";
 
 const TRACK_LAYER_FILTERS: readonly {
   id: TrackLayerFilter;
   label: string;
 }[] = [
-  { id: "all", label: "All" },
-  { id: "video", label: "Video" },
-  { id: "image", label: "Image" },
-  { id: "audio", label: "Audio" },
-  { id: "text", label: "Text" },
-  { id: "graphics", label: "Graphics" },
-];
+    { id: "all", label: "All" },
+    { id: "video", label: "Video" },
+    { id: "image", label: "Image" },
+    { id: "audio", label: "Audio" },
+    { id: "text", label: "Text" },
+    { id: "graphics", label: "Graphics" },
+  ];
 
 const ADD_TRACK_ROW_HEIGHT = 36;
 const NO_SELECTED_CLIPS: string[] = [];
@@ -135,15 +137,14 @@ const TLTool = ({
   extra?: React.ReactNode;
 }) => (
   <ShadcnButton
-    type="button" variant="ghost" size="icon-sm"
+    htmlType="button" type="text" size="small"
     aria-label={title ?? translateNow("Timeline tool")}
     aria-pressed={active}
     onClick={onClick}
     disabled={disabled}
     data-tip-bottom={title}
-    className={`relative grid place-items-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-      active ? "text-accent" : "text-fg-muted hover:text-fg-2"
-    }`}
+    className={`relative grid place-items-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${active ? "text-accent" : "text-fg-muted hover:text-fg-2"
+      }`}
   >
     {children}
     {extra}
@@ -330,14 +331,14 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
       return phoneTrackLayout({ type: type as typeof tracks[number]["type"], name: name ?? "" }, phoneTrackScale).row
         + (track && expandedTracks.has(id) ? phoneKeyframesHeight(track) : 0);
     }
-    const height = getStoredTrackHeight(id,type,name);
-    return compact ? Math.max(48,height) : height;
-  }, [phone,compact,getStoredTrackHeight,tracks,expandedTracks,phoneTrackScale]);
+    const height = getStoredTrackHeight(id, type, name);
+    return compact ? Math.max(48, height) : height;
+  }, [phone, compact, getStoredTrackHeight, tracks, expandedTracks, phoneTrackScale]);
 
   // A track with its automation lanes expanded occupies extra rows below its clip lane (not on phones).
   const getRowHeight = useCallback((id: string, type?: string, name?: string) =>
     getTrackHeight(id, type, name) + (!phone && automationLaneTracks[id] ? AUTOMATION_LANES_HEIGHT : 0),
-  [getTrackHeight, phone, automationLaneTracks]);
+    [getTrackHeight, phone, automationLaneTracks]);
 
   const scrubAudio = useScrubAudioStore((s) => s.enabled);
   const toggleScrubAudio = useScrubAudioStore((s) => s.toggle);
@@ -667,14 +668,14 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
 
     const measure = () => {
       const element = containerRef.current;
-      if (element && element.clientWidth > 0) setViewportDimensions(Math.max(1,element.clientWidth - headerWidth),element.clientHeight);
+      if (element && element.clientWidth > 0) setViewportDimensions(Math.max(1, element.clientWidth - headerWidth), element.clientHeight);
     };
     measure();
     const observer = new ResizeObserver(measure);
 
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [setViewportDimensions,headerWidth]);
+  }, [setViewportDimensions, headerWidth]);
 
   // Latest sources for the selection handler, read at click time: depending on `tracks` here would
   // hand every memoised clip a new `onSelect` on each commit and re-render them all.
@@ -1006,9 +1007,9 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
       const newDuration =
         edge === "left"
           ? Math.max(
-              0.1,
-              graphicClip.startTime + graphicClip.duration - newTime,
-            )
+            0.1,
+            graphicClip.startTime + graphicClip.duration - newTime,
+          )
           : Math.max(0.1, newTime - graphicClip.startTime);
 
       store.updateOverlayClipTiming(clipId, {
@@ -1071,421 +1072,433 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
     [addTrack],
   );
 
-  const addTrackMenu = addTrackItems.map(item =>
-    <DropdownMenuItem key={item.label} onSelect={() => void item.onClick()}>{item.icon}{t(item.label)}</DropdownMenuItem>,
-  );
-
+  const addTrackMenu: MenuProps['items'] = addTrackItems.map(item => ({
+    key: item.label,
+    label: t(item.label),
+    icon: item.icon,
+    onClick: () => void item.onClick(),
+  }));
   const timelineToolbar = (
-      <div className="workspace-timeline-toolbar">
-        <TLTool title={t("Selection tool (V)")} active={tool === "select"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("select")}><MousePointer2 size={17} /></TLTool>
-        <TLTool title={t("Blade tool (B)")} active={tool === "blade"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("blade")}><Scissors size={16} /></TLTool>
-        <TLTool title={t("Ripple trim (R)")} active={tool === "ripple"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("ripple")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4" /></svg></TLTool>
-        <TLTool title={t("Slip (Y)")} active={tool === "slip"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("slip")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7.5 6h9A1.5 1.5 0 0 1 18 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 16.5v-9A1.5 1.5 0 0 1 7.5 6zM2 12h3M19 12h3" /></svg></TLTool>
-        <TLTool title={t("Rolling edit (Shift+N)")} active={tool === "roll"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("roll")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v16M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16" /></svg></TLTool>
-        <TLTool title={t("Slide (U)")} active={tool === "slide"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("slide")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 7h6v10H9zM3 12h3M18 12h3M4.5 10.5 3 12l1.5 1.5M19.5 10.5 21 12l-1.5 1.5" /></svg></TLTool>
-        <TLTool title={t("Rate stretch (Shift+R)")} active={tool === "stretch"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("stretch")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5v14M20 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3" /></svg></TLTool>
-        <span className="workspace-toolbar-divider" />
-        <TLTool title={t("Track select forward (A)")} active={tool === "trackSelectForward"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("trackSelectForward")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5v14M8 12h12M16 8l4 4-4 4" /></svg></TLTool>
-        <TLTool title={t("Track select backward (Shift+A)")} active={tool === "trackSelectBackward"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("trackSelectBackward")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 5v14M16 12H4M8 8l-4 4 4 4" /></svg></TLTool>
-        <TLTool title={t("Hand tool (H)")} active={tool === "hand"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("hand")}><Hand size={16} /></TLTool>
-        <TLTool title={t("Zoom tool (Z)")} active={tool === "zoom"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("zoom")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="M20.5 20.5 16 16M11 8.5v5M8.5 11h5" /></svg></TLTool>
-        <span className="workspace-toolbar-divider" />
-        <TLTool title={snapSettings.enabled ? t("Snap on (N)") : t("Snap off (N)")} active={snapSettings.enabled} onClick={toggleSnap}><Magnet size={16} /></TLTool>
-        <TLTool title={scrubAudio ? t("Audio scrubbing on") : t("Audio scrubbing off")} active={scrubAudio} onClick={toggleScrubAudio}>{scrubAudio ? <Volume2 size={16} /> : <VolumeX size={16} />}</TLTool>
-        <TLTool title={t("Linked selection")} active={linkedSelection} onClick={() => useEditorWorkspaceStore.getState().setLinkedSelection(!linkedSelection)}><Link2 size={16} /></TLTool>
-        <TLTool title={t("Add marker (M)")} onClick={() => { void addMarkerAtPlayhead(); }}><Bookmark size={16} /></TLTool>
-        <TLTool title={t("Split (S)")} onClick={handleSplit} disabled={splittableSelectedClipIds.length === 0}><Columns2 size={16} /></TLTool>
-        <TLTool title={t("Delete (Del)")} onClick={handleDelete} disabled={editableClipIds.length===0}><Trash2 size={16} /></TLTool>
-        <EditPointTrimEntry />
-        <span className="workspace-toolbar-divider" />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild><ShadcnButton variant="ghost" size="sm" className="workspace-timeline-track-trigger"><Plus size={14} aria-hidden />{t("Track")}</ShadcnButton></DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-48">{addTrackMenu}</DropdownMenuContent>
-        </DropdownMenu>
-        <ShadcnPopover>
-          <PopoverTrigger asChild><ShadcnButton variant="ghost" size="icon-sm" aria-label={t("More timeline tools")}><MoreHorizontal size={16} /></ShadcnButton></PopoverTrigger>
-          <PopoverContent side="top" align="start" aria-label={t("More timeline tools")} className={cn("w-[720px] max-w-[calc(100vw-24px)] p-0", phone && "mobile-timeline-advanced-popover")}>
+    <div className="workspace-timeline-toolbar">
+      <TLTool title={t("Selection tool (V)")} active={tool === "select"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("select")}><MousePointer2 size={17} /></TLTool>
+      <TLTool title={t("Blade tool (B)")} active={tool === "blade"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("blade")}><Scissors size={16} /></TLTool>
+      <TLTool title={t("Ripple trim (R)")} active={tool === "ripple"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("ripple")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4" /></svg></TLTool>
+      <TLTool title={t("Slip (Y)")} active={tool === "slip"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("slip")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7.5 6h9A1.5 1.5 0 0 1 18 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 16.5v-9A1.5 1.5 0 0 1 7.5 6zM2 12h3M19 12h3" /></svg></TLTool>
+      <TLTool title={t("Rolling edit (Shift+N)")} active={tool === "roll"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("roll")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v16M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16" /></svg></TLTool>
+      <TLTool title={t("Slide (U)")} active={tool === "slide"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("slide")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 7h6v10H9zM3 12h3M18 12h3M4.5 10.5 3 12l1.5 1.5M19.5 10.5 21 12l-1.5 1.5" /></svg></TLTool>
+      <TLTool title={t("Rate stretch (Shift+R)")} active={tool === "stretch"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("stretch")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5v14M20 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3" /></svg></TLTool>
+      <span className="workspace-toolbar-divider" />
+      <TLTool title={t("Track select forward (A)")} active={tool === "trackSelectForward"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("trackSelectForward")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5v14M8 12h12M16 8l4 4-4 4" /></svg></TLTool>
+      <TLTool title={t("Track select backward (Shift+A)")} active={tool === "trackSelectBackward"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("trackSelectBackward")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 5v14M16 12H4M8 8l-4 4 4 4" /></svg></TLTool>
+      <TLTool title={t("Hand tool (H)")} active={tool === "hand"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("hand")}><Hand size={16} /></TLTool>
+      <TLTool title={t("Zoom tool (Z)")} active={tool === "zoom"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("zoom")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="M20.5 20.5 16 16M11 8.5v5M8.5 11h5" /></svg></TLTool>
+      <span className="workspace-toolbar-divider" />
+      <TLTool title={snapSettings.enabled ? t("Snap on (N)") : t("Snap off (N)")} active={snapSettings.enabled} onClick={toggleSnap}><Magnet size={16} /></TLTool>
+      <TLTool title={scrubAudio ? t("Audio scrubbing on") : t("Audio scrubbing off")} active={scrubAudio} onClick={toggleScrubAudio}>{scrubAudio ? <Volume2 size={16} /> : <VolumeX size={16} />}</TLTool>
+      <TLTool title={t("Linked selection")} active={linkedSelection} onClick={() => useEditorWorkspaceStore.getState().setLinkedSelection(!linkedSelection)}><Link2 size={16} /></TLTool>
+      <TLTool title={t("Add marker (M)")} onClick={() => { void addMarkerAtPlayhead(); }}><Bookmark size={16} /></TLTool>
+      <TLTool title={t("Split (S)")} onClick={handleSplit} disabled={splittableSelectedClipIds.length === 0}><Columns2 size={16} /></TLTool>
+      <TLTool title={t("Delete (Del)")} onClick={handleDelete} disabled={editableClipIds.length === 0}><Trash2 size={16} /></TLTool>
+      <EditPointTrimEntry />
+      <span className="workspace-toolbar-divider" />
+      <Dropdown
+        trigger={["click"]}
+        menu={{ items: addTrackMenu, className: "w-48" }}
+        placement="bottomLeft"
+      >
+        <ShadcnButton type="text" size="small" className="workspace-timeline-track-trigger"><Plus size={14} aria-hidden />{t("Track")}</ShadcnButton>
+      </Dropdown>
+      <Popover
+        trigger="click"
+        arrow={false}
+        content={<div className={cn("w-[720px] max-w-[calc(100vw-24px)] p-0", phone && "mobile-timeline-advanced-popover")} aria-label={t("More timeline tools")}>
           <div className="workspace-timeline-advanced">      <div className="flex items-center h-12 px-4 gap-4 bg-bg-1 border-b border-border shrink-0 relative z-50">
-        <TLTool onClick={undo} disabled={!canUndo()} title={t("Undo (⌘Z)")}>
-          <Undo2 size={16} aria-hidden />
-        </TLTool>
-        <TLTool onClick={redo} disabled={!canRedo()} title={t("Redo (⇧⌘Z)")}>
-          <Redo2 size={16} aria-hidden />
-        </TLTool>
+            <TLTool onClick={undo} disabled={!canUndo()} title={t("Undo (⌘Z)")}>
+              <Undo2 size={16} aria-hidden />
+            </TLTool>
+            <TLTool onClick={redo} disabled={!canRedo()} title={t("Redo (⇧⌘Z)")}>
+              <Redo2 size={16} aria-hidden />
+            </TLTool>
 
-        <div className="w-px h-[18px] bg-border" />
+            <div className="w-px h-[18px] bg-border" />
 
-        <TLTool
-          onClick={handleSplit}
-          disabled={splittableSelectedClipIds.length === 0}
-          title={t("Split (S)")}
-        >
-          <Scissors size={16} aria-hidden />
-        </TLTool>
-        <TLTool
-          onClick={() => handleTrimToPlayhead(true)}
-          disabled={splittableSelectedClipIds.length === 0}
-          title={t("Trim start to playhead (Q)")}
-        >
-          <CornerDownLeft size={16} aria-hidden />
-        </TLTool>
-        <TLTool
-          onClick={() => handleTrimToPlayhead(false)}
-          disabled={splittableSelectedClipIds.length === 0}
-          title={t("Trim end to playhead (W)")}
-        >
-          <CornerDownRight size={16} aria-hidden />
-        </TLTool>
-        <TLTool
-          onClick={handleDelete}
-          disabled={editableClipIds.length === 0}
-          title={t("Delete (Del)")}
-        >
-          <Trash2 size={16} aria-hidden />
-        </TLTool>
-        <TLTool
-          onClick={handleDuplicate}
-          disabled={editableClipIds.length === 0}
-          title={t("Duplicate (⌘D)")}
-        >
-          <Copy size={16} aria-hidden />
-        </TLTool>
-        <TLTool
-          onClick={handleRippleDelete}
-          disabled={!canRippleDelete}
-          title={t("Ripple delete (⇧Del)")}
-        >
-          <Delete size={16} aria-hidden />
-        </TLTool>
+            <TLTool
+              onClick={handleSplit}
+              disabled={splittableSelectedClipIds.length === 0}
+              title={t("Split (S)")}
+            >
+              <Scissors size={16} aria-hidden />
+            </TLTool>
+            <TLTool
+              onClick={() => handleTrimToPlayhead(true)}
+              disabled={splittableSelectedClipIds.length === 0}
+              title={t("Trim start to playhead (Q)")}
+            >
+              <CornerDownLeft size={16} aria-hidden />
+            </TLTool>
+            <TLTool
+              onClick={() => handleTrimToPlayhead(false)}
+              disabled={splittableSelectedClipIds.length === 0}
+              title={t("Trim end to playhead (W)")}
+            >
+              <CornerDownRight size={16} aria-hidden />
+            </TLTool>
+            <TLTool
+              onClick={handleDelete}
+              disabled={editableClipIds.length === 0}
+              title={t("Delete (Del)")}
+            >
+              <Trash2 size={16} aria-hidden />
+            </TLTool>
+            <TLTool
+              onClick={handleDuplicate}
+              disabled={editableClipIds.length === 0}
+              title={t("Duplicate (⌘D)")}
+            >
+              <Copy size={16} aria-hidden />
+            </TLTool>
+            <TLTool
+              onClick={handleRippleDelete}
+              disabled={!canRippleDelete}
+              title={t("Ripple delete (⇧Del)")}
+            >
+              <Delete size={16} aria-hidden />
+            </TLTool>
 
-        <div className="w-px h-[18px] bg-border" />
+            <div className="w-px h-[18px] bg-border" />
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild><ShadcnButton variant="ghost" size="sm"><Plus size={16} aria-hidden />{t("Add track")}<ChevronDownIcon size={9} className="text-fg-muted" aria-hidden /></ShadcnButton></DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-48">{addTrackMenu}</DropdownMenuContent>
-        </DropdownMenu>
+            <Dropdown
+              trigger={["click"]}
+              menu={{ items: addTrackMenu, className: "w-48" }}
+              placement="bottomLeft"
+            >
+              <ShadcnButton type="text" size="small"><Plus size={16} aria-hidden />{t("Add track")}<ChevronDownIcon size={9} className="text-fg-muted" aria-hidden /></ShadcnButton>
+            </Dropdown>
 
-        <ShadcnPopover
-          open={showLayersPanel}
-          onOpenChange={(open) => {
-            setShowLayersPanel(open);
-            if (!open) {
-              finishTrackRename(false);
-              setPendingTrackDeleteId(null);
-            }
-          }}
-        >
-          <PopoverTrigger asChild>
-            <ShadcnButton variant="ghost" size="icon-sm" data-tip-bottom="Track layers" aria-label={t("Manage track layers")} title={t("Manage track layers")} className={showLayersPanel ? "bg-bg-2 text-fg-2" : "text-fg-muted"}><Layers size={16} aria-hidden /></ShadcnButton>
-          </PopoverTrigger>
-          <PopoverContent side="top" align="start" aria-label={t("Track layers")} className={cn("w-[340px] max-w-[calc(100vw-24px)] p-0", phone && "mobile-track-layers-popover")}>
-              <div className="flex items-center justify-between px-3 py-2.5 border-b border-border bg-bg-2">
-                <span className="text-xs font-semibold text-fg">{t("Track Layers")}</span>
-                <span className="text-[10px] tabular-nums text-fg-3">
-                  {filteredTrackEntries.length}/{tracks.length}
-                </span>
-              </div>
-              {pendingTrackDelete ? (
-                <div
-                  role="alertdialog"
-                  aria-label={t("Delete {name}", { name: pendingTrackDelete.name })}
-                  className="border-b border-danger/30 bg-danger/10 px-3 py-2.5"
-                >
-                  <p className="text-[11px] font-semibold text-danger">
-                    {t("Delete “")}{pendingTrackDelete.name}”?
-                  </p>
-                  <p className="mt-0.5 text-[10px] leading-relaxed text-fg-3">
-                    {t("Its clips will be removed. You can undo this action.")}
-                  </p>
-                  <div className="mt-2 flex justify-end gap-1.5">
-                    <ShadcnButton variant="ghost" size="sm"
-                      type="button"
-                      onClick={() => setPendingTrackDeleteId(null)}
-                      className="h-7 rounded-md border border-border bg-bg-1 px-2.5 text-[10px] font-semibold text-fg-2 hover:bg-hover"
-                    >
-                      {t("Cancel")}
-                    </ShadcnButton>
-                    <ShadcnButton variant="ghost" size="sm"
-                      type="button"
-                      onClick={() => {
-                        void removeTrack(pendingTrackDelete.id);
-                        setPendingTrackDeleteId(null);
-                      }}
-                      className="h-7 rounded-md bg-danger px-2.5 text-[10px] font-semibold text-white hover:opacity-90"
-                    >
-                      {t("Delete track")}
-                    </ShadcnButton>
+            <Popover
+              open={showLayersPanel}
+              onOpenChange={(open) => {
+                setShowLayersPanel(open);
+                if (!open) {
+                  finishTrackRename(false);
+                  setPendingTrackDeleteId(null);
+                }
+              }}
+              trigger="click"
+              placement="topLeft"
+              arrow={false}
+              styles={{ body: { padding: 0 } }}
+              content={
+                <div aria-label={t("Track layers")} className={cn("w-[340px] max-w-[calc(100vw-24px)] p-0", phone && "mobile-track-layers-popover")}>
+                  <div className="flex items-center justify-between px-3 py-2.5 border-b border-border bg-bg-2">
+                    <span className="text-xs font-semibold text-fg">{t("Track Layers")}</span>
+                    <span className="text-[10px] tabular-nums text-fg-3">
+                      {filteredTrackEntries.length}/{tracks.length}
+                    </span>
                   </div>
-                </div>
-              ) : null}
-              <div className="space-y-2 border-b border-border px-3 py-2.5">
-                <Input
-                  type="search"
-                  value={trackLayerQuery}
-                  onChange={(event) => setTrackLayerQuery(event.currentTarget.value)}
-                  placeholder={t("Search tracks")}
-                  aria-label={t("Search track layers")}
-                  className="h-8 w-full rounded-md border border-border bg-bg-1 px-2.5 text-[11px] text-fg outline-none placeholder:text-fg-muted focus:border-accent"
-                />
-                <div
-                  className="flex gap-1 overflow-x-auto pb-0.5"
-                  role="group"
-                  aria-label={t("Track layer types")}
-                >
-                  {TRACK_LAYER_FILTERS.map((filter) => {
-                    const count =
-                      filter.id === "all"
-                        ? tracks.length
-                        : tracks.filter((track) => track.type === filter.id).length;
-                    return (
-                      <ShadcnButton variant="ghost" size="sm"
-                        key={filter.id}
-                        type="button"
-                        aria-pressed={trackLayerFilter === filter.id}
-                        onClick={() => setTrackLayerFilter(filter.id)}
-                        className={`h-6 shrink-0 rounded-md border px-2 text-[9px] font-semibold transition-colors ${
-                          trackLayerFilter === filter.id
-                            ? "border-accent bg-accent-soft text-accent"
-                            : "border-border bg-bg-2 text-fg-3 hover:border-accent/50 hover:text-fg"
-                        }`}
-                      >
-                        {t(filter.label)} {count}
-                      </ShadcnButton>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="p-2 max-h-60 overflow-y-auto">
-                {tracks.length === 0 ? (
-                  <span className="font-normal text-xs text-fg-muted text-center py-6">
-                    {t("No tracks yet")}
-                  </span>
-                ) : filteredTrackEntries.length === 0 ? (
-                  <span className="font-normal block py-6 text-center text-xs text-fg-muted"
-                  >
-                    {t("No tracks match your filters")}
-                  </span>
-                ) : (
-                  <div className="space-y-0.5">
-                    {filteredTrackEntries.map(({ track, index }) => {
-                      const info = getTrackInfo(track, index);
-                      const name = track.name || info.label;
-                      const isVisual = trackHasVisualItems(project, track.id);
-                      const isAudio = trackHasAudioItems(project, track.id);
-                      return (
-                        <div data-track-layer
-                          key={track.id}
-                          className="flex items-center gap-2.5 px-2 py-2 rounded-md hover:bg-hover group transition-colors cursor-default"
+                  {pendingTrackDelete ? (
+                    <div
+                      role="alertdialog"
+                      aria-label={t("Delete {name}", { name: pendingTrackDelete.name })}
+                      className="border-b border-danger/30 bg-danger/10 px-3 py-2.5"
+                    >
+                      <p className="text-[11px] font-semibold text-danger">
+                        {t("Delete “")}{pendingTrackDelete.name}”?
+                      </p>
+                      <p className="mt-0.5 text-[10px] leading-relaxed text-fg-3">
+                        {t("Its clips will be removed. You can undo this action.")}
+                      </p>
+                      <div className="mt-2 flex justify-end gap-1.5">
+                        <ShadcnButton type="text" size="small"
+                          htmlType="button"
+                          onClick={() => setPendingTrackDeleteId(null)}
+                          className="h-7 rounded-md border border-border bg-bg-1 px-2.5 text-[10px] font-semibold text-fg-2 hover:bg-hover"
                         >
-                          <div
-                            className={`w-7 h-7 rounded-md flex items-center justify-center ${info.bgLight}`}
+                          {t("Cancel")}
+                        </ShadcnButton>
+                        <ShadcnButton type="text" size="small"
+                          htmlType="button"
+                          onClick={() => {
+                            void removeTrack(pendingTrackDelete.id);
+                            setPendingTrackDeleteId(null);
+                          }}
+                          className="h-7 rounded-md bg-danger px-2.5 text-[10px] font-semibold text-white hover:opacity-90"
+                        >
+                          {t("Delete track")}
+                        </ShadcnButton>
+                      </div>
+                    </div>
+                  ) : null}
+                  <div className="space-y-2 border-b border-border px-3 py-2.5">
+                    <Input
+                      type="search"
+                      value={trackLayerQuery}
+                      onChange={(event) => setTrackLayerQuery(event.currentTarget.value)}
+                      placeholder={t("Search tracks")}
+                      aria-label={t("Search track layers")}
+                      className="h-8 w-full rounded-md border border-border bg-bg-1 px-2.5 text-[11px] text-fg outline-none placeholder:text-fg-muted focus:border-accent"
+                    />
+                    <div
+                      className="flex gap-1 overflow-x-auto pb-0.5"
+                      role="group"
+                      aria-label={t("Track layer types")}
+                    >
+                      {TRACK_LAYER_FILTERS.map((filter) => {
+                        const count =
+                          filter.id === "all"
+                            ? tracks.length
+                            : tracks.filter((track) => track.type === filter.id).length;
+                        return (
+                          <ShadcnButton type="text" size="small"
+                            key={filter.id}
+                            htmlType="button"
+                            aria-pressed={trackLayerFilter === filter.id}
+                            onClick={() => setTrackLayerFilter(filter.id)}
+                            className={`h-6 shrink-0 rounded-md border px-2 text-[9px] font-semibold transition-colors ${trackLayerFilter === filter.id
+                                ? "border-accent bg-accent-soft text-accent"
+                                : "border-border bg-bg-2 text-fg-3 hover:border-accent/50 hover:text-fg"
+                              }`}
                           >
-                            <info.icon size={14} className={info.textColor} aria-hidden />
-                          </div>
-                          {renamingTrackId === track.id ? (
-                            <Input
-                              autoFocus
-                              aria-label={t("Rename {name}", { name })}
-                              value={trackNameDraft}
-                              onChange={(event) =>
-                                setTrackNameDraft(event.currentTarget.value)
-                              }
-                              onBlur={() => finishTrackRename(true)}
-                              onKeyDown={(event) => {
-                                if (event.key === "Enter") {
-                                  event.preventDefault();
-                                  finishTrackRename(true);
-                                } else if (event.key === "Escape") {
-                                  event.preventDefault();
-                                  finishTrackRename(false);
-                                }
-                              }}
-                              className="h-7 min-w-0 flex-1 rounded-md border border-accent bg-bg-1 px-2 text-[11px] font-medium text-fg outline-none"
-                            />
-                          ) : (
-                            <span
-                              className="flex-1 truncate text-[11px] font-medium text-fg"
-                              onDoubleClick={() => startTrackRename(track.id, name)}
-                            >
-                              {name}
-                            </span>
-                          )}
-                          <div data-track-layer-actions className="flex gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                            {phone && track.clips.some(clip => clip.keyframes?.length) && <ShadcnButton variant="ghost" size="icon-sm" aria-pressed={expandedTracks.has(track.id)} onClick={() => useTimelineStore.getState().toggleTrackExpanded(track.id)} type="button" aria-label={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} title={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
-                              {<ChevronDown size={12} aria-hidden />}
-                            </ShadcnButton>}
-                            <ShadcnButton variant="ghost" size="icon-sm" onClick={() => startTrackRename(track.id, name)} type="button" aria-label={t("Rename {name}", { name })} title={t("Rename {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
-                              {<Pencil size={12} aria-hidden />}
-                            </ShadcnButton>
-                            <ShadcnButton variant="ghost" size="icon-sm" onClick={() => void duplicateTrack(track.id)} type="button" aria-label={t("Duplicate {name}", { name })} title={t("Duplicate {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
-                              {<Copy size={12} aria-hidden />}
-                            </ShadcnButton>
-                            <ShadcnButton variant="ghost" size="icon-sm" onClick={() => setPendingTrackDeleteId(track.id)} type="button" aria-label={t("Delete {name}", { name })} title={t("Delete {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
-                              {<Trash2 size={12} aria-hidden />}
-                            </ShadcnButton>
-                            {isVisual ? (
-                              <ShadcnButton variant="ghost" size="icon-sm" aria-pressed={track.hidden} onClick={() => void hideTrack(track.id, !track.hidden)} type="button" aria-label={t("Hide {name}", { name })} title={t("Hide {name}", { name })} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", (track.hidden ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg"))}>
-                                {track.hidden ? (
-                                    <EyeOff size={12} aria-hidden />
-                                  ) : (
-                                    <Eye size={12} aria-hidden />
-                                  )}
-                              </ShadcnButton>
-                            ) : null}
-                            {isAudio ? (
-                              <>
-                                <ShadcnButton variant="ghost" size="icon-sm" aria-pressed={track.muted} onClick={() => void muteTrack(track.id, !track.muted)} type="button" aria-label={t("Mute {name}", { name })} title={t("Mute {name}", { name })} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", (track.muted ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg"))}>
-                                  {track.muted ? (
-                                      <VolumeX size={12} aria-hidden />
-                                    ) : (
-                                      <Volume2 size={12} aria-hidden />
-                                    )}
-                                </ShadcnButton>
-                                <ShadcnButton variant="ghost" size="sm"
-                                  type="button"
-                                  aria-label={t("Solo {name}", { name })}
-                                  aria-pressed={track.solo}
-                                  onClick={() => void soloTrack(track.id, !track.solo)}
-                                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1 text-[10px] font-black transition-colors ${
-                                    track.solo
-                                      ? "bg-status-warning text-black"
-                                      : "text-fg-muted hover:bg-hover hover:text-fg"
-                                  }`}
-                                >
-                                  S
-                                </ShadcnButton>
-                                <ShadcnButton variant="ghost" size="sm"
-                                  type="button"
-                                  aria-label={t("Solo safe {name}", { name })}
-                                  title={t("Solo safe: stays audible when other tracks are soloed")}
-                                  aria-pressed={!!track.soloSafe}
-                                  onClick={() => void setTrackSoloSafe(track.id, !track.soloSafe)}
-                                  className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1 text-[10px] font-black transition-colors ${
-                                    track.soloSafe
-                                      ? "bg-accent text-bg hover:bg-accent/90"
-                                      : "text-fg-muted hover:bg-hover hover:text-fg"
-                                  }`}
-                                >
-                                  SF
-                                </ShadcnButton>
-                              </>
-                            ) : null}
-                            <ShadcnButton variant="ghost" size="icon-sm" aria-pressed={track.locked} onClick={() => void lockTrack(track.id, !track.locked)} type="button" aria-label={t("Lock {name}", { name })} title={t("Lock {name}", { name })} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", (track.locked ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg"))}>
-                              {track.locked ? (
-                                  <Unlock size={12} aria-hidden />
-                                ) : (
-                                  <Lock size={12} aria-hidden />
-                                )}
-                            </ShadcnButton>
-                            <ShadcnButton variant="ghost" size="icon-sm" onClick={() =>
-                                index > 0 && reorderTrack(track.id, index - 1)
-                              } type="button" aria-label={t("Move {name} up", { name })} title={t("Move {name} up", { name })} disabled={(index === 0)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
-                              {<ChevronUp size={12} aria-hidden />}
-                            </ShadcnButton>
-                            <ShadcnButton variant="ghost" size="icon-sm" onClick={() =>
-                                index < tracks.length - 1 &&
-                                reorderTrack(track.id, index + 1)
-                              } type="button" aria-label={t("Move {name} down", { name })} title={t("Move {name} down", { name })} disabled={(index === tracks.length - 1)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
-                              {<ChevronDown size={12} aria-hidden />}
-                            </ShadcnButton>
-                          </div>
-                        </div>
-                      );
-                    })}
+                            {t(filter.label)} {count}
+                          </ShadcnButton>
+                        );
+                      })}
+                    </div>
                   </div>
-                )}
-              </div>
-          </PopoverContent>
-        </ShadcnPopover>
-
-        <CaptionBatchSelectButton />
-
-        <div className="ml-auto flex items-center gap-3">
-          {/* Zoom control (mock: minus / emerald slider track + knob / plus) */}
-          <div className="flex items-center gap-2.5">
-            <TLTool onClick={zoomOut} title={t("Zoom out")}>
-              <ZoomOut size={16} aria-hidden />
-            </TLTool>
-            <Slider
-              aria-label={t("Advanced timeline zoom")}
-              aria-valuetext={t("{value} pixels per second", { value: Math.round(pixelsPerSecond) })}
-              min={ZOOM_PRESETS.MIN}
-              max={ZOOM_PRESETS.MAX}
-              step={1}
-              value={[pixelsPerSecond]}
-              onValueChange={([value]) => setZoom(value)}
-              className="workspace-timeline-advanced-zoom"
-            />
-            <TLTool onClick={zoomIn} title={t("Zoom in")}>
-              <ZoomIn size={16} aria-hidden />
-            </TLTool>
-          </div>
-
-          <div className="w-px h-[18px] bg-border" />
-
-          <div className="flex items-center gap-1">
-            <TLTool
-              onClick={toggleSnap}
-              active={snapSettings.enabled}
-              title={snapSettings.enabled ? t("Snap on (N)") : t("Snap off (N)")}
-            >
-              <Magnet size={16} />
-            </TLTool>
-            <TLTool
-              onClick={toggleScrubAudio}
-              active={scrubAudio}
-              title={scrubAudio ? t("Audio scrubbing on") : t("Audio scrubbing off")}
-            >
-              {scrubAudio ? <Volume2 size={16} /> : <VolumeX size={16} />}
-            </TLTool>
-
-            <TLTool
-              onClick={() => {
-                if (phone) { setPhoneTrackScale(1.35); return; }
-                setTrackHeight(64);
-                useTimelineStore.setState({ trackHeights: {} });
-              }}
-              active={phone ? phoneTrackScale > 1 : trackHeight >= 52}
-              title={t("Large tracks")}
-            >
-              <Rows3 size={16} />
-            </TLTool>
-            <TLTool
-              onClick={() => {
-                if (phone) { setPhoneTrackScale(1); return; }
-                setTrackHeight(40);
-                useTimelineStore.setState({ trackHeights: {} });
-              }}
-              active={phone ? phoneTrackScale === 1 : trackHeight < 52}
-              title={t("Compact tracks")}
-            >
-              <Rows2 size={16} />
-            </TLTool>
-
-            <TLTool
-              onClick={toggleTimelineMaximized}
-              active={timelineMaximized}
-              title={
-                timelineMaximized
-                  ? t("Restore layout")
-                  : t("Maximize timeline (more room)")
+                  <div className="p-2 max-h-60 overflow-y-auto">
+                    {tracks.length === 0 ? (
+                      <span className="font-normal text-xs text-fg-muted text-center py-6">
+                        {t("No tracks yet")}
+                      </span>
+                    ) : filteredTrackEntries.length === 0 ? (
+                      <span className="font-normal block py-6 text-center text-xs text-fg-muted"
+                      >
+                        {t("No tracks match your filters")}
+                      </span>
+                    ) : (
+                      <div className="space-y-0.5">
+                        {filteredTrackEntries.map(({ track, index }) => {
+                          const info = getTrackInfo(track, index);
+                          const name = track.name || info.label;
+                          const isVisual = trackHasVisualItems(project, track.id);
+                          const isAudio = trackHasAudioItems(project, track.id);
+                          return (
+                            <div data-track-layer
+                              key={track.id}
+                              className="flex items-center gap-2.5 px-2 py-2 rounded-md hover:bg-hover group transition-colors cursor-default"
+                            >
+                              <div
+                                className={`w-7 h-7 rounded-md flex items-center justify-center ${info.bgLight}`}
+                              >
+                                <info.icon size={14} className={info.textColor} aria-hidden />
+                              </div>
+                              {renamingTrackId === track.id ? (
+                                <Input
+                                  autoFocus
+                                  aria-label={t("Rename {name}", { name })}
+                                  value={trackNameDraft}
+                                  onChange={(event) =>
+                                    setTrackNameDraft(event.currentTarget.value)
+                                  }
+                                  onBlur={() => finishTrackRename(true)}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      event.preventDefault();
+                                      finishTrackRename(true);
+                                    } else if (event.key === "Escape") {
+                                      event.preventDefault();
+                                      finishTrackRename(false);
+                                    }
+                                  }}
+                                  className="h-7 min-w-0 flex-1 rounded-md border border-accent bg-bg-1 px-2 text-[11px] font-medium text-fg outline-none"
+                                />
+                              ) : (
+                                <span
+                                  className="flex-1 truncate text-[11px] font-medium text-fg"
+                                  onDoubleClick={() => startTrackRename(track.id, name)}
+                                >
+                                  {name}
+                                </span>
+                              )}
+                              <div data-track-layer-actions className="flex gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                                {phone && track.clips.some(clip => clip.keyframes?.length) && <ShadcnButton type="text" size="small" aria-pressed={expandedTracks.has(track.id)} onClick={() => useTimelineStore.getState().toggleTrackExpanded(track.id)} htmlType="button" aria-label={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} title={expandedTracks.has(track.id) ? t("Collapse keyframes for {name}", { name }) : t("Expand keyframes for {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                                  {<ChevronDown size={12} aria-hidden />}
+                                </ShadcnButton>}
+                                <ShadcnButton type="text" size="small" onClick={() => startTrackRename(track.id, name)} htmlType="button" aria-label={t("Rename {name}", { name })} title={t("Rename {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                                  {<Pencil size={12} aria-hidden />}
+                                </ShadcnButton>
+                                <ShadcnButton type="text" size="small" onClick={() => void duplicateTrack(track.id)} htmlType="button" aria-label={t("Duplicate {name}", { name })} title={t("Duplicate {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                                  {<Copy size={12} aria-hidden />}
+                                </ShadcnButton>
+                                <ShadcnButton type="text" size="small" onClick={() => setPendingTrackDeleteId(track.id)} htmlType="button" aria-label={t("Delete {name}", { name })} title={t("Delete {name}", { name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                                  {<Trash2 size={12} aria-hidden />}
+                                </ShadcnButton>
+                                {isVisual ? (
+                                  <ShadcnButton type="text" size="small" aria-pressed={track.hidden} onClick={() => void hideTrack(track.id, !track.hidden)} htmlType="button" aria-label={t("Hide {name}", { name })} title={t("Hide {name}", { name })} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", (track.hidden ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg"))}>
+                                    {track.hidden ? (
+                                      <EyeOff size={12} aria-hidden />
+                                    ) : (
+                                      <Eye size={12} aria-hidden />
+                                    )}
+                                  </ShadcnButton>
+                                ) : null}
+                                {isAudio ? (
+                                  <>
+                                    <ShadcnButton type="text" size="small" aria-pressed={track.muted} onClick={() => void muteTrack(track.id, !track.muted)} htmlType="button" aria-label={t("Mute {name}", { name })} title={t("Mute {name}", { name })} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", (track.muted ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg"))}>
+                                      {track.muted ? (
+                                        <VolumeX size={12} aria-hidden />
+                                      ) : (
+                                        <Volume2 size={12} aria-hidden />
+                                      )}
+                                    </ShadcnButton>
+                                    <ShadcnButton type="text" size="small"
+                                      htmlType="button"
+                                      aria-label={t("Solo {name}", { name })}
+                                      aria-pressed={track.solo}
+                                      onClick={() => void soloTrack(track.id, !track.solo)}
+                                      className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1 text-[10px] font-black transition-colors ${track.solo
+                                          ? "bg-status-warning text-black"
+                                          : "text-fg-muted hover:bg-hover hover:text-fg"
+                                        }`}
+                                    >
+                                      S
+                                    </ShadcnButton>
+                                    <ShadcnButton type="text" size="small"
+                                      htmlType="button"
+                                      aria-label={t("Solo safe {name}", { name })}
+                                      title={t("Solo safe: stays audible when other tracks are soloed")}
+                                      aria-pressed={!!track.soloSafe}
+                                      onClick={() => void setTrackSoloSafe(track.id, !track.soloSafe)}
+                                      className={`flex h-7 min-w-7 items-center justify-center rounded-md px-1 text-[10px] font-black transition-colors ${track.soloSafe
+                                          ? "bg-accent text-bg hover:bg-accent/90"
+                                          : "text-fg-muted hover:bg-hover hover:text-fg"
+                                        }`}
+                                    >
+                                      SF
+                                    </ShadcnButton>
+                                  </>
+                                ) : null}
+                                <ShadcnButton type="text" size="small" aria-pressed={track.locked} onClick={() => void lockTrack(track.id, !track.locked)} htmlType="button" aria-label={t("Lock {name}", { name })} title={t("Lock {name}", { name })} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", (track.locked ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg"))}>
+                                  {track.locked ? (
+                                    <Unlock size={12} aria-hidden />
+                                  ) : (
+                                    <Lock size={12} aria-hidden />
+                                  )}
+                                </ShadcnButton>
+                                <ShadcnButton type="text" size="small" onClick={() =>
+                                  index > 0 && reorderTrack(track.id, index - 1)
+                                } htmlType="button" aria-label={t("Move {name} up", { name })} title={t("Move {name} up", { name })} disabled={(index === 0)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                                  {<ChevronUp size={12} aria-hidden />}
+                                </ShadcnButton>
+                                <ShadcnButton type="text" size="small" onClick={() =>
+                                  index < tracks.length - 1 &&
+                                  reorderTrack(track.id, index + 1)
+                                } htmlType="button" aria-label={t("Move {name} down", { name })} title={t("Move {name} down", { name })} disabled={(index === tracks.length - 1)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                                  {<ChevronDown size={12} aria-hidden />}
+                                </ShadcnButton>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
               }
             >
-              {timelineMaximized ? (
-                <Minimize2 size={16} />
-              ) : (
-                <Maximize2 size={16} />
-              )}
-            </TLTool>
-          </div>
-        </div>
-      </div></div>
-          </PopoverContent>
-        </ShadcnPopover>
-        <RenderCacheControls />
-        <div className="workspace-timeline-summary">{t("{count} tracks ·", { count: tracks.length })} {project.timeline.duration > 0 ? t("{count} clips", { count: tracks.reduce((sum,track) => sum+track.clips.length,0)+(project.textClips?.length??0)+(project.shapeClips?.length??0)+(project.svgClips?.length??0)+(project.stickerClips?.length??0) }) : t("empty")}</div>
-        <Slider aria-label={t("Timeline zoom")} className="workspace-timeline-zoom" min={ZOOM_PRESETS.MIN} max={ZOOM_PRESETS.MAX} value={[pixelsPerSecond]} onValueChange={([value]) => setZoom(value)} />
-      </div>
+              <ShadcnButton type="text" size="small" data-tip-bottom="Track layers" aria-label={t("Manage track layers")} title={t("Manage track layers")} className={showLayersPanel ? "bg-bg-2 text-fg-2" : "text-fg-muted"}><Layers size={16} aria-hidden /></ShadcnButton>
+            </Popover>
+
+            <CaptionBatchSelectButton />
+
+            <div className="ml-auto flex items-center gap-3">
+              {/* Zoom control (mock: minus / emerald slider track + knob / plus) */}
+              <div className="flex items-center gap-2.5">
+                <TLTool onClick={zoomOut} title={t("Zoom out")}>
+                  <ZoomOut size={16} aria-hidden />
+                </TLTool>
+                <Slider
+                  aria-label={t("Advanced timeline zoom")}
+                  aria-valuetext={t("{value} pixels per second", { value: Math.round(pixelsPerSecond) })}
+                  min={ZOOM_PRESETS.MIN}
+                  max={ZOOM_PRESETS.MAX}
+                  step={1}
+                  value={pixelsPerSecond}
+                  onChange={(value) => setZoom(value)}
+                  className="workspace-timeline-advanced-zoom"
+                />
+                <TLTool onClick={zoomIn} title={t("Zoom in")}>
+                  <ZoomIn size={16} aria-hidden />
+                </TLTool>
+              </div>
+
+              <div className="w-px h-[18px] bg-border" />
+
+              <div className="flex items-center gap-1">
+                <TLTool
+                  onClick={toggleSnap}
+                  active={snapSettings.enabled}
+                  title={snapSettings.enabled ? t("Snap on (N)") : t("Snap off (N)")}
+                >
+                  <Magnet size={16} />
+                </TLTool>
+                <TLTool
+                  onClick={toggleScrubAudio}
+                  active={scrubAudio}
+                  title={scrubAudio ? t("Audio scrubbing on") : t("Audio scrubbing off")}
+                >
+                  {scrubAudio ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                </TLTool>
+
+                <TLTool
+                  onClick={() => {
+                    if (phone) { setPhoneTrackScale(1.35); return; }
+                    setTrackHeight(64);
+                    useTimelineStore.setState({ trackHeights: {} });
+                  }}
+                  active={phone ? phoneTrackScale > 1 : trackHeight >= 52}
+                  title={t("Large tracks")}
+                >
+                  <Rows3 size={16} />
+                </TLTool>
+                <TLTool
+                  onClick={() => {
+                    if (phone) { setPhoneTrackScale(1); return; }
+                    setTrackHeight(40);
+                    useTimelineStore.setState({ trackHeights: {} });
+                  }}
+                  active={phone ? phoneTrackScale === 1 : trackHeight < 52}
+                  title={t("Compact tracks")}
+                >
+                  <Rows2 size={16} />
+                </TLTool>
+
+                <TLTool
+                  onClick={toggleTimelineMaximized}
+                  active={timelineMaximized}
+                  title={
+                    timelineMaximized
+                      ? t("Restore layout")
+                      : t("Maximize timeline (more room)")
+                  }
+                >
+                  {timelineMaximized ? (
+                    <Minimize2 size={16} />
+                  ) : (
+                    <Maximize2 size={16} />
+                  )}
+                </TLTool>
+              </div>
+            </div>
+          </div></div>
+        </div>}
+      >
+        <ShadcnButton type="text" size="small" aria-label={t("More timeline tools")}><MoreHorizontal size={16} /></ShadcnButton>
+      </Popover>
+      <RenderCacheControls />
+      <div className="workspace-timeline-summary">{t("{count} tracks ·", { count: tracks.length })} {project.timeline.duration > 0 ? t("{count} clips", { count: tracks.reduce((sum, track) => sum + track.clips.length, 0) + (project.textClips?.length ?? 0) + (project.shapeClips?.length ?? 0) + (project.svgClips?.length ?? 0) + (project.stickerClips?.length ?? 0) }) : t("empty")}</div>
+      <Slider aria-label={t("Timeline zoom")} className="workspace-timeline-zoom" min={ZOOM_PRESETS.MIN} max={ZOOM_PRESETS.MAX} value={pixelsPerSecond} onChange={(value) => setZoom(value)} />
+    </div>
   );
 
   return (
@@ -1496,14 +1509,19 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
     >
       {!phone && <SequenceTabs />}
       {/* ── Timeline toolbar (mock: 48px line-icon tools + emerald zoom slider) ── */}
-      {phone ? <ShadcnPopover open={phoneOptionsOpen} onOpenChange={setPhoneOptionsOpen}>
-        <PopoverTrigger asChild><ShadcnButton type="button" variant="ghost" size="icon" className="mobile-timeline-add" aria-label={t("Add media or open timeline tools")}><Plus size={20} aria-hidden /></ShadcnButton></PopoverTrigger>
-        <PopoverContent side="bottom" align="end" className="mobile-timeline-options">
-          {onOpenMedia && <ShadcnButton type="button" variant="secondary" className="mobile-timeline-import" onClick={() => { setPhoneOptionsOpen(false); useEditorWorkspaceStore.getState().setSection("media"); onOpenMedia(); }}><Plus size={16} aria-hidden />{t("Add media")}</ShadcnButton>}
+      {phone ? <Popover
+        open={phoneOptionsOpen}
+        onOpenChange={setPhoneOptionsOpen}
+        trigger="click"
+        arrow={false}
+        content={<div className={"mobile-timeline-options"}>
+          {onOpenMedia && <ShadcnButton htmlType="button" type="default" className="mobile-timeline-import" onClick={() => { setPhoneOptionsOpen(false); useEditorWorkspaceStore.getState().setSection("media"); onOpenMedia(); }}><Plus size={16} aria-hidden />{t("Add media")}</ShadcnButton>}
           <TimelineRangeActions duration={project.timeline.duration} frameRate={project.settings.frameRate} />
           {timelineToolbar}
-        </PopoverContent>
-      </ShadcnPopover> : timelineToolbar}
+        </div>}
+      >
+        <ShadcnButton htmlType="button" type="text" className="mobile-timeline-add" aria-label={t("Add media or open timeline tools")}><Plus size={20} aria-hidden /></ShadcnButton>
+      </Popover> : timelineToolbar}
 
       <div
         ref={containerRef}
@@ -1598,8 +1616,8 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
                   </div>
                 );
               })}
-              <ShadcnButton variant="ghost" size="sm"
-                type="button"
+              <ShadcnButton type="text" size="small"
+                htmlType="button"
                 onClick={() =>
                   addTrack("video", undefined, { mode: "standard" })
                 }
@@ -1763,42 +1781,42 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
               ) : null}
               {visualOrderTracks.map((track) => (
                 <Fragment key={track.id}>
-                <TrackLane
-                  track={track}
-                  phone={phone}
-                  audioDivider={audioDividerTrackIds.has(track.id)}
-                  phoneTrackScale={phoneTrackScale}
-                  trackTopInset={phone ? 6 : 0}
-                  allTracks={visualOrderTracks}
-                  pixelsPerSecond={pixelsPerSecond}
-                  selectedClipIds={laneSelectedIds.get(track.id) ?? NO_SELECTED_CLIPS}
-                  textClips={textClipsByTrack.get(track.id)!}
-                  shapeClips={shapeClipsByTrack.get(track.id)!}
-                  graphics={graphicsByTrack.get(track.id) ?? NO_GRAPHICS}
-                  trackHeights={trackHeightsMap}
-                  rowHeights={rowHeightsMap}
-                  timelineRef={tracksRef}
-                  onSelectClip={handleSelectClip}
-                  onDropMedia={handleDropMedia}
-                  onMoveClip={handleMoveClip}
-                  onSnapIndicator={handleSnapIndicator}
-                  onTrimClip={handleTrimClip}
-                  onTrimTextClip={handleTrimTextClip}
-                  onMoveTextClip={handleMoveTextClip}
-                  onTrimShapeClip={handleTrimShapeClip}
-                  scrollX={Math.floor((phone ? phoneDecorationScroll(scrollX) : scrollX) / LANE_SCROLL_BUCKET) * LANE_SCROLL_BUCKET}
-                  trackHeight={getTrackHeight(track.id, track.type, track.name)}
-                  onResizeTrack={setTrackHeightById}
-                  onKeyframeSelect={handleKeyframeSelect}
-                  onKeyframeMove={handleKeyframeMove}
-                  onKeyframeDelete={handleKeyframeDelete}
-                  selectedKeyframeIds={selectedKeyframeIds}
-                  onSelectTransition={handleSelectTransition}
-                  selectedTransitionId={selectedTransitionId}
-                />
-                {!phone && automationLaneTracks[track.id] ? (
-                  <TrackAutomationRows track={track} pixelsPerSecond={pixelsPerSecond} width={Math.max(1, timelineDuration * pixelsPerSecond)} />
-                ) : null}
+                  <TrackLane
+                    track={track}
+                    phone={phone}
+                    audioDivider={audioDividerTrackIds.has(track.id)}
+                    phoneTrackScale={phoneTrackScale}
+                    trackTopInset={phone ? 6 : 0}
+                    allTracks={visualOrderTracks}
+                    pixelsPerSecond={pixelsPerSecond}
+                    selectedClipIds={laneSelectedIds.get(track.id) ?? NO_SELECTED_CLIPS}
+                    textClips={textClipsByTrack.get(track.id)!}
+                    shapeClips={shapeClipsByTrack.get(track.id)!}
+                    graphics={graphicsByTrack.get(track.id) ?? NO_GRAPHICS}
+                    trackHeights={trackHeightsMap}
+                    rowHeights={rowHeightsMap}
+                    timelineRef={tracksRef}
+                    onSelectClip={handleSelectClip}
+                    onDropMedia={handleDropMedia}
+                    onMoveClip={handleMoveClip}
+                    onSnapIndicator={handleSnapIndicator}
+                    onTrimClip={handleTrimClip}
+                    onTrimTextClip={handleTrimTextClip}
+                    onMoveTextClip={handleMoveTextClip}
+                    onTrimShapeClip={handleTrimShapeClip}
+                    scrollX={Math.floor((phone ? phoneDecorationScroll(scrollX) : scrollX) / LANE_SCROLL_BUCKET) * LANE_SCROLL_BUCKET}
+                    trackHeight={getTrackHeight(track.id, track.type, track.name)}
+                    onResizeTrack={setTrackHeightById}
+                    onKeyframeSelect={handleKeyframeSelect}
+                    onKeyframeMove={handleKeyframeMove}
+                    onKeyframeDelete={handleKeyframeDelete}
+                    selectedKeyframeIds={selectedKeyframeIds}
+                    onSelectTransition={handleSelectTransition}
+                    selectedTransitionId={selectedTransitionId}
+                  />
+                  {!phone && automationLaneTracks[track.id] ? (
+                    <TrackAutomationRows track={track} pixelsPerSecond={pixelsPerSecond} width={Math.max(1, timelineDuration * pixelsPerSecond)} />
+                  ) : null}
                 </Fragment>
               ))}
 

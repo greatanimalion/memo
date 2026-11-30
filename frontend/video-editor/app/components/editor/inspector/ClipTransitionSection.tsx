@@ -27,10 +27,12 @@ import { getMediaItemCapabilities } from "@openreel/core";
 import { useProjectStore } from "../../../stores/project-store";
 import { toast } from "../../../stores/notification-store";
 import { TransitionInspector } from "./TransitionInspector";
-import { Button, Card, Input, Label, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, ToggleGroup, ToggleGroupItem, cn } from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+
 import { useNumericDraft } from "./shell/useNumericDraft";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const PRESETS: {
   id: TransitionPreset;
@@ -103,17 +105,16 @@ function AnimationPhaseControls({ side, preset, duration, easing, maxDuration, d
   const easings = EASINGS.some((item) => item.id === easing) ? EASINGS : [...EASINGS, { id: easing, label: easing }];
   return <div className="min-w-0 space-y-2">
     <h3 className="text-[11px] font-medium text-fg-2">{title} {t("Animation")}</h3>
-    <ToggleGroup type="single" value={preset} onValueChange={(value) => { if (value) onPreset(value as TransitionPreset); }}
-      disabled={disabled} aria-label={t("{title} animation preset", { title })} className="grid grid-cols-3 gap-1" variant="outline" size="sm">
-      {PRESETS.map((item) => <ToggleGroupItem key={item.id} value={item.id} aria-label={t("Set {side} animation to {label}", { side, label: item.label })}
+    <div aria-label={t("{title} animation preset", { title })} className="grid grid-cols-3 gap-1">
+      {PRESETS.map((item) => <Button key={item.id} value={item.id} aria-label={t("Set {side} animation to {label}", { side, label: item.label })}
         className={cn("h-auto min-h-7 min-w-0 gap-1 whitespace-normal rounded-[6px] p-1.5 text-[10px] font-normal",
-          preset === item.id ? "border-primary bg-primary text-white data-[state=on]:bg-primary data-[state=on]:text-white" : "border-border bg-bg-2 text-fg-2 hover:bg-bg-3")}>
+          preset === item.id ? "border-primary bg-primary text-white data-[state=on]:bg-primary data-[state=on]:text-white" : "border-border bg-bg-2 text-fg-2 hover:bg-bg-3")} type={(item.id) === (preset) ? "primary" : "default"} onClick={() => ((value) => { if (value) onPreset(value as TransitionPreset); })(item.id)} disabled>
         {item.icon}<span>{t(item.label)}</span>
-      </ToggleGroupItem>)}
-    </ToggleGroup>
+      </Button>)}
+    </div>
     {preset !== "none" && <div className="grid min-w-0 grid-cols-2 gap-2">
       <div className="min-w-0 space-y-1">
-        <Label htmlFor={durationId} className="text-[11px] font-normal text-fg-2">{t("Duration")}</Label>
+        <label htmlFor={durationId} className="text-[11px] font-normal text-fg-2">{t("Duration")}</label>
         <div className="relative min-w-0">
           <Input {...input} id={durationId} aria-label={t("{title} animation duration", { title })} type="number" inputMode="decimal"
             disabled={disabled} min={Math.min(0.1, maxDuration)} max={maxDuration} step={Math.min(0.1, maxDuration) || 0.1}
@@ -122,11 +123,18 @@ function AnimationPhaseControls({ side, preset, duration, easing, maxDuration, d
         </div>
       </div>
       <div className="min-w-0 space-y-1">
-        <Label htmlFor={easingId} className="text-[11px] font-normal text-fg-2">{t("Easing")}</Label>
-        <Select value={easing} onValueChange={(value) => onEasing(value as EasingType)} disabled={disabled}>
-          <SelectTrigger id={easingId} aria-label={t("{title} animation easing", { title })} className="h-7 w-full min-w-0 rounded-[6px] border-border bg-bg-1 px-2 text-[12px]"><SelectValue /></SelectTrigger>
-          <SelectContent>{easings.map((item) => <SelectItem key={item.id} value={item.id}>{t(item.label)}</SelectItem>)}</SelectContent>
-        </Select>
+        <label htmlFor={easingId} className="text-[11px] font-normal text-fg-2">{t("Easing")}</label>
+        <Select
+  value={easing}
+  onChange={(value) => onEasing(value as EasingType)}
+  disabled={disabled}
+  id={easingId}
+  aria-label={t("{title} animation easing", { title })}
+  className="h-7 w-full min-w-0 rounded-[6px] border-border bg-bg-1 px-2 text-[12px]"
+  options={[
+    ...(easings.map((item) => ({ value: item.id, label: t(item.label) })))
+  ]}
+/>
       </div>
     </div>}
   </div>;
@@ -385,7 +393,7 @@ export const ClipTransitionSection: React.FC<ClipTransitionSectionProps> = ({
         onPreset={setExitPreset} onDuration={setExitDuration} onEasing={setExitEasing} />
 
       {/* Apply Button */}
-      <Button disabled={locked || clip.data.duration <= 0} onClick={applyTransitions} type="button" aria-label={t("Apply Entry/Exit Animations")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full justify-center">
+      <Button type="primary" disabled={locked || clip.data.duration <= 0} onClick={applyTransitions} htmlType="button" aria-label={t("Apply Entry/Exit Animations")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full justify-center">
         <span className="truncate">{t("Apply Entry/Exit Animations")}</span>
       </Button>
 
@@ -397,7 +405,7 @@ export const ClipTransitionSection: React.FC<ClipTransitionSectionProps> = ({
 
         {edgeTransitions.length > 0 ? (
           edgeTransitions.map((edgeTransition) => (
-            <Card key={edgeTransition.key} className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-2 border border-border bg-bg-1"
+            <div key={edgeTransition.key} className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-2 border border-border bg-bg-1"
             >
               <div className="space-y-1">
                 <span className="text-fg text-[10px] font-medium"
@@ -420,7 +428,7 @@ export const ClipTransitionSection: React.FC<ClipTransitionSectionProps> = ({
                   onTransitionRemove={handleTransitionRemove}
                 />
               )}
-            </Card>
+            </div>
           ))
         ) : (
           <span className="block text-fg-2 font-normal text-[10px]">
@@ -438,7 +446,7 @@ export const ClipTransitionSection: React.FC<ClipTransitionSectionProps> = ({
         {timelineClipContext ? (
           adjacentTransitions.length > 0 ? (
             adjacentTransitions.map((adjacentTransition) => (
-              <Card key={adjacentTransition.key} className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-2 border border-border bg-bg-1"
+              <div key={adjacentTransition.key} className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-2 border border-border bg-bg-1"
               >
                 <div className="space-y-1">
                   <span className="text-fg text-[10px] font-medium"
@@ -459,7 +467,7 @@ export const ClipTransitionSection: React.FC<ClipTransitionSectionProps> = ({
                   onTransitionUpdate={handleTransitionUpdate}
                   onTransitionRemove={handleTransitionRemove}
                 />
-              </Card>
+              </div>
             ))
           ) : (
             <span className="block text-fg-2 font-normal text-[10px]">

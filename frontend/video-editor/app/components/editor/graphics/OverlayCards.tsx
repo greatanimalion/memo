@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useT } from "@openreel/i18n/react";
 import React, { useMemo, useState } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import { EffectLivePreview, EffectPreviewProvider } from "../panels/effect-previews/EffectLivePreview";
 import type { PreviewEffectDef } from "../panels/effect-previews/preview-engine";
@@ -44,7 +45,7 @@ const OverlayCard: React.FC<{
   );
   return (
     <Button
-      variant="ghost"
+      type="text"
       data-overlay-card={id}
       aria-label={t("{name}. Click to add over the selected clip.", { name })}
       onClick={() => onApply(id)}

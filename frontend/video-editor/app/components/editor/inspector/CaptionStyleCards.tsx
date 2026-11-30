@@ -1,10 +1,10 @@
 // @ts-nocheck
 import { memo, useEffect, useMemo, useState } from "react";
 import { SUBTITLE_STYLE_PRESETS, type TextStyle } from "@openreel/core";
-import { cn } from "@openreel/ui";
 import { TextPresetPreview, type PreviewLine } from "../TextPresetPreview";
 import { getReferenceCaptionStyle } from "./reference-caption-style";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 export const CAPTION_SAMPLE = "Words that stick";
 

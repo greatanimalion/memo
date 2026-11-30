@@ -1,7 +1,6 @@
 // @ts-nocheck
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
-import { Label, ToggleGroup, ToggleGroupItem, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@openreel/ui";
 import { PropertySlider } from "./shell/PropertySlider";
 import { useProjectStore } from "../../../stores/project-store";
 import { useUIStore } from "../../../stores/ui-store";
@@ -9,6 +8,7 @@ import { useTimelineStore } from "../../../stores/timeline-store";
 import { SVG_ANIMATION_PRESETS, type GraphicAnimation, type GraphicAnimationType, type SVGClip } from "@openreel/core";
 import { ColorSelector } from "../../../motion/components/primitives";
 import { useT } from "@openreel/i18n/react";
+import { Select, Button } from "antd";
 
 export const SVGSection: React.FC<{ clipId: string }> = ({ clipId }) => {
   const t = useT();
@@ -40,10 +40,9 @@ export const SVGSection: React.FC<{ clipId: string }> = ({ clipId }) => {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-fg-2">{t("Mode")}</span>
-        <ToggleGroup type="single" value={colorStyle.colorMode} aria-label={t("SVG color mode")}
-          onValueChange={mode => { if (mode === "none" || mode === "tint" || mode === "replace") updateColor({ colorMode: mode }); }}>
-          {(["none", "tint", "replace"] as const).map(mode => <ToggleGroupItem key={mode} value={mode} className="h-[30px] px-2 text-xs capitalize">{mode}</ToggleGroupItem>)}
-        </ToggleGroup>
+        <div aria-label={t("SVG color mode")}>
+          {(["none", "tint", "replace"] as const).map(mode => <Button key={mode} value={mode} className="h-[30px] px-2 text-xs capitalize" type={(mode) === (colorStyle.colorMode) ? "primary" : "default"} onClick={() => (mode => { if (mode === "none" || mode === "tint" || mode === "replace") updateColor({ colorMode: mode }); })(mode)}>{mode}</Button>)}
+        </div>
       </div>
       {colorStyle.colorMode !== "none" && <>
         <div className="flex items-center justify-between gap-2">
@@ -58,13 +57,19 @@ export const SVGSection: React.FC<{ clipId: string }> = ({ clipId }) => {
       const animation = side === "entry" ? svgClip.entryAnimation : svgClip.exitAnimation;
       const label = side === "entry" ? "Entry Animation" : "Exit Animation";
       return <div key={side} className="space-y-3">
-        <Label className="block space-y-1.5 text-xs font-normal text-fg-2">
+        <label className="block space-y-1.5 text-xs font-normal text-fg-2">
           <span>{label}</span>
-          <Select value={animation?.type ?? "none"} disabled={disabled} onValueChange={type => updateAnimation(side, { type: type as GraphicAnimationType })}>
-            <SelectTrigger aria-label={label} className="h-[30px] min-w-0 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>{SVG_ANIMATION_PRESETS.map(preset => <SelectItem key={preset.id} value={preset.id}>{preset.name}</SelectItem>)}</SelectContent>
-          </Select>
-        </Label>
+          <Select
+  value={animation?.type ?? "none"}
+  disabled={disabled}
+  onChange={type => updateAnimation(side, { type: type as GraphicAnimationType })}
+  aria-label={label}
+  className="h-[30px] min-w-0 text-xs"
+  options={[
+    ...(SVG_ANIMATION_PRESETS.map(preset => ({ value: preset.id, label: preset.name })))
+  ]}
+/>
+        </label>
         {animation && animation.type !== "none" && <PropertySlider label={t("Duration")} ariaLabel={t("SVG {side} duration", { side })}
           value={animation.duration} onChange={duration => updateAnimation(side, { duration })}
           min={.1} max={3} step={.1} formatValue={value => `${value.toFixed(1)}s`} isDisabled={disabled} />}

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import {
   MAX_OCIO_CONFIG_CHARS,
   MAX_OCIO_FILES,
@@ -12,6 +13,7 @@ import type { OcioInspection } from "@openreel/core/color/ocio/runtime";
 import { useProjectStore } from "../../../stores/project-store";
 import { inspectOcio } from "../../../services/ocio-inspection";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const LUT_EXTENSIONS = ["cube", "spi1d", "spi3d", "csp"];
 const select = "h-7 w-full min-w-0 rounded-[6px] border border-border bg-bg-1 px-2 text-[11px] text-fg";
@@ -186,14 +188,22 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     setChoice((c) => ({ ...c, looks: c.looks.map((l) => (l.replace(/^-/, "") === name ? (reverse ? `-${name}` : name) : l)) }));
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[calc(100vh-2rem)] max-w-[560px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg" data-testid="ocio-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("OpenColorIO configuration")}</DialogTitle>
-          <DialogDescription>
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={560}
+  destroyOnHidden
+  className="max-h-[calc(100vh-2rem)] max-w-[560px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
+  open
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("OpenColorIO configuration")}</h3>
+          <p className="m-0 text-sm text-fg-2">
             {t("Load an OCIO config and the LUT files it uses. Footage enters through the colour space you pick, compositing runs in the working space, and the picture leaves through the display and view. The config and LUTs are stored in the project.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
 
         <div className="space-y-3 text-xs">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -395,21 +405,20 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           )}
         </div>
 
-        <DialogFooter className="gap-2">
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "gap-2")}>
           {stored && (
-            <Button variant="ghost" onClick={remove} data-testid="ocio-remove">
+            <Button type="text" onClick={remove} data-testid="ocio-remove">
               {t("Remove OCIO")}
             </Button>
           )}
-          <Button variant="secondary" onClick={onClose}>
+          <Button type="default" onClick={onClose}>
             {t("Cancel")}
           </Button>
-          <Button onClick={apply} disabled={!candidate || !!buildError} data-testid="ocio-apply">
+          <Button type="primary" onClick={apply} disabled={!candidate || !!buildError} data-testid="ocio-apply">
             {t("Apply")}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 };
 

@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useMemo, useState } from "react";
 import { flattenClipMarkers, type Clip, type Marker } from "@openreel/core";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { Trash2 } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import { useUIStore } from "../../stores/ui-store";
@@ -106,8 +107,8 @@ export function ClipMarkersList() {
               {formatFrameTimecode(row.timelineTime, fps)}
             </span>
             <Button
-              variant="ghost"
-              size="icon-sm"
+              type="text"
+              size="small"
               className="h-6 w-6"
               aria-label={row.scope === "master" ? t("Delete master clip marker {value}", { value: row.marker.label || "Untitled" }) : t("Delete clip marker {value}", { value: row.marker.label || "Untitled" })}
               onClick={(event) => {

@@ -1,18 +1,8 @@
 // @ts-nocheck
 import { memo, useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { v4 as uuidv4 } from "uuid";
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Card,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@openreel/ui";
+import { Button, Modal, Alert } from "antd";
+
 import { ImageIcon, Loader2, X } from "@video-app/icons/lucide-compat";
 import {
   IMAGE_MODELS,
@@ -38,6 +28,7 @@ import { GrokForm } from "./forms/GrokForm";
 import { QwenForm } from "./forms/QwenForm";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const defaultSeedream = (): SeedreamInput => ({
   prompt: "",
@@ -256,25 +247,28 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
           : name;
   if (!isOrigin) return null;
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
+    <Modal
+  open={true}
+  onCancel={() => ((open) => {
         if (!open) close();
-      }}
-    >
-      <DialogContent
-        hideCloseButton
-        className="flex max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[512px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
-      >
-        <DialogHeader className="shrink-0 border-b border-border px-5 py-4 text-left sm:text-left">
+      })(false)}
+  footer={null}
+  title={null}
+  width={512}
+  closable={false}
+  destroyOnHidden
+  className="flex max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[512px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
+  open
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
           <div className="flex items-center justify-between gap-3">
-            <DialogTitle className="text-[15px] font-semibold">
+            <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
               {title}
-            </DialogTitle>
+            </h3>
             <Button
-              type="button"
-              variant="ghost"
-              size="icon"
+              htmlType="button"
+              type="text"
+              
               aria-label={t("Close dialog")}
               onClick={close}
               className="h-7 w-7 text-fg-2"
@@ -282,12 +276,12 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
               <X size={16} aria-hidden />
             </Button>
           </div>
-          <DialogDescription className="sr-only">
+          <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
             {t("Create an image with your chosen model, using the source as a reference when supported.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="min-h-0 space-y-4 overflow-y-auto p-5">
-          <Card className="flex min-w-0 items-center gap-3 rounded-[7px] border-border bg-bg-2 p-3 text-fg shadow-none">
+          <div className="flex min-w-0 items-center gap-3 rounded-[7px] border-border bg-bg-2 p-3 text-fg shadow-none">
             {previewUrl ? (
               <img
                 src={previewUrl}
@@ -305,7 +299,7 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
               </p>
               <p className="text-[11px] text-fg-3">{t("Source image")}</p>
             </div>
-          </Card>
+          </div>
           {step === "pick" && (
             <ModelPicker
               onSelect={(model) => {
@@ -394,23 +388,18 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
             </div>
           )}
           {step === "error" && (
-            <Alert
-              variant="destructive"
-              className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-fg"
-            >
-              <AlertDescription className="text-[12px] leading-5">
+            <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-fg" showIcon description={<>
                 {error}
-              </AlertDescription>
-            </Alert>
+              </>} />
           )}
         </div>
         {step !== "pick" && (
-          <DialogFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0">
+          <div className={cn("mt-4 flex flex-row justify-end gap-2", "shrink-0 flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0")}>
             {step === "form" && (
               <Button
-                type="button"
-                variant="ghost"
-                size="sm"
+                htmlType="button"
+                type="text"
+                size="small"
                 onClick={() => {
                   setStep("pick");
                   setSelectedModel(null);
@@ -420,18 +409,18 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
               </Button>
             )}
             {step === "submitting" && (
-              <Button type="button" variant="outline" size="sm" onClick={close}>
+              <Button htmlType="button" type="default" size="small" onClick={close}>
                 {phase === "upload" ? t("Cancel") : t("Close")}
               </Button>
             )}
             {step === "error" && (
               <>
-                <Button type="button" variant="ghost" size="sm" onClick={close}>
+                <Button htmlType="button" type="text" size="small" onClick={close}>
                   {t("Close")}
                 </Button>
-                <Button
-                  type="button"
-                  size="sm"
+                <Button type="primary"
+                  htmlType="button"
+                  size="small"
                   onClick={() => setStep("form")}
                   className="bg-accent text-accent-fg hover:bg-accent/90"
                 >
@@ -439,9 +428,8 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
                 </Button>
               </>
             )}
-          </DialogFooter>
+          </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

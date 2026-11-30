@@ -22,16 +22,9 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "@video-app/icons/lucide-compat";
-import {
-  Button,
-  Card,
-  Input,
-  Textarea,
-  Label,
-  RadioGroup,
-  RadioGroupItem,
-  cn,
-} from "@openreel/ui";
+import { Button, Input, Radio } from "antd";
+const Textarea = Input.TextArea;
+
 import { useProjectStore } from "../../../stores/project-store";
 import type {
   Template,
@@ -40,6 +33,7 @@ import type {
   PlaceholderReplacement,
 } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const DEFAULT_MEDIA_TYPES: NonNullable<
   NonNullable<TemplatePlaceholder["constraints"]>["mediaTypes"]
@@ -73,17 +67,17 @@ const PlaceholderField = memo(function PlaceholderField({
         : Video;
   const maxLength = placeholder.constraints?.maxLength ?? 500;
   return (
-    <Card className="min-w-0 space-y-2 rounded-lg border-border bg-bg-2 p-3 shadow-none">
+    <div className="min-w-0 space-y-2 rounded-lg border-border bg-bg-2 p-3 shadow-none">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Icon size={12} className="shrink-0 text-primary" aria-hidden />
-          <Label
+          <label
             htmlFor={`${id}-value`}
             id={`${id}-label`}
             className="text-[11px] font-medium text-fg"
           >
             {placeholder.label}
-          </Label>
+          </label>
           {placeholder.required && (
             <span aria-hidden className="text-[10px] text-red-400">
               *
@@ -92,9 +86,9 @@ const PlaceholderField = memo(function PlaceholderField({
         </div>
         {modified && (
           <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
+            type="text"
+            size="small"
+            htmlType="button"
             aria-label={t("Reset {label}", { label: placeholder.label })}
             title={t("Reset to default")}
             disabled={disabled}
@@ -163,7 +157,7 @@ const PlaceholderField = memo(function PlaceholderField({
           className="h-8 w-full rounded-lg border-border bg-bg-2 px-2 py-1.5 text-[11px] text-fg focus:border-primary"
         />
       )}
-    </Card>
+    </div>
   );
 });
 
@@ -199,17 +193,16 @@ function MediaField({
     );
   return (
     <div className="space-y-2">
-      <RadioGroup
+      <Radio.Group
         aria-labelledby={labelId}
         value={value?.value ?? ""}
         disabled={disabled}
-        onValueChange={(mediaId) =>
-          onChange(placeholder.id, { type: "media", value: mediaId })
-        }
+        onChange={(e) => ((mediaId) =>
+          onChange(placeholder.id, { type: "media", value: mediaId }))(e.target.value)}
         className="grid max-h-32 grid-cols-3 gap-2 overflow-y-auto"
       >
         {visible.map((media) => (
-          <Label
+          <label
             key={media.id}
             className={cn(
               "relative block aspect-video cursor-pointer overflow-hidden rounded border-2 bg-bg-1 transition-colors focus-within:ring-2 focus-within:ring-ring",
@@ -246,15 +239,15 @@ function MediaField({
                 <Check size={10} className="text-white" aria-hidden />
               </span>
             )}
-          </Label>
+          </label>
         ))}
-      </RadioGroup>
+      </Radio.Group>
       {pages > 1 && (
         <div className="flex items-center justify-between gap-2 text-[9px] text-fg-3">
           <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
+            type="text"
+            size="small"
+            htmlType="button"
             aria-label={t("Previous {label} media page", { label: placeholder.label })}
             disabled={disabled || activePage === 0}
             onClick={() => setPage(activePage - 1)}
@@ -267,9 +260,9 @@ function MediaField({
             {available.length}
           </span>
           <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
+            type="text"
+            size="small"
+            htmlType="button"
             aria-label={t("Next {label} media page", { label: placeholder.label })}
             disabled={disabled || activePage + 1 >= pages}
             onClick={() => setPage(activePage + 1)}
@@ -361,8 +354,8 @@ export function TemplateVariablesPanel({
         </div>
         {Object.keys(values).length > 0 && (
           <Button
-            variant="ghost"
-            type="button"
+            type="text"
+            htmlType="button"
             disabled={isApplying}
             onClick={() => {
               valuesRef.current = {};
@@ -396,8 +389,8 @@ export function TemplateVariablesPanel({
       {pages > 1 && (
         <div className="flex items-center justify-between text-[10px] text-fg-3">
           <Button
-            variant="ghost"
-            type="button"
+            type="text"
+            htmlType="button"
             disabled={isApplying || activePage === 0}
             onClick={() => setPage(activePage - 1)}
           >
@@ -407,8 +400,8 @@ export function TemplateVariablesPanel({
             {activePage + 1} / {pages}
           </span>
           <Button
-            variant="ghost"
-            type="button"
+            type="text"
+            htmlType="button"
             disabled={isApplying || activePage + 1 >= pages}
             onClick={() => setPage(activePage + 1)}
           >
@@ -417,17 +410,17 @@ export function TemplateVariablesPanel({
         </div>
       )}
       {missing.length > 0 && (
-        <Card
+        <div
           role="status"
           className="rounded-lg border-amber-500/30 bg-amber-500/10 p-2 text-[10px] text-amber-400 shadow-none"
         >
           {t("Fill in required fields:")}{" "}
           {missing.map((item) => item.label).join(", ")}
-        </Card>
+        </div>
       )}
       {onApply && (
-        <Button
-          type="button"
+        <Button type="primary"
+          htmlType="button"
           onClick={onApply}
           disabled={missing.length > 0 || isApplying}
           className="h-8 w-full gap-1.5 rounded-lg bg-accent px-3 text-[11px] text-accent-fg hover:bg-accent/90"

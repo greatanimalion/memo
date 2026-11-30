@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useMemo, useRef, useState } from "react";
 import { reviewComments, reviewSummary, type Marker } from "@openreel/core";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { Check, ChevronLeft, ChevronRight, Download, MessageCircle, Trash2, Upload } from "@video-app/icons/lucide-compat";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { useProjectStore } from "../../stores/project-store";
@@ -99,10 +100,10 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
             className="h-7 text-[12px]"
           />
           <div className="flex justify-end gap-1">
-            <Button variant="ghost" size="sm" className="h-6 px-2 text-[11px]" onClick={() => setEditing(false)}>
+            <Button type="text" size="small" className="h-6 px-2 text-[11px]" onClick={() => setEditing(false)}>
               {t("Cancel")}
             </Button>
-            <Button size="sm" className="h-6 px-2 text-[11px]" onClick={() => void saveEdit()}>
+            <Button type="primary" size="small" className="h-6 px-2 text-[11px]" onClick={() => void saveEdit()}>
               {t("Save")}
             </Button>
           </div>
@@ -141,7 +142,7 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
             }}
             className="h-7 flex-1 text-[12px]"
           />
-          <Button size="sm" className="h-7 px-2 text-[11px]" data-testid="comment-reply-send" disabled={!reply.trim()} onClick={() => void sendReply()}>
+          <Button type="primary" size="small" className="h-7 px-2 text-[11px]" data-testid="comment-reply-send" disabled={!reply.trim()} onClick={() => void sendReply()}>
             {t("Reply")}
           </Button>
         </div>
@@ -149,8 +150,8 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
 
       <div className="mt-1.5 flex items-center gap-1">
         <Button
-          variant="ghost"
-          size="sm"
+          type="text"
+          size="small"
           className="h-6 gap-1 px-1.5 text-[11px]"
           data-testid="comment-resolve"
           aria-pressed={resolved}
@@ -159,12 +160,12 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
           <Check size={11} aria-hidden />
           {resolved ? t("Reopen") : t("Resolve")}
         </Button>
-        <Button variant="ghost" size="sm" className="h-6 px-1.5 text-[11px]" data-testid="comment-reply-toggle" onClick={() => setReplying((open) => !open)}>
+        <Button type="text" size="small" className="h-6 px-1.5 text-[11px]" data-testid="comment-reply-toggle" onClick={() => setReplying((open) => !open)}>
           {t("Reply")}
         </Button>
         <Button
-          variant="ghost"
-          size="sm"
+          type="text"
+          size="small"
           className="h-6 px-1.5 text-[11px]"
           onClick={() => {
             setDraft(text);
@@ -174,8 +175,8 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
           {t("Edit")}
         </Button>
         <Button
-          variant="ghost"
-          size="icon-sm"
+          type="text"
+          size="small"
           className="ml-auto h-6 w-6"
           aria-label={t("Delete comment at {frameTimecode}", { frameTimecode: formatFrameTimecode(marker.time, fps) })}
           onClick={() => void deleteComment(marker.id)}
@@ -229,8 +230,8 @@ export function CommentsPanel() {
   const exportButton = (kind: ReviewExportKind, label: string, title: string) => (
     <Button
       key={kind}
-      variant="secondary"
-      size="sm"
+      type="default"
+      size="small"
       className="h-7 gap-1 px-2 text-[12px]"
       title={title}
       disabled={summary.total === 0}
@@ -254,10 +255,10 @@ export function CommentsPanel() {
             </span>
           </h2>
           <div className="flex gap-0.5">
-            <Button variant="ghost" size="icon-sm" className="h-7 w-7" aria-label={t("Previous open comment")} onClick={() => goToPreviousComment(true)}>
+            <Button type="text" size="small" className="h-7 w-7" aria-label={t("Previous open comment")} onClick={() => goToPreviousComment(true)}>
               <ChevronLeft size={14} aria-hidden />
             </Button>
-            <Button variant="ghost" size="icon-sm" className="h-7 w-7" aria-label={t("Next open comment")} data-testid="comments-next" onClick={() => goToNextComment(true)}>
+            <Button type="text" size="small" className="h-7 w-7" aria-label={t("Next open comment")} data-testid="comments-next" onClick={() => goToNextComment(true)}>
               <ChevronRight size={14} aria-hidden />
             </Button>
           </div>
@@ -295,7 +296,7 @@ export function CommentsPanel() {
               }}
               className="h-7 flex-1 text-[12px]"
             />
-            <Button size="sm" className="h-7 px-2.5 text-[12px]" data-testid="comment-add" disabled={!text.trim()} onClick={() => void submit()}>
+            <Button type="primary" size="small" className="h-7 px-2.5 text-[12px]" data-testid="comment-add" disabled={!text.trim()} onClick={() => void submit()}>
               {t("Comment")}
             </Button>
           </div>
@@ -342,8 +343,8 @@ export function CommentsPanel() {
 
       <footer className="flex flex-wrap items-center gap-1.5 border-t border-border px-3 py-2">
         <Button
-          variant="secondary"
-          size="sm"
+          type="default"
+          size="small"
           className="h-7 gap-1 px-2 text-[12px]"
           data-testid="comments-import"
           onClick={() => fileRef.current?.click()}
@@ -365,8 +366,8 @@ export function CommentsPanel() {
           }}
         />
         <Button
-          variant="ghost"
-          size="sm"
+          type="text"
+          size="small"
           className="h-7 px-2 text-[12px]"
           disabled={summary.open === 0}
           data-testid="comments-resolve-all"

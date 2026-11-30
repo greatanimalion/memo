@@ -1,5 +1,6 @@
-// @ts-nocheck
-import { Badge, Button } from "@openreel/ui";
+﻿// @ts-nocheck
+import { Button, Tag } from "antd";
+
 
 import { ChevronRight } from "@video-app/icons/lucide-compat";
 import {
@@ -72,10 +73,10 @@ export function ModelPicker({ onSelect }: Props) {
       </span>
       <div className="grid grid-cols-1 gap-2">
         {IMAGE_MODEL_OPTIONS.map((m) => (
-          <Button
+          <Button type="primary"
             key={m.id}
             onClick={() => onSelect(m.id)}
-            type="button"
+            htmlType="button"
             aria-label={m.name.trim() || undefined}
             className="flex h-auto w-full min-w-0 items-start justify-start gap-3 whitespace-normal rounded-[7px] border border-border bg-bg-2 p-3 text-left text-fg hover:border-accent hover:bg-selected"
           >
@@ -85,12 +86,13 @@ export function ModelPicker({ onSelect }: Props) {
                   {m.name}
                 </span>
                 {m.badge && (
-                  <Badge
-                    variant="secondary"
-                    className="rounded bg-selected px-1.5 py-0.5 text-[10px] font-medium text-accent"
+                  <Tag
+                    bordered
+                    color="default"
+                    className="m-0 rounded bg-selected px-1.5 py-0.5 text-[10px] font-medium text-accent"
                   >
                     {m.badge}
-                  </Badge>
+                  </Tag>
                 )}
               </div>
               <span className="mt-1 block text-[12px] font-normal leading-5 text-fg-2">

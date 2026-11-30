@@ -1,11 +1,6 @@
-// @ts-nocheck
-import {
-  Input as ShadcnNumericInput,
-  cn as numericCn,
-  Button as ShadcnButton,
-  Button,
-  Card,
-} from "@openreel/ui";
+﻿
+import { Input as ShadcnNumericInput, Button as ShadcnButton, Button } from "antd";
+
 import { useNumericDraft } from "./shell/useNumericDraft";
 import { PropertySlider } from "./shell/PropertySlider";
 
@@ -41,6 +36,7 @@ import {
   hasVideoEffectStackClipboard,
 } from "../../../utils/video-effect-stack-clipboard";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface MultiClipInspectorProps {
   clipIds: readonly string[];
@@ -74,7 +70,7 @@ function PasteClipboardButton({ onPaste, disabled, className }: { onPaste: () =>
   const playheadPosition = useTimelineStore((state) => state.playheadPosition);
   const label = `Paste clipboard at ${playheadPosition.toFixed(2)}s`;
   return (
-    <Button onClick={onPaste} type="button" aria-label={label} disabled={disabled} className={className}>
+    <Button type="primary" onClick={onPaste} htmlType="button" aria-label={label} disabled={disabled} className={className}>
       <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ClipboardPaste size={14} aria-hidden />}</span>
       <span className="truncate">{label}</span>
     </Button>
@@ -433,7 +429,7 @@ export function MultiClipInspector({ clipIds }: MultiClipInspectorProps): JSX.El
                     })), min: -180, max: 180, step: 1});
   return (
     <div className="space-y-4">
-      <Card className="min-w-0 shadow-none text-fg p-3 rounded-lg border border-accent/30 bg-accent-soft"
+      <div className="min-w-0 shadow-none text-fg p-3 rounded-lg border border-accent/30 bg-accent-soft"
       >
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-accent">
@@ -448,7 +444,7 @@ export function MultiClipInspector({ clipIds }: MultiClipInspectorProps): JSX.El
             </span>
           </span>
         </div>
-      </Card>
+      </div>
 
       {audioClipIds.length > 0 && (
         <InspectorSection title={t("Essential Sound")} sectionId="essential-sound" defaultOpen>
@@ -495,10 +491,10 @@ export function MultiClipInspector({ clipIds }: MultiClipInspectorProps): JSX.El
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <Button onClick={() => void distributeSelection("x")} type="button" aria-label={t("Distribute horizontally")} disabled={(isBusy || visualEntries.length < 3)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+              <Button type="primary" onClick={() => void distributeSelection("x")} htmlType="button" aria-label={t("Distribute horizontally")} disabled={(isBusy || visualEntries.length < 3)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                 <span className="truncate">{t("Distribute horizontally")}</span>
               </Button>
-              <Button onClick={() => void distributeSelection("y")} type="button" aria-label={t("Distribute vertically")} disabled={(isBusy || visualEntries.length < 3)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+              <Button type="primary" onClick={() => void distributeSelection("y")} htmlType="button" aria-label={t("Distribute vertically")} disabled={(isBusy || visualEntries.length < 3)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                 <span className="truncate">{t("Distribute vertically")}</span>
               </Button>
             </div>
@@ -531,7 +527,7 @@ export function MultiClipInspector({ clipIds }: MultiClipInspectorProps): JSX.El
                   step={1}
                   disabled={false}
                   style={{ width: "100%" }}
-                  className={numericCn(
+                  className={cn(
                     "h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 font-mono text-[13px] font-medium tabular-nums text-fg-2 md:text-[13px]",
                   )}
                 />
@@ -580,19 +576,19 @@ export function MultiClipInspector({ clipIds }: MultiClipInspectorProps): JSX.El
               {t("Copy from the first selected visual layer, then apply the stack to all")} {visualEntries.length} {t("selected visual layers.")}
             </span>
             <div className="grid grid-cols-2 gap-2">
-              <Button onClick={copyFirstEffectStack} type="button" aria-label={t("Copy first effect stack")} disabled={(isBusy || sourceEffects.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+              <Button type="primary" onClick={copyFirstEffectStack} htmlType="button" aria-label={t("Copy first effect stack")} disabled={(isBusy || sourceEffects.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Copy size={14} aria-hidden />}</span>
                 <span className="truncate">{t("Copy first effect stack")}</span>
               </Button>
-              <Button onClick={() => void pasteEffectsToSelection("append")} type="button" aria-label={t("Append effects to selection")} disabled={(isBusy || !hasEffectClipboard)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+              <Button type="primary" onClick={() => void pasteEffectsToSelection("append")} htmlType="button" aria-label={t("Append effects to selection")} disabled={(isBusy || !hasEffectClipboard)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ClipboardPaste size={14} aria-hidden />}</span>
                 <span className="truncate">{t("Append effects to selection")}</span>
               </Button>
-              <Button onClick={() => void pasteEffectsToSelection("replace")} type="button" aria-label={t("Replace effects on selection")} disabled={(isBusy || !hasEffectClipboard)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+              <Button type="primary" onClick={() => void pasteEffectsToSelection("replace")} htmlType="button" aria-label={t("Replace effects on selection")} disabled={(isBusy || !hasEffectClipboard)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ClipboardPaste size={14} aria-hidden />}</span>
                 <span className="truncate">{t("Replace effects on selection")}</span>
               </Button>
-              <Button onClick={() => void clearSelectedEffectStacks()} type="button" aria-label={t("Clear effects from selection")} disabled={(isBusy ||
+              <Button type="primary" onClick={() => void clearSelectedEffectStacks()} htmlType="button" aria-label={t("Clear effects from selection")} disabled={(isBusy ||
                   !hasAnyVideoEffects)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Trash2 size={14} aria-hidden />}</span>
                 <span className="truncate">{t("Clear effects from selection")}</span>
@@ -608,7 +604,7 @@ export function MultiClipInspector({ clipIds }: MultiClipInspectorProps): JSX.El
         defaultOpen
       >
         <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() =>
+          <Button type="primary" onClick={() =>
               void updateVisualEntries("Reset selected clip transforms", (entry) => ({
                 position:
                   entry.kind === "timeline"
@@ -618,20 +614,20 @@ export function MultiClipInspector({ clipIds }: MultiClipInspectorProps): JSX.El
                 rotation: 0,
                 opacity: 1,
               }))
-            } type="button" aria-label={t("Reset transforms")} disabled={(isBusy || visualEntries.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+            } htmlType="button" aria-label={t("Reset transforms")} disabled={(isBusy || visualEntries.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RotateCcw size={14} aria-hidden />}</span>
             <span className="truncate">{t("Reset transforms")}</span>
           </Button>
-          <Button onClick={copySelection} type="button" aria-label={(`Copy ${selectedEntries.length} selected clips`).trim() || undefined} disabled={(isBusy || selectedEntries.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+          <Button type="primary" onClick={copySelection} htmlType="button" aria-label={(`Copy ${selectedEntries.length} selected clips`).trim() || undefined} disabled={(isBusy || selectedEntries.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Copy size={14} aria-hidden />}</span>
             <span className="truncate">{t("Copy {length} selected clips", { length: selectedEntries.length })}</span>
           </Button>
           <PasteClipboardButton onPaste={() => void pasteClipboard()} disabled={isBusy || clipboardSize === 0} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" />
-          <Button onClick={() => void duplicateSelection()} type="button" aria-label={(`Duplicate ${selectedEntries.length} selected clips`).trim() || undefined} disabled={(isBusy || selectedEntries.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+          <Button type="primary" onClick={() => void duplicateSelection()} htmlType="button" aria-label={(`Duplicate ${selectedEntries.length} selected clips`).trim() || undefined} disabled={(isBusy || selectedEntries.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Copy size={14} aria-hidden />}</span>
             <span className="truncate">{t("Duplicate {length} selected clips", { length: selectedEntries.length })}</span>
           </Button>
-          <Button onClick={() => void deleteSelection()} type="button" aria-label={t("Delete selected clips")} disabled={(false)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-status-error text-white hover:bg-status-error/90 col-span-2">
+          <Button type="primary" onClick={() => void deleteSelection()} htmlType="button" aria-label={t("Delete selected clips")} disabled={(false)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-status-error text-white hover:bg-status-error/90 col-span-2">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Trash2 size={14} aria-hidden />}</span>
             <span className="truncate">{t("Delete selected clips")}</span>
           </Button>
@@ -709,9 +705,9 @@ function BatchIconButton({
 }): JSX.Element {
   return (
     <ShadcnButton
-      variant="ghost"
-      size="sm"
-      type="button"
+      type="text"
+      size="small"
+      htmlType="button"
       aria-label={label}
       title={label}
       disabled={disabled}

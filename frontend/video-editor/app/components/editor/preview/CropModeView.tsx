@@ -1,10 +1,12 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from "react";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import { Check, X, Maximize2 } from "@video-app/icons/lucide-compat";
 import type { Clip } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface CropModeViewProps {
   clip: Clip;
@@ -367,7 +369,7 @@ export const CropModeView: React.FC<CropModeViewProps> = ({
           </span>
           <div className="flex items-center gap-1">
             {ASPECT_RATIOS.map((ratio) => (
-              <Button key={ratio.label} onClick={() => handleAspectRatio(ratio.value)} type="button" aria-label={(ratio.label).trim() || undefined} disabled={(isLoading)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (lockedAspect === ratio.value ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), `px-2.5 py-1 text-xs rounded transition-colors ${
+              <Button type="primary" key={ratio.label} onClick={() => handleAspectRatio(ratio.value)} htmlType="button" aria-label={(ratio.label).trim() || undefined} disabled={(isLoading)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (lockedAspect === ratio.value ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), `px-2.5 py-1 text-xs rounded transition-colors ${
                   lockedAspect === ratio.value
                     ? "bg-primary text-white font-medium"
                     : "bg-background-tertiary text-text-secondary hover:bg-background-secondary"
@@ -376,20 +378,20 @@ export const CropModeView: React.FC<CropModeViewProps> = ({
               </Button>
             ))}
           </div>
-          <Button variant="ghost" size="icon-sm" onClick={handleReset} type="button" aria-label={t("Reset crop")} title={t("Reset crop")} disabled={(isLoading)} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:text-fg p-1 text-text-muted hover:bg-background-secondary rounded transition-colors">
+          <Button type="text" size="small" onClick={handleReset} htmlType="button" aria-label={t("Reset crop")} title={t("Reset crop")} disabled={(isLoading)} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:text-fg p-1 text-text-muted hover:bg-background-secondary rounded transition-colors">
             {<Maximize2 size={14} aria-hidden />}
           </Button>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button onClick={onCancel} type="button" aria-label={t("Cancel")} className="min-w-0 justify-center font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 border border-border hover:text-fg px-3 py-1.5 text-xs bg-background-tertiary hover:bg-background-secondary text-text-primary rounded transition-colors flex items-center gap-1.5">
+          <Button type="primary" onClick={onCancel} htmlType="button" aria-label={t("Cancel")} className="min-w-0 justify-center font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 border border-border hover:text-fg px-3 py-1.5 text-xs bg-background-tertiary hover:bg-background-secondary text-text-primary rounded transition-colors flex items-center gap-1.5">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<X size={14} aria-hidden />}</span>
             <span className="truncate">{t("Cancel")}</span>
           </Button>
-          <Button onClick={() => {
+          <Button type="primary" onClick={() => {
               onCropChange(crop);
               onComplete();
-            }} type="button" aria-label={t("Apply")} disabled={(isLoading)} className="min-w-0 justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-3 py-1.5 text-xs bg-primary hover:bg-primary/90 text-black font-medium rounded transition-colors flex items-center gap-1.5">
+            }} htmlType="button" aria-label={t("Apply")} disabled={(isLoading)} className="min-w-0 justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-3 py-1.5 text-xs bg-primary hover:bg-primary/90 text-black font-medium rounded transition-colors flex items-center gap-1.5">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Check size={14} aria-hidden />}</span>
             <span className="truncate">{t("Apply")}</span>
           </Button>

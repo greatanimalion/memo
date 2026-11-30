@@ -1,12 +1,12 @@
 // @ts-nocheck
 import React, { Suspense, useCallback, useEffect, useMemo } from "react";
-import { Button } from "@openreel/ui";
-import { Card } from "@openreel/ui";
+import { Button, Switch } from "antd";
+
 
 
 import { PropertySlider } from "./shell/PropertySlider";
 import { ChevronDown, Pipette, RotateCcw, Sparkles, Sun, Thermometer } from "@video-app/icons/lucide-compat";
-import { Switch } from "@openreel/ui";
+
 import { useUIStore } from "../../../stores/ui-store";
 import { useProjectStore } from "../../../stores/project-store";
 import { useColorMonitorStore } from "../../../stores/color-monitor-store";
@@ -64,8 +64,8 @@ const SubSection: React.FC<{
   const [isOpen, setIsOpen] = React.useState(defaultOpen);
 
   return (
-    <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-0 overflow-hidden border border-border">
-      <Button onClick={() => setIsOpen(!isOpen)} type="button" aria-label={(title).trim() || undefined} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 text-[12px] text-fg-2 hover:text-fg flex items-center gap-2 w-full p-2 bg-bg-2 hover:bg-bg-2/80 transition-colors">
+    <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-0 overflow-hidden border border-border">
+      <Button type="primary" onClick={() => setIsOpen(!isOpen)} htmlType="button" aria-label={(title).trim() || undefined} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 text-[12px] text-fg-2 hover:text-fg flex items-center gap-2 w-full p-2 bg-bg-2 hover:bg-bg-2/80 transition-colors">
         <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ChevronDown
             size={12}
             className={`transition-transform ${
@@ -75,7 +75,7 @@ const SubSection: React.FC<{
         {(title) ? <span className="truncate">{title}</span> : null}
       </Button>
       {isOpen && <div className="p-3 space-y-3">{children}</div>}
-    </Card>
+    </div>
   );
 };
 
@@ -264,13 +264,13 @@ export const ColorGradingSection: React.FC<ColorGradingSectionProps> = ({
         <label className="flex items-center gap-2 text-[10px] font-medium text-fg-2">
           <Switch
             checked={scopesVisible}
-            onCheckedChange={setScopesVisible}
+            onChange={setScopesVisible}
             aria-label={t("Show video scopes")}
           />
           <span>{t("Video scopes")}</span>
           <kbd className="rounded border border-border px-1 text-[9px] text-fg-3">{t("Shift+S")}</kbd>
         </label>
-        <Button onClick={handleResetAll} type="button" aria-label={t("Reset All")} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-1 text-[10px] text-fg-3 hover:text-fg transition-colors">
+        <Button type="primary" onClick={handleResetAll} htmlType="button" aria-label={t("Reset All")} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-1 text-[10px] text-fg-3 hover:text-fg transition-colors">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RotateCcw size={10} />}</span>
           <span className="truncate">{t("Reset All")}</span>
         </Button>
@@ -289,8 +289,8 @@ export const ColorGradingSection: React.FC<ColorGradingSectionProps> = ({
             ]).map((option) => (
               <Button
                 key={option.version}
-                type="button"
-                variant="ghost"
+                htmlType="button"
+                type="text"
                 role="radio"
                 aria-checked={pipelineVersion === option.version}
                 aria-label={t("{label} processing order", { label: option.label })}
@@ -322,8 +322,8 @@ export const ColorGradingSection: React.FC<ColorGradingSectionProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Button
-                type="button"
-                variant="ghost"
+                htmlType="button"
+                type="text"
                 aria-label={t("Auto")}
                 title={t("Set Basic Correction from the current frame")}
                 disabled={autoBusy}
@@ -335,7 +335,7 @@ export const ColorGradingSection: React.FC<ColorGradingSectionProps> = ({
               </Button>
               <MatchColorPopover clipId={clipId} />
             </div>
-            <Button variant="ghost" size="icon-sm" onClick={handleBasicReset} type="button" aria-label={t("Reset basic correction")} title={t("Reset basic correction")} className="justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring h-7 w-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-0.5 text-[10px] text-fg-3 hover:text-fg transition-colors shrink-0">
+            <Button type="text" size="small" onClick={handleBasicReset} htmlType="button" aria-label={t("Reset basic correction")} title={t("Reset basic correction")} className="justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring h-7 w-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-0.5 text-[10px] text-fg-3 hover:text-fg transition-colors shrink-0">
               {<RotateCcw size={10} />}
             </Button>
           </div>
@@ -349,16 +349,16 @@ export const ColorGradingSection: React.FC<ColorGradingSectionProps> = ({
             <span className="text-fg-2 font-normal text-[10px] leading-snug">
               {t("Warm up cool shots or cool down warm ones. Tint corrects green or magenta casts.")}
             </span>
-            <Button variant="ghost" size="icon-sm" onClick={handleWhiteBalanceReset} type="button" aria-label={t("Reset white balance")} title={t("Reset white balance")} className="justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-0.5 text-[10px] text-fg-3 hover:text-fg transition-colors shrink-0">
+            <Button type="text" size="small" onClick={handleWhiteBalanceReset} htmlType="button" aria-label={t("Reset white balance")} title={t("Reset white balance")} className="justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-0.5 text-[10px] text-fg-3 hover:text-fg transition-colors shrink-0">
               {<RotateCcw size={10} />}
             </Button>
           </div>
 
           <div className="flex items-center gap-1.5">
               <Button
-                type="button"
-                variant={wbArmed ? "default" : "outline"}
-                size="icon-sm"
+                htmlType="button"
+                type={wbArmed ? "primary" : "primary"}
+                size="small"
                 className={`h-7 w-7 shrink-0 ${wbArmed ? "bg-accent text-white ring-2 ring-accent/40 hover:bg-accent" : ""}`}
                 aria-pressed={wbArmed}
                 aria-label={t("White balance eyedropper")}
@@ -473,7 +473,7 @@ export const ColorGradingSection: React.FC<ColorGradingSectionProps> = ({
       <SubSection title={t("Vignette")} defaultOpen={false}>
         <div className="space-y-3">
           <div className="flex justify-end">
-            <Button variant="ghost" size="icon-sm" onClick={handleVignetteReset} type="button" aria-label={t("Reset vignette")} title={t("Reset vignette")} className="justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring h-7 w-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-0.5 text-[10px] text-fg-3 hover:text-fg transition-colors shrink-0">
+            <Button type="text" size="small" onClick={handleVignetteReset} htmlType="button" aria-label={t("Reset vignette")} title={t("Reset vignette")} className="justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring h-7 w-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-0.5 text-[10px] text-fg-3 hover:text-fg transition-colors shrink-0">
               {<RotateCcw size={10} />}
             </Button>
           </div>

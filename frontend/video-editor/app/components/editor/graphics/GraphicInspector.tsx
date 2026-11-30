@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState } from "react";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { Download, ExternalLink, Link2, Link2Off, Save, Unlink, Undo2, Clapperboard } from "lucide-react";
 import { graphicInstanceToTemplate, isBakeStale, protectedDurations, type GraphicInstance } from "@openreel/core";
 import { useProjectStore } from "../../../stores/project-store";
@@ -49,7 +50,7 @@ export const GraphicInspector: React.FC<{ instance: GraphicInstance }> = ({ inst
             {t("The composition was edited after this render, so the picture is out of date.")}
           </p>
         )}
-        <Button size="sm" className="justify-start gap-2" data-testid="restore-unrendered" onClick={() => { void restoreUnrenderedCommand(instance.id); }}>
+        <Button type="primary" size="small" className="justify-start gap-2" data-testid="restore-unrendered" onClick={() => { void restoreUnrenderedCommand(instance.id); }}>
           <Undo2 size={13} aria-hidden /> {t("Restore Unrendered")}
         </Button>
       </div>
@@ -77,12 +78,12 @@ export const GraphicInspector: React.FC<{ instance: GraphicInstance }> = ({ inst
       {linked && (
         <div className="flex flex-col gap-2 rounded border border-border/60 p-2" data-testid="linked-composition-actions">
           <p className="flex items-center gap-1 text-[11px] text-fg-muted"><Link2 size={12} aria-hidden /> {t("Linked composition: edits made in its window update every instance.")}</p>
-          <Button size="sm" className="justify-start gap-2" data-testid="open-linked-composition" onClick={() => { void openLinkedCompositionWindow(linked); }}>
+          <Button type="primary" size="small" className="justify-start gap-2" data-testid="open-linked-composition" onClick={() => { void openLinkedCompositionWindow(linked); }}>
             <ExternalLink size={13} aria-hidden /> {t("Open composition")}
           </Button>
           <Button
-            variant="outline"
-            size="sm"
+            type="default"
+            size="small"
             className="justify-start gap-2"
             data-testid="render-and-replace"
             disabled={rendering}
@@ -93,7 +94,7 @@ export const GraphicInspector: React.FC<{ instance: GraphicInstance }> = ({ inst
           >
             <Clapperboard size={13} aria-hidden /> {rendering ? t("Rendering…") : t("Render and Replace")}
           </Button>
-          <Button variant="ghost" size="sm" className="justify-start gap-2 text-fg-muted" onClick={() => { void detachLinkedCompositionCommand(instance.id); }}>
+          <Button type="text" size="small" className="justify-start gap-2 text-fg-muted" onClick={() => { void detachLinkedCompositionCommand(instance.id); }}>
             <Link2Off size={13} aria-hidden /> {t("Unlink from composition")}
           </Button>
         </div>
@@ -116,24 +117,24 @@ export const GraphicInspector: React.FC<{ instance: GraphicInstance }> = ({ inst
               }}
               className="h-7 text-xs"
             />
-            <Button size="sm" onClick={save}>{t("Save")}</Button>
+            <Button type="primary" size="small" onClick={save}>{t("Save")}</Button>
           </div>
         ) : (
-          <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => setNaming(true)}>
+          <Button type="default" size="small" className="justify-start gap-2" onClick={() => setNaming(true)}>
             <Save size={13} aria-hidden /> {t("Save as template…")}
           </Button>
         )}
         <Button
-          variant="outline"
-          size="sm"
+          type="default"
+          size="small"
           className="justify-start gap-2"
           onClick={() => downloadGraphicTemplate(graphicInstanceToTemplate(instance, { name: instance.name }))}
         >
           <Download size={13} aria-hidden /> {t("Export .openreel-template")}
         </Button>
         <Button
-          variant="ghost"
-          size="sm"
+          type="text"
+          size="small"
           className="justify-start gap-2 text-fg-muted"
           title={t("Turn the layers into ordinary clips you can edit one by one")}
           onClick={() => { void ungroupGraphicCommand(instance.id); }}

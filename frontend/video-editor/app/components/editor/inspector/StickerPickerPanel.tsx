@@ -4,7 +4,8 @@ import { Check, Smile, Sticker, Search, Plus } from "@video-app/icons/lucide-com
 import { ArrowRight, BadgeCheck, Flag, Hand, ImageIcon, Layers, Leaf, Lightbulb, MessageSquare, Shapes, Upload } from "lucide-react";
 import { registerBuiltInStickers } from "./builtin-stickers";
 import { rasterizeTwemoji, twemojiUrl } from "./twemoji";
-import { Button, cn, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 
 
 
@@ -21,6 +22,7 @@ import {
   type StickerItem,
 } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 registerBuiltInStickers();
 
@@ -45,8 +47,8 @@ const CategoryChip: React.FC<{ id: string; name: string; selected: boolean; onSe
   const Icon = CATEGORY_ICONS[id] ?? Sticker;
   return (
     <Button
-      type="button"
-      variant="ghost"
+      htmlType="button"
+      type="text"
       title={name}
       aria-label={name}
       aria-pressed={selected}
@@ -69,7 +71,7 @@ interface EmojiButtonProps {
 const EmojiButton: React.FC<EmojiButtonProps> = ({ emoji, onAdd }) => {
   const t = useT();
   return (
-  <Button variant="ghost" onClick={onAdd} type="button" aria-label={t("Add {name}", { name: emoji.name })} style={{ width: "40px", height: "40px" }} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent hover:bg-bg-2 p-0 flex items-center justify-center text-2xl">
+  <Button type="text" onClick={onAdd} htmlType="button" aria-label={t("Add {name}", { name: emoji.name })} style={{ width: "40px", height: "40px" }} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent hover:bg-bg-2 p-0 flex items-center justify-center text-2xl">
     <img
       src={twemojiUrl(emoji.emoji)}
       alt=""
@@ -97,7 +99,7 @@ interface StickerCardProps {
 const StickerCard: React.FC<StickerCardProps> = ({ sticker, onAdd }) => {
   const t = useT();
   return (
-  <Button variant="ghost" onClick={onAdd} type="button" aria-label={t("Add {name}", { name: sticker.name })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 bg-bg-2 hover:bg-bg-3 p-2 border border-border flex flex-col items-center gap-1">
+  <Button type="text" onClick={onAdd} htmlType="button" aria-label={t("Add {name}", { name: sticker.name })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 bg-bg-2 hover:bg-bg-3 p-2 border border-border flex flex-col items-center gap-1">
     {sticker.imageUrl ? (
       <img
         src={sticker.imageUrl}
@@ -247,11 +249,11 @@ export const StickerPickerPanel: React.FC = () => {
   return (
     <div className="space-y-3">
       <div className="flex gap-1">
-        <Button onClick={() => setActiveTab("emojis")} type="button" aria-label={t("Emojis")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "emojis" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), "flex-1")}>
+        <Button type="primary" onClick={() => setActiveTab("emojis")} htmlType="button" aria-label={t("Emojis")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "emojis" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), "flex-1")}>
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Smile size={12} aria-hidden />}</span>
           <span className="truncate">{t("Emojis")}</span>
         </Button>
-        <Button onClick={() => setActiveTab("stickers")} type="button" aria-label={t("Stickers")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "stickers" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), "flex-1")}>
+        <Button type="primary" onClick={() => setActiveTab("stickers")} htmlType="button" aria-label={t("Stickers")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "stickers" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), "flex-1")}>
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Sticker size={12} aria-hidden />}</span>
           <span className="truncate">{t("Stickers")}</span>
         </Button>
@@ -351,7 +353,7 @@ className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-
             void handleImportSticker(event.currentTarget.files?.[0])
           }
         />
-        <Button onClick={() => fileInputRef.current?.click()} type="button" aria-label={(isImporting ? "Importing sticker…" : "Import & Add Sticker").trim() || undefined} disabled={(isImporting)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full">
+        <Button type="primary" onClick={() => fileInputRef.current?.click()} htmlType="button" aria-label={(isImporting ? "Importing sticker…" : "Import & Add Sticker").trim() || undefined} disabled={(isImporting)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Plus size={12} aria-hidden />}</span>
           <span className="truncate">{isImporting ? t("Importing sticker…") : t("Import & Add Sticker")}</span>
         </Button>

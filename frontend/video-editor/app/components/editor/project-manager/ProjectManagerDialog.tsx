@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Package } from "@video-app/icons/lucide-compat";
-import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Progress, ScrollArea } from "@openreel/ui";
+import { Button, Progress, Modal } from "antd";
+
 import { DEFAULT_PROJECT_MANAGER_OPTIONS, PRESET_CHOICES } from "@openreel/core/project-manager/index";
 import { ensureSequences } from "@openreel/core/timeline/sequences";
 import { useProjectStore } from "../../../stores/project-store";
@@ -16,6 +17,7 @@ import {
 } from "../../../services/project-consolidate";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const formatBytes = (bytes: number): string => {
   if (bytes >= 1e12) return `${(bytes / 1e12).toFixed(2)} TB`;
@@ -118,18 +120,25 @@ export function ProjectManagerDialog() {
   const finished = job && (job.phase === "done" || job.phase === "error" || job.phase === "cancelled");
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent data-testid="project-manager-dialog" className="flex h-[min(720px,calc(100dvh-32px))] w-[calc(100vw-24px)] max-w-[680px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0">
-        <DialogHeader className="shrink-0 border-b border-border px-5 py-4 pr-12 text-left">
-          <DialogTitle className="flex items-center gap-2 text-sm">
+    <Modal
+  open={open}
+  onCancel={() => setOpen(false)}
+  footer={null}
+  title={null}
+  width={680}
+  destroyOnHidden
+  className="flex h-[min(720px,calc(100dvh-32px))] w-[calc(100vw-24px)] max-w-[680px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0"
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 pr-12 text-left")}>
+          <h3 className={cn("m-0 text-lg font-semibold", "flex items-center gap-2 text-sm")}>
             <Package size={18} className="text-primary" aria-hidden />
             {t("Project Manager")}
-          </DialogTitle>
-          <DialogDescription className="text-xs leading-5 text-fg-2">
+          </h3>
+          <p className={cn("m-0 text-sm text-fg-2", "text-xs leading-5 text-fg-2")}>
             {t("Copy the chosen sequences and their media into a new, self-contained project folder. Your original media and project are never changed.")}
-          </DialogDescription>
-        </DialogHeader>
-        <ScrollArea className="min-h-0 flex-1">
+          </p>
+        </div>
+        <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
           <div className="space-y-5 px-5 py-4">
             <section aria-label={t("Sequences")}>
               <h3 className="mb-2 text-xs font-semibold text-fg">{t("Sequences")}</h3>
@@ -193,7 +202,7 @@ export function ProjectManagerDialog() {
             <section aria-label={t("Destination")} className="space-y-2">
               <h3 className="text-xs font-semibold text-fg">{t("Destination")}</h3>
               <div className="flex items-center gap-2">
-                <Button size="sm" variant="secondary" disabled={running} onClick={() => void chooseFolder()}>{t("Browse…")}</Button>
+                <Button size="small" type="default" disabled={running} onClick={() => void chooseFolder()}>{t("Browse…")}</Button>
                 <span data-testid="pm-destination" className="min-w-0 truncate text-xs text-fg-2">{destParent ?? t("Choose a folder; the project gets a folder of its own inside it.")}</span>
               </div>
             </section>
@@ -225,11 +234,11 @@ export function ProjectManagerDialog() {
               ) : <p className="text-fg-3">{estimating ? t("Reading the media…") : t("Choose a sequence to see the size.")}</p>}
             </section>
           </div>
-        </ScrollArea>
+        </div>
         <div className="shrink-0 border-t border-border px-5 py-3" data-testid="pm-footer">
           {job ? (
             <div className="mb-3 space-y-1.5" data-testid="pm-progress" data-phase={job.phase}>
-              <Progress value={Math.round(job.fraction * 100)} aria-label={t("Project Manager progress")} />
+              <Progress percent={Math.round(job.fraction * 100)} aria-label={t("Project Manager progress")} />
               <p className="text-[11px] text-fg-2">
                 {job.phase === "error" ? t("Failed: {error}", { error: String(job.error) }) : job.phase === "cancelled" ? t("Cancelled. Nothing was kept.") : job.phase === "done" ? t("Done: {value} files, {value2}", { value: String(job.summary?.files ?? 0), value2: String(formatBytes(job.summary?.bytes ?? 0)) }) : `${job.label}${job.itemCount ? ` (${job.itemIndex} of ${job.itemCount})` : ""}`}
               </p>
@@ -237,18 +246,17 @@ export function ProjectManagerDialog() {
             </div>
           ) : null}
           <div className="flex flex-wrap justify-end gap-2">
-            {running ? <Button size="sm" variant="secondary" onClick={() => void cancelProjectManagerJob()}>{t("Cancel")}</Button> : null}
+            {running ? <Button size="small" type="default" onClick={() => void cancelProjectManagerJob()}>{t("Cancel")}</Button> : null}
             {job?.phase === "done" && job.projectPath ? (
               <>
-                <Button size="sm" variant="secondary" onClick={() => void window.openreel?.fs.revealInFolder(job.projectPath as string)}>{t("Show in folder")}</Button>
-                <Button size="sm" onClick={() => { void openCollectedProject(job.projectPath as string).then(() => setOpen(false)).catch((error: unknown) => toast.error(t("Could not open the project"), error instanceof Error ? error.message : String(error))); }}>{t("Open new project")}</Button>
+                <Button size="small" type="default" onClick={() => void window.openreel?.fs.revealInFolder(job.projectPath as string)}>{t("Show in folder")}</Button>
+                <Button type="primary" size="small" onClick={() => { void openCollectedProject(job.projectPath as string).then(() => setOpen(false)).catch((error: unknown) => toast.error(t("Could not open the project"), error instanceof Error ? error.message : String(error))); }}>{t("Open new project")}</Button>
               </>
             ) : null}
-            {!running ? <Button size="sm" disabled={!canStart} onClick={() => void start()}>{finished ? t("Run again") : consolidate ? t("Consolidate") : t("Collect")}</Button> : null}
-            {!running ? <Button size="sm" variant="secondary" onClick={() => setOpen(false)}>{t("Close")}</Button> : null}
+            {!running ? <Button type="primary" size="small" disabled={!canStart} onClick={() => void start()}>{finished ? t("Run again") : consolidate ? t("Consolidate") : t("Collect")}</Button> : null}
+            {!running ? <Button size="small" type="default" onClick={() => setOpen(false)}>{t("Close")}</Button> : null}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

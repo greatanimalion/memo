@@ -1,8 +1,7 @@
 // @ts-nocheck
 import React, { useState, useCallback, useMemo } from "react";
-import { Button } from "@openreel/ui";
-import { Card } from "@openreel/ui";
-import { cn } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import { PropertySlider } from "./shell/PropertySlider";
 import {
@@ -16,6 +15,7 @@ import {
 import { useProjectStore } from "../../../stores/project-store";
 import type { Transform } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface PiPSectionProps {
   clipId: string;
@@ -179,7 +179,7 @@ const PresetButton: React.FC<{
   isActive: boolean;
   onClick: () => void;
 }> = ({ preset, isActive, onClick }) => (
-  <Button variant="ghost" onClick={onClick} type="button" aria-label={preset.name} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex flex-col items-center gap-1 p-2 rounded-lg border transition-colors ${
+  <Button type="text" onClick={onClick} htmlType="button" aria-label={preset.name} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex flex-col items-center gap-1 p-2 rounded-lg border transition-colors ${
       isActive
         ? "bg-primary/20 border-primary text-primary"
         : "bg-bg-2 border-border text-fg-3 hover:text-fg hover:border-primary/50"
@@ -325,7 +325,7 @@ export const PiPSection: React.FC<PiPSectionProps> = ({ clipId }) => {
 
   return (
     <div className="space-y-3">
-      <Card className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-center gap-2 border border-primary/30 bg-primary/10"
+      <div className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-center gap-2 border border-primary/30 bg-primary/10"
       >
         <PictureInPicture2 size={16} className="text-primary" />
         <div className="flex-1 flex flex-col gap-0.5">
@@ -336,7 +336,7 @@ export const PiPSection: React.FC<PiPSectionProps> = ({ clipId }) => {
             {t("Position and scale video overlay")}
           </span>
         </div>
-      </Card>
+      </div>
 
       <div className="space-y-2">
         <span className="text-fg-2 text-[10px] font-medium">
@@ -386,7 +386,7 @@ export const PiPSection: React.FC<PiPSectionProps> = ({ clipId }) => {
         </div>
       </div>
 
-      <Button onClick={() => setShowAdvanced(!showAdvanced)} type="button" aria-label={(`${showAdvanced ? "Hide" : "Show"} Advanced Controls`).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border hover:bg-bg-3 w-full py-1.5 text-[10px] text-fg-2 hover:text-fg bg-bg-2 rounded-lg transition-colors">
+      <Button type="primary" onClick={() => setShowAdvanced(!showAdvanced)} htmlType="button" aria-label={(`${showAdvanced ? "Hide" : "Show"} Advanced Controls`).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border hover:bg-bg-3 w-full py-1.5 text-[10px] text-fg-2 hover:text-fg bg-bg-2 rounded-lg transition-colors">
         <span className="truncate">{showAdvanced ? t("Hide Advanced Controls") : t("Show Advanced Controls")}</span>
       </Button>
 
@@ -462,7 +462,7 @@ export const PiPSection: React.FC<PiPSectionProps> = ({ clipId }) => {
         </div>
       )}
 
-      <Button onClick={handleReset} type="button" aria-label={t("Reset to Default")} className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border hover:bg-bg-3 w-full flex items-center justify-center gap-1.5 py-2 text-[10px] text-fg-2 hover:text-fg bg-bg-2 rounded-lg transition-colors">
+      <Button type="primary" onClick={handleReset} htmlType="button" aria-label={t("Reset to Default")} className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border hover:bg-bg-3 w-full flex items-center justify-center gap-1.5 py-2 text-[10px] text-fg-2 hover:text-fg bg-bg-2 rounded-lg transition-colors">
         <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RotateCcw size={12} />}</span>
         <span className="truncate">{t("Reset to Default")}</span>
       </Button>

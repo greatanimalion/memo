@@ -8,7 +8,8 @@ import {
   type ComplianceResult,
   type LoudnessSnapshot,
 } from "@openreel/core";
-import { Button, Progress, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+import { Button, Progress, Select } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import { useLoudnessStore } from "../../stores/loudness-store";
 import { createLiveLoudnessTap } from "../../services/live-loudness-meter";
@@ -109,7 +110,7 @@ function LevelBar({ label, lufs }: { label: string; lufs: number }) {
         aria-valuemax={-5}
         aria-valuenow={Number.isFinite(lufs) ? lufs : -41}
         aria-valuetext={`${formatLufs(lufs)} LUFS`}
-        value={percent}
+        percent={percent}
         className={`h-2 flex-1 rounded-sm bg-bg-3 [&>div]:!transform-none [&>div]:w-[var(--lufs-level)] ${
           hot ? "[&>div]:bg-status-warning" : "[&>div]:bg-accent"
         }`}
@@ -197,7 +198,7 @@ export const LoudnessPanel = memo(function LoudnessPanel({ visible }: { visible:
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="text-xs font-semibold text-fg-2">{t("Loudness (LUFS, BS.1770-4)")}</h3>
-        <Button variant="ghost" size="sm" className="h-6 px-2 text-[11px]" onClick={resetLive} aria-label={t("Reset live loudness meter")}>
+        <Button type="text" size="small" className="h-6 px-2 text-[11px]" onClick={resetLive} aria-label={t("Reset live loudness meter")}>
           {t("Reset")}
         </Button>
       </div>
@@ -222,28 +223,24 @@ export const LoudnessPanel = memo(function LoudnessPanel({ visible }: { visible:
       <div className="my-3 h-px bg-border" role="separator" />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" className="h-7 px-3 text-xs" onClick={analyze} disabled={running} data-testid="loudness-analyze">
+        <Button type="primary" size="small" className="h-7 px-3 text-xs" onClick={analyze} disabled={running} data-testid="loudness-analyze">
           {running ? t("Analyzing…") : t("Analyze timeline")}
         </Button>
         {running && (
-          <Button variant="outline" size="sm" className="h-7 px-3 text-xs" onClick={() => useLoudnessStore.getState().cancel()}>
+          <Button type="default" size="small" className="h-7 px-3 text-xs" onClick={() => useLoudnessStore.getState().cancel()}>
             {t("Cancel")}
           </Button>
         )}
         <label className="ml-auto flex items-center gap-1.5 text-[11px] text-fg-muted">
           {t("Compare to")}
-          <Select value={targetId} onValueChange={setTargetId}>
-            <SelectTrigger aria-label={t("Loudness target preset")} className="h-7 w-[196px] text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LOUDNESS_PRESETS.map((p) => (
-                <SelectItem key={p.id} value={p.id} className="text-xs">
-                  {t(p.label)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+            value={targetId}
+            onChange={setTargetId}
+            size="small"
+            className="w-[196px] text-xs"
+            aria-label={t("Loudness target preset")}
+            options={LOUDNESS_PRESETS.map((p) => ({ value: p.id, label: t(p.label) }))}
+          />
         </label>
       </div>
 
@@ -251,7 +248,7 @@ export const LoudnessPanel = memo(function LoudnessPanel({ visible }: { visible:
         <div className="mt-2 flex items-center gap-2" data-testid="loudness-progress">
           <Progress
             aria-label={t("Loudness analysis progress")}
-            value={Math.round(progress * 100)}
+            percent={Math.round(progress * 100)}
             className="h-1.5 flex-1 bg-bg-3"
           />
           <span className="w-9 text-right font-mono text-[11px] text-fg-muted">{Math.round(progress * 100)}%</span>

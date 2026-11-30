@@ -1,13 +1,6 @@
-// @ts-nocheck
-import {
-  Popover as ShadcnPopover,
-  PopoverTrigger as ShadcnPopoverTrigger,
-  PopoverContent as ShadcnPopoverContent,
-  Input as ShadcnInput,
-  cn as uiCn,
-  Button,
-  Card,
-} from "@openreel/ui";
+﻿
+import { Input as ShadcnInput, Button, Popover } from "antd";
+
 
 import React, {
   lazy,
@@ -44,6 +37,7 @@ import { toast } from "../../stores/notification-store";
 import { saveCurrentProjectForReplacement } from "../../services/project-replacement";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 const ProjectPackageDialog = lazy(() => import("./ProjectPackageDialog").then((module) => ({ default: module.ProjectPackageDialog })));
 
 function formatTimeAgo(timestamp: number): string {
@@ -164,53 +158,17 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
 
   return (
     <div className="relative min-w-0 max-w-full">
-      <ShadcnPopover
-        open={isOpen}
-        onOpenChange={(open) => {
+      <Popover
+  open={isOpen}
+  onOpenChange={(open) => {
           setIsOpen(open);
           if (!open) setIsEditing(false);
         }}
-      >
-        <ShadcnPopoverTrigger asChild>
-          {trigger ?? (
-            <Button
-              type="button"
-              aria-label={project.name.trim() || undefined}
-              className="inline-flex items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-fg-2 hover:text-fg min-w-0 max-w-full sm:max-w-[200px] justify-start truncate hover:bg-background-secondary"
-            >
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                {
-                  <FileVideo
-                    className="h-4 w-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                }
-              </span>
-              {project.name ? (
-                <span className="truncate">{project.name}</span>
-              ) : null}
-              <span className="flex shrink-0 items-center justify-center">
-                {
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 text-text-muted transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                    aria-hidden
-                  />
-                }
-              </span>
-            </Button>
-          )}
-        </ShadcnPopoverTrigger>
-        <ShadcnPopoverContent
-          align={"start"}
-          aria-label={t("Project menu")}
-          side="bottom"
-          className={uiCn(
-            "!w-auto !p-0 overflow-hidden",
-            "!w-[min(320px,calc(100vw-24px))] border-border bg-bg-1 shadow-xl",
-          )}
-        >
+  trigger="click"
+  arrow={false}
+  content={<div aria-label={t("Project menu")}>
           {
-            <Card className="min-w-0 shadow-none border-border text-fg p-0 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-none border-0 bg-bg-1">
+            <div className="min-w-0 shadow-none border-border text-fg p-0 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-none border-0 bg-bg-1">
               <div className="p-3 border-b border-border">
                 <span className="text-fg-2 mb-2 text-xs font-medium uppercase tracking-wider">
                   {t("Current Project")}
@@ -218,24 +176,24 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
                 {isEditing ? (
                   <div className="flex items-center gap-2">
                     <ShadcnInput
-                      ref={inputRef}
+                      ref={inputRef as any}
                       value={editName}
                       onBlur={handleSaveName}
                       onKeyDown={handleKeyDown}
                       aria-label={t("Project name")}
                       onChange={(event) => setEditName(event.currentTarget.value)}
                       style={{ width: "100%" }}
-                      className={uiCn(
+                      className={cn(
                         "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors placeholder:text-fg-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
                         "h-7 text-[12px] md:text-[12px]",
                         "flex-1 bg-background-secondary border-primary text-text-primary",
                       )}
                     />
                     <Button
-                      variant="ghost"
-                      size="icon-sm"
+                      type="text"
+                      size="small"
                       onClick={handleSaveName}
-                      type="button"
+                      htmlType="button"
                       aria-label={t("Save project name")}
                       title={t("Save project name")}
                       className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border hover:text-fg bg-primary text-white hover:bg-primary-hover"
@@ -244,34 +202,34 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
                     </Button>
                   </div>
                 ) : (
-                  <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent text-fg p-2 group flex items-center gap-2 bg-background-secondary">
+                  <div className="min-w-0 rounded-[7px] border shadow-none border-transparent text-fg p-2 group flex items-center gap-2 bg-background-secondary">
                     <FileVideo className="w-4 h-4 text-primary shrink-0" />
                     <span className="text-fg flex-1 truncate text-sm font-medium">
                       {project.name}
                     </span>
                     <Button
-                      variant="ghost"
-                      size="icon-sm"
+                      type="text"
+                      size="small"
                       onClick={() => setIsEditing(true)}
-                      type="button"
+                      htmlType="button"
                       aria-label={t("Rename project")}
                       title={t("Rename project")}
                       className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted opacity-0 hover:bg-background-tertiary hover:text-text-primary group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                     >
                       {<Pencil className="h-3.5 w-3.5" aria-hidden />}
                     </Button>
-                  </Card>
+                  </div>
                 )}
               </div>
 
               <div className="p-2">
                 <Button
-                  variant="ghost"
+                  type="text"
                   onClick={() => {
                     setIsOpen(false);
                     setFilesOpen(true);
                   }}
-                  type="button"
+                  htmlType="button"
                   aria-label={t("Project backups")}
                   className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent p-3 flex w-full items-start gap-3 text-left hover:bg-background-secondary"
                 >
@@ -289,9 +247,9 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
                   </div>
                 </Button>
                 <Button
-                  variant="ghost"
+                  type="text"
                   onClick={handleNewProject}
-                  type="button"
+                  htmlType="button"
                   aria-label={t("New Project")}
                   disabled={isLoading}
                   className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent p-3 group flex w-full items-center gap-3 text-left hover:bg-background-secondary"
@@ -323,10 +281,10 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
                   <div className="max-h-64 overflow-y-auto px-2 pb-2">
                     {otherProjects.map((save) => (
                       <Button
-                        variant="ghost"
+                        type="text"
                         key={save.id}
                         onClick={() => handleSwitchProject(save.id)}
-                        type="button"
+                        htmlType="button"
                         aria-label={t("Open {projectName}", { projectName: save.projectName })}
                         disabled={isLoading}
                         className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent p-3 group flex w-full items-center gap-3 text-left hover:bg-background-secondary"
@@ -350,14 +308,42 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
               {menuContent && (
                 <div className="border-t border-border p-2">{menuContent}</div>
               )}
-            </Card>
+            </div>
           }
-        </ShadcnPopoverContent>
-      </ShadcnPopover>
+        </div>}
+>
+  <span role="button" tabIndex={0}>{trigger ?? (
+            <Button type="primary"
+              htmlType="button"
+              aria-label={project.name.trim() || undefined}
+              className="inline-flex items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-fg-2 hover:text-fg min-w-0 max-w-full sm:max-w-[200px] justify-start truncate hover:bg-background-secondary"
+            >
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                {
+                  <FileVideo
+                    className="h-4 w-4 shrink-0 text-primary"
+                    aria-hidden
+                  />
+                }
+              </span>
+              {project.name ? (
+                <span className="truncate">{project.name}</span>
+              ) : null}
+              <span className="flex shrink-0 items-center justify-center">
+                {
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 text-text-muted transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                }
+              </span>
+            </Button>
+          )}</span>
+</Popover>
       {filesOpen && <ErrorBoundary fallback={createPortal(
         <div role="alert" className="fixed right-3 top-[72px] z-[10000] max-w-sm rounded-lg border border-border bg-bg-1 p-4 text-sm text-fg shadow-lg">
           <p>{t("Project backups couldn’t open. You can keep editing, or save your project and reload the editor to try again.")}</p>
-          <Button onClick={() => setFilesOpen(false)} type="button" aria-label={t("Dismiss")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg mt-2">
+          <Button type="primary" onClick={() => setFilesOpen(false)} htmlType="button" aria-label={t("Dismiss")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg mt-2">
             <span className="truncate">{t("Dismiss")}</span>
           </Button>
         </div>, document.body,

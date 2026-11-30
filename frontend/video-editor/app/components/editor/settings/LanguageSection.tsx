@@ -1,13 +1,7 @@
-// @ts-nocheck
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+
 import { LANGUAGE_NAMES, LOCALES, type LanguagePreference } from "@openreel/i18n";
 import { useLanguage, useT } from "@openreel/i18n/react";
+import { Select } from "antd";
 
 const CHOICES: ReadonlyArray<{ value: LanguagePreference; label: string }> = [
   { value: "system", label: "Follow system" },
@@ -19,23 +13,16 @@ export function EditorLanguageSelect() {
   const { preference, setPreference } = useLanguage();
   return (
     <Select
-      value={preference}
-      onValueChange={(value) => setPreference(value as LanguagePreference)}
-    >
-      <SelectTrigger
-        aria-label={t("Language")}
-        className="h-8 w-full rounded-md bg-bg-2 px-2 text-xs sm:w-[180px]"
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {CHOICES.map((choice) => (
-          <SelectItem key={choice.value} value={choice.value}>
-            {choice.value === "system" ? t(choice.label) : choice.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+  value={preference}
+  onChange={(value) => setPreference(value as LanguagePreference)}
+  aria-label={t("Language")}
+  className="h-8 w-full rounded-md bg-bg-2 px-2 text-xs sm:w-[180px]"
+  options={[
+    ...(CHOICES.map((choice) => (
+          ({ value: choice.value, label: (choice.value === "system" ? t(choice.label) : choice.label) })
+        )))
+  ]}
+/>
   );
 }
 

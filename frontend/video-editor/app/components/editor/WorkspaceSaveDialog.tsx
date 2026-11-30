@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { translateNow } from "@openreel/i18n/translate";
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from "@openreel/ui";
+import { Button, Input, Modal } from "antd";
+
 import { toast } from "../../stores/notification-store";
 import { BUILT_IN_WORKSPACES, MAX_WORKSPACE_NAME, normalizeWorkspaceName, useWorkspaceLayoutStore } from "../../stores/workspace-layout-store";
 import { useT } from "@openreel/i18n/react";
@@ -31,14 +32,21 @@ export function WorkspaceSaveDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-sm" aria-describedby="workspace-save-hint">
-        <DialogHeader>
-          <DialogTitle>{t("Save workspace")}</DialogTitle>
-          <DialogDescription id="workspace-save-hint">
+    <Modal
+  open={open}
+  onCancel={() => setOpen(false)}
+  footer={null}
+  title={null}
+  width={384}
+  destroyOnHidden
+  className="max-w-sm"
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Save workspace")}</h3>
+          <p className="m-0 text-sm text-fg-2" id="workspace-save-hint">
             {t("Keeps the panel sizes, timeline height and open browser section so you can come back to this layout.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -55,12 +63,11 @@ export function WorkspaceSaveDialog() {
             onChange={(event) => setName(event.target.value)}
           />
           {error ? <p role="alert" className="text-xs text-status-error">{error}</p> : overwrites ? <p className="text-xs text-fg-muted">{t("A workspace with this name exists and will be replaced.")}</p> : null}
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
-            <Button type="submit" disabled={!clean || builtInClash}>{overwrites ? t("Replace") : t("Save")}</Button>
-          </DialogFooter>
+          <div className="mt-4 flex flex-row justify-end gap-2">
+            <Button htmlType="button" type="text" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
+            <Button type="primary" htmlType="submit" disabled={!clean || builtInClash}>{overwrites ? t("Replace") : t("Save")}</Button>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

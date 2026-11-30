@@ -1,18 +1,6 @@
-// @ts-nocheck
-import {
-  Label as RadioLabel,
-  RadioGroup as ShadcnRadioGroup,
-  RadioGroupItem as ShadcnRadioGroupItem,
-  Select as ShadcnSelect,
-  SelectTrigger as ShadcnSelectTrigger,
-  SelectContent as ShadcnSelectContent,
-  SelectValue as ShadcnSelectValue,
-  SelectItem as ShadcnSelectItem,
-  cn as uiCn,
-  Label as ShadcnLabel,
-  Button,
-  Card,
-} from "@openreel/ui";
+﻿
+import { Button, Select, Radio } from "antd";
+
 
 import { PropertySlider } from "../inspector/shell/PropertySlider";
 
@@ -38,6 +26,7 @@ import {
 } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface AutoEditPanelProps {
   onClose: () => void;
@@ -226,59 +215,49 @@ export const AutoEditPanel: React.FC<AutoEditPanelProps> = ({ onClose }) => {
       </div>
 
       {audioClips.length === 0 ? (
-        <Card className="flex min-w-0 flex-col items-center justify-center gap-2 border-0 bg-transparent px-3 py-5 text-center text-fg-muted shadow-none"><div className="flex items-center justify-center">{<Music size={24} className="text-text-muted opacity-50" aria-hidden />}</div><p className="text-xs font-semibold text-fg-2">{t("Add an audio track to use auto-edit")}</p></Card>
+        <div className="flex min-w-0 flex-col items-center justify-center gap-2 border-0 bg-transparent px-3 py-5 text-center text-fg-muted shadow-none"><div className="flex items-center justify-center">{<Music size={24} className="text-text-muted opacity-50" aria-hidden />}</div><p className="text-xs font-semibold text-fg-2">{t("Add an audio track to use auto-edit")}</p></div>
       ) : (
         <>
-          <ShadcnLabel className="block min-w-0 space-y-1.5">
+          <label className="block min-w-0 space-y-1.5">
             <span className="block truncate text-[11px] font-medium text-text-secondary">
               {t("Audio Source")}
             </span>
-            <ShadcnSelect
-              value={selectedAudioClipId || "__openreel_empty_option__"}
-              disabled={false}
-              onValueChange={(nextValue) =>
+            <Select
+  value={selectedAudioClipId || "__openreel_empty_option__"}
+  disabled={false}
+  onChange={(nextValue) =>
                 setSelectedAudioClipId(
                   (nextValue === "__openreel_empty_option__"
                     ? ""
                     : nextValue) as Parameters<typeof setSelectedAudioClipId>[0],
                 )
               }
-            >
-              <ShadcnSelectTrigger
-                aria-label={t("Audio Source")}
-                className={uiCn(
+  aria-label={t("Audio Source")}
+  className={cn(
                   "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                   "h-7 text-[12px]",
                   "w-full",
                   undefined,
                 )}
-              >
-                <ShadcnSelectValue placeholder={undefined} />
-              </ShadcnSelectTrigger>
-              <ShadcnSelectContent>
-                {audioClipOptions.map((option) => (
-                  <ShadcnSelectItem
-                    key={option.value}
-                    value={option.value || "__openreel_empty_option__"}
-                    disabled={"disabled" in option && option.disabled === true}
-                  >
-                    {t(option.label)}
-                  </ShadcnSelectItem>
-                ))}
-              </ShadcnSelectContent>
-            </ShadcnSelect>
-          </ShadcnLabel>
+  placeholder={undefined}
+  options={[
+    ...(audioClipOptions.map((option) => (
+                  ({ value: option.value || "__openreel_empty_option__", disabled: "disabled" in option && option.disabled === true, label: t(option.label) })
+                )))
+  ]}
+/>
+          </label>
 
           <div className="space-y-2">
             <span className="text-fg-2 font-bold block text-[10px]">
               {t("Cut Mode")}
             </span>
-            <ShadcnRadioGroup
+            <Radio.Group
               aria-label={t("Cut mode")}
               value={cutMode}
-              onValueChange={(next) => {
+              onChange={(e) => ((next) => {
                 if (next) setCutMode(next as Parameters<typeof setCutMode>[0]);
-              }}
+              })(e.target.value)}
               className="grid min-h-8 min-w-0 gap-0 rounded-[7px] border border-border bg-bg-1 p-0.5"
               style={{
                 gridTemplateColumns: `repeat(${
@@ -295,19 +274,19 @@ export const AutoEditPanel: React.FC<AutoEditPanelProps> = ({ onClose }) => {
                   label: mode,
                 }))
                 .map((option) => (
-                  <RadioLabel
+                  <label
                     key={option.value}
                     className="flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold text-fg-muted focus-within:ring-2 focus-within:ring-ring has-[[data-state=checked]]:bg-bg-3 has-[[data-state=checked]]:text-fg"
                   >
-                    <ShadcnRadioGroupItem data-value={option.value}
+                    <Radio data-value={option.value}
                       value={option.value}
                       aria-label={t(option.label) ?? option.value}
                       className="sr-only"
                     />
                     {t(option.label)}
-                  </RadioLabel>
+                  </label>
                 ))}
-            </ShadcnRadioGroup>
+            </Radio.Group>
           </div>
 
           <div className="space-y-1.5">
@@ -348,7 +327,7 @@ isDisabled={false}
 showValueLabel={false} />
           </div>
 
-          <Button onClick={handleAnalyze} type="button" aria-label={(analyzing ? "Analyzing beats..." : "Generate Auto-Edit").trim() || undefined} disabled={(analyzing || videoClips.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full">
+          <Button type="primary" onClick={handleAnalyze} htmlType="button" aria-label={(analyzing ? "Analyzing beats..." : "Generate Auto-Edit").trim() || undefined} disabled={(analyzing || videoClips.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{analyzing ? (
                 <Loader2 size={12} className="animate-spin" aria-hidden />
               ) : (
@@ -358,15 +337,15 @@ showValueLabel={false} />
           </Button>
 
           {error && (
-            <Card className="min-w-0 rounded-[7px] border shadow-none border-status-error/25 bg-status-error/10 text-fg p-2">
+            <div className="min-w-0 rounded-[7px] border shadow-none border-status-error/25 bg-status-error/10 text-fg p-2">
               <span className="text-fg-2 font-normal text-[9px]">
                 {error}
               </span>
-            </Card>
+            </div>
           )}
 
           {preview && (
-            <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 space-y-2 border border-border">
+            <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 space-y-2 border border-border">
               <span className="text-fg-2 font-bold block text-[10px]">
                 {t("Preview")}
               </span>
@@ -388,10 +367,10 @@ showValueLabel={false} />
                   </span>
                 </div>
               </div>
-              <Button onClick={handleApply} type="button" aria-label={t("Apply Auto-Edit")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full">
+              <Button type="primary" onClick={handleApply} htmlType="button" aria-label={t("Apply Auto-Edit")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full">
                 <span className="truncate">{t("Apply Auto-Edit")}</span>
               </Button>
-            </Card>
+            </div>
           )}
         </>
       )}

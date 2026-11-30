@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import {
   EXPOSURE_LIMIT,
   RAW_DEMOSAIC_QUALITIES,
@@ -19,6 +20,7 @@ import {
 } from "@openreel/core";
 import { runOrganize, setRawSourceSettings } from "../../../services/project-panel-commands";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 /**
  * RAW Source Settings: white balance (temperature / tint), exposure, highlight
@@ -100,40 +102,54 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
   if (raw.sequence) {
     const baked = raw.sequence.bakedSettings;
     return (
-      <Dialog open onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-w-[460px] border-border bg-bg-1 text-fg" data-testid="raw-settings-dialog">
-          <DialogHeader>
-            <DialogTitle>{t("RAW Source Settings")}</DialogTitle>
-            <DialogDescription className="truncate">{media.name}</DialogDescription>
-          </DialogHeader>
+      <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={460}
+  destroyOnHidden
+  className="max-w-[460px] border-border bg-bg-1 text-fg"
+  open
+>
+          <div className="mb-4 flex flex-col space-y-1.5 text-left">
+            <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
+            <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+          </div>
           <p className="text-xs leading-snug text-fg-2" data-testid="raw-settings-sequence">
             {t("This CinemaDNG sequence (")}{raw.sequence.frames} {t("frames at")} {raw.sequence.frameRate} {t("fps, from")} {raw.sequence.firstFrame}{t(") was developed when it was imported:")} {baked.temperature} {t("K, tint")} {baked.tint}{t(", exposure")} {baked.exposure} {t("EV, highlight recovery")}{" "}
             {Math.round(baked.highlightRecovery * 100)}%, {baked.demosaic} {t("demosaic. To change the look, import the DNG frames again.")}
           </p>
-          <DialogFooter>
-            <Button onClick={onClose}>{t("Close")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          <div className="mt-4 flex flex-row justify-end gap-2">
+            <Button type="primary" onClick={onClose}>{t("Close")}</Button>
+          </div>
+        </Modal>
     );
   }
 
   if (raw.developedBy !== "openreel" || !stored || !draft) {
     return (
-      <Dialog open onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-w-[460px] border-border bg-bg-1 text-fg" data-testid="raw-settings-dialog">
-          <DialogHeader>
-            <DialogTitle>{t("RAW Source Settings")}</DialogTitle>
-            <DialogDescription className="truncate">{media.name}</DialogDescription>
-          </DialogHeader>
+      <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={460}
+  destroyOnHidden
+  className="max-w-[460px] border-border bg-bg-1 text-fg"
+  open
+>
+          <div className="mb-4 flex flex-col space-y-1.5 text-left">
+            <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
+            <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+          </div>
           <p className="text-xs leading-snug text-fg-2" data-testid="raw-settings-unavailable">
             {t(format?.label ?? "") || raw.format.toUpperCase()} {t("was developed by macOS (ImageIO) when it was imported. Apple's engine chose the white balance and tone, so these settings cannot be changed here. For full control, convert the file to DNG (Adobe DNG Converter is free) and import the DNG.")}
           </p>
-          <DialogFooter>
-            <Button onClick={onClose}>{t("Close")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          <div className="mt-4 flex flex-row justify-end gap-2">
+            <Button type="primary" onClick={onClose}>{t("Close")}</Button>
+          </div>
+        </Modal>
     );
   }
 
@@ -146,16 +162,24 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[760px] border-border bg-bg-1 text-fg" data-testid="raw-settings-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("RAW Source Settings")}</DialogTitle>
-          <DialogDescription className="truncate">
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={760}
+  destroyOnHidden
+  className="max-w-[760px] border-border bg-bg-1 text-fg"
+  open
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>
             {media.name}
             {raw.make || raw.model ? ` · ${[raw.make, raw.model].filter(Boolean).join(" ")}` : ""}
             {raw.bitDepth ? t(" · {bitDepth}-bit {value}", { bitDepth: String(raw.bitDepth), value: String(raw.cfa ?? "") }) : ""}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_360px]">
           <div className="flex min-h-[200px] items-center justify-center rounded border border-border bg-bg-0 p-1">
             <canvas ref={canvasRef} className="max-h-[360px] max-w-full" data-testid="raw-settings-preview" aria-label={t("Preview of the developed image")} />
@@ -185,11 +209,11 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
               </select>
             </div>
             <div className="flex gap-2 pt-1">
-              <Button variant="secondary" size="sm" data-testid="raw-as-shot"
+              <Button type="default" size="small" data-testid="raw-as-shot"
                 onClick={() => asShot && set({ temperature: asShot.temperature, tint: asShot.tint })}>
                 {t("As shot white balance")}
               </Button>
-              <Button variant="secondary" size="sm" data-testid="raw-reset"
+              <Button type="default" size="small" data-testid="raw-reset"
                 onClick={() => asShot && setDraft(normalizeRawSettings({ temperature: asShot.temperature, tint: asShot.tint, exposure: 0, highlightRecovery: 0, demosaic: "standard", outputColorSpace: "srgb" }, draft))}>
                 {t("Reset all")}
               </Button>
@@ -199,11 +223,10 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
         <p className="text-[10px] leading-snug text-fg-3">
           {t("Applying is one undo step. Preview and export develop from these same values, so they match. Output colour space sets the primaries of the developed image; the project's colour pipeline converts it from there.")}
         </p>
-        <DialogFooter>
-          <Button variant="secondary" onClick={onClose} data-testid="raw-cancel">{t("Cancel")}</Button>
-          <Button onClick={apply} disabled={!dirty} data-testid="raw-apply">{t("Apply")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="default" onClick={onClose} data-testid="raw-cancel">{t("Cancel")}</Button>
+          <Button type="primary" onClick={apply} disabled={!dirty} data-testid="raw-apply">{t("Apply")}</Button>
+        </div>
+      </Modal>
   );
 };

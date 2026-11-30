@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useMemo } from "react";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { ChevronLeft, ChevronRight, Diamond, Timer } from "@video-app/icons/lucide-compat";
 import type { Effect, Keyframe } from "@openreel/core";
 import { keyframeEngine } from "@openreel/core/video/keyframe-engine";
@@ -19,6 +20,7 @@ import { PropertySlider } from "./shell/PropertySlider";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const NO_KEYFRAMES: readonly Keyframe[] = [];
 
@@ -93,9 +95,9 @@ const EffectParamAnimationRow: React.FC<RowProps> = ({
     <div className="space-y-1" role="group" aria-label={t("{label} animation", { label: param.label })}>
       <div className="flex items-center gap-1">
         <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
+          htmlType="button"
+          type="text"
+          size="small"
           className={cn(iconButton, animated && "bg-primary/15 text-primary")}
           aria-label={t("Animate {label}", { label: param.label })}
           aria-pressed={animated}
@@ -108,16 +110,16 @@ const EffectParamAnimationRow: React.FC<RowProps> = ({
         <span className="min-w-0 flex-1 truncate text-[10px] text-fg-2">{t(param.label)}</span>
         {animated ? (
           <>
-            <Button type="button" variant="ghost" size="icon-sm" className={iconButton} aria-label={t("Previous {label} keyframe", { label: param.label })}
+            <Button htmlType="button" type="text" size="small" className={iconButton} aria-label={t("Previous {label} keyframe", { label: param.label })}
               disabled={!adjacentEffectParamKeyframe(keyframes, effect.id, param.key, localTime, "prev")} onClick={() => jump("prev")}>
               <ChevronLeft size={12} aria-hidden />
             </Button>
-            <Button type="button" variant="ghost" size="icon-sm" className={cn(iconButton, atPlayhead && "text-primary")}
+            <Button htmlType="button" type="text" size="small" className={cn(iconButton, atPlayhead && "text-primary")}
               aria-label={atPlayhead ? t("Remove {label} keyframe", { label: String(param.label) }) : t("Add {label} keyframe", { label: String(param.label) })} aria-pressed={Boolean(atPlayhead)}
               disabled={disabled || (!atPlayhead && !insideClip)} onClick={toggleKeyframe}>
               <Diamond size={12} fill={atPlayhead ? "currentColor" : "none"} aria-hidden />
             </Button>
-            <Button type="button" variant="ghost" size="icon-sm" className={iconButton} aria-label={t("Next {label} keyframe", { label: param.label })}
+            <Button htmlType="button" type="text" size="small" className={iconButton} aria-label={t("Next {label} keyframe", { label: param.label })}
               disabled={!adjacentEffectParamKeyframe(keyframes, effect.id, param.key, localTime, "next")} onClick={() => jump("next")}>
               <ChevronRight size={12} aria-hidden />
             </Button>

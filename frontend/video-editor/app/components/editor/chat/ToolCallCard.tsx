@@ -1,12 +1,8 @@
 // @ts-nocheck
 import type { JSX } from "react";
 import { memo, useState } from "react";
-import {
-  Button,
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "@openreel/ui";
+import { Button, Collapse } from "antd";
+
 import {
   ChevronRight,
   Loader2,
@@ -95,16 +91,15 @@ export const ToolCallCard = memo(function ToolCallCard({ call, undone = false }:
   const label = call.result?.summary || readableName;
 
   return (
-    <Collapsible
-      open={open}
-      onOpenChange={setOpen}
-      className="workspace-tool-call rounded-md border border-border bg-bg-1/60 text-[11px]"
-    >
-      <CollapsibleTrigger asChild disabled={!hasDetail}>
-        <Button
-          type="button"
+    <Collapse
+  ghost
+  className="workspace-tool-call rounded-md border border-border bg-bg-1/60 text-[11px]"
+  activeKey={open ? ["item"] : []}
+  onChange={(keys) => { const next = Array.isArray(keys) ? keys.length > 0 : !!keys; setOpen(next); }}
+  items={[{ key: "item", label: (<Button
+          htmlType="button"
           aria-label={`${label} ${meta.label}`}
-          variant="ghost"
+          type="text"
           disabled={!hasDetail}
           className="workspace-tool-call-trigger group flex h-auto w-full min-w-0 items-center gap-1.5 px-2 py-1.5 text-left text-[11px] disabled:cursor-default"
         >
@@ -124,20 +119,15 @@ export const ToolCallCard = memo(function ToolCallCard({ call, undone = false }:
               className={`ml-auto shrink-0 text-fg-muted opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? "rotate-90 opacity-100" : ""}`}
             />
           )}
-        </Button>
-      </CollapsibleTrigger>
-
-      {hasDetail && (
-        <CollapsibleContent className="space-y-1.5 border-t border-border px-2 py-1.5">
+        </Button>), children: (<>{hasDetail && (
+        <>
           <ToolCallDetails call={call} />
-        </CollapsibleContent>
-      )}
-
-      {!open && call.result?.error && !call.result.ok && (
+        </>
+      )}{!open && call.result?.error && !call.result.ok && (
         <p className="px-2 pb-1.5 text-status-error">
           {call.result.error.message}
         </p>
-      )}
-    </Collapsible>
+      )}</>), showArrow: false }]}
+/>
   );
 });

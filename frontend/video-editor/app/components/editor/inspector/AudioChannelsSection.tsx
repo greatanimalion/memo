@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React, { useMemo } from "react";
 import { describeChannelMap, resolveClipChannelMap } from "@openreel/core";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import { buildClipIndex } from "../../../utils/clip-index";
 import { openAudioChannelsForSelection, setClipChannelMap } from "../../../services/audio-channels";
@@ -33,9 +34,9 @@ export const AudioChannelsSection: React.FC<{ clipIds: readonly string[] }> = ({
         <span className="min-w-0 truncate text-xs" data-testid="audio-channels-current">{label}</span>
         <div className="flex shrink-0 gap-1">
           {custom && (
-            <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-[11px]" data-testid="audio-channels-reset" onClick={() => { void setClipChannelMap(clipIds, null); }}>{t("Reset")}</Button>
+            <Button htmlType="button" type="text" size="small" className="h-7 px-2 text-[11px]" data-testid="audio-channels-reset" onClick={() => { void setClipChannelMap(clipIds, null); }}>{t("Reset")}</Button>
           )}
-          <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-[11px]" data-testid="audio-channels-open" onClick={() => openAudioChannelsForSelection(clipIds)}>{t("Modify…")}</Button>
+          <Button htmlType="button" type="default" size="small" className="h-7 px-2 text-[11px]" data-testid="audio-channels-open" onClick={() => openAudioChannelsForSelection(clipIds)}>{t("Modify…")}</Button>
         </div>
       </div>
       <p className="text-[11px] text-fg-muted">{t("Choose which source channels the clip plays: left only, swap, mono or 5.1.")}</p>

@@ -1,14 +1,7 @@
 // @ts-nocheck
 import React, { useState } from "react";
-import {
-  Button,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Progress,
-} from "@openreel/ui";
+import { Button, Progress, Select } from "antd";
+
 import type { MediaItem } from "@openreel/core";
 import type { PreviewProxyPreset } from "../../services/preview-proxy-cache";
 import {
@@ -77,24 +70,17 @@ export const PreviewProxyControls: React.FC<{ item: MediaItem }> = ({
       <label className="block text-[11px] text-fg-muted">
         {t("Preview quality")}
         <Select
-          value={preset}
-          onValueChange={(value) => setPreset(value as PreviewProxyPreset)}
-          disabled={busy}
-        >
-          <SelectTrigger
-            aria-label={t("Proxy quality")}
-            className="mt-1 min-h-10 text-xs"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(labels).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+  value={preset}
+  onChange={(value) => setPreset(value as PreviewProxyPreset)}
+  disabled={busy}
+  aria-label={t("Proxy quality")}
+  className="mt-1 min-h-10 text-xs"
+  options={[
+    ...(Object.entries(labels).map(([value, label]) => (
+              ({ value: value, label: label })
+            )))
+  ]}
+/>
       </label>
       {entry?.status === "ready" && entry.width && entry.height && (
         <p className="text-[11px] text-fg-muted">
@@ -111,12 +97,12 @@ export const PreviewProxyControls: React.FC<{ item: MediaItem }> = ({
           </div>
           <Progress
             aria-label={t("Proxy progress for {name}", { name: item.name })}
-            value={entry.progress * 100}
+            percent={entry.progress * 100}
             className="w-full h-1.5"
           />
           <Button
-            variant="secondary"
-            type="button"
+            type="default"
+            htmlType="button"
             className="min-h-[40px] w-full rounded border border-border text-xs text-fg-2"
             onClick={() => previewProxyCache.remove(item.id)}
           >
@@ -132,8 +118,8 @@ export const PreviewProxyControls: React.FC<{ item: MediaItem }> = ({
               aria-label={t("Preview source")}
             >
               <Button
-                variant="secondary"
-                type="button"
+                type="default"
+                htmlType="button"
                 aria-pressed={!entry.enabled}
                 onClick={() => previewProxyCache.setEnabled(item.id, false)}
                 className={`min-h-[40px] flex-1 rounded border text-xs ${!entry.enabled ? "border-accent text-accent" : "border-border text-fg-muted"}`}
@@ -141,8 +127,8 @@ export const PreviewProxyControls: React.FC<{ item: MediaItem }> = ({
                 {t("Original")}
               </Button>
               <Button
-                variant="secondary"
-                type="button"
+                type="default"
+                htmlType="button"
                 aria-pressed={entry.enabled}
                 onClick={() => previewProxyCache.setEnabled(item.id, true)}
                 className={`min-h-[40px] flex-1 rounded border text-xs ${entry.enabled ? "border-accent text-accent" : "border-border text-fg-muted"}`}
@@ -160,8 +146,8 @@ export const PreviewProxyControls: React.FC<{ item: MediaItem }> = ({
             </p>
           )}
           <Button
-            variant="secondary"
-            type="button"
+            type="default"
+            htmlType="button"
             onClick={() => previewProxyCache.request(item, preset)}
             className="min-h-[40px] w-full rounded border border-accent/40 bg-accent-soft text-xs text-accent"
           >
@@ -171,8 +157,8 @@ export const PreviewProxyControls: React.FC<{ item: MediaItem }> = ({
           </Button>
           {entry?.status === "ready" && (
             <Button
-              variant="secondary"
-              type="button"
+              type="default"
+              htmlType="button"
               onClick={() => previewProxyCache.remove(item.id)}
               className="min-h-[40px] w-full text-[11px] text-fg-muted"
             >

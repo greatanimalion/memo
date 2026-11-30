@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@openreel/ui";
+import { Button, Dropdown } from "antd";
+
 import { effectiveVrProperties, getRawDeveloper, isDevelopedRaw, isVrProperties, mediaImageVersion, type MediaItem } from "@openreel/core";
 import { addSourceMarker } from "../../services/clip-marker-commands";
 import { useProjectStore } from "../../stores/project-store";
@@ -56,9 +57,26 @@ function SourceHistory({ current }: { current: MediaItem | undefined }) {
   if (entries.length === 0)
     return <span>{current ? current.name : t("No clip loaded")}</span>;
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
+    <Dropdown
+  trigger={["click"]}
+  menu={{ items: [...(entries.map((item) => (
+          ({ key: item.id, label: (<><span className="flex min-w-0 flex-col">
+              <span className="truncate">{item.name}</span>
+              <span className="truncate font-mono text-[10px] text-fg-muted" data-testid="source-history-detail">
+                {historyDetail(
+                  marks[item.id],
+                  item.id === loadedId ? livePosition : positions[item.id],
+                  item.metadata.frameRate || fallbackFps,
+                )}
+              </span>
+            </span></>), onClick: () => (() => {
+              const outcome = openInSourceMonitor(item.id);
+              if (!outcome.success) toast.warning(t("Source monitor"), outcome.message ?? "");
+            })({ preventDefault() {}, stopPropagation() {} } as any) })
+        )))], className: "max-h-72 min-w-[220px] overflow-y-auto" }}
+  placement="bottomLeft"
+>
+  <button
           type="button"
           data-testid="source-history"
           aria-label={t("Recent source clips")}
@@ -68,32 +86,7 @@ function SourceHistory({ current }: { current: MediaItem | undefined }) {
           <span className="truncate">{current ? current.name : t("No clip loaded")}</span>
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" /></svg>
         </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-72 min-w-[220px] overflow-y-auto">
-        {entries.map((item) => (
-          <DropdownMenuItem
-            key={item.id}
-            data-testid="source-history-item"
-            onSelect={() => {
-              const outcome = openInSourceMonitor(item.id);
-              if (!outcome.success) toast.warning(t("Source monitor"), outcome.message ?? "");
-            }}
-            className={item.id === current?.id ? "font-medium text-accent" : undefined}
-          >
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate">{item.name}</span>
-              <span className="truncate font-mono text-[10px] text-fg-muted" data-testid="source-history-detail">
-                {historyDetail(
-                  marks[item.id],
-                  item.id === loadedId ? livePosition : positions[item.id],
-                  item.metadata.frameRate || fallbackFps,
-                )}
-              </span>
-            </span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+</Dropdown>
   );
 }
 
@@ -414,9 +407,9 @@ export function SourceMonitor() {
         <SourceHistory current={media} />
         <div className="workspace-preview-options">
           <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+            htmlType="button"
+            type="text"
+            size="small"
             data-testid="source-vr-toggle"
             aria-pressed={vrViewOn && mediaIsVr}
             title={mediaIsVr ? t("Toggle VR video view of this clip (view only; never changes an export)") : t("Set VR Properties on this clip in the project panel to use the VR video view")}
@@ -428,9 +421,9 @@ export function SourceMonitor() {
             {t("VR view")}
           </Button>
           <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+            htmlType="button"
+            type="text"
+            size="small"
             data-testid="source-transcript-toggle"
             aria-pressed={transcriptOpen}
             title={t("Transcript: select words to set In/Out, then Insert or Overwrite. Search every transcribed clip.")}
@@ -440,7 +433,7 @@ export function SourceMonitor() {
           >
             {t("Transcript")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" data-testid="reverse-match-frame" title={t("Reverse Match Frame (Shift+F)")} onMouseDown={noFocusSteal} disabled={!media} onClick={() => runWithToast("Reverse match frame", reverseMatchFrame)}>{t("Find in sequence")}</Button>
+          <Button htmlType="button" type="text" size="small" data-testid="reverse-match-frame" title={t("Reverse Match Frame (Shift+F)")} onMouseDown={noFocusSteal} disabled={!media} onClick={() => runWithToast("Reverse match frame", reverseMatchFrame)}>{t("Find in sequence")}</Button>
           <span className="font-mono text-[11px] tabular-nums text-fg-3" data-testid="source-duration">
             {media ? t("Dur {value}", { value: String(tc(rangeLength)) }) : ""}
           </span>
@@ -452,8 +445,8 @@ export function SourceMonitor() {
           <span className="rounded bg-accent/20 px-1.5 py-0.5 font-medium text-accent">{t("Preview")}</span>
           <span className="min-w-0 truncate">{external.name} {t("is not in the project yet")}{external.note ? ` (${external.note})` : ""}.</span>
           <span className="ml-auto flex gap-2">
-            {external.onImport && <Button type="button" size="sm" variant="secondary" data-testid="source-external-import" onMouseDown={noFocusSteal} onClick={external.onImport}>{t("Import")}</Button>}
-            <Button type="button" size="sm" variant="ghost" data-testid="source-external-close" onMouseDown={noFocusSteal} onClick={() => useSourceMonitorStore.getState().closeExternal()}>{t("Close preview")}</Button>
+            {external.onImport && <Button htmlType="button" size="small" type="default" data-testid="source-external-import" onMouseDown={noFocusSteal} onClick={external.onImport}>{t("Import")}</Button>}
+            <Button htmlType="button" size="small" type="text" data-testid="source-external-close" onMouseDown={noFocusSteal} onClick={() => useSourceMonitorStore.getState().closeExternal()}>{t("Close preview")}</Button>
           </span>
         </div>
       )}
@@ -562,15 +555,15 @@ export function SourceMonitor() {
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
           <div className="flex items-center" onMouseDown={noFocusSteal}>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("Mark source in")} title={t("Mark In (I)")} disabled={!media} onClick={() => markSource("in")}><PreviewTransportIcon name="in" /></Button>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("Go to source in")} title={t("Go to In")} disabled={!media} onClick={() => goToSourceMark("in")}><PreviewTransportIcon name="start" /></Button>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("Source previous frame")} title={t("Previous frame (Left)")} disabled={!media} onClick={() => stepSourceFrame(-1)}><PreviewTransportIcon name="previous" /></Button>
-            <Button type="button" variant="ghost" size="icon" aria-label={rate === 0 ? t("Source play") : t("Source pause")} title={t("Play / pause (Space, K)")} disabled={!media || !playable} onClick={() => useSourceMonitorStore.getState().togglePlay()}>
+            <Button htmlType="button" type="text"  aria-label={t("Mark source in")} title={t("Mark In (I)")} disabled={!media} onClick={() => markSource("in")}><PreviewTransportIcon name="in" /></Button>
+            <Button htmlType="button" type="text"  aria-label={t("Go to source in")} title={t("Go to In")} disabled={!media} onClick={() => goToSourceMark("in")}><PreviewTransportIcon name="start" /></Button>
+            <Button htmlType="button" type="text"  aria-label={t("Source previous frame")} title={t("Previous frame (Left)")} disabled={!media} onClick={() => stepSourceFrame(-1)}><PreviewTransportIcon name="previous" /></Button>
+            <Button htmlType="button" type="text"  aria-label={rate === 0 ? t("Source play") : t("Source pause")} title={t("Play / pause (Space, K)")} disabled={!media || !playable} onClick={() => useSourceMonitorStore.getState().togglePlay()}>
               {rate === 0 ? <PreviewTransportIcon name="play" size={16} /> : <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>}
             </Button>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("Source next frame")} title={t("Next frame (Right)")} disabled={!media} onClick={() => stepSourceFrame(1)}><PreviewTransportIcon name="next" /></Button>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("Go to source out")} title={t("Go to Out")} disabled={!media} onClick={() => goToSourceMark("out")}><PreviewTransportIcon name="end" /></Button>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("Mark source out")} title={t("Mark Out (O)")} disabled={!media} onClick={() => markSource("out")}><PreviewTransportIcon name="out" /></Button>
+            <Button htmlType="button" type="text"  aria-label={t("Source next frame")} title={t("Next frame (Right)")} disabled={!media} onClick={() => stepSourceFrame(1)}><PreviewTransportIcon name="next" /></Button>
+            <Button htmlType="button" type="text"  aria-label={t("Go to source out")} title={t("Go to Out")} disabled={!media} onClick={() => goToSourceMark("out")}><PreviewTransportIcon name="end" /></Button>
+            <Button htmlType="button" type="text"  aria-label={t("Mark source out")} title={t("Mark Out (O)")} disabled={!media} onClick={() => markSource("out")}><PreviewTransportIcon name="out" /></Button>
           </div>
           <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-fg-2">
             <span data-testid="source-timecode" aria-label={t("Source timecode")}>{tc(position)}</span>
@@ -580,8 +573,8 @@ export function SourceMonitor() {
           </div>
           {media && <SourcePatch hasVideo={hasVideo} hasAudio={hasAudio} media={media} />}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2 [&>*]:whitespace-nowrap">
-            <Button type="button" variant="ghost" size="sm" data-testid="source-add-marker" title={t("Add a master-clip marker at the playhead (M)")} onMouseDown={noFocusSteal} disabled={!media || readOnly} onClick={() => void addSourceMarker()}>{t("Add marker")}</Button>
-            <Button type="button" variant="ghost" size="sm" onMouseDown={noFocusSteal} disabled={!media || (marks?.in === undefined && marks?.out === undefined)} onClick={clearSourceMarks}>{t("Clear marks")}</Button>
+            <Button htmlType="button" type="text" size="small" data-testid="source-add-marker" title={t("Add a master-clip marker at the playhead (M)")} onMouseDown={noFocusSteal} disabled={!media || readOnly} onClick={() => void addSourceMarker()}>{t("Add marker")}</Button>
+            <Button htmlType="button" type="text" size="small" onMouseDown={noFocusSteal} disabled={!media || (marks?.in === undefined && marks?.out === undefined)} onClick={clearSourceMarks}>{t("Clear marks")}</Button>
             {hasVideo && media?.type === "video" && (
               <span
                 role="button"
@@ -613,9 +606,9 @@ export function SourceMonitor() {
             {media && media.type !== "image" && !readOnly && (
               <>
                 <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
+                  htmlType="button"
+                  type="text"
+                  size="small"
                   data-testid="subclip-restrict"
                   aria-pressed={restrictSubclip}
                   title={t("Restrict trims on clips of the new subclip to its In/Out")}
@@ -626,9 +619,9 @@ export function SourceMonitor() {
                   {t("Restrict")}
                 </Button>
                 <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
+                  htmlType="button"
+                  type="default"
+                  size="small"
                   data-testid="make-subclip"
                   title={t("Make a subclip from the In/Out marks")}
                   onMouseDown={noFocusSteal}
@@ -642,12 +635,12 @@ export function SourceMonitor() {
                 </Button>
               </>
             )}
-            <Button type="button" variant="secondary" size="sm" onMouseDown={noFocusSteal} disabled={!media || readOnly} aria-label={t("Insert (,)")} title={t("Insert at the timeline playhead (,)")} onClick={() => runWithToast("Insert", () => insertFromSource())}>{t("Insert")}</Button>
-            <Button type="button" variant="secondary" size="sm" onMouseDown={noFocusSteal} disabled={!media || readOnly} aria-label={t("Overwrite (.)")} title={t("Overwrite at the timeline playhead (.)")} onClick={() => runWithToast("Overwrite", () => overwriteFromSource())}>{t("Overwrite")}</Button>
+            <Button htmlType="button" type="default" size="small" onMouseDown={noFocusSteal} disabled={!media || readOnly} aria-label={t("Insert (,)")} title={t("Insert at the timeline playhead (,)")} onClick={() => runWithToast("Insert", () => insertFromSource())}>{t("Insert")}</Button>
+            <Button htmlType="button" type="default" size="small" onMouseDown={noFocusSteal} disabled={!media || readOnly} aria-label={t("Overwrite (.)")} title={t("Overwrite at the timeline playhead (.)")} onClick={() => runWithToast("Overwrite", () => overwriteFromSource())}>{t("Overwrite")}</Button>
             <Button
-              type="button"
-              variant="secondary"
-              size="sm"
+              htmlType="button"
+              type="default"
+              size="small"
               data-testid="replace-edit"
               aria-label={t("Replace (⇧G)")}
               title={t("Replace the selected timeline clip, or the clip under the playhead, with this source. The clip keeps its place and length; the Source playhead lines up with the timeline playhead (Shift+G)")}
@@ -658,9 +651,9 @@ export function SourceMonitor() {
               {t("Replace")}
             </Button>
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+              htmlType="button"
+              type="text"
+              size="small"
               data-testid="replace-keep"
               aria-pressed={replaceKeeps}
               title={t("Replace keeps the clip's effects, keyframes and audio settings. Off resets them.")}
@@ -672,9 +665,9 @@ export function SourceMonitor() {
               {t("Keep FX")}
             </Button>
             <Button
-              type="button"
-              variant="secondary"
-              size="sm"
+              htmlType="button"
+              type="default"
+              size="small"
               data-testid="fit-to-fill"
               aria-label={t("Fit to Fill (⌥⇧F)")}
               title={

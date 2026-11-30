@@ -1,16 +1,8 @@
 // @ts-nocheck
 import { useId } from "react";
-import {
-  Button,
-  Label,
-  Textarea,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Slider,
-} from "@openreel/ui";
+import { Button, Slider, Input, Select } from "antd";
+const Textarea = Input.TextArea;
+
 import type { QwenInput } from "../../../../services/kieai/image-generation";
 import { useT } from "@openreel/i18n/react";
 
@@ -29,12 +21,12 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
   return (
     <fieldset disabled={isLoading} className="min-w-0 space-y-4 border-0 p-0">
       <div className="space-y-1.5">
-        <Label
+        <label
           htmlFor={`${id}-prompt`}
           className="text-[12px] font-medium text-fg-2"
         >
           {t("Prompt")}
-        </Label>
+        </label>
         <Textarea
           id={`${id}-prompt`}
           value={value.prompt}
@@ -63,9 +55,9 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
           min={0}
           max={1}
           step={0.05}
-          value={[strength]}
+          value={strength}
           disabled={isLoading}
-          onValueChange={([next]) => {
+          onChange={(next) => {
             if (next !== undefined) onChange({ ...value, strength: next });
           }}
           className="workspace-property-slider"
@@ -78,86 +70,72 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0 space-y-1.5">
-          <Label
+          <label
             htmlFor={`${id}-format`}
             className="text-[12px] font-medium text-fg-2"
           >
             {t("Format")}
-          </Label>
+          </label>
           <Select
-            value={value.output_format ?? "png"}
-            onValueChange={(output_format) =>
+  value={value.output_format ?? "png"}
+  onChange={(output_format) =>
               onChange({
                 ...value,
                 output_format: output_format as QwenInput["output_format"],
               })
             }
-            disabled={isLoading}
-          >
-            <SelectTrigger
-              id={`${id}-format`}
-              className="h-8 min-w-0 border-border bg-bg-2 text-[12px]"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {[
+  disabled={isLoading}
+  id={`${id}-format`}
+  className="h-8 min-w-0 border-border bg-bg-2 text-[12px]"
+  options={[
+    ...([
                 { value: "png", label: "PNG" },
                 { value: "jpeg", label: "JPEG" },
               ].map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {t(option.label)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+                ({ value: option.value, label: t(option.label) })
+              )))
+  ]}
+/>
         </div>
 
         <div className="min-w-0 space-y-1.5">
-          <Label
+          <label
             htmlFor={`${id}-acceleration`}
             className="text-[12px] font-medium text-fg-2"
           >
             {t("Acceleration")}
-          </Label>
+          </label>
           <Select
-            value={value.acceleration ?? "regular"}
-            onValueChange={(acceleration) =>
+  value={value.acceleration ?? "regular"}
+  onChange={(acceleration) =>
               onChange({
                 ...value,
                 acceleration: acceleration as QwenInput["acceleration"],
               })
             }
-            disabled={isLoading}
-          >
-            <SelectTrigger
-              id={`${id}-acceleration`}
-              className="h-8 min-w-0 border-border bg-bg-2 text-[12px]"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {[
+  disabled={isLoading}
+  id={`${id}-acceleration`}
+  className="h-8 min-w-0 border-border bg-bg-2 text-[12px]"
+  options={[
+    ...([
                 { value: "none", label: "None (best quality)" },
                 { value: "regular", label: "Regular" },
                 { value: "high", label: "High (fastest)" },
               ].map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {t(option.label)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+                ({ value: option.value, label: t(option.label) })
+              )))
+  ]}
+/>
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label
+        <label
           htmlFor={`${id}-negative_prompt`}
           className="text-[12px] font-medium text-fg-2"
         >
           {t("Negative Prompt (optional)")}
-        </Label>
+        </label>
         <Textarea
           id={`${id}-negative_prompt`}
           value={value.negative_prompt ?? ""}
@@ -175,9 +153,9 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
         />
       </div>
 
-      <Button
+      <Button type="primary"
         onClick={onSubmit}
-        type="button"
+        htmlType="button"
         aria-label={
           (isLoading ? "Generating..." : "Generate with Qwen").trim() ||
           undefined

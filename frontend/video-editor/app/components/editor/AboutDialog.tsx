@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@openreel/ui";
+import { Button, Modal } from "antd";
 import { version as webVersion } from "../../../package.json";
 
 // 源码集成时未引入 desktop 目录，桌面版版本号改为运行时从 window.openreel 读取
@@ -35,19 +35,30 @@ export function AboutDialog({ open, onOpenChange }: AboutDialogProps) {
   }, [desktop, open]);
   const t = useT();
   const link = (href: string, label: string) => (
-    <Button asChild variant="outline" size="sm">
-      <a href={href} target="_blank" rel="noopener noreferrer">
-        {label}
-      </a>
+    <Button
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      type="default"
+      size="small"
+    >
+      {label}
     </Button>
   );
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm" data-testid="about-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("About OpenReel")}</DialogTitle>
-          <DialogDescription>{t("An open source video editor for the browser and desktop.")}</DialogDescription>
-        </DialogHeader>
+    <Modal
+  open={open}
+  onCancel={() => onOpenChange(false)}
+  footer={null}
+  title={null}
+  width={384}
+  destroyOnHidden
+  className="max-w-sm"
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("About OpenReel")}</h3>
+          <p className="m-0 text-sm text-fg-2">{t("An open source video editor for the browser and desktop.")}</p>
+        </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[12px]">
           <dt className="text-fg-muted">{t("Version")}</dt>
           <dd className="text-fg" data-testid="about-version">{desktop ? nativeVersion : webVersion}</dd>
@@ -64,7 +75,6 @@ export function AboutDialog({ open, onOpenChange }: AboutDialogProps) {
           {link(DOCS_URL, "Documentation")}
           {link(ISSUES_URL, "Report an issue")}
         </div>
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

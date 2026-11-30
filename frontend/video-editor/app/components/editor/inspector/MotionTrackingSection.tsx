@@ -1,11 +1,7 @@
-// @ts-nocheck
+﻿// @ts-nocheck
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-  Alert, AlertDescription, AlertTitle, Button, Card, Checkbox,
-  Collapsible, CollapsibleContent, CollapsibleTrigger, Input, Label,
-  Progress, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-  ToggleGroup, ToggleGroupItem,
-} from "@openreel/ui";
+import { Button, Checkbox, Input, Progress, Select, Collapse, Alert } from "antd";
+
 import { AlertTriangle, Check, ChevronRight, Target, X } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
@@ -32,7 +28,7 @@ export function RegionInput({ label, value, onChange, min, max, disabled }: {
   const id = useId();
   const input = useNumericDraft({ value, onChange, min, max, step: 1, live: false });
   return <div className="min-w-0 space-y-1.5">
-    <Label htmlFor={id} className="text-xs font-medium text-fg-2">{label}</Label>
+    <label htmlFor={id} className="text-xs font-medium text-fg-2">{label}</label>
     <Input {...input} id={id} type="text" inputMode="decimal" role="spinbutton" aria-valuenow={value}
       aria-valuemin={min} aria-valuemax={max} disabled={disabled}
       className="h-[30px] min-w-0 rounded-md bg-bg-2 px-2 text-xs md:text-xs" />
@@ -41,7 +37,7 @@ export function RegionInput({ label, value, onChange, min, max, disabled }: {
 
 function TrackingCheckbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
   const id = useId();
-  return <div className="flex min-w-0 items-center gap-2"><Checkbox id={id} checked={checked} onCheckedChange={value => onChange(value === true)} /><Label htmlFor={id} className="text-xs">{label}</Label></div>;
+  return <div className="flex min-w-0 items-center gap-2"><Checkbox id={id} checked={checked} onChange={(event) => onChange(event.target.checked === true)} /><label htmlFor={id} className="text-xs">{label}</label></div>;
 }
 
 export function MotionTrackingSection({ clipId }: { clipId: string }) {
@@ -184,9 +180,9 @@ function MotionTrackingControls({ clipId }: { clipId: string }) {
   };
 
   return <div className="min-w-0 space-y-3">
-    <Card className="flex items-center gap-2 rounded-md border-primary/30 bg-primary/10 p-2 shadow-none">
+    <div className="flex items-center gap-2 rounded-md border-primary/30 bg-primary/10 p-2 shadow-none">
       <Target size={16} className="shrink-0 text-primary" aria-hidden /><div className="min-w-0"><p className="text-xs font-medium">{t("Motion Tracking")}</p><p className="text-[10px] text-fg-2">{t("Follow a region and attach clips or graphics.")}</p></div>
-    </Card>
+    </div>
     <fieldset disabled={disabled || state.isTracking} className="min-w-0 space-y-3">
       <p className="text-[11px] text-fg-2">{t("Source pixels ·")} {width} × {height} · {Math.max(1, Math.ceil((source?.duration ?? 0) * project.settings.frameRate))} {t("frames at")} {project.settings.frameRate} fps</p>
       <div className="grid grid-cols-2 gap-2">
@@ -195,34 +191,41 @@ function MotionTrackingControls({ clipId }: { clipId: string }) {
         <RegionInput label={t("Width")} value={region.width} min={1} max={width} onChange={value => setRegion(previous => ({ ...previous, width: value }))} />
         <RegionInput label={t("Height")} value={region.height} min={1} max={height} onChange={value => setRegion(previous => ({ ...previous, height: value }))} />
       </div>
-      <Collapsible open={advanced} onOpenChange={setAdvanced}>
-        <CollapsibleTrigger asChild><Button variant="ghost" className="h-[30px] w-full justify-start px-1 text-xs"><ChevronRight size={12} className={advanced ? "rotate-90" : ""} aria-hidden />{t("Advanced Options")}</Button></CollapsibleTrigger>
-        <div inert={!advanced} aria-hidden={!advanced}><CollapsibleContent><Card className="space-y-3 rounded-md bg-bg-2 p-3 shadow-none">
-          <div className="space-y-1.5"><Label className="text-xs">{t("Algorithm")}</Label>
-            <Select value={algorithm} onValueChange={value => setAlgorithm(value as typeof algorithm)}>
-              <SelectTrigger aria-label={t("Tracking algorithm")} className="h-[30px] min-w-0 text-xs"><SelectValue /></SelectTrigger>
-              <SelectContent>{ALGORITHMS.map(item => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent>
-            </Select><p className="text-[10px] text-fg-2">{ALGORITHMS.find(item => item.id === algorithm)?.description}</p>
+      <Collapse
+  ghost
+  activeKey={advanced ? ["item"] : []}
+  onChange={(keys) => { const next = Array.isArray(keys) ? keys.length > 0 : !!keys; setAdvanced(next); }}
+  items={[{ key: "item", label: (<Button type="text" className="h-[30px] w-full justify-start px-1 text-xs"><ChevronRight size={12} className={advanced ? "rotate-90" : ""} aria-hidden />{t("Advanced Options")}</Button>), children: (<><div inert={!advanced} aria-hidden={!advanced}><div className="space-y-3 rounded-md bg-bg-2 p-3 shadow-none">
+          <div className="space-y-1.5"><label className="text-xs">{t("Algorithm")}</label>
+            <Select
+  value={algorithm}
+  onChange={value => setAlgorithm(value as typeof algorithm)}
+  aria-label={t("Tracking algorithm")}
+  className="h-[30px] min-w-0 text-xs"
+  options={[
+    ...(ALGORITHMS.map(item => ({ value: item.id, label: item.name })))
+  ]}
+/><p className="text-[10px] text-fg-2">{ALGORITHMS.find(item => item.id === algorithm)?.description}</p>
           </div>
           <PropertySlider label={t("Confidence Threshold")} min={30} max={95} step={5} value={confidenceThreshold} onChange={setConfidenceThreshold} formatValue={value => `${value}%`} isDisabled={disabled || state.isTracking} />
-        </Card></CollapsibleContent></div>
-      </Collapsible>
-      <div className="space-y-1.5"><Label className="text-xs">{t("Track")}</Label>
-        <ToggleGroup type="single" value={range} onValueChange={value => { if (value) setRange(value as typeof range); }} aria-label={t("Tracking range")} className="grid grid-cols-3 gap-1">
-          <ToggleGroupItem value="clip" className="h-[30px] px-1 text-[11px]">{t("Whole clip")}</ToggleGroupItem>
-          <ToggleGroupItem value="forward" className="h-[30px] px-1 text-[11px]">{t("Forward ▸")}</ToggleGroupItem>
-          <ToggleGroupItem value="backward" className="h-[30px] px-1 text-[11px]">{t("◂ Backward")}</ToggleGroupItem>
-        </ToggleGroup>
+        </div></div></>), showArrow: false }]}
+/>
+      <div className="space-y-1.5"><label className="text-xs">{t("Track")}</label>
+        <div aria-label={t("Tracking range")} className="grid grid-cols-3 gap-1">
+          <Button value="clip" className="h-[30px] px-1 text-[11px]" type={("clip") === (range) ? "primary" : "default"} onClick={() => (value => { if (value) setRange(value as typeof range); })("clip")}>{t("Whole clip")}</Button>
+          <Button value="forward" className="h-[30px] px-1 text-[11px]" type={("forward") === (range) ? "primary" : "default"} onClick={() => (value => { if (value) setRange(value as typeof range); })("forward")}>{t("Forward ▸")}</Button>
+          <Button value="backward" className="h-[30px] px-1 text-[11px]" type={("backward") === (range) ? "primary" : "default"} onClick={() => (value => { if (value) setRange(value as typeof range); })("backward")}>{t("◂ Backward")}</Button>
+        </div>
         {range !== "clip" && <p className="text-[10px] text-fg-2">{t("The region above is the target at frame")} {frame} {t("(playhead).")}</p>}
       </div>
-      <Button type="button" onClick={start} disabled={disabled || state.isTracking} className="h-8 w-full text-xs"><Target size={14} aria-hidden />{data ? t("Re-track with Different Settings") : t("Start Tracking")}</Button>
+      <Button type="primary" htmlType="button" onClick={start} disabled={disabled || state.isTracking} className="h-8 w-full text-xs"><Target size={14} aria-hidden />{data ? t("Re-track with Different Settings") : t("Start Tracking")}</Button>
     </fieldset>
     {state.isTracking && <div role="status" className="space-y-2 rounded-md bg-bg-2 p-3">
-      <div className="flex items-center justify-between gap-2"><p className="text-xs">{t("Tracking in Progress ·")} {Math.round(state.progress)}%</p><Button variant="ghost" size="icon-sm" aria-label={t("Cancel Tracking")} onClick={() => bridge.cancelTracking()}><X size={14} aria-hidden /></Button></div>
-      <Progress value={state.progress} aria-label={t("Tracking progress")} />
+      <div className="flex items-center justify-between gap-2"><p className="text-xs">{t("Tracking in Progress ·")} {Math.round(state.progress)}%</p><Button type="text" size="small" aria-label={t("Cancel Tracking")} onClick={() => bridge.cancelTracking()}><X size={14} aria-hidden /></Button></div>
+      <Progress percent={state.progress} aria-label={t("Tracking progress")} />
       {state.lostFrames.length > 0 && <p className="text-[11px] text-amber-400">{t("Lost tracking on")} {state.lostFrames.length} {t("frame(s)")}</p>}
     </div>}
-    {(error || state.error) && <Alert variant="destructive"><AlertTriangle size={14} aria-hidden /><AlertTitle>{t("Tracking Failed")}</AlertTitle><AlertDescription>{error ?? state.error}</AlertDescription></Alert>}
+    {(error || state.error) && <Alert type="info" showIcon message={<>{t("Tracking Failed")}</>} description={<>{error ?? state.error}<AlertTriangle size={14} aria-hidden /></>} />}
     {data && !state.isTracking && <div className="space-y-3">
       <div role="status" className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 p-2"><Check size={14} className="text-primary" aria-hidden /><p className="text-xs">{t("Tracking Complete ·")} {data.keyframes.length} {t("samples")}{data.lostFrames.length ? t(" · {length} frames lost", { length: String(data.lostFrames.length) }) : ""}</p></div>
       {data.stats && <p className="text-[10px] text-fg-2" data-testid="motion-track-stats">{t("Tracked")} {data.stats.frames} {t("frames in")} {(data.stats.elapsedMs / 1000).toFixed(1)} s · {data.stats.framesPerSecond.toFixed(0)} {t("frames/s")}</p>}
@@ -231,29 +234,35 @@ function MotionTrackingControls({ clipId }: { clipId: string }) {
       {here && <div className="space-y-2 rounded-md bg-bg-2 p-2" data-testid="motion-track-frame">
         <p className="text-[11px]" data-testid="motion-track-frame-info">{t("Frame")} {frame} · {Math.round(here.confidence * 100)}% · {here.state === "predicted" ? t("target hidden, position predicted") : here.exact ? t("tracked") : t("between samples")}</p>
         <div className="grid grid-cols-2 gap-1">
-          <Button type="button" variant="outline" className="h-[30px] px-1 text-[11px]" disabled={disabled} onClick={() => void retrack("forward")}>{t("Re-track from here")}</Button>
-          <Button type="button" variant="outline" className="h-[30px] px-1 text-[11px]" disabled={disabled} onClick={() => void retrack("backward")}>{t("Re-track backward")}</Button>
+          <Button htmlType="button" type="default" className="h-[30px] px-1 text-[11px]" disabled={disabled} onClick={() => void retrack("forward")}>{t("Re-track from here")}</Button>
+          <Button htmlType="button" type="default" className="h-[30px] px-1 text-[11px]" disabled={disabled} onClick={() => void retrack("backward")}>{t("Re-track backward")}</Button>
         </div>
         <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
           <RegionInput label={t("Point X")} value={Math.round((fixX ?? here.position.x) * 10) / 10} onChange={setFixX} disabled={disabled} />
           <RegionInput label={t("Point Y")} value={Math.round((fixY ?? here.position.y) * 10) / 10} onChange={setFixY} disabled={disabled} />
-          <Button type="button" className="h-[30px] px-2 text-[11px]" disabled={disabled} onClick={() => void correct()}>{t("Set point")}</Button>
+          <Button type="primary" htmlType="button" className="h-[30px] px-2 text-[11px]" disabled={disabled} onClick={() => void correct()}>{t("Set point")}</Button>
         </div>
       </div>}
       <div className="min-w-0 space-y-3">
-        <div className="space-y-1.5"><Label className="text-xs">{t("Apply to")}</Label><Select value={targetId} onValueChange={setTargetId} disabled={disabled}>
-          <SelectTrigger aria-label={t("Tracking target")} className="h-[30px] min-w-0 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>{choices.map(choice => <SelectItem key={choice.id} value={choice.id} disabled={choice.locked}>{t(choice.label)}</SelectItem>)}</SelectContent>
-        </Select></div>
+        <div className="space-y-1.5"><label className="text-xs">{t("Apply to")}</label><Select
+  value={targetId}
+  onChange={setTargetId}
+  disabled={disabled}
+  aria-label={t("Tracking target")}
+  className="h-[30px] min-w-0 text-xs"
+  options={[
+    ...(choices.map(choice => ({ value: choice.id, disabled: choice.locked, label: t(choice.label) })))
+  ]}
+/></div>
         <fieldset disabled={disabled || targetLocked} className="min-w-0 space-y-3">
-        <ToggleGroup type="single" value={mode} onValueChange={value => { if (value) setMode(value as typeof mode); }} aria-label={t("Tracking alignment")} className="grid grid-cols-2 gap-1">
-          <ToggleGroupItem value="follow" className="h-[30px] text-xs">{t("Follow motion")}</ToggleGroupItem><ToggleGroupItem value="pin" className="h-[30px] text-xs">{t("Pin to object")}</ToggleGroupItem>
-        </ToggleGroup>
+        <div aria-label={t("Tracking alignment")} className="grid grid-cols-2 gap-1">
+          <Button value="follow" className="h-[30px] text-xs" type={("follow") === (mode) ? "primary" : "default"} onClick={() => (value => { if (value) setMode(value as typeof mode); })("follow")}>{t("Follow motion")}</Button><Button value="pin" className="h-[30px] text-xs" type={("pin") === (mode) ? "primary" : "default"} onClick={() => (value => { if (value) setMode(value as typeof mode); })("pin")}>{t("Pin to object")}</Button>
+        </div>
         <div className="grid grid-cols-2 gap-2"><RegionInput label={t("X Offset")} value={offsetX} onChange={setOffsetX} /><RegionInput label={t("Y Offset")} value={offsetY} onChange={setOffsetY} /></div>
         <div className="grid grid-cols-2 gap-2"><TrackingCheckbox label={t("Scale")} checked={applyScale} onChange={setApplyScale} /><TrackingCheckbox label={t("Rotation")} checked={applyRotation} onChange={setApplyRotation} /></div>
         <PropertySlider label={t("Path Smoothing")} min={0} max={10} step={1} value={smoothing} onChange={setSmoothing} isDisabled={disabled || targetLocked} />
-        <Button type="button" className="h-8 w-full text-xs" disabled={disabled || targetLocked} onClick={apply}>{applying ? t("Applying…") : applied ? t("Update Tracking") : t("Apply Tracking to Clip")}</Button>
-        {applied && <Button type="button" variant="outline" className="h-[30px] w-full text-xs" onClick={remove} disabled={disabled || targetLocked}>{t("Remove Tracking")}</Button>}
+        <Button type="primary" htmlType="button" className="h-8 w-full text-xs" disabled={disabled || targetLocked} onClick={apply}>{applying ? t("Applying…") : applied ? t("Update Tracking") : t("Apply Tracking to Clip")}</Button>
+        {applied && <Button htmlType="button" type="default" className="h-[30px] w-full text-xs" onClick={remove} disabled={disabled || targetLocked}>{t("Remove Tracking")}</Button>}
         </fieldset>
       </div>
     </div>}

@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React from "react";
 import { useT } from "@openreel/i18n/react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 
 interface WhichProjectDialogProps {
   /** How many caption files are waiting for a project. */
@@ -18,28 +19,35 @@ interface WhichProjectDialogProps {
 export const WhichProjectDialog: React.FC<WhichProjectDialogProps> = ({ fileCount, onChoose, onCancel }) => {
   const t = useT();
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onCancel())}>
-      <DialogContent className="max-w-md" data-testid="which-project-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("Which project?")}</DialogTitle>
-          <DialogDescription>
+    <Modal
+  open={true}
+  onCancel={() => ((open) => (open ? undefined : onCancel()))(false)}
+  footer={null}
+  title={null}
+  width={448}
+  destroyOnHidden
+  className="max-w-md"
+  open
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Which project?")}</h3>
+          <p className="m-0 text-sm text-fg-2">
             {t("No project is open. Choose the project to import {target} into.", {
               target:
                 fileCount === 1
                   ? t("this caption file")
                   : t("these {count} caption files", { count: fileCount }),
             })}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onCancel} data-testid="which-project-cancel">
+          </p>
+        </div>
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="text" onClick={onCancel} data-testid="which-project-cancel">
             {t("Cancel")}
           </Button>
-          <Button onClick={onChoose} data-testid="which-project-choose" autoFocus>
+          <Button type="primary" onClick={onChoose} data-testid="which-project-choose" autoFocus>
             {t("Choose project…")}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 };

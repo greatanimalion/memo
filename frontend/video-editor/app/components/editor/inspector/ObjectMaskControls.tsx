@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useRef, useState } from "react";
-import { Button, Label, Progress, ToggleGroup, ToggleGroupItem } from "@openreel/ui";
+import { Button, Progress } from "antd";
+
 import { Eraser, StepBack, StepForward, X } from "@video-app/icons/lucide-compat";
 import type { Mask, MaskTarget } from "@openreel/core";
 import { DEFAULT_OBJECT_REMOVAL, OBJECT_REMOVAL_LIMITS } from "@openreel/core/video/content-aware-fill/types";
@@ -19,19 +20,18 @@ export function MaskTargetToggle({ mask, edit }: { mask: Mask; edit: (update: (m
   const value: MaskTarget = mask.appliesTo ?? "visibility";
   return (
     <div className="space-y-1.5">
-      <Label className="block text-[11px] text-fg-2">{t("Mask controls")}</Label>
-      <ToggleGroup
-        type="single"
+      <label className="block text-[11px] text-fg-2">{t("Mask controls")}</label>
+      <div
         aria-label={t("Mask controls")}
-        value={value}
-        onValueChange={(next) => {
-          if (next === "visibility" || next === "effects") edit((current) => ({ ...current, appliesTo: next }));
-        }}
         className="grid grid-cols-2 gap-1"
       >
-        <ToggleGroupItem value="visibility" aria-label={t("Mask controls clip visibility")} className="h-7 min-w-0 border border-border px-1 text-[10px]">{t("Clip visibility")}</ToggleGroupItem>
-        <ToggleGroupItem value="effects" aria-label={t("Mask controls effects only")} className="h-7 min-w-0 border border-border px-1 text-[10px]">{t("Effects only")}</ToggleGroupItem>
-      </ToggleGroup>
+        <Button value="visibility" aria-label={t("Mask controls clip visibility")} className="h-7 min-w-0 border border-border px-1 text-[10px]" type={("visibility") === (value) ? "primary" : "default"} onClick={() => ((next) => {
+          if (next === "visibility" || next === "effects") edit((current) => ({ ...current, appliesTo: next }));
+        })("visibility")}>{t("Clip visibility")}</Button>
+        <Button value="effects" aria-label={t("Mask controls effects only")} className="h-7 min-w-0 border border-border px-1 text-[10px]" type={("effects") === (value) ? "primary" : "default"} onClick={() => ((next) => {
+          if (next === "visibility" || next === "effects") edit((current) => ({ ...current, appliesTo: next }));
+        })("effects")}>{t("Effects only")}</Button>
+      </div>
       <p className="text-[10px] leading-4 text-fg-2">
         {value === "effects"
           ? (mask.inverted ? t("The clip stays fully visible. Its effects and color grade show outside the mask only.") : t("The clip stays fully visible. Its effects and color grade show inside the mask only."))
@@ -72,19 +72,19 @@ export function MaskTrackingControls({ mask }: { mask: Mask }) {
   };
   return (
     <div className="space-y-1.5 rounded-md border border-border bg-bg-1 p-2">
-      <Label className="block text-[11px] text-fg-2">{t("Track mask from the playhead")}</Label>
+      <label className="block text-[11px] text-fg-2">{t("Track mask from the playhead")}</label>
       {mine ? (
         <div className="space-y-1.5" data-testid="object-mask-tracking">
-          <Progress value={tracking.progress} aria-label={t("Tracking progress")} />
+          <Progress percent={tracking.progress} aria-label={t("Tracking progress")} />
           <div className="flex items-center justify-between gap-2 text-[10px] text-fg-2">
             <span>{t("Tracking")} {tracking.direction}… {Math.round(tracking.progress)}%</span>
-            <Button type="button" variant="ghost" size="sm" aria-label={t("Cancel tracking")} onClick={() => controller.current?.abort()} className="h-6 gap-1 px-1.5 text-[10px]"><X size={12} aria-hidden />{t("Cancel")}</Button>
+            <Button htmlType="button" type="text" size="small" aria-label={t("Cancel tracking")} onClick={() => controller.current?.abort()} className="h-6 gap-1 px-1.5 text-[10px]"><X size={12} aria-hidden />{t("Cancel")}</Button>
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-1">
-          <Button type="button" variant="outline" size="sm" aria-label={t("Track mask backward")} disabled={Boolean(tracking)} onClick={() => { void run("backward"); }} className="h-7 gap-1 text-[11px]"><StepBack size={12} aria-hidden />{t("Backward")}</Button>
-          <Button type="button" variant="outline" size="sm" aria-label={t("Track mask forward")} disabled={Boolean(tracking)} onClick={() => { void run("forward"); }} className="h-7 gap-1 text-[11px]">{t("Forward")}<StepForward size={12} aria-hidden /></Button>
+          <Button htmlType="button" type="default" size="small" aria-label={t("Track mask backward")} disabled={Boolean(tracking)} onClick={() => { void run("backward"); }} className="h-7 gap-1 text-[11px]"><StepBack size={12} aria-hidden />{t("Backward")}</Button>
+          <Button htmlType="button" type="default" size="small" aria-label={t("Track mask forward")} disabled={Boolean(tracking)} onClick={() => { void run("forward"); }} className="h-7 gap-1 text-[11px]">{t("Forward")}<StepForward size={12} aria-hidden /></Button>
         </div>
       )}
       <PropertySlider label={t("Keyframe tolerance")} min={0} max={5} step={0.25} value={tolerance} onChange={(value) => useObjectMaskStore.getState().setSimplifyTolerance(value)} formatValue={(value) => (value === 0 ? "every frame" : `${value.toFixed(2)}px`)} />
@@ -123,13 +123,13 @@ export function MaskRemoveObjectControls({ mask }: { mask: Mask }) {
   };
   return (
     <div className="space-y-1.5 rounded-md border border-border bg-bg-1 p-2" data-testid="remove-object-controls">
-      <Label className="block text-[11px] text-fg-2">{t("Remove object")}</Label>
+      <label className="block text-[11px] text-fg-2">{t("Remove object")}</label>
       {mine ? (
         <div className="space-y-1.5" data-testid="remove-object-progress">
-          <Progress value={removing.progress} aria-label={t("Remove Object progress")} />
+          <Progress percent={removing.progress} aria-label={t("Remove Object progress")} />
           <div className="flex items-center justify-between gap-2 text-[10px] text-fg-2">
             <span>{t("Analysing…")} {Math.round(removing.progress)}%</span>
-            <Button type="button" variant="ghost" size="sm" aria-label={t("Cancel Remove Object")} onClick={() => controller.current?.abort()} className="h-6 gap-1 px-1.5 text-[10px]"><X size={12} aria-hidden />{t("Cancel")}</Button>
+            <Button htmlType="button" type="text" size="small" aria-label={t("Cancel Remove Object")} onClick={() => controller.current?.abort()} className="h-6 gap-1 px-1.5 text-[10px]"><X size={12} aria-hidden />{t("Cancel")}</Button>
           </div>
         </div>
       ) : (
@@ -137,12 +137,12 @@ export function MaskRemoveObjectControls({ mask }: { mask: Mask }) {
           <PropertySlider label={t("Grow")} min={OBJECT_REMOVAL_LIMITS.dilate.min} max={OBJECT_REMOVAL_LIMITS.dilate.max} step={1} value={dilate} onChange={setDilate} formatValue={(value) => `${Math.round(value)}`} />
           <PropertySlider label={t("Edge blend")} min={OBJECT_REMOVAL_LIMITS.feather.min} max={OBJECT_REMOVAL_LIMITS.feather.max} step={1} value={feather} onChange={setFeather} formatValue={(value) => `${Math.round(value)}`} />
           <div className="grid grid-cols-2 gap-1">
-            <Button type="button" variant="outline" size="sm" aria-label={t("Remove Object")} disabled={Boolean(removing) || Boolean(tracking)} onClick={() => { void run(); }} className="h-7 gap-1 text-[11px]"><Eraser size={12} aria-hidden />{active ? t("Analyse again") : t("Remove object")}</Button>
+            <Button htmlType="button" type="default" size="small" aria-label={t("Remove Object")} disabled={Boolean(removing) || Boolean(tracking)} onClick={() => { void run(); }} className="h-7 gap-1 text-[11px]"><Eraser size={12} aria-hidden />{active ? t("Analyse again") : t("Remove object")}</Button>
             {active && (
-              <Button type="button" variant="outline" size="sm" aria-label={t("Turn Remove Object off")} aria-pressed={active.enabled} onClick={() => { void (active.enabled ? setObjectRemovalEnabled(mask.clipId, false) : setObjectRemovalEnabled(mask.clipId, true)); }} className="h-7 text-[11px]">{active.enabled ? t("On") : t("Off")}</Button>
+              <Button htmlType="button" type="default" size="small" aria-label={t("Turn Remove Object off")} aria-pressed={active.enabled} onClick={() => { void (active.enabled ? setObjectRemovalEnabled(mask.clipId, false) : setObjectRemovalEnabled(mask.clipId, true)); }} className="h-7 text-[11px]">{active.enabled ? t("On") : t("Off")}</Button>
             )}
           </div>
-          {active && <Button type="button" variant="ghost" size="sm" aria-label={t("Clear Remove Object")} onClick={() => { void clearObjectRemoval(mask.clipId); }} className="h-6 px-1.5 text-[10px]">{t("Clear")}</Button>}
+          {active && <Button htmlType="button" type="text" size="small" aria-label={t("Clear Remove Object")} onClick={() => { void clearObjectRemoval(mask.clipId); }} className="h-6 px-1.5 text-[10px]">{t("Clear")}</Button>}
         </>
       )}
       {active?.enabled && stale && <p className="text-[10px] leading-4 text-amber-400" data-testid="remove-object-stale">{t("The mask or clip changed since the last analysis. Analyse again to update the fill.")}</p>}

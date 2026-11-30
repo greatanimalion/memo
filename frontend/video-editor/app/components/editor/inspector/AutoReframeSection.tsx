@@ -1,8 +1,7 @@
 // @ts-nocheck
 import React, { useState, useCallback, useEffect } from "react";
-import { Button } from "@openreel/ui";
-import { Card } from "@openreel/ui";
-import { cn } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import { PropertySlider } from "./shell/PropertySlider";
 import { InspectorToggle } from "./shell/InspectorControls";
@@ -32,6 +31,7 @@ import { commitAutoReframe, computeSubjectReframe } from "../../../services/auto
 import type { ReframeMotionPreset, ReframeSubjectMode } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface AutoReframeSectionProps {
   clipId: string;
@@ -253,7 +253,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
                 (platform) => {
                   const PlatformIcon = PLATFORM_ICONS[platform];
                   return (
-                    <Button variant="ghost" key={platform} onClick={() => handleSelectPlatform(platform)} type="button" aria-label={t("{name} platform preset", { name: PLATFORM_PRESETS[platform].name })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex items-center gap-1 p-2 rounded text-[9px] transition-colors ${
+                    <Button type="text" key={platform} onClick={() => handleSelectPlatform(platform)} htmlType="button" aria-label={t("{name} platform preset", { name: PLATFORM_PRESETS[platform].name })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex items-center gap-1 p-2 rounded text-[9px] transition-colors ${
                         selectedPlatform === platform
                           ? "bg-primary/20 border border-primary text-fg"
                           : "bg-bg-1 hover:bg-background-primary border border-transparent text-fg-2"
@@ -277,7 +277,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
             {(Object.keys(ASPECT_RATIO_PRESETS) as AspectRatioPreset[])
               .filter((r) => r !== "custom")
               .map((ratio) => (
-                <Button variant="ghost" key={ratio} onClick={() => handleSelectAspectRatio(ratio)} type="button" aria-label={t("{ratio} aspect ratio", { ratio })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `p-2 rounded text-[9px] transition-colors ${
+                <Button type="text" key={ratio} onClick={() => handleSelectAspectRatio(ratio)} htmlType="button" aria-label={t("{ratio} aspect ratio", { ratio })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `p-2 rounded text-[9px] transition-colors ${
                     reframeSettings.targetAspectRatio === ratio &&
                     !selectedPlatform
                       ? "bg-primary/20 border border-primary text-fg"
@@ -296,9 +296,9 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
           <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={t("Motion preset")}>
             {MOTION_OPTIONS.map((option) => (
               <Button
-                variant="ghost"
+                type="text"
                 key={option.id}
-                type="button"
+                htmlType="button"
                 role="radio"
                 aria-checked={reframeSettings.motion === option.id}
                 aria-label={t("{label} motion", { label: option.label })}
@@ -323,9 +323,9 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
           <div className="grid grid-cols-2 gap-1" role="radiogroup" aria-label={t("Subject")}>
             {SUBJECT_OPTIONS.map((option) => (
               <Button
-                variant="ghost"
+                type="text"
                 key={option.id}
-                type="button"
+                htmlType="button"
                 role="radio"
                 aria-checked={reframeSettings.subjectMode === option.id}
                 aria-label={t("Subject {label}", { label: option.label })}
@@ -378,7 +378,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         </div>
 
         {isProcessing && (
-          <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 space-y-1">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-fg-2 font-normal text-[9px]">
                 {progressMessage}
@@ -393,10 +393,10 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
                 style={{ width: `${progress}%` }}
               />
             </div>
-          </Card>
+          </div>
         )}
 
-        <Button onClick={handleAnalyze} type="button" aria-label={(isInitializing || isProcessing
+        <Button type="primary" onClick={handleAnalyze} htmlType="button" aria-label={(isInitializing || isProcessing
               ? isInitializing
                 ? "Initializing..."
                 : "Analyzing..."

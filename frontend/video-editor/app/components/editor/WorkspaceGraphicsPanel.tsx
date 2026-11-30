@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { Suspense, lazy, useMemo, useRef, useState } from "react";
-import { Button, Input, ColorPicker, ScrollArea, Collapsible, CollapsibleTrigger, CollapsibleContent, Label, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@openreel/ui";
+import { Button, Input, Select, Collapse, ColorPicker } from "antd";
+
 import {
   Circle,
   Hexagon,
@@ -31,6 +32,7 @@ import { useTextFontEdit } from "./inspector/useTextFontEdit";
 import { ensureFontFamily } from "../../services/project-fonts";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 /** The overlay templates offered here, in order: each is a real editing template, drawn on the card by its own recipe. */
 export const OVERLAY_TEMPLATE_IDS = ["overlay-progress-bar", "cinema-letterbox", "overlay-follow-callout", "cinema-light-frame"] as const;
@@ -239,9 +241,9 @@ export function WorkspaceGraphicsPanel({
           { value: "brand", label: "Brand" },
         ]}
       />
-      <ScrollArea
+      <div
         {...workspaceTabPanel("Graphics sections", tab)}
-        className="flex-1 min-h-0"
+        className={cn("relative overflow-auto", "flex-1 min-h-0")}
       >
         <div className="px-2.5 py-3">
           {tab === "stickers" ? (
@@ -273,11 +275,7 @@ export function WorkspaceGraphicsPanel({
               <p className="text-[11px] text-fg-muted" id="brand-colors-label">{t("Brand colors")}</p>
               <div className="workspace-brand-colors" role="group" aria-labelledby="brand-colors-label">
                 {colors.map((color, i) => (
-                  <ColorPicker
-                    key={i}
-                    label={t("Brand color {value}", { value: i + 1 })}
-                    value={color}
-                    onChange={(next) => {
+                  <ColorPicker key={i} aria-label={t("Brand color {value}", { value: i + 1 })} value={(color) === "transparent" ? undefined : (color)} onChange={(color, css) => ((next) => {
                       const updated = colors.map((c, j) =>
                         i === j ? next : c,
                       );
@@ -288,21 +286,26 @@ export function WorkspaceGraphicsPanel({
                         "openreel-brand-colors",
                         JSON.stringify(updated),
                       );
-                    }}
-                  />
+                    })((color ? color.toHexString() : "transparent"))} />
                 ))}
               </div>
               <div className="mt-3 space-y-1.5">
-                <Label htmlFor="brand-title-font" className="text-[11px] text-fg-muted">{t("Title font")}</Label>
-                <Select value={brandFont} onValueChange={family => {
+                <label htmlFor="brand-title-font" className="text-[11px] text-fg-muted">{t("Title font")}</label>
+                <Select
+  value={brandFont}
+  onChange={family => {
                   brandRevision.current += 1;
                   setBrandConfigured(true);
                   setBrandFont(family);
                   saveBrandValue("openreel-brand-font", family);
-                }}>
-                  <SelectTrigger id="brand-title-font" aria-label={t("Brand title font")} className="h-[30px] text-[12px]"><SelectValue /></SelectTrigger>
-                  <SelectContent>{fonts.map(family => <SelectItem key={family} value={family}>{family}</SelectItem>)}</SelectContent>
-                </Select>
+                }}
+  id="brand-title-font"
+  aria-label={t("Brand title font")}
+  className="h-[30px] text-[12px]"
+  options={[
+    ...(fonts.map(family => ({ value: family, label: family })))
+  ]}
+/>
               </div>
               {brandConfigured && (
                 <div className="workspace-brand-summary">
@@ -312,7 +315,7 @@ export function WorkspaceGraphicsPanel({
                       ? t("Add a title to the timeline, then restyle it with your title font and first color.")
                       : t("Restyles {length} {value} with {brandFont} and {value2}. Locked tracks are skipped.", { length: String(targets.length), value: String(targets.length === 1 ? "title" : "titles"), brandFont: String(brandFont), value2: String(colors[0]) })}
                   </p>
-                  <Button className="workspace-apply-brand" aria-label={t("Apply brand to all titles")} aria-busy={applyingBrand} disabled={applyingBrand || targets.length === 0} onClick={() => { void applyBrand(); }}>
+                  <Button type="primary" className="workspace-apply-brand" aria-label={t("Apply brand to all titles")} aria-busy={applyingBrand} disabled={applyingBrand || targets.length === 0} onClick={() => { void applyBrand(); }}>
                     {applyingBrand ? t("Applying brand…") : t("Apply brand to all titles")}
                   </Button>
                 </div>
@@ -331,7 +334,7 @@ export function WorkspaceGraphicsPanel({
                       (shape) => (
                         <Button
                           key={shape.label}
-                          variant="outline"
+                          type="default"
                           aria-label={t(shape.label)}
                           title={t(shape.label)}
                           onClick={() => {
@@ -355,18 +358,17 @@ export function WorkspaceGraphicsPanel({
               {tab === "overlays" && <><h3>OVERLAYS</h3>
               <Suspense fallback={null}><OverlayCards onApply={applyOverlay} /></Suspense>
               </>}
-              <Collapsible className="workspace-more-graphics">
-                <CollapsibleTrigger asChild>
-                  <Button variant="ghost" size="sm" className="workspace-more-graphics-trigger group flex h-auto w-full items-center justify-between gap-2 whitespace-normal rounded-md px-2 py-1.5 text-left text-[length:inherit] font-normal leading-[inherit] hover:bg-bg-2 [&_svg]:size-3">
+              <Collapse
+  ghost
+  className="workspace-more-graphics"
+  items={[{ key: "item", label: (<Button type="text" size="small" className="workspace-more-graphics-trigger group flex h-auto w-full items-center justify-between gap-2 whitespace-normal rounded-md px-2 py-1.5 text-left text-[length:inherit] font-normal leading-[inherit] hover:bg-bg-2 [&_svg]:size-3">
                     <span className="min-w-0">{t("More shapes, 3D & backgrounds")}</span>
                     <ChevronRight size={12} className="shrink-0 text-fg-muted transition-transform group-data-[state=open]:rotate-90" aria-hidden />
-                  </Button>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
+                  </Button>), children: (<>
                   <h3>MORE SHAPES</h3>
                   <div className="workspace-shape-grid">
                     {moreShapes.map(shape => (
-                      <Button key={shape.type} variant="outline" aria-label={t(shape.label)} title={t(shape.label)} onClick={() => { void addShape(shape.type); }}>
+                      <Button key={shape.type} type="default" aria-label={t(shape.label)} title={t(shape.label)} onClick={() => { void addShape(shape.type); }}>
                         <shape.icon />
                       </Button>
                     ))}
@@ -376,7 +378,7 @@ export function WorkspaceGraphicsPanel({
                     {meshes.map((mesh) => (
                       <Button
                         key={mesh.type}
-                        variant="outline"
+                        type="default"
                         aria-label={t(mesh.label)}
                         title={t(mesh.label)}
                         onClick={() => {
@@ -392,7 +394,7 @@ export function WorkspaceGraphicsPanel({
                     {["all", "solid", "gradient", "mesh", "pattern"].map((v) => (
                       <Button
                         key={v}
-                        variant="ghost"
+                        type="text"
                         aria-pressed={category === v}
                         onClick={() => setCategory(v)}
                       >
@@ -408,7 +410,7 @@ export function WorkspaceGraphicsPanel({
                       .map((preset) => (
                         <Button
                           key={preset.id}
-                          variant="outline"
+                          type="default"
                           title={preset.name}
                           aria-label={preset.name}
                           disabled={generatingBackground !== null}
@@ -417,10 +419,10 @@ export function WorkspaceGraphicsPanel({
                         />
                       ))}
                   </div>
-                </CollapsibleContent>
-              </Collapsible>
+                </>), showArrow: false }]}
+/>
               <Button
-                variant="secondary"
+                type="default"
                 className="w-full mt-3 text-xs h-8"
                 onClick={() => svgInput.current?.click()}
               >
@@ -428,7 +430,7 @@ export function WorkspaceGraphicsPanel({
                 {t("Import SVG File")}
               </Button>
               <Button
-                variant="secondary"
+                type="default"
                 className="w-full mt-2 text-xs h-8"
                 onClick={() => setTab("stickers")}
               >
@@ -464,7 +466,7 @@ export function WorkspaceGraphicsPanel({
             </>
           )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 }

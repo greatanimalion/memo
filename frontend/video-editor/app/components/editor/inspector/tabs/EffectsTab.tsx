@@ -1,8 +1,8 @@
 // @ts-nocheck
 import React from "react";
 import { Sparkles, Trash2, Zap } from "@video-app/icons/lucide-compat";
-import { Button, cn } from "@openreel/ui";
-import { Card } from "@openreel/ui";
+import { Button } from "antd";
+
 
 
 import type {
@@ -31,6 +31,7 @@ import {
 import { toast } from "../../../../stores/notification-store";
 import { ParticleEffectsSectionWrapper } from "./ParticleEffectsSectionWrapper";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface EffectsTabClip {
   duration: number;
@@ -131,7 +132,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                 : undefined;
 
               return (
-                <Card key={application.applicationId} className="min-w-0 rounded-[7px] shadow-none text-fg p-2 border border-border bg-bg-2/70"
+                <div key={application.applicationId} className="min-w-0 rounded-[7px] shadow-none text-fg p-2 border border-border bg-bg-2/70"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1 flex items-center gap-2">
@@ -147,17 +148,17 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                     </div>
                     <div className="flex shrink-0 gap-1">
                       {canEdit && (
-                        <Button onClick={() =>
+                        <Button type="primary" onClick={() =>
                             handleToggleRecipeControls(
                               application.applicationId,
                               application.templateId,
                               application.controlValues,
                             )
-                          } type="button" aria-label={t("Edit")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (isExpanded ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg"), isExpanded ? "bg-primary/15 text-primary" : "text-fg-3")}>
+                          } htmlType="button" aria-label={t("Edit")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (isExpanded ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg"), isExpanded ? "bg-primary/15 text-primary" : "text-fg-3")}>
                           <span className="truncate">{t("Edit")}</span>
                         </Button>
                       )}
-                      <Button variant="ghost" size="icon-sm" onClick={() => {
+                      <Button type="text" size="small" onClick={() => {
                           const removed = removeEditingTemplateApplication(
                             selectedTimelineClip.id,
                             application.applicationId,
@@ -174,7 +175,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                           if (expandedRecipeApplicationId === application.applicationId) {
                             setExpandedRecipeApplicationId(null);
                           }
-                        }} type="button" aria-label={t("Remove recipe")} title={t("Remove recipe")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400">
+                        }} htmlType="button" aria-label={t("Remove recipe")} title={t("Remove recipe")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400">
                         {<Trash2 size={11} aria-hidden />}
                       </Button>
                     </div>
@@ -194,37 +195,37 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                         }
                       />
                       <div className="flex justify-end gap-1.5">
-                        <Button onClick={() =>
+                        <Button type="primary" onClick={() =>
                             handleResetRecipeControls(
                               application.applicationId,
                               application.templateId,
                               application.controlValues,
                             )
-                          } type="button" aria-label={t("Reset")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+                          } htmlType="button" aria-label={t("Reset")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                           <span className="truncate">{t("Reset")}</span>
                         </Button>
-                        <Button onClick={() =>
+                        <Button type="primary" onClick={() =>
                             handleUpdateRecipeControls(
                               application.applicationId,
                               application.templateId,
                               application.controlValues,
                             )
-                          } type="button" aria-label={t("Update")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+                          } htmlType="button" aria-label={t("Update")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
                           <span className="truncate">{t("Update")}</span>
                         </Button>
                       </div>
                     </div>
                   )}
-                </Card>
+                </div>
               );
             })}
 
             {selectedTimelineClip.effects
               ?.filter((e: { metadata?: { templateSource?: unknown } }) => !e.metadata?.templateSource)
               .map((effect) => effect.type === "chromaKey" ? (
-                <Card key={effect.id} className="p-2"><GreenScreenSection clipId={clipId} effectId={effect.id} /></Card>
+                <div key={effect.id} className="p-2"><GreenScreenSection clipId={clipId} effectId={effect.id} /></div>
               ) : (
-                <Card key={effect.id} className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-center justify-between gap-2 border border-border bg-bg-2/70"
+                <div key={effect.id} className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-center justify-between gap-2 border border-border bg-bg-2/70"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <Zap size={11} className="text-amber-400 shrink-0" />
@@ -239,7 +240,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                   >
                     {effect.enabled !== false ? t("On") : t("Off")}
                   </span>
-                </Card>
+                </div>
               ))}
           </div>
         </InspectorSection>

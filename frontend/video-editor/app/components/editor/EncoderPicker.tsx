@@ -10,8 +10,9 @@ import {
   type EncoderOption,
   type WebCodecsEncoderSupport,
 } from "@openreel/core";
-import { Label, RadioGroup, RadioGroupItem, cn } from "@openreel/ui";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
+import { Radio } from "antd";
 
 interface EncoderPickerProps {
   codec: string;
@@ -86,9 +87,9 @@ export const EncoderPicker: React.FC<EncoderPickerProps> = ({ codec, width, heig
   return (
     <div className="col-span-2 border-t border-border pt-4" data-testid="encoder-picker">
       <span className="mb-2 block text-[11px] font-bold text-fg-2">{t("Encoder")}</span>
-      <RadioGroup aria-label={t("Encoder")} value={value} onValueChange={(next) => onChange(next as EncoderChoice)} className="grid grid-cols-3 gap-2">
+      <Radio.Group aria-label={t("Encoder")} value={value} onChange={(e) => ((next) => onChange(next as EncoderChoice))(e.target.value)} className="grid grid-cols-3 gap-2">
         {options.map((option) => (
-          <Label
+          <label
             key={option.choice}
             data-testid={`encoder-${option.choice}`}
             data-available={option.available ? "true" : "false"}
@@ -103,9 +104,9 @@ export const EncoderPicker: React.FC<EncoderPickerProps> = ({ codec, width, heig
             <RadioGroupItem id={`export-encoder-${option.choice}`} value={option.choice} disabled={!option.available} aria-label={t(option.label)} className="sr-only" />
             <span className="block text-[11px] font-semibold">{t(option.label)}</span>
             <span className="mt-0.5 block text-[9px] leading-3 text-fg-muted">{option.detail}</span>
-          </Label>
+          </label>
         ))}
-      </RadioGroup>
+      </Radio.Group>
       {blocked && selectedOption && (
         <p role="alert" data-testid="encoder-unavailable-note" className="mt-2 text-[11px] text-error">
           {t("{encoder} is not available here:", { encoder: t(selectedOption.label) })} {selectedOption.detail} {t("Choose")}{" "}

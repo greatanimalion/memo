@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useMemo } from "react";
-import { Button, Card } from "@openreel/ui";
+import { Button } from "antd";
+
 import { AlertCircle, Mic, Square } from "@video-app/icons/lucide-compat";
 import { useUIStore } from "../../../stores/ui-store";
 import { useProjectStore } from "../../../stores/project-store";
@@ -169,7 +170,7 @@ export const VoiceOverPanel: React.FC = () => {
 
   return (
     <div className="space-y-3" data-testid="voiceover-panel" data-phase={phase}>
-      <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 flex items-center justify-between gap-3 border border-border">
+      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 flex items-center justify-between gap-3 border border-border">
         <div className="min-w-0">
           <span className="font-bold block text-[11px] text-fg">{headline}</span>
           <span className="text-fg-2 font-normal block text-[9px]" data-testid="voiceover-subline">{subline}</span>
@@ -192,21 +193,21 @@ export const VoiceOverPanel: React.FC = () => {
             {formatClock(elapsedMs)}
           </span>
         )}
-      </Card>
+      </div>
 
       {phase === "countdown" ? (
-        <Button
+        <Button type="primary"
           onClick={() => useVoiceOverStore.getState().cancel()}
-          type="button"
+          htmlType="button"
           aria-label={t("Cancel recording")}
           className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring h-8 px-3 text-[12px] w-full justify-center bg-bg-3 text-fg hover:bg-bg-3/80"
         >
           <span className="truncate">{t("Cancel (Esc)")}</span>
         </Button>
       ) : phase === "recording" ? (
-        <Button
+        <Button type="primary"
           onClick={() => useVoiceOverStore.getState().stop()}
-          type="button"
+          htmlType="button"
           aria-label={t("Stop & Add to Timeline")}
           className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] text-accent-fg w-full justify-center bg-red-500 hover:bg-red-600"
         >
@@ -214,9 +215,9 @@ export const VoiceOverPanel: React.FC = () => {
           <span className="truncate">{t("Stop & Add to Timeline")}</span>
         </Button>
       ) : (
-        <Button
+        <Button type="primary"
           onClick={() => void useVoiceOverStore.getState().start()}
-          type="button"
+          htmlType="button"
           aria-label={phase === "saving" ? t("Adding Voice Over…") : t("Record Voice Over")}
           disabled={phase === "saving"}
           className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full justify-center"
@@ -227,7 +228,7 @@ export const VoiceOverPanel: React.FC = () => {
       )}
 
       {error && (
-        <Card
+        <div
           className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-start gap-2 border border-red-500/30 bg-red-500/10"
           role="alert"
           data-testid="voiceover-error"
@@ -246,7 +247,7 @@ export const VoiceOverPanel: React.FC = () => {
               </button>
             )}
           </div>
-        </Card>
+        </div>
       )}
       {lastTake?.note && (
         <p className="text-[10px] text-fg-2" data-testid="voiceover-note">{lastTake.note}</p>

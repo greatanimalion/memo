@@ -7,15 +7,8 @@ import {
   type RepairSuggestion,
   type Spectrogram,
 } from "@openreel/core";
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  Switch,
-  cn,
-} from "@openreel/ui";
+import { Button, Switch, Dropdown } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 import { ChevronDown, Plus, Sparkles, X } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../../stores/project-store";
@@ -29,6 +22,7 @@ import {
 } from "../../../services/audio-repair";
 import { RepairEffectEditor } from "../../audio-repair/RepairEffectEditor";
 import { SpectrogramCanvas } from "../../audio-repair/SpectrogramCanvas";
+import { cn } from "@video-app/utils/cn";
 
 interface RepairSectionProps {
   clipId: string;
@@ -188,9 +182,9 @@ export const RepairSection: React.FC<RepairSectionProps> = ({ clipId }) => {
         {t("Analyze finds hum, clipping, clicks and sibilance in this clip and suggests settings. Applying is one undo step.")}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="sm"
+        <Button type="primary"
+          htmlType="button"
+          size="small"
           className="h-7 gap-1.5 px-2.5 text-[11px]"
           onClick={() => void analyze()}
           disabled={busy !== null}
@@ -199,28 +193,22 @@ export const RepairSection: React.FC<RepairSectionProps> = ({ clipId }) => {
           <Sparkles size={12} aria-hidden />
           {busy === "analyze" ? t("Analyzing…") : analysis ? t("Analyze again") : t("Auto-detect issues")}
         </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="h-7 gap-1 px-2 text-[11px]" data-testid="repair-add">
-              <Plus size={12} aria-hidden />
-              {t("Add effect")}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            {REPAIR_EFFECT_TYPES.map((type) => (
-              <DropdownMenuItem
-                key={type}
-                onSelect={() => {
+        <Dropdown
+  trigger={["click"]}
+  menu={{ items: [...(REPAIR_EFFECT_TYPES.map((type) => (
+              ({ key: type, label: (<>{t(REPAIR_EFFECT_DEFINITIONS[type].label)}</>), onClick: () => (() => {
                   const effect = createClipRepairEffect(type);
                   void addAudioEffect(clipId, effect);
                   setExpanded(effect.id);
-                }}
-              >
-                {t(REPAIR_EFFECT_DEFINITIONS[type].label)}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+                })({ preventDefault() {}, stopPropagation() {} } as any) })
+            )))] }}
+  placement="bottomLeft"
+>
+  <Button htmlType="button" type="default" size="small" className="h-7 gap-1 px-2 text-[11px]" data-testid="repair-add">
+              <Plus size={12} aria-hidden />
+              {t("Add effect")}
+            </Button>
+</Dropdown>
       </div>
       {error && (
         <p role="alert" className="text-[11px] text-status-error">
@@ -265,9 +253,9 @@ export const RepairSection: React.FC<RepairSectionProps> = ({ clipId }) => {
             );
           })}
           <div className="mt-1 flex items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
+            <Button type="primary"
+              htmlType="button"
+              size="small"
               className="h-7 px-2.5 text-[11px]"
               disabled={chosen.length === 0}
               onClick={() => void apply()}
@@ -300,7 +288,7 @@ export const RepairSection: React.FC<RepairSectionProps> = ({ clipId }) => {
                 <div className="flex min-w-0 items-center gap-1.5 px-1.5 py-1">
                   <Switch
                     checked={effect.enabled}
-                    onCheckedChange={(on) => void toggleAudioEffect(clipId, effect.id, on)}
+                    onChange={(on) => void toggleAudioEffect(clipId, effect.id, on)}
                     aria-label={`${effect.enabled ? "Bypass" : "Enable"} ${REPAIR_EFFECT_DEFINITIONS[type].label}`}
                     className="workspace-switch flex-none"
                   />
@@ -315,9 +303,9 @@ export const RepairSection: React.FC<RepairSectionProps> = ({ clipId }) => {
                     <span className="truncate">{REPAIR_EFFECT_DEFINITIONS[type].label}</span>
                   </button>
                   <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
+                    htmlType="button"
+                    type="text"
+                    size="small"
                     className="size-5 shrink-0 text-fg-muted hover:text-status-error"
                     aria-label={t("Remove {label}", { label: REPAIR_EFFECT_DEFINITIONS[type].label })}
                     onClick={() => void removeAudioEffect(clipId, effect.id)}
@@ -348,9 +336,9 @@ export const RepairSection: React.FC<RepairSectionProps> = ({ clipId }) => {
             <span className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">{t("Spectrogram")}</span>
             <div className="flex gap-1" role="group" aria-label={t("Spectrogram source")}>
               <Button
-                type="button"
-                size="sm"
-                variant={view === "source" ? "secondary" : "ghost"}
+                htmlType="button"
+                size="small"
+                type={view === "source" ? "primary" : "text"}
                 className="h-5 px-1.5 text-[10px]"
                 onClick={() => setView("source")}
                 aria-pressed={view === "source"}
@@ -358,9 +346,9 @@ export const RepairSection: React.FC<RepairSectionProps> = ({ clipId }) => {
                 {t("Source")}
               </Button>
               <Button
-                type="button"
-                size="sm"
-                variant={view === "processed" ? "secondary" : "ghost"}
+                htmlType="button"
+                size="small"
+                type={view === "processed" ? "primary" : "text"}
                 className="h-5 px-1.5 text-[10px]"
                 onClick={() => void showProcessed()}
                 disabled={busy === "spectrogram"}

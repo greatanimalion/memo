@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useCallback, useEffect, useState } from "react";
 import { DEFAULT_VERSION_POLICY, versionLabel, type ProjectVersionMeta } from "@openreel/core";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { Copy, History, RotateCcw, Save, Trash2 } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import { formatFrameTimecode } from "../../utils/frame-timecode";
@@ -113,7 +114,7 @@ export function VersionsPanel() {
             }}
             className="h-7 flex-1 text-[12px]"
           />
-          <Button size="sm" className="h-7 gap-1 px-2.5 text-[12px]" data-testid="version-save" disabled={busy} onClick={() => void save()}>
+          <Button type="primary" size="small" className="h-7 gap-1 px-2.5 text-[12px]" data-testid="version-save" disabled={busy} onClick={() => void save()}>
             <Save size={12} aria-hidden />
             {t("Save version")}
           </Button>
@@ -161,8 +162,8 @@ export function VersionsPanel() {
                     <div className="flex flex-col gap-2.5 px-3 pb-3">
                       <Detail version={version} />
                       <div className="flex flex-wrap gap-1.5">
-                        <Button
-                          size="sm"
+                        <Button type="primary"
+                          size="small"
                           className="h-7 gap-1 px-2 text-[12px]"
                           data-testid="version-restore"
                           disabled={busy}
@@ -173,8 +174,8 @@ export function VersionsPanel() {
                           {t("Restore")}
                         </Button>
                         <Button
-                          variant="secondary"
-                          size="sm"
+                          type="default"
+                          size="small"
                           className="h-7 gap-1 px-2 text-[12px]"
                           data-testid="version-restore-copy"
                           disabled={busy}
@@ -187,8 +188,8 @@ export function VersionsPanel() {
                         {confirmDeleteId === version.id ? (
                           <>
                             <Button
-                              variant="destructive"
-                              size="sm"
+                              type="primary" danger
+                              size="small"
                               className="h-7 px-2 text-[12px]"
                               data-testid="version-delete-confirm"
                               onClick={() => {
@@ -199,14 +200,14 @@ export function VersionsPanel() {
                             >
                               {t("Delete for good")}
                             </Button>
-                            <Button variant="ghost" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setConfirmDeleteId(null)}>
+                            <Button type="text" size="small" className="h-7 px-2 text-[12px]" onClick={() => setConfirmDeleteId(null)}>
                               {t("Keep")}
                             </Button>
                           </>
                         ) : (
                           <Button
-                            variant="ghost"
-                            size="sm"
+                            type="text"
+                            size="small"
                             className="h-7 gap-1 px-2 text-[12px]"
                             data-testid="version-delete"
                             onClick={() => setConfirmDeleteId(version.id)}

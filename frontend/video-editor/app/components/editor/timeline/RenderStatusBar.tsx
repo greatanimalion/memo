@@ -2,7 +2,8 @@
 import React from "react";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Clapperboard, Trash2, X } from "lucide-react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import {
   buildRenderStatusSegments,
   type RenderStatusLevel,
@@ -154,9 +155,9 @@ export const RenderCacheControls = React.memo(function RenderCacheControls() {
             {percent}%
           </span>
           <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+            htmlType="button"
+            type="text"
+            size="small"
             aria-label={t("Cancel render")}
             title={t("Cancel render")}
             onClick={() => renderCacheService.cancelRender()}
@@ -166,9 +167,9 @@ export const RenderCacheControls = React.memo(function RenderCacheControls() {
         </>
       ) : (
         <Button
-          type="button"
-          variant="ghost"
-          size="sm"
+          htmlType="button"
+          type="text"
+          size="small"
           aria-label={t("Render In to Out")}
           title={hasRange ? t("Render In to Out (Enter)") : t("Render the whole sequence (Enter)")}
           onClick={() => void renderCacheService.renderInToOut()}
@@ -178,9 +179,9 @@ export const RenderCacheControls = React.memo(function RenderCacheControls() {
         </Button>
       )}
       <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
+        htmlType="button"
+        type="text"
+        size="small"
         aria-label={t("Delete render files")}
         title={
           snapshot.frameCount > 0

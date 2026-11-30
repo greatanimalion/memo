@@ -4,16 +4,8 @@ import { openEditorProject } from "../../services/project-replacement";
 import { openMediaImport } from "../../services/open-media-import";
 import { toast } from "../../stores/notification-store";
 import { ArrowLeft, ChevronRight, Menu } from "lucide-react";
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuLabel,
-} from "@openreel/ui";
+import { Button, Dropdown } from "antd";
+
 import {
   Menubar,
   MenubarContent,
@@ -471,46 +463,28 @@ export function EditorMenuBar({
           </MenubarMenu>
         ))}
       </Menubar>
-      <DropdownMenu onOpenChange={open => { if (!open) setCompactPath([]); }}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+      <Dropdown
+  trigger={["click"]}
+  onOpenChange={open => { if (!open) setCompactPath([]); }}
+  menu={{ items: [...((compactPath.length === 0 ? Object.keys(menus).map(label => (
+            ({ key: label, label: (<>{t(label)}<ChevronRight className="ml-auto" /></>), onClick: () => (event => { event.preventDefault(); setCompactPath([label]); })({ preventDefault() {}, stopPropagation() {} } as any) })
+          )) : [[({ label: (<><ArrowLeft />{t("Back to {name}", { name: t(compactPath.length > 1 ? compactPath[0] : "application menu") })}</>), onClick: () => (event => { event.preventDefault(); setCompactPath(path => path.slice(0, -1)); })({ preventDefault() {}, stopPropagation() {} } as any) })], [{ type: "divider" }], [{ label: (<>{t(compactPath.at(-1) ?? "")}{compactPath.length > 1 ? ` · ${compactParent && "children" in compactParent && compactParent.heading ? compactParent.heading : t("Entire timeline")}` : ""}</>), disabled: true }], compactEntries.map((entry, index) => entry ? (
+              ({ key: entry.label, label: (<><span>{t(entry.label)}</span>{"children" in entry ? <ChevronRight className="ml-auto" /> : <>
+                  {t(entry.description ?? "") && <span className="text-xs text-fg-muted">{t(entry.description ?? "")}</span>}
+                  {entry.shortcut && <DropdownMenuShortcut>{entry.shortcut}</DropdownMenuShortcut>}
+                </>}</>), onClick: () => (event => { if ("children" in entry) { event.preventDefault(); setCompactPath(path => [...path, entry.label]); } else entry.action(); })({ preventDefault() {}, stopPropagation() {} } as any), disabled: entry.disabled })
+            ) : { type: "divider" })]))], className: "w-64 max-w-[calc(100vw-16px)] max-h-[75vh]" }}
+  placement="bottomLeft"
+>
+  <Button
+            type="text"
+            size="small"
             className="workspace-compact-menu"
             aria-label={t("Application menu")}
           >
             <Menu size={17} />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent ref={compactContent} align="start" collisionPadding={8}
-          className="w-64 max-w-[calc(100vw-16px)] max-h-[75vh]"
-          onKeyDown={event => { if (event.key === "ArrowLeft" && compactPath.length) { event.preventDefault(); setCompactPath(path => path.slice(0, -1)); } }}>
-          {compactPath.length === 0 ? Object.keys(menus).map(label => (
-            <DropdownMenuItem key={label} className="min-h-11" onSelect={event => { event.preventDefault(); setCompactPath([label]); }}
-              onKeyDown={event => { if (event.key === "ArrowRight") { event.preventDefault(); setCompactPath([label]); } }}>
-              {t(label)}<ChevronRight className="ml-auto" />
-            </DropdownMenuItem>
-          )) : <>
-            <DropdownMenuItem className="min-h-11" onSelect={event => { event.preventDefault(); setCompactPath(path => path.slice(0, -1)); }}>
-              <ArrowLeft />{t("Back to {name}", { name: t(compactPath.length > 1 ? compactPath[0] : "application menu") })}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>{t(compactPath.at(-1) ?? "")}{compactPath.length > 1 ? ` · ${compactParent && "children" in compactParent && compactParent.heading ? compactParent.heading : t("Entire timeline")}` : ""}</DropdownMenuLabel>
-            {compactEntries.map((entry, index) => entry ? (
-              <DropdownMenuItem key={entry.label} disabled={entry.disabled}
-                className={`min-h-11 ${"children" in entry || !entry.description ? "" : "flex-col items-start"}`}
-                onSelect={event => { if ("children" in entry) { event.preventDefault(); setCompactPath(path => [...path, entry.label]); } else entry.action(); }}
-                onKeyDown={event => { if ("children" in entry && event.key === "ArrowRight") { event.preventDefault(); setCompactPath(path => [...path, entry.label]); } }}>
-                <span>{t(entry.label)}</span>
-                {"children" in entry ? <ChevronRight className="ml-auto" /> : <>
-                  {t(entry.description ?? "") && <span className="text-xs text-fg-muted">{t(entry.description ?? "")}</span>}
-                  {entry.shortcut && <DropdownMenuShortcut>{entry.shortcut}</DropdownMenuShortcut>}
-                </>}
-              </DropdownMenuItem>
-            ) : <DropdownMenuSeparator key={index} />)}
-          </>}
-        </DropdownMenuContent>
-      </DropdownMenu>
+</Dropdown>
       {aboutOpen && (
         <Suspense fallback={null}>
           <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />

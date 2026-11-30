@@ -7,28 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Card,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Label,
-  Progress,
-  RadioGroup,
-  RadioGroupItem,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  cn,
-} from "@openreel/ui";
+import { Button, Input, Progress, Modal, Radio, Alert, Tabs } from "antd";
+
 import { Video, Loader2, X } from "@video-app/icons/lucide-compat";
 import {
   computeCompressionPlan,
@@ -45,6 +25,7 @@ import {
 } from "../../services/video-compressor";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface CompressDialogProps {
   isOpen: boolean;
@@ -266,34 +247,31 @@ function CompressionSession({
       selected && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]",
     );
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
+    <Modal
+  open={true}
+  onCancel={() => ((open) => {
         if (!open) dismiss();
-      }}
-    >
-      <DialogContent
-        hideCloseButton
-        className="flex max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[512px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
-        onEscapeKeyDown={(event) => {
-          if (job.current) event.preventDefault();
-        }}
-        onPointerDownOutside={(event) => {
-          if (job.current) event.preventDefault();
-        }}
-      >
-        <DialogHeader className="shrink-0 border-b border-border px-5 py-4 text-left sm:text-left">
+      })(false)}
+  footer={null}
+  title={null}
+  width={512}
+  closable={false}
+  destroyOnHidden
+  className="flex max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[512px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
+  open
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Video size={18} className="text-accent" aria-hidden />
-              <DialogTitle className="text-[15px] font-semibold">
+              <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
                 {t("Compress Video")}
-              </DialogTitle>
+              </h3>
             </div>
             <Button
-              type="button"
-              variant="ghost"
-              size="icon"
+              htmlType="button"
+              type="text"
+              
               className="h-7 w-7 text-fg-2"
               aria-label={t("Close dialog")}
               disabled={compressing}
@@ -302,10 +280,10 @@ function CompressionSession({
               <X size={16} aria-hidden />
             </Button>
           </div>
-          <DialogDescription className="sr-only">
+          <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
             {t("Compress a video by quality or target file size.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="min-h-0 space-y-4 overflow-y-auto p-5">
           <Input
             ref={input}
@@ -322,8 +300,8 @@ function CompressionSession({
             }}
           />
           <Button
-            type="button"
-            variant="outline"
+            htmlType="button"
+            type="default"
             aria-label={t("Video file")}
             disabled={compressing}
             onClick={() => input.current?.click()}
@@ -360,8 +338,8 @@ function CompressionSession({
           {file && !compressing && (
             <div className="flex justify-end">
               <Button
-                variant="ghost"
-                size="sm"
+                type="text"
+                size="small"
                 className="h-7 text-[12px] text-fg-2"
                 onClick={resetSource}
               >
@@ -372,133 +350,16 @@ function CompressionSession({
           {source && !compressing && (
             <>
               <Tabs
-                value={mode}
-                onValueChange={(value) =>
-                  update({ mode: value as Preferences["mode"] })
-                }
-              >
-                <TabsList
-                  className="grid w-full grid-cols-2 bg-bg-2"
-                  aria-label={t("Compression mode")}
-                >
-                  <TabsTrigger value="quality">{t("Quality")}</TabsTrigger>
-                  <TabsTrigger value="size">{t("Target size")}</TabsTrigger>
-                </TabsList>
-                <TabsContent value={mode} className="mt-3">
-                  {mode === "quality" ? (
-                    <RadioGroup
-                      aria-label={t("Compression quality")}
-                      value={quality}
-                      onValueChange={(value) =>
-                        update({ quality: value as CompressionQuality })
-                      }
-                      className="grid-cols-3"
-                    >
-                      {QUALITY_TIERS.map((tier) => (
-                        <Label
-                          key={tier.value}
-                          htmlFor={`${id}-${tier.value}`}
-                          className={cardClass(quality === tier.value)}
-                        >
-                          <RadioGroupItem
-                            id={`${id}-${tier.value}`}
-                            value={tier.value}
-                            aria-label={t(tier.label)}
-                            className="sr-only"
-                          />
-                          <span className="text-[12px] font-semibold">
-                            {t(tier.label)}
-                          </span>
-                          <span className="text-[10px] font-normal text-fg-2">
-                            {tier.hint}
-                          </span>
-                        </Label>
-                      ))}
-                    </RadioGroup>
-                  ) : (
-                    <div className="space-y-3">
-                      <RadioGroup
-                        aria-label={t("Target file size")}
-                        value={sizePresetId}
-                        onValueChange={(value) =>
-                          update({ sizePresetId: value })
-                        }
-                        className="grid-cols-3"
-                      >
-                        {COMPRESSION_SIZE_PRESETS.map((preset) => (
-                          <Label
-                            key={preset.id}
-                            htmlFor={`${id}-${preset.id}`}
-                            className={cardClass(sizePresetId === preset.id)}
-                          >
-                            <RadioGroupItem
-                              id={`${id}-${preset.id}`}
-                              value={preset.id}
-                              aria-label={t(preset.label)}
-                              className="sr-only"
-                            />
-                            <span className="text-[12px] font-semibold">
-                              {t(preset.label)}
-                            </span>
-                          </Label>
-                        ))}
-                        <Label
-                          htmlFor={`${id}-custom`}
-                          className={cn(
-                            cardClass(sizePresetId === "custom"),
-                            "col-span-3 flex-row justify-center p-2",
-                          )}
-                        >
-                          <RadioGroupItem
-                            id={`${id}-custom`}
-                            value="custom"
-                            aria-label={t("Custom target size")}
-                            className="sr-only"
-                          />
-                          <span className="text-[12px] font-semibold">
-                            {t("Custom")}
-                          </span>
-                        </Label>
-                      </RadioGroup>
-                      {sizePresetId === "custom" && (
-                        <div className="space-y-2">
-                          <Label
-                            htmlFor={`${id}-mb`}
-                            className="text-[12px] text-fg-2"
-                          >
-                            {t("Custom target size (MB)")}
-                          </Label>
-                          <Input
-                            id={`${id}-mb`}
-                            type="text"
-                            inputMode="decimal"
-                            value={customMB}
-                            placeholder="e.g. 12.5"
-                            onChange={(event) =>
-                              update({ customMB: event.target.value })
-                            }
-                            aria-invalid={invalidSize}
-                            aria-describedby={
-                              invalidSize ? `${id}-size-error` : undefined
-                            }
-                            className="h-8 border-border bg-bg-2 text-[12px]"
-                          />
-                          {invalidSize && (
-                            <p
-                              id={`${id}-size-error`}
-                              className="text-[12px] text-fg-2"
-                            >
-                              {t("Enter a size greater than 0 MB.")}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </TabsContent>
-              </Tabs>
+  activeKey={mode}
+  onChange={(key) => ((value) =>
+                  update({ mode: value as Preferences["mode"] }))(key)}
+  items={[
+    { key: "quality", label: (<>{t("Quality")}</>) },
+    { key: "size", label: (<>{t("Target size")}</>) }
+  ]}
+/>
               {plan && (
-                <Card className="rounded-[7px] border-border bg-bg-2 p-3 text-fg shadow-none">
+                <div className="rounded-[7px] border-border bg-bg-2 p-3 text-fg shadow-none">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                     <span className="text-fg-2">{t("Estimated output")}</span>
                     <span className="font-semibold">
@@ -515,7 +376,7 @@ function CompressionSession({
                       </span>
                     </div>
                   )}
-                </Card>
+                </div>
               )}
             </>
           )}
@@ -536,8 +397,8 @@ function CompressionSession({
               </div>
               <Progress
                 aria-label={t("Compression progress")}
-                value={Math.round(progress * 100)}
-                max={100}
+                percent={(Math.round(progress * 100)) / (100) * 100}
+                
               />
             </div>
           )}
@@ -547,22 +408,17 @@ function CompressionSession({
             </p>
           )}
           {error && (
-            <Alert
-              variant="destructive"
-              className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-fg"
-            >
-              <AlertDescription className="text-[12px]">
+            <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-fg" showIcon description={<>
                 {error}
-              </AlertDescription>
-            </Alert>
+              </>} />
           )}
         </div>
-        <DialogFooter className="shrink-0 flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0">
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "shrink-0 flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0")}>
           {compressing ? (
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+              htmlType="button"
+              type="text"
+              size="small"
               disabled={cancelling}
               onClick={() => {
                 job.current?.abort();
@@ -573,12 +429,12 @@ function CompressionSession({
             </Button>
           ) : (
             <>
-              <Button type="button" variant="ghost" size="sm" onClick={dismiss}>
+              <Button htmlType="button" type="text" size="small" onClick={dismiss}>
                 {t("Close")}
               </Button>
-              <Button
-                type="button"
-                size="sm"
+              <Button type="primary"
+                htmlType="button"
+                size="small"
                 disabled={!plan || probing || encoderBusy}
                 onClick={() => {
                   void handleCompress();
@@ -589,8 +445,7 @@ function CompressionSession({
               </Button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 }

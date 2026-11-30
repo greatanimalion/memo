@@ -1,9 +1,11 @@
 // @ts-nocheck
 import { useCallback, useEffect, useId, useState } from "react";
 import { getAudioOutputRouter, type AudioOutputDevice } from "@openreel/core";
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, cn } from "@openreel/ui";
+import { Button, Select } from "antd";
+
 import { useSettingsStore } from "../../../stores/settings-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const DEFAULT_VALUE = "default";
 
@@ -54,23 +56,21 @@ export function AudioOutputSelect({ className, compact = false, testId = "audio-
   };
   return (
     <div className={cn("flex min-w-0 flex-col gap-1", className)} data-testid={testId}>
-      <Select value={selected} onValueChange={choose} disabled={unsupported}>
-        <SelectTrigger
-          aria-label={t("Audio output device")}
-          aria-describedby={statusId}
-          data-testid={`${testId}-trigger`}
-          className={cn("min-w-0 rounded-md bg-bg-2 px-2 text-xs", compact ? "h-7 w-[170px]" : "h-8 w-full")}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={DEFAULT_VALUE}>{t("System default")}</SelectItem>
-          {missing && <SelectItem value={deviceId}>{t("{value} (disconnected)", { value: deviceLabel || "Saved device" })}</SelectItem>}
-          {devices.filter((device) => !device.isDefault).map((device) => (
-            <SelectItem key={device.deviceId} value={device.deviceId}>{t(device.label)}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Select
+        value={selected}
+        onChange={choose}
+        disabled={unsupported}
+        size={compact ? "small" : "middle"}
+        className={cn("min-w-0 rounded-md bg-bg-2 px-2 text-xs", compact ? "w-[170px]" : "w-full")}
+        aria-label={t("Audio output device")}
+        aria-describedby={statusId}
+        data-testid={`${testId}-trigger`}
+        options={[
+          { value: DEFAULT_VALUE, label: t("System default") },
+          ...(missing ? [{ value: deviceId, label: t("{value} (disconnected)", { value: deviceLabel || "Saved device" }) }] : []),
+          ...devices.filter((device) => !device.isDefault).map((device) => ({ value: device.deviceId, label: t(device.label) })),
+        ]}
+      />
       <p id={statusId} role="status" className="text-[11px] leading-4 text-fg-2" data-testid={`${testId}-status`}>
         {unsupported
           ? t("This browser can't choose an output device; audio plays on the system default.")
@@ -81,7 +81,7 @@ export function AudioOutputSelect({ className, compact = false, testId = "audio-
               : compact ? "" : t("Applies to preview playback and scrubbing. Exports are not affected.")}
       </p>
       {labelsHidden && !unsupported && (
-        <Button type="button" variant="outline" size="sm" className="h-7 w-fit px-2 text-xs" onClick={() => void requestAccess()} data-testid={`${testId}-reveal`}>
+        <Button htmlType="button" type="default" size="small" className="h-7 w-fit px-2 text-xs" onClick={() => void requestAccess()} data-testid={`${testId}-reveal`}>
           {t("Show device names")}
         </Button>
       )}

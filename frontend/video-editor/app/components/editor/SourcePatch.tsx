@@ -1,11 +1,4 @@
-// @ts-nocheck
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+
 import {
   describeSourceGroup,
   patchLabel,
@@ -21,6 +14,7 @@ import {
   type TargetKind,
 } from "../../stores/editor-workspace-store";
 import { useT } from "@openreel/i18n/react";
+import { Select } from "antd";
 
 /**
  * Premiere-style source patch indicators for the Source monitor: which timeline
@@ -60,26 +54,18 @@ function PatchSelect({
         {letter}
       </span>
       <Select
-        value={value}
-        onValueChange={(next) => setSourcePatch(kind, next === AUTO ? null : next)}
-      >
-        <SelectTrigger
-          aria-label={label}
-          data-testid={`source-patch-${kind}`}
-          className="h-6 w-[112px] px-2 text-[11px]"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={AUTO}>{t("Auto")}</SelectItem>
-          {tracks.map((track) => (
-            <SelectItem key={track.id} value={track.id} disabled={track.locked}>
-              {track.name}
-              {track.locked ? t(" (locked)") : ""}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+  value={value}
+  onChange={(next) => setSourcePatch(kind, next === AUTO ? null : next)}
+  aria-label={label}
+  data-testid={`source-patch-${kind}`}
+  className="h-6 w-[112px] px-2 text-[11px]"
+  options={[
+    ({ value: AUTO, label: t("Auto") }),
+    ...(tracks.map((track) => (
+            ({ value: track.id, disabled: track.locked, label: <>{track.name}{track.locked ? t(" (locked)") : ""}</> })
+          )))
+  ]}
+/>
     </div>
   );
 }
@@ -115,20 +101,21 @@ function ChannelPatch({
       >
         {name}
       </button>
-      <Select value={value} disabled={!enabled} onValueChange={(next) => setChannelPatch(channel, next === AUTO ? null : next)}>
-        <SelectTrigger aria-label={t("Patch source {name} to track", { name })} title={label} data-testid={channel === 0 ? "source-patch-audio" : `source-patch-audio-${channel}`} className="h-6 w-[104px] px-2 text-[11px]">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={AUTO}>{t("Auto")}</SelectItem>
-          {tracks.map((track) => (
-            <SelectItem key={track.id} value={track.id} disabled={track.locked}>
-              {track.name}
-              {track.locked ? t(" (locked)") : ""}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Select
+  value={value}
+  disabled={!enabled}
+  onChange={(next) => setChannelPatch(channel, next === AUTO ? null : next)}
+  aria-label={t("Patch source {name} to track", { name })}
+  title={label}
+  data-testid={channel === 0 ? "source-patch-audio" : `source-patch-audio-${channel}`}
+  className="h-6 w-[104px] px-2 text-[11px]"
+  options={[
+    ({ value: AUTO, label: t("Auto") }),
+    ...(tracks.map((track) => (
+            ({ value: track.id, disabled: track.locked, label: <>{track.name}{track.locked ? t(" (locked)") : ""}</> })
+          )))
+  ]}
+/>
     </div>
   );
 }

@@ -7,7 +7,8 @@ import { inputTransformForClip } from "./preview/clip-input-transform";
 import { masksForStabilizedFrame } from "./preview/stabilized-masks";
 import { usePhoneEditor } from "../../hooks/usePhoneEditor";
 import { MobilePreviewTransport } from "./mobile/MobilePreviewTransport";
-import { Button as ShadcnButton, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@openreel/ui";
+import { Button as ShadcnButton, Dropdown } from "antd";
+
 import { EmptyProjectStart } from "./EmptyProjectStart";
 import { registerPreviewCanvas } from "./scopes/preview-canvas-registry";
 import { notifyPreviewDeviceLoss, registerProgramRenderer } from "./preview/device-loss";
@@ -42,7 +43,7 @@ import { decodeClipAudioBuffer } from "../../utils/decode-clip-audio";
 import {
   VolumeX,
 } from "@video-app/icons/lucide-compat";
-import { cn } from "@openreel/ui";
+
 import { useT } from "@openreel/i18n/react";
 import { SequenceColorSpaceMenu } from "./preview/SequenceColorSpaceMenu";
 import { useProjectStore } from "../../stores/project-store";
@@ -219,6 +220,7 @@ import type {
   MotionPathConfig,
   SegmentationResult,
 } from "@openreel/core";
+import { cn } from "@video-app/utils/cn";
 
 // Immersive video UI: loaded the first time the VR view is switched on or the VR Properties dialog is opened.
 const VrMonitorOverlay = React.lazy(() => import("./preview/VrMonitorOverlay").then((m) => ({ default: m.VrMonitorOverlay })));
@@ -8802,25 +8804,22 @@ export const Preview: React.FC = () => {
                 {memoryPolicy.pressure === "critical" ? t("Low memory: reduced preview") : t("Memory high: preview ×0.75")}
               </span>
             )}
-            <DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="secondary" aria-label={t("Preview Zoom")} className="workspace-preview-choice"><span>{zoomLevel === 1 ? t("Fit") : `${Math.round(zoomLevel*100)}%`} <span aria-hidden="true">▾</span></span></ShadcnButton></DropdownMenuTrigger><DropdownMenuContent>{ZOOM_OPTIONS.map((opt) => <DropdownMenuItem key={opt.value} onSelect={() => setZoomLevel(opt.value)}>{opt.value === 1 ? t("Fit") : t(opt.label)}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
-            <DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="secondary" aria-label={t("Playback quality")} className="workspace-preview-choice"><span>{playbackQuality === "full" ? t("Full res") : PREVIEW_QUALITY_OPTIONS.find((o) => o.value === playbackQuality)?.label ?? t("Auto")} <span aria-hidden="true">▾</span></span></ShadcnButton></DropdownMenuTrigger><DropdownMenuContent>{PREVIEW_QUALITY_OPTIONS.map((opt) => <DropdownMenuItem key={opt.value} onSelect={() => setPlaybackQuality(opt.value)}>{t(opt.label)}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
-            <DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="ghost" aria-label={t("Preview options")} className="workspace-preview-guides text-accent bg-accent-soft"><PreviewTransportIcon name="guides" size={16} strokeWidth={1.8} /></ShadcnButton></DropdownMenuTrigger><DropdownMenuContent align="end">
-              <DropdownMenuLabel>{t("Preview")}</DropdownMenuLabel>
-              <DropdownMenuItem disabled={Boolean(playbackLockedReason) || exportState.isExporting || actualEndTime <= 0} onSelect={handleSkipBack}>{t("Skip back 5s")}</DropdownMenuItem>
-              <DropdownMenuItem disabled={Boolean(playbackLockedReason) || exportState.isExporting || actualEndTime <= 0} onSelect={handleSkipForward}>{t("Skip forward 5s")}</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem checked={scopesVisible} onCheckedChange={setScopesVisible}>{t("Video scopes (Shift+S)")}</DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={showSafeMargins} onCheckedChange={setShowSafeMargins}>{t("Title and action safe margins")}</DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={showCompositionGrid} onCheckedChange={setShowCompositionGrid}>{t("Composition grid")}</DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={canvasSnappingEnabled} onCheckedChange={(enabled) => { setCanvasSnappingEnabled(enabled); setCanvasSnapGuides({x:null,y:null}); }}>{t("Canvas snapping")}</DropdownMenuCheckboxItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem data-testid="vr-view-toggle" checked={vrViewOn && Boolean(settings.vr && settings.vr.projection !== "none")} disabled={!settings.vr || settings.vr.projection === "none"} onCheckedChange={setVrViewOn}>{t("VR video view")}{!settings.vr || settings.vr.projection === "none" ? t(" (set VR Properties first)") : ""}</DropdownMenuCheckboxItem>
-              <DropdownMenuItem data-testid="vr-view-reset-menu" disabled={!settings.vr || settings.vr.projection === "none"} onSelect={resetVrView}>{t("Reset VR view")}</DropdownMenuItem>
-              <DropdownMenuItem data-testid="sequence-vr-properties" onSelect={() => setVrDialogOpen(true)}>{t("Sequence VR Properties…")}</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuSub><DropdownMenuSubTrigger data-testid="color-management-trigger">{t("Color management")}</DropdownMenuSubTrigger><DropdownMenuSubContent>
-                {([["display-referred", "Display-referred (default)"], ["aces", "ACES (ACEScct grading)"], ["ocio", "OpenColorIO config"]] as const).map(([value, label]) => (
-                  <DropdownMenuCheckboxItem key={value} data-testid={`color-management-${value}`} checked={(settings.colorManagement ?? "display-referred") === value} onCheckedChange={() => {
+            <Dropdown
+  trigger={["click"]}
+  menu={{ items: [...(ZOOM_OPTIONS.map((opt) => ({ key: opt.value, label: (<>{opt.value === 1 ? t("Fit") : t(opt.label)}</>), onClick: () => (() => setZoomLevel(opt.value))({ preventDefault() {}, stopPropagation() {} } as any) })))] }}
+>
+  <ShadcnButton type="default" aria-label={t("Preview Zoom")} className="workspace-preview-choice"><span>{zoomLevel === 1 ? t("Fit") : `${Math.round(zoomLevel*100)}%`} <span aria-hidden="true">▾</span></span></ShadcnButton>
+</Dropdown>
+            <Dropdown
+  trigger={["click"]}
+  menu={{ items: [...(PREVIEW_QUALITY_OPTIONS.map((opt) => ({ key: opt.value, label: (<>{t(opt.label)}</>), onClick: () => (() => setPlaybackQuality(opt.value))({ preventDefault() {}, stopPropagation() {} } as any) })))] }}
+>
+  <ShadcnButton type="default" aria-label={t("Playback quality")} className="workspace-preview-choice"><span>{playbackQuality === "full" ? t("Full res") : PREVIEW_QUALITY_OPTIONS.find((o) => o.value === playbackQuality)?.label ?? t("Auto")} <span aria-hidden="true">▾</span></span></ShadcnButton>
+</Dropdown>
+            <Dropdown
+  trigger={["click"]}
+  menu={{ items: [{ key: "k0", label: (<>{t("Preview")}</>), disabled: true }, ({ key: "k1", label: (<>{t("Skip back 5s")}</>), onClick: () => (handleSkipBack)({ preventDefault() {}, stopPropagation() {} } as any), disabled: Boolean(playbackLockedReason) || exportState.isExporting || actualEndTime <= 0 }), ({ key: "k2", label: (<>{t("Skip forward 5s")}</>), onClick: () => (handleSkipForward)({ preventDefault() {}, stopPropagation() {} } as any), disabled: Boolean(playbackLockedReason) || exportState.isExporting || actualEndTime <= 0 }), ({ key: "k3", label: (<>{scopesVisible ? "✓ " : ""}{t("Video scopes (Shift+S)")}</>), onClick: () => { (setScopesVisible)(!(scopesVisible)); } }), ({ key: "k4", label: (<>{showSafeMargins ? "✓ " : ""}{t("Title and action safe margins")}</>), onClick: () => { (setShowSafeMargins)(!(showSafeMargins)); } }), ({ key: "k5", label: (<>{showCompositionGrid ? "✓ " : ""}{t("Composition grid")}</>), onClick: () => { (setShowCompositionGrid)(!(showCompositionGrid)); } }), ({ key: "k6", label: (<>{canvasSnappingEnabled ? "✓ " : ""}{t("Canvas snapping")}</>), onClick: () => { ((enabled) => { setCanvasSnappingEnabled(enabled); setCanvasSnapGuides({x:null,y:null}); })(!(canvasSnappingEnabled)); } }), ({ key: "k7", label: (<>{vrViewOn && Boolean(settings.vr && settings.vr.projection !== "none") ? "✓ " : ""}{t("VR video view")}{!settings.vr || settings.vr.projection === "none" ? t(" (set VR Properties first)") : ""}</>), onClick: () => { (setVrViewOn)(!(vrViewOn && Boolean(settings.vr && settings.vr.projection !== "none"))); } }), ({ key: "k8", label: (<>{t("Reset VR view")}</>), onClick: () => (resetVrView)({ preventDefault() {}, stopPropagation() {} } as any), disabled: !settings.vr || settings.vr.projection === "none" }), ({ key: "k9", label: (<>{t("Sequence VR Properties…")}</>), onClick: () => (() => setVrDialogOpen(true))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k10", label: (<>{t("Color management")}</>), children: [...(([["display-referred", "Display-referred (default)"], ["aces", "ACES (ACEScct grading)"], ["ocio", "OpenColorIO config"]] as const).map(([value, label]) => (
+                  ({ key: value, label: (<>{(settings.colorManagement ?? "display-referred") === value ? "✓ " : ""}{t(label)}</>), onClick: () => { (() => {
                     if (value === "ocio") {
                       // Without a stored config the dialog loads one; with one, switching back on is a single undoable step.
                       if (settings.ocio) void updateSettings({ colorManagement: "ocio", acesOutput: undefined });
@@ -8828,37 +8827,19 @@ export const Preview: React.FC = () => {
                       return;
                     }
                     void updateSettings({ colorManagement: value === "aces" ? "aces" : undefined, ...(value === "aces" ? {} : { acesOutput: undefined }) });
-                  }}>{t(label)}</DropdownMenuCheckboxItem>
-                ))}
-                <DropdownMenuItem data-testid="ocio-open-dialog" onSelect={() => setOcioDialogOpen(true)}>{t("OpenColorIO configuration…")}</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="text-[10px] font-normal text-fg-3">{t("ACES output transform")}</DropdownMenuLabel>
-                {([["srgb", "sRGB (RRT + ODT)"], ["rec709", "Rec.709 (BT.1886)"]] as const).map(([value, label]) => (
-                  <DropdownMenuCheckboxItem key={value} data-testid={`aces-output-${value}`} disabled={settings.colorManagement !== "aces"} checked={(settings.acesOutput ?? "srgb") === value} onCheckedChange={() => { void updateSettings({ acesOutput: value === "srgb" ? undefined : value }); }}>{t(label)}</DropdownMenuCheckboxItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="max-w-[260px] whitespace-normal text-[10px] font-normal leading-snug">{t("OpenColorIO: a config you load (with its LUT files) decides how each clip is read, the working space, and the display, view and looks the monitor and exports show. Settings are stored in the project and are one undo step. ACES: footage enters through an input transform (Interpret footage picks it per footage item), compositing runs in ACEScg half float, grading in ACEScct, and the picture leaves through the ACES RRT and the output transform above. HDR10 and HLG exports use the Rec.2020 1000 nit transforms. The monitor, scopes and SDR exports show the output transform. Frames with adjustment layers or text behind subject still render display-referred.")}</DropdownMenuLabel>
-              </DropdownMenuSubContent></DropdownMenuSub>
-              <SequenceColorSpaceMenu />
-              <DropdownMenuSub><DropdownMenuSubTrigger disabled={(settings.workingColorSpace ?? "rec709") !== "rec2020" && settings.colorManagement !== "aces" && settings.colorManagement !== "ocio"}>{t("HDR graphics white")}</DropdownMenuSubTrigger><DropdownMenuSubContent>
-                {GRAPHICS_WHITE_OPTIONS.map(({ nits, label }) => (
-                  <DropdownMenuCheckboxItem key={nits} checked={(settings.graphicsWhiteNits ?? DEFAULT_GRAPHICS_WHITE_NITS) === nits} onCheckedChange={() => { void updateSettings({ graphicsWhiteNits: nits === DEFAULT_GRAPHICS_WHITE_NITS ? undefined : nits }); }}>{t(label)}</DropdownMenuCheckboxItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="max-w-[240px] whitespace-normal text-[10px] font-normal leading-snug">{t("Where titles, shapes, stickers and subtitles sit in an HDR project: the brightness of their white. 203 nits is ITU-R BT.2408 graphics white. Video is not affected.")}</DropdownMenuLabel>
-              </DropdownMenuSubContent></DropdownMenuSub>
-              <DropdownMenuSub><DropdownMenuSubTrigger>{t("Sequence start timecode")}</DropdownMenuSubTrigger><DropdownMenuSubContent>
-                {SEQUENCE_START_TIMECODES.map(({ label, hours }) => {
+                  })(!((settings.colorManagement ?? "display-referred") === value)); } })
+                ))), ({ label: (<>{t("OpenColorIO configuration…")}</>), onClick: () => (() => setOcioDialogOpen(true))({ preventDefault() {}, stopPropagation() {} } as any) }), { label: (<>{t("ACES output transform")}</>), disabled: true }, ...(([["srgb", "sRGB (RRT + ODT)"], ["rec709", "Rec.709 (BT.1886)"]] as const).map(([value, label]) => (
+                  ({ key: value, label: (<>{(settings.acesOutput ?? "srgb") === value ? "✓ " : ""}{t(label)}</>), onClick: () => { (() => { void updateSettings({ acesOutput: value === "srgb" ? undefined : value }); })(!((settings.acesOutput ?? "srgb") === value)); } })
+                ))), { label: (<>{t("OpenColorIO: a config you load (with its LUT files) decides how each clip is read, the working space, and the display, view and looks the monitor and exports show. Settings are stored in the project and are one undo step. ACES: footage enters through an input transform (Interpret footage picks it per footage item), compositing runs in ACEScg half float, grading in ACEScct, and the picture leaves through the ACES RRT and the output transform above. HDR10 and HLG exports use the Rec.2020 1000 nit transforms. The monitor, scopes and SDR exports show the output transform. Frames with adjustment layers or text behind subject still render display-referred.")}</>), disabled: true }] }), ({ key: "k11", label: (<>{t("HDR graphics white")}</>), children: [...(GRAPHICS_WHITE_OPTIONS.map(({ nits, label }) => (
+                  ({ key: nits, label: (<>{(settings.graphicsWhiteNits ?? DEFAULT_GRAPHICS_WHITE_NITS) === nits ? "✓ " : ""}{t(label)}</>), onClick: () => { (() => { void updateSettings({ graphicsWhiteNits: nits === DEFAULT_GRAPHICS_WHITE_NITS ? undefined : nits }); })(!((settings.graphicsWhiteNits ?? DEFAULT_GRAPHICS_WHITE_NITS) === nits)); } })
+                ))), { label: (<>{t("Where titles, shapes, stickers and subtitles sit in an HDR project: the brightness of their white. 203 nits is ITU-R BT.2408 graphics white. Video is not affected.")}</>), disabled: true }] }), ({ key: "k12", label: (<>{t("Sequence start timecode")}</>), children: [...(SEQUENCE_START_TIMECODES.map(({ label, hours }) => {
                   const value = sequenceStartTimecodeValue(hours, settings.frameRate);
-                  return <DropdownMenuCheckboxItem key={label} checked={(settings.startTimecode ?? "").replace(";", ":") === (value ?? "").replace(";", ":")} onCheckedChange={() => { void updateSettings({ startTimecode: value }); }}>{t(label)}</DropdownMenuCheckboxItem>;
-                })}
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="max-w-[240px] whitespace-normal text-[10px] font-normal leading-snug">{t("Written into MOV and MXF exports from the desktop app and used as the record timecode of EDL, XML and FCPXML exports. Set a custom value in the Export dialog.")}</DropdownMenuLabel>
-              </DropdownMenuSubContent></DropdownMenuSub>
-              <DropdownMenuSub><DropdownMenuSubTrigger>{t("Aspect ratio")}</DropdownMenuSubTrigger><DropdownMenuSubContent>{ASPECT_PRESETS.map((opt) => <DropdownMenuItem key={opt.label} onSelect={() => { void updateSettings({width:opt.width,height:opt.height}); }}>{t(opt.label)} · {opt.width}×{opt.height}</DropdownMenuItem>)}</DropdownMenuSubContent></DropdownMenuSub>
-              <DropdownMenuItem onSelect={handleMaximize}>{t(isMaximized ? "Restore Size" : "Maximize Preview")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={handleFullscreen}>{t(isFullscreen ? "Exit Full Screen" : "Full Screen")}</DropdownMenuItem>
-            </DropdownMenuContent></DropdownMenu>
+                  return ({ key: label, label: (<>{(settings.startTimecode ?? "").replace(";", ":") === (value ?? "").replace(";", ":") ? "✓ " : ""}{t(label)}</>), onClick: () => { (() => { void updateSettings({ startTimecode: value }); })(!((settings.startTimecode ?? "").replace(";", ":") === (value ?? "").replace(";", ":"))); } });
+                })), { label: (<>{t("Written into MOV and MXF exports from the desktop app and used as the record timecode of EDL, XML and FCPXML exports. Set a custom value in the Export dialog.")}</>), disabled: true }] }), ({ key: "k13", label: (<>{t("Aspect ratio")}</>), children: [...(ASPECT_PRESETS.map((opt) => ({ key: opt.label, label: (<>{t(opt.label)} · {opt.width}×{opt.height}</>), onClick: () => (() => { void updateSettings({width:opt.width,height:opt.height}); })({ preventDefault() {}, stopPropagation() {} } as any) })))] }), ({ key: "k14", label: (<>{t(isMaximized ? "Restore Size" : "Maximize Preview")}</>), onClick: () => (handleMaximize)({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k15", label: (<>{t(isFullscreen ? "Exit Full Screen" : "Full Screen")}</>), onClick: () => (handleFullscreen)({ preventDefault() {}, stopPropagation() {} } as any) })] }}
+  placement="bottomRight"
+>
+  <ShadcnButton type="text" aria-label={t("Preview options")} className="workspace-preview-guides text-accent bg-accent-soft"><PreviewTransportIcon name="guides" size={16} strokeWidth={1.8} /></ShadcnButton>
+</Dropdown>
           </div>
         </div>
       )}
@@ -8879,10 +8860,10 @@ export const Preview: React.FC = () => {
         <PreviewTransportControls duration={actualEndTime} frameRate={settings.frameRate} playing={isPlaying}
           lockedReason={playbackLockedReason} exporting={exportState.isExporting} onTogglePlayback={togglePlayback} />
         <div data-preview-tools className="flex gap-1.5 items-center">
-          <ShadcnButton variant="ghost" size="icon-sm" title={t("Loop {frameTimecode} to {frameTimecode2} • I: mark start • O: mark end • Shift+L: toggle", { frameTimecode: formatFrameTimecode(previewLoopRange?.start ?? 0, settings.frameRate), frameTimecode2: formatFrameTimecode(previewLoopRange?.end ?? 0, settings.frameRate) })} aria-pressed={loopEnabled} onClick={handleToggleLoop} type="button" aria-label={loopEnabled ? t("Disable preview loop") : t("Enable preview loop")} disabled={(actualEndTime <= 0 || exportState.isExporting)} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${loopEnabled ? "bg-accent/15 text-accent" : "bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"}`)}>
+          <ShadcnButton type="text" size="small" title={t("Loop {frameTimecode} to {frameTimecode2} • I: mark start • O: mark end • Shift+L: toggle", { frameTimecode: formatFrameTimecode(previewLoopRange?.start ?? 0, settings.frameRate), frameTimecode2: formatFrameTimecode(previewLoopRange?.end ?? 0, settings.frameRate) })} aria-pressed={loopEnabled} onClick={handleToggleLoop} htmlType="button" aria-label={loopEnabled ? t("Disable preview loop") : t("Enable preview loop")} disabled={(actualEndTime <= 0 || exportState.isExporting)} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${loopEnabled ? "bg-accent/15 text-accent" : "bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"}`)}>
             {<PreviewTransportIcon name="loop" size={16} strokeWidth={1.8} />}
           </ShadcnButton>
-          <ShadcnButton variant="ghost" size="icon-sm" onClick={() => setIsMuted(!userMuted)} type="button" aria-label={isMuted ? t("Unmute") : t("Mute")} title={isMuted ? t("Unmute") : t("Mute")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
+          <ShadcnButton type="text" size="small" onClick={() => setIsMuted(!userMuted)} htmlType="button" aria-label={isMuted ? t("Unmute") : t("Mute")} title={isMuted ? t("Unmute") : t("Mute")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
               isMuted
                 ? "bg-bg-2 text-status-error"
                 : "bg-bg-2 text-fg-2 hover:text-fg hover:bg-bg-3"
@@ -8890,7 +8871,7 @@ export const Preview: React.FC = () => {
             {isMuted ? <VolumeX size={16} /> : <PreviewTransportIcon name="volume" size={16} strokeWidth={1.8} />}
           </ShadcnButton>
 
-          <ShadcnButton variant="ghost" size="icon-sm" data-preview-fullscreen aria-pressed={isFullscreen} onClick={handleFullscreen} type="button" aria-label={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} title={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
+          <ShadcnButton type="text" size="small" data-preview-fullscreen aria-pressed={isFullscreen} onClick={handleFullscreen} htmlType="button" aria-label={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} title={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
               isFullscreen
                 ? "bg-accent-soft text-accent"
                 : "bg-bg-2 text-fg-2 hover:text-fg hover:bg-bg-3"

@@ -12,7 +12,7 @@ export function MenuPanel({ children, className }: any) {
   return (
     <div
       className={cn(
-        "min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
+        "min-w-32 overflow-y-auto overflow-x-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md",
         className,
       )}
       style={{ maxHeight: "min(70vh, 480px)" }}

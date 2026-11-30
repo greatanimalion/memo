@@ -1,16 +1,8 @@
 // @ts-nocheck
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, Upload, FolderOpen, X } from "@video-app/icons/lucide-compat";
-import {
-  Input,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@openreel/ui";
+import { Input, Button, Modal } from "antd";
+
 import type { Project } from "@openreel/core";
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore } from "../../stores/timeline-store";
@@ -35,6 +27,7 @@ import { restoreMediaItem } from "../../utils/media-recovery";
 import { saveCurrentProjectForReplacement } from "../../services/project-replacement";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 function formatPackageBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
@@ -336,35 +329,32 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(value) => {
+    <Modal
+  open={true}
+  onCancel={() => ((value) => {
         if (!value) close();
-      }}
-    >
-      <DialogContent
-        hideCloseButton
-        className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[560px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg shadow-xl"
-        onEscapeKeyDown={(event) => {
-          if (committing.current) event.preventDefault();
-        }}
-        onInteractOutside={(event) => {
-          if (committing.current) event.preventDefault();
-        }}
-      >
-        <DialogHeader className="shrink-0 flex-row items-start gap-3 space-y-0 border-b border-border px-5 py-4 text-left">
+      })(false)}
+  footer={null}
+  title={null}
+  width={560}
+  closable={false}
+  destroyOnHidden
+  className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[560px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg shadow-xl"
+  open
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 flex-row items-start gap-3 space-y-0 border-b border-border px-5 py-4 text-left")}>
           <div className="min-w-0 flex-1">
-            <DialogTitle className="text-[15px] font-semibold leading-5 text-fg">
+            <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold leading-5 text-fg")}>
               {t("Project backups")}
-            </DialogTitle>
-            <DialogDescription className="mt-1 text-[12px] leading-4 text-fg-muted">
+            </h3>
+            <p className={cn("m-0 text-sm text-fg-2", "mt-1 text-[12px] leading-4 text-fg-muted")}>
               {t("Take your edits and original media with you.")}
-            </DialogDescription>
+            </p>
           </div>
           <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
+            type="text"
+            size="small"
+            htmlType="button"
             aria-label={t("Close dialog")}
             onClick={close}
             disabled={committing.current}
@@ -372,7 +362,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
           >
             <X size={15} aria-hidden />
           </Button>
-        </DialogHeader>
+        </div>
         <div className="min-h-0 space-y-5 overflow-y-auto p-5">
           <section
             className="space-y-3 rounded-lg border border-border bg-bg-1 p-4"
@@ -386,9 +376,9 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
               {t("The backup includes original videos, images, audio, captions, and timeline edits. Preview proxies can be recreated. Uploaded custom fonts need to be installed in the destination browser.")}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button
+              <Button type="primary"
                 onClick={() => void save(false)}
-                type="button"
+                htmlType="button"
                 aria-label={t("Download backup")}
                 disabled={busy || exporting}
                 className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90"
@@ -399,9 +389,9 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
                 <span className="truncate">{t("Download backup")}</span>
               </Button>
               {"showSaveFilePicker" in window && (
-                <Button
+                <Button type="primary"
                   onClick={() => void save(true)}
-                  type="button"
+                  htmlType="button"
                   aria-label={t("Choose file location")}
                   disabled={busy || exporting}
                   className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"
@@ -430,9 +420,9 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
                 if (file) void inspectFile(file);
               }}
             />
-            <Button
+            <Button type="primary"
               onClick={() => input.current?.click()}
-              type="button"
+              htmlType="button"
               aria-label={t("Choose backup to open")}
               disabled={busy || exporting}
               className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"
@@ -456,9 +446,9 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
                 <p className="text-xs text-fg-3">
                   {t("Opens as an independent copy. Your current project will be saved first.")}
                 </p>
-                <Button
+                <Button type="primary"
                   onClick={() => void open()}
-                  type="button"
+                  htmlType="button"
                   aria-label={t("Open this project")}
                   disabled={busy || exporting}
                   className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90"
@@ -485,10 +475,10 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
             </p>
           )}
         </div>
-        <DialogFooter className="shrink-0 border-t border-border px-5 py-4">
-          <Button
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "shrink-0 border-t border-border px-5 py-4")}>
+          <Button type="primary"
             onClick={close}
-            type="button"
+            htmlType="button"
             aria-label={
               (busy ? "Cancel operation" : "Close").trim() || undefined
             }
@@ -499,8 +489,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
               {busy ? t("Cancel operation") : t("Close")}
             </span>
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 }

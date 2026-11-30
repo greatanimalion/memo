@@ -1,14 +1,7 @@
 // @ts-nocheck
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectValue,
-  SelectItem,
-  ScrollArea,
-} from "@openreel/ui";
+import { Button, Select } from "antd";
+
 import { BookmarkPlus, Trash2 } from "lucide-react";
 import { toast } from "../../stores/notification-store";
 import type { TextStyle } from "@openreel/core";
@@ -35,6 +28,7 @@ import {
 } from "../../services/lower-third-presets";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const TranscriptPanel = lazy(() => import("./TranscriptPanel").then((m) => ({ default: m.TranscriptPanel })));
 
@@ -155,9 +149,9 @@ export function WorkspaceTextPanel({
           { value: "saved", label: "Saved styles" },
         ]}
       />
-      <ScrollArea
+      <div
         {...workspaceTabPanel("Text sections", tab === "captions" ? "text" : tab)}
-        className="workspace-text-library flex-1 min-h-0"
+        className={cn("relative overflow-auto", "workspace-text-library flex-1 min-h-0")}
         hidden={tab === "captions" || tab === "transcript" || tab === "qc"}
       >
         <div className={tab === "saved" ? "px-2.5 pt-2.5 pb-1.5" : `workspace-text-gallery${showAll ? " is-expanded" : ""}`}>
@@ -166,7 +160,7 @@ export function WorkspaceTextPanel({
           ) : (
             <>
               <Button
-                variant="secondary"
+                type="default"
                 className="workspace-add-text"
                 aria-label={t("Add plain text")}
                 onClick={() => {
@@ -179,7 +173,7 @@ export function WorkspaceTextPanel({
               </Button>
               <div className="workspace-library-label">
                 <span>TITLES</span>
-                <Button variant="ghost" onClick={() => setShowAll(!showAll)}>
+                <Button type="text" onClick={() => setShowAll(!showAll)}>
                   {showAll ? t("Show less") : t("See all")}
                 </Button>
               </div>
@@ -192,7 +186,7 @@ export function WorkspaceTextPanel({
                     key={preset.name}
                     aria-label={preset.name}
                     aria-pressed={selectedText?.text === preset.text}
-                    variant="outline"
+                    type="default"
                     onClick={() => {
                       void add(preset.text, preset.style);
                     }}
@@ -209,7 +203,7 @@ export function WorkspaceTextPanel({
                 {LOWER_THIRD_PRESETS.map((preset) => (
                   <Button
                     key={preset.name}
-                    variant="outline"
+                    type="default"
                     className={`workspace-lower-third ${preset.id === "label" ? "is-label" : ""}`}
                     disabled={addingLowerThird}
                     onClick={() => {
@@ -230,22 +224,19 @@ export function WorkspaceTextPanel({
                   </div>
                 </div>
                 <div className="workspace-caption-options">
-                  <Select value={language} onValueChange={setLanguage}>
-                    <SelectTrigger aria-label={t("Caption language")}>
-                      <SelectValue />
-                      <span className="workspace-caption-caret" aria-hidden="true">▾</span>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {WHISPER_LANGUAGES.map((item) => (
-                        <SelectItem key={item.code} value={item.code}>
-                          {item.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Select
+  value={language}
+  onChange={setLanguage}
+  aria-label={t("Caption language")}
+  options={[
+    ...(WHISPER_LANGUAGES.map((item) => (
+                        ({ value: item.code, label: item.name })
+                      )))
+  ]}
+/>
                 </div>
                 <CaptionStyleCards presets={CAPTION_STYLE_PRESETS} value={captionStyle} onChange={setCaptionStyle} referenceStyles />
-                <Button
+                <Button type="primary"
                   className="workspace-caption-generate w-full h-8"
                   onClick={() => { setTab("captions"); if (phone) useEditorWorkspaceStore.getState().setMobileCaptionsOpen(true); }}
                 >
@@ -255,7 +246,7 @@ export function WorkspaceTextPanel({
             </>
           )}
         </div>
-      </ScrollArea>
+      </div>
       {tab === "transcript" && (
         <Suspense fallback={<div className="min-h-[160px] p-3 text-[11px] text-fg-muted" role="status">{t("Loading transcript…")}</div>}>
           <TranscriptPanel />
@@ -339,7 +330,7 @@ function SavedTextStyles({
   return (
     <div className="workspace-saved-text-styles">
       <Button
-        variant="secondary"
+        type="default"
         className="w-full h-8 text-xs"
         disabled={!clip}
         onClick={() => {
@@ -374,7 +365,7 @@ function SavedTextStyles({
             {starters.slice(0, 6).map((preset) => (
               <Button
                 key={preset.name}
-                variant="outline"
+                type="default"
                 aria-label={t("Add {name}", { name: preset.name })}
                 className={`workspace-title-preset min-w-0 ${isDarkColor(preset.style.color) ? "bg-fg/90" : ""}`}
                 onClick={() => void onAdd(preset.text, preset.style)}
@@ -398,7 +389,7 @@ function SavedTextStyles({
       {styles.slice(-visibleCount).reverse().map((preset, i) => (
         <div key={styles.length - 1 - i} className="flex gap-1 mt-3">
           <Button
-            variant="outline"
+            type="default"
             className="workspace-title-preset flex-1 min-w-0"
             onClick={() => void onAdd(preset.text, preset.style)}
           >
@@ -412,8 +403,8 @@ function SavedTextStyles({
             </span>
           </Button>
           <Button
-            variant="ghost"
-            size="icon-sm"
+            type="text"
+            size="small"
             aria-label={t("Delete saved style {name}", { name: preset.name })}
             onClick={() => save(styles.filter((_, j) => styles.length - 1 - i !== j))}
           >
@@ -423,7 +414,7 @@ function SavedTextStyles({
       ))}
       {styles.length > visibleCount && (
         <Button
-          variant="secondary"
+          type="default"
           className="w-full h-8 text-xs mt-3"
           onClick={() => setVisibleCount((count) => count + 20)}
         >

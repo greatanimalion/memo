@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { useLayoutEffect, type ReactNode } from "react";
-import { TooltipProvider } from "@openreel/ui";
 import { useThemeStore } from "../stores/theme-store";
 import { PluginManagerHost } from "./editor/plugins/PluginManagerHost";
 import { ProjectManagerHost } from "./editor/project-manager/ProjectManagerHost";
@@ -13,10 +12,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
   }, [isDark]);
   return (
-    <TooltipProvider delayDuration={350}>
+    <>
       {children}
       <PluginManagerHost />
       <ProjectManagerHost />
-    </TooltipProvider>
+    </>
   );
 }

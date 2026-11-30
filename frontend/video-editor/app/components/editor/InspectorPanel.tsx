@@ -30,7 +30,6 @@ import {
 } from "../../bridges/audio-bridge-effects";
 import { toast } from "../../stores/notification-store";
 import { getNoiseReductionPreset } from "./inspector/noise-reduction-presets";
-import { ScrollArea } from "@openreel/ui";
 import {
   getTabIdsForClipType,
   getInspectorTabOptions,
@@ -65,6 +64,7 @@ import { linkedInstanceOfBakedClip } from "@openreel/core";
 import { lazyWithRetry } from "./inspector/lazy-retry";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const SubtitleInspector = lazyWithRetry(() =>
   import("./inspector/SubtitleInspector").then((module) => ({ default: module.SubtitleInspector })),
@@ -929,9 +929,9 @@ const InspectorPanelBody = React.memo(function InspectorPanelBody({ selectedItem
   if (graphicInstance) {
     return (
       <div data-tour="inspector" data-clip-type="graphic" className="w-full min-w-0 bg-bg-1 flex flex-col h-full overflow-hidden">
-        <ScrollArea className="flex-1 min-h-0">
+        <div className={cn("relative overflow-auto", "flex-1 min-h-0")}>
           <GraphicInspector key={graphicInstance.id} instance={graphicInstance} />
-        </ScrollArea>
+        </div>
       </div>
     );
   }
@@ -977,7 +977,7 @@ const InspectorPanelBody = React.memo(function InspectorPanelBody({ selectedItem
         />
       )}
 
-      <ScrollArea className={`flex-1 min-h-0 ${selectedTransition ? "workspace-transition-scroll" : ""}`}>
+      <div className={cn("relative overflow-auto", `flex-1 min-h-0 ${selectedTransition ? "workspace-transition-scroll" : ""}`)}>
         <div
           {...(selectedClip
             ? workspaceTabPanel("Inspector sections", visibleInspectorTab)
@@ -1154,7 +1154,7 @@ const InspectorPanelBody = React.memo(function InspectorPanelBody({ selectedItem
             <EmptyState />
           )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 });

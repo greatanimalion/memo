@@ -1,8 +1,9 @@
 // @ts-nocheck
 import React, { useState, useEffect, useCallback } from "react";
 import { Plug, Eye, EyeOff, Copy, RefreshCw, Wifi, TriangleAlert, Plus, X } from "@video-app/icons/lucide-compat";
-import { Switch, cn } from "@openreel/ui";
-import { Button } from "@openreel/ui";
+import { Switch, Button } from "antd";
+
+
 
 
 import { useSettingsStore } from "../../../stores/settings-store";
@@ -12,6 +13,7 @@ import { connectionLabel, useMcpConnection } from "../../onboarding/agent/mcp-co
 import type { OpenReelMcpPolicy } from "../../../types/global";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const isDesktop = (): boolean =>
   typeof window !== "undefined" && window.openreel?.platform === "desktop";
@@ -120,8 +122,8 @@ const AllowedRootsEditor: React.FC = () => {
           spellCheck={false}
           className="h-7 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-xs text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button
-          type="submit"
+        <Button type="primary"
+          htmlType="submit"
           className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg"
         >
           <Plus size={14} aria-hidden />
@@ -129,8 +131,8 @@ const AllowedRootsEditor: React.FC = () => {
         </Button>
         {policy && !usingDefaults && (
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             onClick={() => void save([])}
             className="h-7 px-2 text-[12px] text-fg-2 hover:text-fg"
           >
@@ -284,7 +286,7 @@ export const McpPanel: React.FC = () => {
           <code className="flex-1 font-mono text-xs bg-background rounded px-3 py-2 text-text-secondary truncate">
             {status?.url || "—"}
           </code>
-          <Button variant="ghost" size="icon-sm" onClick={() => status?.url && copy(status.url, "URL")} type="button" aria-label={t("Copy URL")} title={t("Copy URL")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
+          <Button type="text" size="small" onClick={() => status?.url && copy(status.url, "URL")} htmlType="button" aria-label={t("Copy URL")} title={t("Copy URL")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
             {<Copy size={14} aria-hidden />}
           </Button>
         </div>
@@ -296,18 +298,18 @@ export const McpPanel: React.FC = () => {
           <code className="flex-1 font-mono text-xs bg-background rounded px-3 py-2 text-text-secondary truncate">
             {tokenDisplay}
           </code>
-          <Button variant="ghost" size="icon-sm" onClick={() => setRevealToken((v) => !v)} type="button" aria-label={revealToken ? t("Hide token") : t("Show token")} title={revealToken ? t("Hide token") : t("Show token")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
+          <Button type="text" size="small" onClick={() => setRevealToken((v) => !v)} htmlType="button" aria-label={revealToken ? t("Hide token") : t("Show token")} title={revealToken ? t("Hide token") : t("Show token")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
             {revealToken ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={() => status?.token && copy(status.token, "Token")} type="button" aria-label={t("Copy token")} title={t("Copy token")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
+          <Button type="text" size="small" onClick={() => status?.token && copy(status.token, "Token")} htmlType="button" aria-label={t("Copy token")} title={t("Copy token")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
             {<Copy size={14} aria-hidden />}
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={handleRotate} type="button" aria-label={t("Rotate token")} title={t("Rotate token")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
+          <Button type="text" size="small" onClick={handleRotate} htmlType="button" aria-label={t("Rotate token")} title={t("Rotate token")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-text-muted hover:bg-background-tertiary hover:text-text-primary">
             {<RefreshCw size={14} aria-hidden />}
           </Button>
         </div>
 
-        <Button onClick={handleTest} type="button" aria-label={(testing ? "Testing..." : "Test connection").trim() || undefined} disabled={(testing)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="primary" onClick={handleTest} htmlType="button" aria-label={(testing ? "Testing..." : "Test connection").trim() || undefined} disabled={(testing)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Wifi size={14} aria-hidden />}</span>
           <span className="truncate">{testing ? t("Testing...") : t("Test connection")}</span>
         </Button>
@@ -379,7 +381,7 @@ export const McpPanel: React.FC = () => {
           <Switch
             aria-label={t("Allow agents to delete and export without asking")}
             checked={mcpAutoAllow}
-            onCheckedChange={setMcpAutoAllow}
+            onChange={setMcpAutoAllow}
           />
         </div>
       </div>

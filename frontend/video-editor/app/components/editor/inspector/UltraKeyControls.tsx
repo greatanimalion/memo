@@ -1,12 +1,14 @@
 // @ts-nocheck
 import React, { useCallback, useEffect } from "react";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { Pipette, RotateCcw } from "@video-app/icons/lucide-compat";
 import { PRO_EFFECT_DEFAULTS, PRO_EFFECT_SPECS, resolveProEffectParams } from "@openreel/core";
 import { PropertySlider } from "./shell/PropertySlider";
 import { KeyButton } from "./HslSecondarySection";
 import { useColorMonitorStore } from "../../../stores/color-monitor-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const TYPE = "ultra-key";
 const SPEC = PRO_EFFECT_SPECS[TYPE];
@@ -141,9 +143,9 @@ export const UltraKeyControls: React.FC<{
             className="h-6 w-8 cursor-pointer rounded border border-border bg-transparent p-0 disabled:opacity-50"
           />
           <Button
-            type="button"
-            variant={armed ? "secondary" : "outline"}
-            size="icon-sm"
+            htmlType="button"
+            type={armed ? "primary" : "primary"}
+            size="small"
             className="h-6 w-6"
             disabled={disabled}
             aria-pressed={armed}
@@ -154,9 +156,9 @@ export const UltraKeyControls: React.FC<{
             <Pipette className="h-3 w-3" />
           </Button>
           <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+            htmlType="button"
+            type="text"
+            size="small"
             className="h-6 w-6"
             disabled={disabled}
             aria-label={t("Reset Ultra Key")}

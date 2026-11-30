@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useEffect, useState } from "react";
-import { Button, Spinner } from "@openreel/ui";
+import { Button, Spin as Spinner } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 
 export function PreviewFrameStatus({
@@ -36,7 +37,7 @@ export function PreviewFrameStatus({
         <>
           <span data-testid="preview-failure-reason">{reason ?? t("Preview unavailable")}</span>
           <Button
-            variant="ghost"
+            type="text"
             aria-label={t("Retry preview")}
             onClick={onRetry}
             className="h-6 px-1.5 text-[11px]"

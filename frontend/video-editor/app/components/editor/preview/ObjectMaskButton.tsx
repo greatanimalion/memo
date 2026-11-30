@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { MousePointerClick } from "@video-app/icons/lucide-compat";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useMaskPenStore } from "../../../stores/mask-pen-store";
 import { useObjectMaskStore } from "../../../stores/object-mask-store";
 import { toast } from "../../../stores/notification-store";
@@ -30,7 +31,7 @@ export function ObjectMaskButton() {
   const active = useObjectMaskStore((s) => s.active);
   return (
     <Button
-      variant={active ? "secondary" : "ghost"}
+      type={active ? "primary" : "text"}
       aria-label={t("Object mask tool")}
       aria-pressed={active}
       title={t("Object mask: click or brush an object on the Program monitor to mask it, then track it in the Mask panel (Esc to leave)")}

@@ -12,3 +12,5 @@ body:has(.editor-phone) .app-toast-viewport { top: calc(env(safe-area-inset-top,
   .app-toast [aria-label="Dismiss notification"] { min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .app-toast { animation: none; } }
+
+.app-toast-progress .ant-progress-bg { transition: none; }

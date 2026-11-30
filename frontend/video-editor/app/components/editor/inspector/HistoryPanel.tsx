@@ -1,5 +1,6 @@
-// @ts-nocheck
-import { Input as ShadcnInput, Button, cn, Card } from "@openreel/ui";
+
+import { Input as ShadcnInput, Button } from "antd";
+
 import React, { useState, useEffect, useCallback } from "react";
 import {
   History,
@@ -24,6 +25,7 @@ import {
 import { useProjectStore } from "../../../stores/project-store";
 import type { HistorySnapshot } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface DisplayEntry {
   id: string;
@@ -143,17 +145,17 @@ export const HistoryPanel: React.FC = () => {
           </span>
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon-sm" onClick={handleUndo} type="button" aria-label={t("Undo ({undoCount})", { undoCount })} title={t("Undo ({undoCount})", { undoCount })} disabled={(!canUndo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={handleUndo} htmlType="button" aria-label={t("Undo ({undoCount})", { undoCount })} title={t("Undo ({undoCount})", { undoCount })} disabled={(!canUndo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
             {<Undo2 size={14} aria-hidden />}
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={handleRedo} type="button" aria-label={t("Redo ({redoCount})", { redoCount })} title={t("Redo ({redoCount})", { redoCount })} disabled={(!canRedo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={handleRedo} htmlType="button" aria-label={t("Redo ({redoCount})", { redoCount })} title={t("Redo ({redoCount})", { redoCount })} disabled={(!canRedo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
             {<Redo2 size={14} aria-hidden />}
           </Button>
         </div>
       </div>
 
       <div className="border-b border-border">
-        <Button variant="ghost" onClick={() => setShowSnapshots(!showSnapshots)} type="button" aria-label={showSnapshots ? t("Hide snapshots") : t("Show snapshots")} className="group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent hover:bg-bg-2 p-2 w-full">
+        <Button type="text" onClick={() => setShowSnapshots(!showSnapshots)} htmlType="button" aria-label={showSnapshots ? t("Hide snapshots") : t("Show snapshots")} className="group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-transparent bg-transparent hover:bg-bg-2 p-2 w-full">
           <div className="flex items-center gap-2">
             {showSnapshots ? (
               <ChevronDown size={12} aria-hidden />
@@ -176,7 +178,7 @@ export const HistoryPanel: React.FC = () => {
             )}
 
             {snapshots.map((snapshot) => (
-              <Card key={snapshot.id} className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-transparent text-fg p-2 group flex items-center justify-between gap-2"
+              <div key={snapshot.id} className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-transparent text-fg p-2 group flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2">
                   <Bookmark size={10} className="text-yellow-500" aria-hidden />
@@ -189,10 +191,10 @@ export const HistoryPanel: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <Button variant="ghost" size="icon-sm" onClick={() => handleDeleteSnapshot(snapshot.id)} type="button" aria-label={t("Delete snapshot {name}", { name: snapshot.name })} title={t("Delete snapshot {name}", { name: snapshot.name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
+                <Button type="text" size="small" onClick={() => handleDeleteSnapshot(snapshot.id)} htmlType="button" aria-label={t("Delete snapshot {name}", { name: snapshot.name })} title={t("Delete snapshot {name}", { name: snapshot.name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
                   {<Trash2 size={10} aria-hidden />}
                 </Button>
-              </Card>
+              </div>
             ))}
 
             {isCreatingSnapshot ? (
@@ -213,12 +215,12 @@ export const HistoryPanel: React.FC = () => {
                     "h-7 text-[12px] md:text-[12px]",
                   )}
                 />
-                <Button onClick={handleCreateSnapshot} type="button" aria-label={t("Save")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+                <Button type="primary" onClick={handleCreateSnapshot} htmlType="button" aria-label={t("Save")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
                   <span className="truncate">{t("Save")}</span>
                 </Button>
               </div>
             ) : (
-              <Button onClick={() => setIsCreatingSnapshot(true)} type="button" aria-label={t("Create Snapshot")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full border border-dashed border-border">
+              <Button type="primary" onClick={() => setIsCreatingSnapshot(true)} htmlType="button" aria-label={t("Create Snapshot")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full border border-dashed border-border">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<BookmarkPlus size={12} aria-hidden />}</span>
                 <span className="truncate">{t("Create Snapshot")}</span>
               </Button>
@@ -240,7 +242,7 @@ export const HistoryPanel: React.FC = () => {
             {combinedHistory.map((item) => {
               const ClipIcon = item.isClipEntry ? getClipIcon(item.clipType) : null;
               return (
-                <Card key={item.id} className={cn("min-w-0 rounded-[7px] border shadow-none", (item.isCurrent ? "border-status-success/25 bg-status-success/10 text-fg" : "border-transparent bg-transparent text-fg"), "p-2", `flex items-center gap-2 p-2 rounded transition-colors ${
+                <div key={item.id} className={cn("min-w-0 rounded-[7px] border shadow-none", (item.isCurrent ? "border-status-success/25 bg-status-success/10 text-fg" : "border-transparent bg-transparent text-fg"), "p-2", `flex items-center gap-2 p-2 rounded transition-colors ${
                     item.isCurrent
                       ? "bg-primary/20 border border-primary/30"
                       : "hover:bg-bg-2"
@@ -282,7 +284,7 @@ export const HistoryPanel: React.FC = () => {
                       {t("clip")}
                     </span>
                   )}
-                </Card>
+                </div>
               );
             })}
           </div>

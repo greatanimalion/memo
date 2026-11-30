@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { protectedDurations, type GraphicInstance, type Track } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
 import { Link2 } from "lucide-react";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@openreel/ui";
 import { calculateSnap } from "./utils";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
@@ -19,6 +18,7 @@ import {
   replaceSelectionWithLinkedComposition,
 } from "../../../services/linked-comp-commands";
 import { renderAndReplaceCommand } from "../../../services/linked-comp-render";
+import { Dropdown } from "antd";
 
 interface GraphicClipComponentProps {
   instance: GraphicInstance;
@@ -209,31 +209,15 @@ const GraphicClipComponentImpl: React.FC<GraphicClipComponentProps> = ({
     </div>
   );
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{bar}</ContextMenuTrigger>
-      <ContextMenuContent className="w-[230px] [&_[role=menuitem]]:text-xs" data-testid="graphic-bar-menu">
-        {linkedId ? (
-          <>
-            <ContextMenuItem data-testid="menu-open-linked" onSelect={() => { void openLinkedCompositionWindow(linkedId); }}>{t("Open Linked Composition")}</ContextMenuItem>
-            <ContextMenuItem data-testid="menu-render-replace" onSelect={() => { void renderAndReplaceCommand(instance.id); }}>{t("Render and Replace")}</ContextMenuItem>
-            <ContextMenuSeparator />
-            <ContextMenuItem onSelect={() => { void detachLinkedCompositionCommand(instance.id); }}>{t("Unlink from Composition")}</ContextMenuItem>
-          </>
-        ) : (
-          <ContextMenuItem
-            data-testid="menu-replace-linked"
-            onSelect={() => {
+    <Dropdown
+  trigger={["contextMenu"]}
+  menu={{ items: [...((linkedId ? [[({ label: (<>{t("Open Linked Composition")}</>), onClick: () => (() => { void openLinkedCompositionWindow(linkedId); })({ preventDefault() {}, stopPropagation() {} } as any) })], [({ label: (<>{t("Render and Replace")}</>), onClick: () => (() => { void renderAndReplaceCommand(instance.id); })({ preventDefault() {}, stopPropagation() {} } as any) })], [{ type: "divider" }], [({ label: (<>{t("Unlink from Composition")}</>), onClick: () => (() => { void detachLinkedCompositionCommand(instance.id); })({ preventDefault() {}, stopPropagation() {} } as any) })]] : [({ label: (<>{t("Replace with Linked Composition")}</>), onClick: () => (() => {
               onSelect(anchorId, false);
               void replaceSelectionWithLinkedComposition(instance.name);
-            }}
-          >
-            {t("Replace with Linked Composition")}
-          </ContextMenuItem>
-        )}
-        <ContextMenuSeparator />
-        <ContextMenuItem onSelect={() => { void ungroupGraphicCommand(instance.id); }}>{t("Ungroup Layers")}</ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+            })({ preventDefault() {}, stopPropagation() {} } as any) })])), ({ key: "k0", label: (<>{t("Ungroup Layers")}</>), onClick: () => (() => { void ungroupGraphicCommand(instance.id); })({ preventDefault() {}, stopPropagation() {} } as any) })], className: "w-[230px] [&_[role=menuitem]]:text-xs" }}
+>
+  {bar}
+</Dropdown>
   );
 };
 

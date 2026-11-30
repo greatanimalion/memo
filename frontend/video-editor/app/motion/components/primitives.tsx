@@ -1,6 +1,6 @@
 // @ts-nocheck
 import type { JSX } from "react";
-import { ColorPicker } from "@openreel/ui";
+import { ColorPicker } from "antd";
 
 export function ColorSelector({
   value,
@@ -23,19 +23,11 @@ export function ColorSelector({
 }): JSX.Element {
   return (
     <div title={label} className={showValue ? "min-w-[8rem]" : "w-11"}>
-      <ColorPicker
-        value={value.trim() || fallback}
-        onChange={onChange}
-        label={label}
-        disabled={disabled}
-        allowTransparent={allowTransparent}
-        showAlpha={showAlpha}
-        className={
+      <ColorPicker value={value.trim() || fallback === "transparent" ? undefined : value.trim() || fallback} onChange={(color, css) => onChange((color ? color.toHexString() : "transparent"))} aria-label={label} disabled={disabled} allowClear={allowTransparent} className={
           showValue
             ? "w-full"
             : "w-11 justify-center px-0 [&>span:last-child]:sr-only"
-        }
-      />
+        } />
     </div>
   );
 }

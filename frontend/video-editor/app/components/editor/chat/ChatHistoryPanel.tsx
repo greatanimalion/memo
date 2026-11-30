@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import type { JSX, MouseEvent } from "react";
 import { MessageSquareText, Plus, Trash2 } from "@video-app/icons/lucide-compat";
 import { useChatHistoryStore } from "../../../stores/chat-history-store";
@@ -54,11 +55,11 @@ export function ChatHistoryPanel({
           </div>
         </div>
         <Button
-          type="button"
+          htmlType="button"
           aria-label={t("New chat")}
           title={t("New chat")}
-          size="sm"
-          variant="secondary"
+          size="small"
+          type="default"
           className="h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg"
           onClick={() => {
             newChat();
@@ -95,8 +96,8 @@ export function ChatHistoryPanel({
                       : "text-fg-2 hover:bg-hover hover:text-fg"
                   }`}
                 >
-                  <Button variant="ghost" size="sm"
-                    type="button"
+                  <Button type="text" size="small"
+                    htmlType="button"
                     onClick={() => {
                       openConversation(conversation.id);
                       onClose();
@@ -127,11 +128,11 @@ export function ChatHistoryPanel({
                     </span>
                   </Button>
                   <Button
-                    type="button"
+                    htmlType="button"
                     aria-label={t("Delete {title}", { title: conversation.title })}
                     title={t("Delete {title}", { title: conversation.title })}
-                    size="icon-sm"
-                    variant="ghost"
+                    size="small"
+                    type="text"
                     onClick={(event) =>
                       removeConversation(event, conversation.id)
                     }

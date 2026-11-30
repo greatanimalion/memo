@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import {
   collectFontUsages,
@@ -50,7 +51,7 @@ export function MissingFontsBanner() {
       <div className="flex items-center gap-2">
         <span className="font-semibold">{t("Missing fonts (")}{missing.length}).</span>
         <span className="min-w-0 flex-1 text-fg-2">{t("These fonts are not available on this device and will be substituted.")}</span>
-        <Button type="button" size="sm" variant="secondary" onClick={() => setDismissedFor(project.id)}>{t("Dismiss")}</Button>
+        <Button htmlType="button" size="small" type="default" onClick={() => setDismissedFor(project.id)}>{t("Dismiss")}</Button>
       </div>
       <ul className="mt-1 list-disc pl-5 text-fg-2">
         {missing.map((font) => (

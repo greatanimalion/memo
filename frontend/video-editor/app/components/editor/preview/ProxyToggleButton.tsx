@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { translateNow } from "@openreel/i18n/translate";
 import { Gauge } from "@video-app/icons/lucide-compat";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { usePreviewProxyStore } from "../../../stores/preview-proxy-store";
 import { toggleProxies } from "../../../services/proxy-ingest";
 import { toast } from "../../../stores/notification-store";
@@ -23,7 +24,7 @@ export function ProxyToggleButton() {
   const ready = usePreviewProxyStore((state) => Object.values(state.entries).filter((entry) => entry.status === "ready").length);
   return (
     <Button
-      variant={on ? "secondary" : "ghost"}
+      type={on ? "primary" : "text"}
       aria-label={t("Toggle proxies")}
       aria-pressed={on}
       data-testid="toggle-proxies"

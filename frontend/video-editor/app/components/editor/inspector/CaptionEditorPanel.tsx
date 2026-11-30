@@ -1,9 +1,11 @@
-// @ts-nocheck
-import { cn } from "@openreel/ui";
-import { Button as ShadcnButton, Input, Textarea, Checkbox } from "@openreel/ui";
+
+
+import { Button as ShadcnButton, Input, Checkbox, Button, Select } from "antd";
+const Textarea = Input.TextArea;
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getMediaItemCapabilities, splitCaptionIntoSingleLineCues } from "@openreel/core";
-import { Button, Card, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+
 import { Check, WrapText } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
@@ -13,6 +15,7 @@ import { formatFrameTimecode } from "../../../utils/frame-timecode";
 import { toast } from "../../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface CaptionEditorPanelProps {
   maxWordsPerLine: number;
@@ -214,7 +217,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
         <h3 className="text-xs font-semibold text-fg">{t("Subtitles")}</h3>
         <p className="text-[10px] text-fg-3">{t("Select a subtitle to edit its text, timing and style.")}</p>
         <div className="max-h-72 space-y-1 overflow-y-auto">
-          {visibleSubtitles.map((subtitle, index) => <Button key={subtitle.id} type="button" variant="outline"
+          {visibleSubtitles.map((subtitle, index) => <Button key={subtitle.id} htmlType="button" type="default"
             aria-label={t("Edit subtitle {value}", { value: currentSubtitlePage * 50 + index + 1 })} disabled={disabled}
             className="h-auto min-h-10 w-full justify-start gap-2 px-2 py-1.5 text-xs font-normal"
             onClick={() => {
@@ -226,16 +229,16 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
           </Button>)}
         </div>
         {subtitlePageCount > 1 && <div className="flex items-center justify-between gap-2 text-[11px] text-fg-2" aria-label={t("Subtitle pages")}>
-          <Button type="button" variant="ghost" size="sm" aria-label={t("Previous subtitle page")} disabled={currentSubtitlePage === 0}
+          <Button htmlType="button" type="text" size="small" aria-label={t("Previous subtitle page")} disabled={currentSubtitlePage === 0}
             onClick={() => setSubtitlePage(currentSubtitlePage - 1)}>{t("Previous")}</Button>
           <span>{currentSubtitlePage + 1} / {subtitlePageCount} · {subtitles.length} {t("subtitles")}</span>
-          <Button type="button" variant="ghost" size="sm" aria-label={t("Next subtitle page")} disabled={currentSubtitlePage + 1 >= subtitlePageCount}
+          <Button htmlType="button" type="text" size="small" aria-label={t("Next subtitle page")} disabled={currentSubtitlePage + 1 >= subtitlePageCount}
             onClick={() => setSubtitlePage(currentSubtitlePage + 1)}>{t("Next")}</Button>
         </div>}
       </section>}
       {coveredCaptionTracks.length > 0 && <section aria-label={t("Caption visibility")} className="space-y-2 rounded-lg border border-accent/30 bg-accent/5 p-3">
         <p className="text-xs leading-relaxed text-fg-2">{t("Caption tracks are behind video. Bring them to the front so they are visible in your export.")}</p>
-        <Button onClick={() => void bringCaptionTracksForward()} type="button" aria-label={(movingTracks ? "Moving captions…" : "Bring caption tracks to front").trim() || undefined} disabled={(disabled || coveredCaptionTracks.every((track) => track.locked))} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg min-h-10 w-full justify-center">
+        <Button type="primary" onClick={() => void bringCaptionTracksForward()} htmlType="button" aria-label={(movingTracks ? "Moving captions…" : "Bring caption tracks to front").trim() || undefined} disabled={(disabled || coveredCaptionTracks.every((track) => track.locked))} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg min-h-10 w-full justify-center">
           <span className="truncate">{movingTracks ? t("Moving captions…") : t("Bring caption tracks to front")}</span>
         </Button>
         {coveredCaptionTracks.some((track) => track.locked) && <p className="text-[10px] text-fg-3">{t("Unlock caption tracks to change their layer order.")}</p>}
@@ -248,18 +251,18 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
         <Input aria-label={t("Replace caption text with")} placeholder={t("Replace with")} value={replacement} onChange={(event) => setReplacement(event.currentTarget.value)}
           className="inline-block h-auto min-h-10 w-full rounded border border-border bg-bg-2 px-2 py-0 text-xs text-fg outline-none focus:border-accent md:text-xs" />
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fg-2">
-          <label className="flex min-h-8 items-center gap-1.5"><Checkbox aria-label={t("Match case")} className="size-3.5 [&_svg]:size-3" checked={matchCase} onCheckedChange={(checked) => { setMatchCase(checked === true); setPage(0); }} />{t("Match case")}</label>
-          <label className="flex min-h-8 items-center gap-1.5"><Checkbox aria-label={t("Whole words")} className="size-3.5 [&_svg]:size-3" checked={wholeWords} onCheckedChange={(checked) => { setWholeWords(checked === true); setPage(0); }} />{t("Whole words")}</label>
+          <label className="flex min-h-8 items-center gap-1.5"><Checkbox aria-label={t("Match case")} className="size-3.5 [&_svg]:size-3" checked={matchCase} onChange={(event) => { setMatchCase(event.target.checked === true); setPage(0); }} />{t("Match case")}</label>
+          <label className="flex min-h-8 items-center gap-1.5"><Checkbox aria-label={t("Whole words")} className="size-3.5 [&_svg]:size-3" checked={wholeWords} onChange={(event) => { setWholeWords(event.target.checked === true); setPage(0); }} />{t("Whole words")}</label>
         </div>
         <p className="text-[11px] text-fg-3">{matchCount} {t("matches in")} {matched.length} {t("editable captions ·")} {selectedCount ? t("selected captions") : t("all captions")}</p>
-        <Button onClick={replaceMatches} type="button" aria-label={(selectedCount ? "Replace in selected captions" : "Replace in all captions").trim() || undefined} disabled={(disabled || matchCount === 0)} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg min-h-10 w-full justify-center">
+        <Button type="primary" onClick={replaceMatches} htmlType="button" aria-label={(selectedCount ? "Replace in selected captions" : "Replace in all captions").trim() || undefined} disabled={(disabled || matchCount === 0)} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg min-h-10 w-full justify-center">
           <span className="truncate">{selectedCount ? t("Replace in selected captions") : t("Replace in all captions")}</span>
         </Button>
-        {findText && <ShadcnButton variant="ghost" size="sm" type="button" onClick={() => { setFindText(""); setPage(0); }} className="h-auto min-h-8 p-0 text-xs font-normal text-accent hover:bg-transparent">{t("Clear search")}</ShadcnButton>}
+        {findText && <ShadcnButton type="text" size="small" htmlType="button" onClick={() => { setFindText(""); setPage(0); }} className="h-auto min-h-8 p-0 text-xs font-normal text-accent hover:bg-transparent">{t("Clear search")}</ShadcnButton>}
         <p className="text-[10px] leading-relaxed text-fg-3">{t("Timing and styling stay the same. Locked tracks are skipped.")}</p>
         {resultMessage && <p role="status" className="text-[11px] text-accent">{resultMessage}</p>}
       </section>}
-      <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 space-y-2 border border-border">
+      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 space-y-2 border border-border">
         <div className="flex items-center justify-between gap-3">
           <div>
             <span className="font-bold block text-[11px] text-fg">
@@ -269,13 +272,18 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
               {captions.length > 0 ? t("Split each cue into timed clips for vertical video.") : t("New captions break into timed clips of this length.")}
             </span>
           </div>
-          <Select value={String(maxWordsPerLine)} onValueChange={value => onMaxWordsPerLineChange(Number(value))}>
-            <SelectTrigger aria-label={t("Maximum words per caption")} className="h-7 w-[84px] rounded-[5px] bg-bg-2 px-2 py-1 text-xs"><SelectValue /></SelectTrigger>
-            <SelectContent>{Array.from({ length: 10 }, (_, index) => <SelectItem key={index + 2} value={String(index + 2)}>{index + 2}</SelectItem>)}</SelectContent>
-          </Select>
+          <Select
+  value={String(maxWordsPerLine)}
+  onChange={value => onMaxWordsPerLineChange(Number(value))}
+  aria-label={t("Maximum words per caption")}
+  className="h-7 w-[84px] rounded-[5px] bg-bg-2 px-2 py-1 text-xs"
+  options={[
+    ...(Array.from({ length: 10 }, (_, index) => ({ value: String(index + 2), label: (index + 2) })))
+  ]}
+/>
         </div>
         {captions.length > 0 && (
-        <Button onClick={splitSelectionIntoSingleLines} type="button" aria-label={(selectedCount > 0
+        <Button type="primary" onClick={splitSelectionIntoSingleLines} htmlType="button" aria-label={(selectedCount > 0
               ? `Make ${selectedCount} selected single-line`
               : `Make all ${captions.length} single-line`).trim() || undefined} disabled={(targets.length === 0 || disabled)} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full justify-center">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<WrapText size={13} aria-hidden />}</span>
@@ -284,7 +292,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
               : t("Make all {length} single-line", { length: String(captions.length) })}</span>
         </Button>
         )}
-      </Card>
+      </div>
 
       {captions.length === 0 && subtitles.length === 0 ? (
         <span className="text-fg-2 font-normal block py-3 text-center text-[10px]">
@@ -293,8 +301,8 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
       ) : captions.length > 0 ? (
         <>
           <div className="flex items-center justify-between">
-            <ShadcnButton variant="ghost" size="sm"
-              type="button"
+            <ShadcnButton type="text" size="small"
+              htmlType="button"
               onClick={toggleAll}
               className="h-auto p-0 text-[10px] font-semibold leading-[inherit] text-accent hover:bg-transparent hover:underline"
             >
@@ -310,11 +318,11 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
               const locked = lockedTracks.has(caption.trackId);
               const selected = selectedIds.has(caption.id);
               return (
-                <Card key={caption.id} className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-fg", "p-2", `border ${selected ? "border-accent/60 bg-accent-soft" : "border-border"}`)}
+                <div key={caption.id} className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-fg", "p-2", `border ${selected ? "border-accent/60 bg-accent-soft" : "border-border"}`)}
                 >
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <ShadcnButton variant="ghost" size="sm"
-                      type="button"
+                    <ShadcnButton type="text" size="small"
+                      htmlType="button"
                       aria-label={selected ? t("Deselect caption {value}", { value: index + 1 }) : t("Select caption {value}", { value: index + 1 })}
                       aria-pressed={selected}
                       disabled={locked || disabled}
@@ -327,7 +335,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
                     >
                       <Check size={11} aria-hidden />
                     </ShadcnButton>
-                    <ShadcnButton variant="ghost" size="sm" type="button" aria-label={t("Go to caption {value}", { value: index + 1 })} disabled={playbackLocked || exporting}
+                    <ShadcnButton type="text" size="small" htmlType="button" aria-label={t("Go to caption {value}", { value: index + 1 })} disabled={playbackLocked || exporting}
                       onClick={() => { const timeline = useTimelineStore.getState(); timeline.pause(); timeline.seekTo(caption.startTime); timeline.scrollToPlayhead(); }}
                       className="h-auto min-h-8 p-0 font-mono text-[10px] font-normal leading-[inherit] text-accent hover:bg-transparent hover:underline disabled:opacity-40">
                       {formatFrameTimecode(caption.startTime, project.settings.frameRate)}
@@ -349,15 +357,15 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
                     className="inline-block min-h-0 w-full resize-y rounded-md border border-border bg-bg-1 px-2 py-1.5 text-[11px] leading-relaxed text-fg outline-none focus:border-accent"
                   />
                   {locked && <p className="text-[10px] text-fg-3">{t("Track locked")}</p>}
-                </Card>
+                </div>
               );
             })}
           </div>
           {filtered.length === 0 && <p className="text-xs text-fg-3">{t("No captions match this search.")}</p>}
           {pageCount > 1 && <div className="flex items-center justify-between gap-2 text-[11px] text-fg-2" aria-label={t("Caption pages")}>
-            <ShadcnButton variant="ghost" size="sm" type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="h-auto min-h-10 px-2 py-0 text-[length:inherit] font-normal leading-[inherit] text-accent hover:bg-transparent disabled:opacity-40">{t("Previous")}</ShadcnButton>
+            <ShadcnButton type="text" size="small" htmlType="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="h-auto min-h-10 px-2 py-0 text-[length:inherit] font-normal leading-[inherit] text-accent hover:bg-transparent disabled:opacity-40">{t("Previous")}</ShadcnButton>
             <span>{currentPage + 1} / {pageCount} · {filtered.length} {t("captions")}</span>
-            <ShadcnButton variant="ghost" size="sm" type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)} className="h-auto min-h-10 px-2 py-0 text-[length:inherit] font-normal leading-[inherit] text-accent hover:bg-transparent disabled:opacity-40">{t("Next")}</ShadcnButton>
+            <ShadcnButton type="text" size="small" htmlType="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)} className="h-auto min-h-10 px-2 py-0 text-[length:inherit] font-normal leading-[inherit] text-accent hover:bg-transparent disabled:opacity-40">{t("Next")}</ShadcnButton>
           </div>}
         </>
       ) : null}

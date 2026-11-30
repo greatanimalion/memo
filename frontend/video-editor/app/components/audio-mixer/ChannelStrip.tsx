@@ -2,7 +2,8 @@
 import React, { memo, useCallback, useMemo } from "react";
 import type { ChannelStripState } from "./types";
 import { volumeToDb, formatDb, formatPan } from "./types";
-import { Button, Slider, cn } from "@openreel/ui";
+import { Button, Slider } from "antd";
+
 import { Film, Music } from "@video-app/icons/lucide-compat";
 
 import {
@@ -21,6 +22,7 @@ import { MixerLevelMeters } from "./MixerLevelMeters";
 import { OutputSelect, PeakHoldReadout, SendsSection, assignTrackOutput } from "./routing-ui";
 import { AudioRackSection } from "./AudioRackSection";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface ChannelStripProps {
   channel: ChannelStripState;
@@ -65,10 +67,10 @@ export const Fader: React.FC<{
         min={0}
         max={4}
         step={0.01}
-        orientation="vertical"
-        value={[value]}
-        onValueChange={([next]) => onChange(next)}
-        onValueCommit={([next]) => onCommit?.(next)}
+        vertical
+        value={value}
+        onChange={(next) => onChange(next)}
+        onChangeComplete={(next) => onCommit?.(next)}
         disabled={disabled}
         className="cursor-pointer data-[orientation=vertical]:h-24 [@media(max-height:820px)]:data-[orientation=vertical]:h-16 data-[orientation=vertical]:w-2 data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 [&_[data-slot=slider-track]]:bg-border-strong [&_[data-slot=slider-range]]:bg-transparent [&_[role=slider]]:h-6 [&_[role=slider]]:w-4 [&_[role=slider]]:rounded [&_[role=slider]]:bg-fg-2 [&_[role=slider]]:shadow-md"
       />
@@ -98,9 +100,9 @@ export const PanKnob: React.FC<{
         min={-1}
         max={1}
         step={0.01}
-        value={[value]}
-        onValueChange={([next]) => onChange(next)}
-        onValueCommit={([next]) => onCommit?.(next)}
+        value={value}
+        onChange={(next) => onChange(next)}
+        onChangeComplete={(next) => onCommit?.(next)}
         disabled={disabled}
         className="h-2 w-16 cursor-pointer data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-track]]:bg-border-strong [&_[data-slot=slider-range]]:bg-transparent [&_[role=slider]]:size-3 [&_[role=slider]]:bg-accent"
       />
@@ -322,9 +324,9 @@ export const ChannelStrip = memo(
             aria-label={t("Mute {trackName}", { trackName: channel.trackName })}
             aria-pressed={channel.muted}
             onClick={handleMuteClick}
-            type="button"
-            variant="outline"
-            size="sm"
+            htmlType="button"
+            type="default"
+            size="small"
             className={cn(
               "h-7 rounded px-2 text-xs font-bold",
               channel.muted
@@ -340,9 +342,9 @@ export const ChannelStrip = memo(
             aria-label={t("Solo {trackName}", { trackName: channel.trackName })}
             aria-pressed={channel.solo}
             onClick={handleSoloClick}
-            type="button"
-            variant="outline"
-            size="sm"
+            htmlType="button"
+            type="default"
+            size="small"
             className={cn(
               "h-7 rounded px-2 text-xs font-bold",
               channel.solo
@@ -360,9 +362,9 @@ export const ChannelStrip = memo(
             title={channel.soloSafe === true ? t("Solo Safe on: this track keeps playing while other tracks are soloed") : t("Solo Safe: keep this track playing while other tracks are soloed")}
             data-testid={`solo-safe-${channel.trackId}`}
             onClick={handleSoloSafeClick}
-            type="button"
-            variant="outline"
-            size="sm"
+            htmlType="button"
+            type="default"
+            size="small"
             className={cn(
               "h-7 rounded px-1.5 text-[10px] font-bold",
               channel.soloSafe === true

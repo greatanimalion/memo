@@ -12,8 +12,8 @@ import {
   Shield,
   KeyRound,
 } from "@video-app/icons/lucide-compat";
-import { Button, Input } from "@openreel/ui";
-import { Card } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 
 
 
@@ -214,7 +214,7 @@ export const ApiKeysPanel: React.FC = () => {
         <p className="text-[12px] leading-5 text-fg-2 font-normal block mb-6 max-w-sm">
           {t("Set up a master password to encrypt and store your API keys locally. Keys are encrypted with AES-256-GCM and are only sent when making a request to the selected service.")}
         </p>
-        <Button onClick={() => setPasswordDialogMode("setup")} type="button" aria-label={t("Set Up Master Password")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+        <Button type="primary" size="middle" htmlType="button" onClick={() => setPasswordDialogMode("setup")} aria-label={t("Set Up Master Password")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<KeyRound size={16} aria-hidden />}</span>
           <span className="truncate">{t("Set Up Master Password")}</span>
         </Button>
@@ -244,7 +244,7 @@ export const ApiKeysPanel: React.FC = () => {
         <p className="text-[12px] leading-5 text-fg-2 font-normal block mb-6 max-w-sm">
           {t("Enter your master password to view and manage API keys.")}
         </p>
-        <Button onClick={() => setPasswordDialogMode("unlock")} type="button" aria-label={t("Unlock")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+        <Button type="primary" size="middle" htmlType="button" onClick={() => setPasswordDialogMode("unlock")} aria-label={t("Unlock")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Unlock size={16} aria-hidden />}</span>
           <span className="truncate">{t("Unlock")}</span>
         </Button>
@@ -273,11 +273,11 @@ export const ApiKeysPanel: React.FC = () => {
           </span>
         </div>
         {systemKeychain ? <span className="text-xs text-fg-2">{t("System keychain")}</span> : <div className="flex items-center gap-2">
-          <Button onClick={() => setPasswordDialogMode("change")} type="button" aria-label={t("Change Password")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+          <Button type="primary" size="middle" htmlType="button" onClick={() => setPasswordDialogMode("change")} aria-label={t("Change Password")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Key size={14} aria-hidden />}</span>
             <span className="truncate">{t("Change Password")}</span>
           </Button>
-          <Button onClick={handleLock} type="button" aria-label={t("Lock")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+          <Button type="primary" size="middle" htmlType="button" onClick={handleLock} aria-label={t("Lock")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Lock size={14} aria-hidden />}</span>
             <span className="truncate">{t("Lock")}</span>
           </Button>
@@ -291,7 +291,7 @@ export const ApiKeysPanel: React.FC = () => {
           const isRevealed = showKey[stored.id] && revealedKeys[stored.id];
 
           return (
-            <Card key={stored.id} className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-4 border border-border"
+            <div key={stored.id} className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-4 border border-border"
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -300,16 +300,20 @@ export const ApiKeysPanel: React.FC = () => {
                     {t(service?.label ?? "") || stored.label}
                   </span>
                   {service?.docsUrl && (
-                    <Button asChild variant="link" size="icon-sm" className="h-6 w-6 text-fg-muted hover:text-primary">
-                      <a aria-label={t("{label} documentation", { label: service.label })} href={service.docsUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} aria-hidden /></a>
-                    </Button>
+                    <a
+                      aria-label={t("{label} documentation", { label: service.label })}
+                      href={service.docsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-6 w-6 items-center justify-center text-fg-muted hover:text-primary"
+                    ><ExternalLink size={12} aria-hidden /></a>
                   )}
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="icon-sm" onClick={() => handleRevealKey(stored.id)} type="button" aria-label={isRevealed ? t("Hide key") : t("Show key")} title={isRevealed ? t("Hide key") : t("Show key")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+                  <Button type="text" size="small" htmlType="button" onClick={() => handleRevealKey(stored.id)} aria-label={isRevealed ? t("Hide key") : t("Show key")} title={isRevealed ? t("Hide key") : t("Show key")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
                     {isRevealed ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
                   </Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => handleDeleteKey(stored.id)} type="button" aria-label={t("Delete key")} title={t("Delete key")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-status-error/12 text-status-error hover:bg-status-error/20">
+                  <Button type="text" size="small" htmlType="button" onClick={() => handleDeleteKey(stored.id)} aria-label={t("Delete key")} title={t("Delete key")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-status-error/12 text-status-error hover:bg-status-error/20">
                     {<Trash2 size={14} aria-hidden />}
                   </Button>
                 </div>
@@ -321,25 +325,25 @@ export const ApiKeysPanel: React.FC = () => {
                 </p>
               )}
 
-              <Card className="min-w-0 rounded-[7px] border shadow-none border-border bg-bg-1 p-2 font-mono text-xs text-text-secondary">
+              <div className="min-w-0 rounded-[7px] border shadow-none border-border bg-bg-1 p-2 font-mono text-xs text-text-secondary">
                 {isRevealed
                   ? revealedKeys[stored.id]
                   : "••••••••••••••••••••••••••••••••"}
-              </Card>
+              </div>
 
               <span className="text-fg-2 font-normal block mt-2 text-[10px]">
                 {stored.createdAt > 0
                   ? t("Added {value} · Updated {value2}", { value: String(new Date(stored.createdAt).toLocaleDateString()), value2: String(new Date(stored.updatedAt).toLocaleDateString()) })
                   : t("Stored securely in the system keychain")}
               </span>
-            </Card>
+            </div>
           );
         })}
       </div>
 
       {/* Add new key */}
       {addingService ? (
-        <Card className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-4 border border-primary/30">
+        <div className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-4 border border-primary/30">
           <div className="flex items-center gap-2 mb-3">
             <Plus size={14} className="text-primary" aria-hidden />
             <span className="text-[12px] leading-4 text-fg-2 font-bold">
@@ -364,17 +368,17 @@ export const ApiKeysPanel: React.FC = () => {
             className="mb-3 h-8 rounded-md bg-bg-2 font-mono text-xs md:text-xs"
           />
           <div className="flex justify-end gap-2">
-            <Button onClick={() => {
+            <Button type="primary" size="middle" htmlType="button" onClick={() => {
                 setAddingService(null);
                 setNewKeyValue("");
-              }} type="button" aria-label={t("Cancel")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+              }} aria-label={t("Cancel")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
               <span className="truncate">{t("Cancel")}</span>
             </Button>
-            <Button onClick={() => handleSaveKey(addingService)} type="button" aria-label={t("Save Key")} disabled={(!newKeyValue.trim())} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+            <Button type="primary" size="middle" htmlType="button" onClick={() => handleSaveKey(addingService)} aria-label={t("Save Key")} disabled={(!newKeyValue.trim())} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
               <span className="truncate">{t("Save Key")}</span>
             </Button>
           </div>
-        </Card>
+        </div>
       ) : availableServices.length > 0 ? (
         <div>
           <h3 className="text-[12px] leading-4 text-fg-2 font-bold block mb-3">
@@ -382,7 +386,7 @@ export const ApiKeysPanel: React.FC = () => {
           </h3>
           <div className="grid gap-2">
             {availableServices.map((service) => (
-              <Button variant="ghost" key={service.id} onClick={() => setAddingService(service.id)} type="button" aria-label={service.keyOptional ? t("Add optional {label} API key", { label: service.label }) : t("Add {label} API key", { label: service.label })} className="group/card block h-auto min-w-0 whitespace-normal rounded-[7px] text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 bg-bg-1 hover:bg-bg-2 p-3 border border-border">
+              <Button type="text" size="middle" htmlType="button" key={service.id} onClick={() => setAddingService(service.id)} aria-label={service.keyOptional ? t("Add optional {label} API key", { label: service.label }) : t("Add {label} API key", { label: service.label })} className="group/card block h-auto min-w-0 whitespace-normal rounded-[7px] text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 bg-bg-1 hover:bg-bg-2 p-3 border border-border">
                 <div className="flex items-center gap-3 text-left">
                   <div className="p-2 rounded-lg bg-background-tertiary">
                     <Plus size={14} className="text-primary" aria-hidden />

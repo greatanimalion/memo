@@ -18,7 +18,8 @@ import {
   type SpectralView,
   type SpectralWandMask,
 } from "@openreel/core";
-import { Button, Switch, cn } from "@openreel/ui";
+import { Button, Switch } from "antd";
+
 import { X } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import { runHarmonicTrack, runMagicWand } from "../../services/spectral-analysis";
@@ -66,6 +67,7 @@ import {
 } from "./spectral-geometry";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface SpectralEditorProps {
   clipId: string;
@@ -691,13 +693,13 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
             </button>
           ))}
         </div>
-        <Button type="button" variant="outline" size="sm" className="h-6 px-2 text-[11px]" onClick={() => zoom(0.5)} disabled={!source} data-testid="spectral-zoom-in" aria-label={t("Zoom in")}>
+        <Button htmlType="button" type="default" size="small" className="h-6 px-2 text-[11px]" onClick={() => zoom(0.5)} disabled={!source} data-testid="spectral-zoom-in" aria-label={t("Zoom in")}>
           +
         </Button>
-        <Button type="button" variant="outline" size="sm" className="h-6 px-2 text-[11px]" onClick={() => zoom(2)} disabled={!source || !zoomed} data-testid="spectral-zoom-out" aria-label={t("Zoom out")}>
+        <Button htmlType="button" type="default" size="small" className="h-6 px-2 text-[11px]" onClick={() => zoom(2)} disabled={!source || !zoomed} data-testid="spectral-zoom-out" aria-label={t("Zoom out")}>
           -
         </Button>
-        <Button type="button" variant="outline" size="sm" className="h-6 px-2 text-[11px]" onClick={() => source && setWindow({ startTime: 0, endTime: source.duration })} disabled={!source || !zoomed} data-testid="spectral-zoom-fit">
+        <Button htmlType="button" type="default" size="small" className="h-6 px-2 text-[11px]" onClick={() => source && setWindow({ startTime: 0, endTime: source.duration })} disabled={!source || !zoomed} data-testid="spectral-zoom-fit">
           {t("Fit")}
         </Button>
         <select
@@ -732,7 +734,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
             <input type="range" min={3} max={40} step={1} value={brushPx} onChange={(e) => setBrushPx(Number(e.target.value))} aria-label={t("Brush size in pixels")} data-testid="spectral-brush-size" className="w-16" />
           </label>
         )}
-        <Button type="button" variant="ghost" size="sm" className="ml-auto h-6 px-2 text-[11px]" onClick={() => setExpanded((v) => !v)} data-testid="spectral-expand" aria-pressed={expanded}>
+        <Button htmlType="button" type="text" size="small" className="ml-auto h-6 px-2 text-[11px]" onClick={() => setExpanded((v) => !v)} data-testid="spectral-expand" aria-pressed={expanded}>
           {expanded ? t("Close") : t("Expand")}
         </Button>
       </div>
@@ -1004,7 +1006,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
         </span>
         <label className="flex shrink-0 items-center gap-1">
           <span>{t("Original")}</span>
-          <Switch checked={showOriginal} onCheckedChange={setShowOriginal} aria-label={t("Show the original, unedited spectrogram")} className="workspace-switch flex-none" data-testid="spectral-show-original" />
+          <Switch checked={showOriginal} onChange={setShowOriginal} aria-label={t("Show the original, unedited spectrogram")} className="workspace-switch flex-none" data-testid="spectral-show-original" />
         </label>
       </div>
 
@@ -1024,23 +1026,23 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
           />
           <span>dB</span>
         </label>
-        <Button type="button" size="sm" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => void commit("attenuate")} data-testid="spectral-attenuate">
+        <Button type="primary" htmlType="button" size="small" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => void commit("attenuate")} data-testid="spectral-attenuate">
           {t("Attenuate")}
         </Button>
-        <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => void commit("remove")} data-testid="spectral-remove" title={t("Replace the selection by a smooth interpolation of its surroundings. Cheapest, and the lowest error when what lay underneath is silence or cannot be predicted, but it leaves a notch 5 to 10 dB quieter than the background")}>
+        <Button htmlType="button" size="small" type="default" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => void commit("remove")} data-testid="spectral-remove" title={t("Replace the selection by a smooth interpolation of its surroundings. Cheapest, and the lowest error when what lay underneath is silence or cannot be predicted, but it leaves a notch 5 to 10 dB quieter than the background")}>
           {t("Remove")}
         </Button>
-        <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => void commit("heal")} data-testid="spectral-heal" title={t("Refill the selection with the surrounding background at its own level and texture (no quiet hole) and carry steady partials through short gaps. Best where the background is audible: noise floor, hum, held notes. Not for a slice of a persistent tone: use Remove for that")}>
+        <Button htmlType="button" size="small" type="default" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => void commit("heal")} data-testid="spectral-heal" title={t("Refill the selection with the surrounding background at its own level and texture (no quiet hole) and carry steady partials through short gaps. Best where the background is audible: noise floor, hum, held notes. Not for a slice of a persistent tone: use Remove for that")}>
           {t("Heal")}
         </Button>
-        <Button type="button" size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => setSelection(null)} data-testid="spectral-clear-selection">
+        <Button htmlType="button" size="small" type="text" className="h-6 px-2 text-[11px]" disabled={!selection} onClick={() => setSelection(null)} data-testid="spectral-clear-selection">
           {t("Clear selection")}
         </Button>
       </div>
       {selection && healContinues && (
         <p role="status" className="flex flex-wrap items-center gap-2 text-[11px] text-amber-300" data-testid="spectral-heal-warning">
           <span>{t("A steady tone in this band continues on both sides of the selection. Heal carries it through, so it would stay. Remove takes it out, or select its whole length.")}</span>
-          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px]" onClick={() => void commit("remove")} data-testid="spectral-heal-use-remove">
+          <Button htmlType="button" size="small" type="default" className="h-6 px-2 text-[11px]" onClick={() => void commit("remove")} data-testid="spectral-heal-use-remove">
             {t("Use Remove")}
           </Button>
         </p>
@@ -1067,7 +1069,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
               >
                 <Switch
                   checked={region.enabled}
-                  onCheckedChange={(on) => changeRegion(region.id, (r) => ({ ...r, enabled: on }))}
+                  onChange={(on) => changeRegion(region.id, (r) => ({ ...r, enabled: on }))}
                   aria-label={region.enabled ? t("Hide edit {describeRegion}", { describeRegion: describeRegion(region) }) : t("Show edit {describeRegion}", { describeRegion: describeRegion(region) })}
                   className="workspace-switch flex-none"
                   data-testid="spectral-region-enabled"
@@ -1196,9 +1198,9 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                   />
                 )}
                 <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
+                  htmlType="button"
+                  type="text"
+                  size="small"
                   className="size-5 shrink-0 text-fg-muted hover:text-status-error"
                   aria-label={t("Delete edit {describeRegion}", { describeRegion: describeRegion(region) })}
                   data-testid="spectral-region-delete"

@@ -10,7 +10,9 @@ import {
   type AudioBus,
   type AudioRack,
 } from "@openreel/core";
-import { Button, Input, Popover, PopoverContent, PopoverTrigger, cn } from "@openreel/ui";
+import { Popover } from "antd";
+import { Button, Input } from "antd";
+
 import { X } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import { toast } from "../../stores/notification-store";
@@ -21,6 +23,7 @@ import { Fader, PanKnob } from "./ChannelStrip";
 import { MixerLevelMeters } from "./MixerLevelMeters";
 import { AutomationPointsEditor, OutputSelect, PeakHoldReadout, commitRoutingPlan } from "./routing-ui";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface BusStripProps {
   bus: AudioBus;
@@ -85,7 +88,7 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
   return (
     <div
       className={cn(
-        "flex w-[148px] min-w-[148px] shrink-0 flex-col items-center gap-2 rounded-lg border-t-2 bg-bg-2 p-3",
+        "flex w-37 min-w-37 shrink-0 flex-col items-center gap-2 rounded-lg border-t-2 bg-bg-2 p-3",
         dimmed && "opacity-60",
       )}
       style={{ borderTopColor: bus.color ?? "var(--accent)" }}
@@ -109,9 +112,9 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
           }}
         />
         <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
+          htmlType="button"
+          type="text"
+          size="small"
           className="size-5 shrink-0 text-fg-muted hover:text-status-error"
           aria-label={t("Remove bus {name}", { name: bus.name })}
           data-testid={`bus-remove-${bus.id}`}
@@ -161,9 +164,9 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
 
       <div className="flex gap-1">
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
+          htmlType="button"
+          type="default"
+          size="small"
           aria-label={t("Mute {name}", { name: bus.name })}
           aria-pressed={bus.muted}
           data-testid={`bus-mute-${bus.id}`}
@@ -176,9 +179,9 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
           M
         </Button>
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
+          htmlType="button"
+          type="default"
+          size="small"
           aria-label={t("Solo {name}", { name: bus.name })}
           aria-pressed={bus.solo}
           data-testid={`bus-solo-${bus.id}`}
@@ -190,47 +193,43 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
         >
           S
         </Button>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-label={t("Automate {name} volume", { name: bus.name })}
-              data-testid={`bus-auto-${bus.id}`}
-              className={cn(
-                "h-7 rounded px-2 text-xs font-bold",
-                bus.automation?.volume?.length ? "text-accent" : "bg-border-strong text-fg-muted hover:bg-hover",
-              )}
-            >
-              A
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent
-            side="right"
-            align="start"
-            className="w-72"
-            // Committing a point re-renders the strip and the mixer dialog's focus scope grabs focus back;
-            // that must not dismiss the editor mid-edit (outside clicks and Escape still do).
-            onFocusOutside={(event) => event.preventDefault()}
+        <Popover
+          trigger="click"
+          placement="rightTop"
+          content={
+            <div className="w-72">
+              <AutomationPointsEditor
+                title={t("{name} volume", { name: bus.name })}
+                points={bus.automation?.volume}
+                baseLevel={rack?.volume ?? 1}
+                max={4}
+                testId={`bus-auto-editor-${bus.id}`}
+                onCommit={(points) => void commitRoutingPlan(planSetBusAutomation(timeline(), bus.id, points))}
+              />
+            </div>
+          }
+        >
+          <Button
+            htmlType="button"
+            type="default"
+            size="small"
+            aria-label={t("Automate {name} volume", { name: bus.name })}
+            data-testid={`bus-auto-${bus.id}`}
+            className={cn(
+              "h-7 rounded px-2 text-xs font-bold",
+              bus.automation?.volume?.length ? "text-accent" : "bg-border-strong text-fg-muted hover:bg-hover",
+            )}
           >
-            <AutomationPointsEditor
-              title={t("{name} volume", { name: bus.name })}
-              points={bus.automation?.volume}
-              baseLevel={rack?.volume ?? 1}
-              max={4}
-              testId={`bus-auto-editor-${bus.id}`}
-              onCommit={(points) => void commitRoutingPlan(planSetBusAutomation(timeline(), bus.id, points))}
-            />
-          </PopoverContent>
+            A
+          </Button>
         </Popover>
       </div>
 
       <div className="flex w-full flex-col items-stretch gap-1">
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
+          htmlType="button"
+          type="default"
+          size="small"
           className="h-6 w-full px-1 text-[11px]"
           disabled={measuring}
           aria-label={t("Measure loudness of {name}", { name: bus.name })}

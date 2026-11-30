@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useRef, useMemo } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import { RotateCcw } from "@video-app/icons/lucide-compat";
 import { PropertySlider } from "./shell/PropertySlider";
@@ -258,7 +259,7 @@ export const ColorWheelsControl: React.FC<ColorWheelsControlProps> = ({
       {/* Reset All Button */}
       {onReset && (
         <div className="flex justify-end">
-          <Button onClick={onReset} type="button" aria-label={t("Reset")} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-1 text-[10px] text-fg-3 hover:text-fg transition-colors">
+          <Button type="primary" onClick={onReset} htmlType="button" aria-label={t("Reset")} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-1 text-[10px] text-fg-3 hover:text-fg transition-colors">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RotateCcw size={10} />}</span>
             <span className="truncate">{t("Reset")}</span>
           </Button>

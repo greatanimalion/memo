@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MARKER_KINDS, sortMarkers, type Marker, type MarkerKind } from "@openreel/core";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { Bookmark, Download, Plus, Trash2 } from "@video-app/icons/lucide-compat";
 import { ClipMarkersList } from "./ClipMarkersList";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
@@ -153,8 +154,8 @@ export function MarkersPanel() {
   const exportButton = (kind: MarkerExportKind, label: string) => (
     <Button
       key={kind}
-      variant="secondary"
-      size="sm"
+      type="default"
+      size="small"
       className="h-7 gap-1 px-2 text-[12px]"
       disabled={markers.length === 0}
       data-testid={`markers-export-${kind}`}
@@ -178,8 +179,8 @@ export function MarkersPanel() {
           </h2>
           <div className={`flex gap-1 ${scope === "clips" ? "hidden" : ""}`}>
             <Button
-              variant="ghost"
-              size="sm"
+              type="text"
+              size="small"
               className="h-7 gap-1 px-2 text-[12px]"
               aria-label={t("Add marker at playhead")}
               onClick={() => void addMarkerAtPlayhead()}
@@ -188,8 +189,8 @@ export function MarkersPanel() {
               {t("Add")}
             </Button>
             <Button
-              variant="ghost"
-              size="sm"
+              type="text"
+              size="small"
               className="h-7 gap-1 px-2 text-[12px]"
               aria-label={t("Clear all markers")}
               disabled={markers.length === 0}
@@ -384,10 +385,10 @@ export function MarkersPanel() {
                               </p>
                             )}
                             <div className="flex justify-end gap-1">
-                              <Button variant="ghost" size="sm" className="h-6 px-2 text-[11px]" onClick={cancelEdit}>
+                              <Button type="text" size="small" className="h-6 px-2 text-[11px]" onClick={cancelEdit}>
                                 {t("Cancel")}
                               </Button>
-                              <Button size="sm" className="h-6 px-2 text-[11px]" onClick={() => commitEdit(marker)}>
+                              <Button type="primary" size="small" className="h-6 px-2 text-[11px]" onClick={() => commitEdit(marker)}>
                                 {t("Save")}
                               </Button>
                             </div>
@@ -413,8 +414,8 @@ export function MarkersPanel() {
                     <td className="px-1 py-1">
                       {!editing && (
                         <Button
-                          variant="ghost"
-                          size="icon-sm"
+                          type="text"
+                          size="small"
                           className="h-6 w-6"
                           aria-label={t("Delete marker {value}", { value: marker.label || "Untitled" })}
                           onClick={(event) => {
@@ -439,8 +440,8 @@ export function MarkersPanel() {
         {exportButton("chapters", "Chapters")}
         {exportButton("webvtt", "VTT")}
         <Button
-          variant="secondary"
-          size="sm"
+          type="default"
+          size="small"
           className="h-7 px-2 text-[12px]"
           disabled={markers.length === 0}
           data-testid="markers-copy-youtube"

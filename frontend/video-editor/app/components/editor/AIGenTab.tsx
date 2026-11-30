@@ -12,8 +12,8 @@ import {
   FileStack,
   Volume2,
 } from "@video-app/icons/lucide-compat";
-import { Button } from "@openreel/ui";
-import { cn } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import { AutoCaptionPanel } from "./inspector/AutoCaptionPanel";
 import { TextToSpeechPanel } from "./inspector/TextToSpeechPanel";
@@ -23,6 +23,7 @@ import { useTtsAudioStore } from "../../stores/tts-store";
 import { toast } from "../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const MusicLibraryPanel = lazy(() => import("./inspector/MusicLibraryPanel").then((module) => ({ default: module.MusicLibraryPanel })));
 
@@ -55,7 +56,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
   isActive,
   onClick,
 }) => (
-  <Button variant="ghost" onClick={onClick} type="button" aria-label={title} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (isActive ? "" : "border-border bg-bg-1 hover:bg-bg-2"), "p-3", `w-full min-w-0 text-left group ${
+  <Button type="text" onClick={onClick} htmlType="button" aria-label={title} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (isActive ? "" : "border-border bg-bg-1 hover:bg-bg-2"), "p-3", `w-full min-w-0 text-left group ${
       isActive
         ? `${activeBorder} ${activeBg} ring-1 ${activeRing}`
         : "border-border bg-background-tertiary hover:border-border-strong hover:bg-background-elevated"
@@ -151,7 +152,7 @@ export const AIGenTab: React.FC = () => {
   if (activeFeature) {
     return (
       <div className="flex-1 flex flex-col overflow-y-auto w-full min-w-0">
-        <Button onClick={() => navigateAway(null)} type="button" aria-label={t("Back to AI Tools")} className="inline-flex min-w-0 items-center gap-1.5 font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] text-fg-2 hover:bg-bg-2 hover:text-fg justify-start rounded-none border-b border-border bg-background-secondary shrink-0">
+        <Button type="primary" onClick={() => navigateAway(null)} htmlType="button" aria-label={t("Back to AI Tools")} className="inline-flex min-w-0 items-center gap-1.5 font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] text-fg-2 hover:bg-bg-2 hover:text-fg justify-start rounded-none border-b border-border bg-background-secondary shrink-0">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ChevronRight size={14} className="rotate-180" aria-hidden />}</span>
           <span className="truncate">{t("Back to AI Tools")}</span>
         </Button>

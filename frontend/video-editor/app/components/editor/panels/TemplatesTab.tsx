@@ -2,17 +2,8 @@
 import { TemplateThumb } from "../../welcome/TemplateThumb";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Search, Clock, Loader2 } from "@video-app/icons/lucide-compat";
-import {
-  Button,
-  Input,
-  ToggleGroup,
-  ToggleGroupItem,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@openreel/ui";
+import { Button, Input, Modal } from "antd";
+
 import { useEngineStore } from "../../../stores/engine-store";
 import {
   TEMPLATE_CATEGORIES,
@@ -149,28 +140,25 @@ export function TemplatesTab() {
           className="h-9 w-full rounded-lg border-border bg-bg-2 pl-8 pr-3 text-xs text-fg"
         />
       </div>
-      <ToggleGroup
-        type="single"
+      <div
         aria-label={t("Template category")}
-        value={selectedCategory}
-        onValueChange={(value) => {
-          if (value) setSelectedCategory(value as typeof selectedCategory);
-        }}
         className="flex flex-wrap justify-start gap-1.5"
       >
         {[{ id: "all", name: "All" }, ...TEMPLATE_CATEGORIES].map(
           (category) => (
-            <ToggleGroupItem
+            <Button
               key={category.id}
               value={category.id}
               aria-label={category.name}
               className="h-7 rounded-full border border-border bg-bg-2 px-2.5 text-[10px] text-fg-3 data-[state=on]:border-primary data-[state=on]:bg-primary/20 data-[state=on]:text-primary"
-            >
+             type={(category.id) === (selectedCategory) ? "primary" : "default"} onClick={() => ((value) => {
+          if (value) setSelectedCategory(value as typeof selectedCategory);
+        })(category.id)}>
               {category.name}
-            </ToggleGroupItem>
+            </Button>
           ),
         )}
-      </ToggleGroup>
+      </div>
       {error && !selected && (
         <p role="alert" className="text-xs text-red-400">
           {error}
@@ -186,11 +174,11 @@ export function TemplatesTab() {
         <div className="grid grid-cols-2 gap-2">
           {filteredTemplates.map((template) => (
             <Button
-              variant="ghost"
+              type="text"
               key={template.id}
               onClick={() => void choose(template.id)}
               disabled={applying}
-              type="button"
+              htmlType="button"
               aria-label={template.name}
               className="group relative flex h-auto min-w-0 flex-col items-start whitespace-normal rounded-lg border border-border bg-bg-2 p-3 text-left hover:border-primary/50"
             >
@@ -219,32 +207,28 @@ export function TemplatesTab() {
           ))}
         </div>
       )}
-      <Dialog
-        open={selected !== null}
-        onOpenChange={(open) => {
+      <Modal
+  open={selected !== null}
+  onCancel={() => ((open) => {
           if (!open && !application.current) {
             selection.current++;
             setSelected(null);
             setError(null);
           }
-        }}
-      >
-        <DialogContent
-          hideCloseButton={applying}
-          className="max-h-[85dvh] max-w-lg overflow-y-auto border-border bg-bg-1"
-          onEscapeKeyDown={(event) => {
-            if (applying) event.preventDefault();
-          }}
-          onInteractOutside={(event) => {
-            if (applying) event.preventDefault();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{selected?.name}</DialogTitle>
-            <DialogDescription>
+        })(false)}
+  footer={null}
+  title={null}
+  width={512}
+  closable={false}
+  destroyOnHidden
+  className="max-h-[85dvh] max-w-lg overflow-y-auto border-border bg-bg-1"
+>
+          <div className="mb-4 flex flex-col space-y-1.5 text-left">
+            <h3 className="m-0 text-lg font-semibold">{selected?.name}</h3>
+            <p className="m-0 text-sm text-fg-2">
               {t("Your current project will be saved in Recents before this template opens as a new project.")}
-            </DialogDescription>
-          </DialogHeader>
+            </p>
+          </div>
           {error && (
             <p role="alert" className="text-xs text-red-400">
               {error}
@@ -258,8 +242,8 @@ export function TemplatesTab() {
             isApplying={applying}
           />
           <Button
-            variant="outline"
-            type="button"
+            type="default"
+            htmlType="button"
             disabled={applying}
             onClick={() => {
               setSelected(null);
@@ -277,8 +261,7 @@ export function TemplatesTab() {
               {t("Saving and opening template...")}
             </span>
           )}
-        </DialogContent>
-      </Dialog>
+        </Modal>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useMemo } from "react";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { Pen, Trash2, Diamond } from "@video-app/icons/lucide-compat";
 import {
   deletePoint,
@@ -17,6 +18,7 @@ import { useMaskPenStore } from "../../../stores/mask-pen-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import { commitMaskEdit, maskKeyTolerance } from "../../../services/mask-pen";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 /** "Pen" entry next to the shape buttons: arms the pen on the Program monitor to draw a new mask. */
 export function MaskPenLauncher({ clipId }: { clipId: string }) {
@@ -24,8 +26,8 @@ export function MaskPenLauncher({ clipId }: { clipId: string }) {
   const active = useMaskPenStore((s) => s.active && s.clipId === clipId && s.maskId === null);
   return (
     <Button
-      type="button"
-      variant="outline"
+      htmlType="button"
+      type="default"
       aria-label={t("Pen tool: draw a mask on the Program monitor")}
       aria-pressed={active}
       title={t("Draw a free-form Bezier mask on the Program monitor")}
@@ -71,9 +73,9 @@ export function MaskPathTools({ mask }: { mask: Mask }) {
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-fg-2">{t("Path ·")} {shown.points.length} {t("points")}</span>
         <Button
-          type="button"
-          variant={editing ? "secondary" : "outline"}
-          size="sm"
+          htmlType="button"
+          type={editing ? "primary" : "primary"}
+          size="small"
           aria-pressed={editing}
           aria-label={t("Edit mask on Program monitor")}
           onClick={() => {
@@ -89,9 +91,9 @@ export function MaskPathTools({ mask }: { mask: Mask }) {
       {editing && (
         <div className="flex items-center gap-1">
           <Button
-            type="button"
-            variant="outline"
-            size="sm"
+            htmlType="button"
+            type="default"
+            size="small"
             aria-label={smooth ? t("Convert vertex to corner") : t("Convert vertex to smooth")}
             disabled={vertex === null}
             onClick={() => {
@@ -103,9 +105,9 @@ export function MaskPathTools({ mask }: { mask: Mask }) {
             {smooth ? t("To corner") : t("To smooth")}
           </Button>
           <Button
-            type="button"
-            variant="outline"
-            size="sm"
+            htmlType="button"
+            type="default"
+            size="small"
             aria-label={t("Delete selected vertex")}
             disabled={vertex === null || shown.points.length <= 3}
             onClick={() => {
@@ -122,9 +124,9 @@ export function MaskPathTools({ mask }: { mask: Mask }) {
       )}
       <div className="flex items-center gap-1">
         <Button
-          type="button"
-          variant={here ? "secondary" : "outline"}
-          size="sm"
+          htmlType="button"
+          type={here ? "primary" : "primary"}
+          size="small"
           aria-label={here ? t("Update path keyframe at playhead") : t("Add path keyframe at playhead")}
           onClick={() => {
             void commitMaskEdit(mask.clipId, mask.id, (m) =>
@@ -137,9 +139,9 @@ export function MaskPathTools({ mask }: { mask: Mask }) {
           {here ? t("Update keyframe") : t("Keyframe path")}
         </Button>
         <Button
-          type="button"
-          variant="ghost"
-          size="sm"
+          htmlType="button"
+          type="text"
+          size="small"
           aria-label={t("Remove path keyframe at playhead")}
           disabled={!here}
           onClick={() => {

@@ -11,7 +11,8 @@ import {
   type ExportProgress,
   type SequenceImageFormat,
 } from "@openreel/core";
-import { Button, Input, Label, Progress } from "@openreel/ui";
+import { Button, Input, Progress } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import {
   cancelStillExport,
@@ -148,7 +149,7 @@ export const ExportStillPanel: React.FC<ExportStillPanelProps> = ({ range, onDon
       {mode === "sequence" ? (
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="still-format" className="text-[11px] text-fg-2">{t("Format")}</Label>
+            <label htmlFor="still-format" className="text-[11px] text-fg-2">{t("Format")}</label>
             <select
               id="still-format"
               value={format}
@@ -162,16 +163,16 @@ export const ExportStillPanel: React.FC<ExportStillPanelProps> = ({ range, onDon
           </div>
           {format === "jpg" && (
             <div className="space-y-1.5">
-              <Label htmlFor="still-quality" className="text-[11px] text-fg-2">{t("JPEG quality (1-100)")}</Label>
+              <label htmlFor="still-quality" className="text-[11px] text-fg-2">{t("JPEG quality (1-100)")}</label>
               <Input id="still-quality" type="number" min={1} max={100} value={quality} onChange={(event) => setQuality(event.currentTarget.value)} className="h-8 text-xs" data-testid="still-quality" />
             </div>
           )}
           <div className="space-y-1.5">
-            <Label htmlFor="still-pattern" className="text-[11px] text-fg-2">{t("File name pattern")}</Label>
+            <label htmlFor="still-pattern" className="text-[11px] text-fg-2">{t("File name pattern")}</label>
             <Input id="still-pattern" value={pattern} onChange={(event) => setPattern(event.currentTarget.value)} className="h-8 text-xs" data-testid="still-pattern" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="still-start-number" className="text-[11px] text-fg-2">{t("Start number")}</Label>
+            <label htmlFor="still-start-number" className="text-[11px] text-fg-2">{t("Start number")}</label>
             <Input id="still-start-number" type="number" min={0} value={startNumber} onChange={(event) => setStartNumber(event.currentTarget.value)} className="h-8 text-xs" data-testid="still-start-number" />
           </div>
           <p className="col-span-2 text-[10px] leading-snug text-fg-muted" data-testid="still-summary">
@@ -181,15 +182,15 @@ export const ExportStillPanel: React.FC<ExportStillPanelProps> = ({ range, onDon
       ) : (
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="still-fps" className="text-[11px] text-fg-2">{t("Frame rate (1-50 fps)")}</Label>
+            <label htmlFor="still-fps" className="text-[11px] text-fg-2">{t("Frame rate (1-50 fps)")}</label>
             <Input id="still-fps" type="number" min={1} max={50} value={fps} onChange={(event) => setFps(event.currentTarget.value)} className="h-8 text-xs" data-testid="still-fps" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="still-colors" className="text-[11px] text-fg-2">{t("Palette colours (2-256)")}</Label>
+            <label htmlFor="still-colors" className="text-[11px] text-fg-2">{t("Palette colours (2-256)")}</label>
             <Input id="still-colors" type="number" min={2} max={256} value={colors} onChange={(event) => setColors(event.currentTarget.value)} className="h-8 text-xs" data-testid="still-colors" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="still-loop" className="text-[11px] text-fg-2">{t("Loop")}</Label>
+            <label htmlFor="still-loop" className="text-[11px] text-fg-2">{t("Loop")}</label>
             <select
               id="still-loop"
               value={loopMode}
@@ -204,12 +205,12 @@ export const ExportStillPanel: React.FC<ExportStillPanelProps> = ({ range, onDon
           </div>
           {loopMode === "count" ? (
             <div className="space-y-1.5">
-              <Label htmlFor="still-loop-count" className="text-[11px] text-fg-2">{t("Plays")}</Label>
+              <label htmlFor="still-loop-count" className="text-[11px] text-fg-2">{t("Plays")}</label>
               <Input id="still-loop-count" type="number" min={1} max={65535} value={loopCount} onChange={(event) => setLoopCount(event.currentTarget.value)} className="h-8 text-xs" data-testid="still-loop-count" />
             </div>
           ) : (
             <div className="space-y-1.5">
-              <Label htmlFor="still-gif-width" className="text-[11px] text-fg-2">{t("Width (px)")}</Label>
+              <label htmlFor="still-gif-width" className="text-[11px] text-fg-2">{t("Width (px)")}</label>
               <Input id="still-gif-width" type="number" min={2} max={4096} placeholder={String(gifSize.width)} value={gifWidth} onChange={(event) => setGifWidth(event.currentTarget.value)} className="h-8 text-xs" data-testid="still-gif-width" />
             </div>
           )}
@@ -233,7 +234,7 @@ export const ExportStillPanel: React.FC<ExportStillPanelProps> = ({ range, onDon
       )}
       {running && (
         <div className="space-y-1" data-testid="still-progress">
-          <Progress value={Math.round((progress?.progress ?? 0) * 100)} />
+          <Progress percent={Math.round((progress?.progress ?? 0) * 100)} />
           <p className="text-[10px] text-fg-muted">
             {progress ? t("{phase}: frame {currentFrame} of {totalFrames}", { phase: String(progress.phase), currentFrame: String(progress.currentFrame), totalFrames: String(progress.totalFrames) }) : t("Starting...")}
           </p>
@@ -241,11 +242,11 @@ export const ExportStillPanel: React.FC<ExportStillPanelProps> = ({ range, onDon
       )}
       <div className="flex justify-end gap-2">
         {running ? (
-          <Button variant="secondary" size="sm" className="h-8 text-xs" onClick={cancel} type="button" aria-label={t("Cancel image export")}>
+          <Button type="default" size="small" className="h-8 text-xs" onClick={cancel} htmlType="button" aria-label={t("Cancel image export")}>
             {t("Cancel")}
           </Button>
         ) : (
-          <Button size="sm" className="h-8 text-xs" onClick={() => void start()} disabled={!plan.request} type="button" aria-label={mode === "gif" ? t("Export GIF") : t("Export image sequence")} data-testid="still-export">
+          <Button type="primary" size="small" className="h-8 text-xs" onClick={() => void start()} disabled={!plan.request} htmlType="button" aria-label={mode === "gif" ? t("Export GIF") : t("Export image sequence")} data-testid="still-export">
             {mode === "gif" ? t("Export GIF") : t("Export image sequence")}
           </Button>
         )}

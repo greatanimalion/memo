@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import {
   FOOTAGE_COLOR_PRESETS,
   CAMERA_FOOTAGE_COLOR_PRESETS,
@@ -31,6 +32,7 @@ import { useProjectStore } from "../../../stores/project-store";
 import { applyFootageInterpretation, runOrganize } from "../../../services/project-panel-commands";
 import { actionTargetIds } from "./ProjectPanelMenus";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 /**
  * Media info for colour plus "Interpret footage": what the file's tags say,
@@ -103,12 +105,20 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg" data-testid="interpret-footage-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("Interpret footage")}</DialogTitle>
-          <DialogDescription className="truncate">{media.name}</DialogDescription>
-        </DialogHeader>
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={440}
+  destroyOnHidden
+  className="max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
+  open
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Interpret footage")}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+        </div>
         <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs" data-testid="media-color-info">
           <dt className="text-fg-3">{t("Tagged as")}</dt>
           <dd data-testid="media-color-detected">{detected ? describeSourceColor(detected) : t("{value} - no colour tags", { value: String(describeSourceColor(DEFAULT_SOURCE_COLOR)) })}</dd>
@@ -298,11 +308,10 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
         <p className="text-[10px] leading-snug text-fg-3">
           {t("Use an override when a file is untagged or tagged wrongly (a flat, washed-out clip). On the web build the browser converts tagged HDR and wide-gamut files itself, so only an override changes them there; the desktop app decodes them through ffmpeg and applies the file's own tags.")}
         </p>
-        <DialogFooter className="sticky bottom-0 -mb-6 bg-bg-1 pb-6 pt-2">
-          <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
-          <Button onClick={apply} disabled={!!draftError || !!parError} data-testid="interpret-apply">{t("Apply")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "sticky bottom-0 -mb-6 bg-bg-1 pb-6 pt-2")}>
+          <Button type="default" onClick={onClose}>{t("Cancel")}</Button>
+          <Button type="primary" onClick={apply} disabled={!!draftError || !!parError} data-testid="interpret-apply">{t("Apply")}</Button>
+        </div>
+      </Modal>
   );
 };

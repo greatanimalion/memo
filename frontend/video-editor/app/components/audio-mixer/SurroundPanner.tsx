@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useRef } from "react";
-import { Button, Slider, cn } from "@openreel/ui";
+import { Button, Slider } from "antd";
+
 import {
   DEFAULT_SURROUND_PAN,
   SURROUND_CHANNEL_NAMES,
@@ -9,6 +10,7 @@ import {
   type SurroundPan,
 } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface SurroundPannerProps {
   /** Accessible name, e.g. "Dialogue surround pan". */
@@ -172,9 +174,9 @@ export const SurroundPanner: React.FC<SurroundPannerProps> = ({ label, pan, onCh
           min={0}
           max={1}
           step={0.01}
-          value={[current.divergence]}
+          value={current.divergence}
           disabled={disabled}
-          onValueChange={([next]) => onChange(sanitizeSurroundPan({ ...current, divergence: next }))}
+          onChange={(next) => onChange(sanitizeSurroundPan({ ...current, divergence: next }))}
           className={SLIDER_CLASS}
         />
         <label className="flex items-center justify-between text-[10px] text-fg-muted">
@@ -186,14 +188,14 @@ export const SurroundPanner: React.FC<SurroundPannerProps> = ({ label, pan, onCh
           min={0}
           max={1}
           step={0.01}
-          value={[current.lfeSend]}
+          value={current.lfeSend}
           disabled={disabled}
-          onValueChange={([next]) => onChange(sanitizeSurroundPan({ ...current, lfeSend: next }))}
+          onChange={(next) => onChange(sanitizeSurroundPan({ ...current, lfeSend: next }))}
           className={SLIDER_CLASS}
         />
       </div>
       {onReset && (
-        <Button type="button" variant="outline" size="sm" className="h-6 px-2 text-[10px]" disabled={disabled} onClick={onReset} data-testid={`${testId}-reset`}>
+        <Button htmlType="button" type="default" size="small" className="h-6 px-2 text-[10px]" disabled={disabled} onClick={onReset} data-testid={`${testId}-reset`}>
           {source ? t("Follow track") : t("Reset")}
         </Button>
       )}

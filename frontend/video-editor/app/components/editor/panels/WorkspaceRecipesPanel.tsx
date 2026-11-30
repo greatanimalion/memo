@@ -7,23 +7,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  Button,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  Input,
-  Progress,
-  ScrollArea,
-} from "@openreel/ui";
+import { Button, Input, Progress, Select, Modal } from "antd";
+
 import {
   Activity,
   Smartphone,
@@ -59,6 +44,7 @@ import {
 } from "../../../services/clip-recipes";
 import { toast } from "../../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 const recipes = [
   {
     id: "silence",
@@ -215,7 +201,7 @@ export function WorkspaceRecipesPanel() {
         {showClipLibrary ? (
           <>
             <Button
-              variant="ghost"
+              type="text"
               className="h-8 text-xs shrink-0 justify-start"
               onClick={() => setShowClipLibrary(false)}
             >
@@ -225,12 +211,12 @@ export function WorkspaceRecipesPanel() {
             <RecipesTab />
           </>
         ) : (
-          <ScrollArea ref={recipeScroll} className="flex-1 min-h-0">
+          <div ref={recipeScroll} className={cn("relative overflow-auto", "flex-1 min-h-0")}>
             <div className="p-2.5">
               {active && active !== "silence" ? (
                 <>
                   <Button
-                    variant="ghost"
+                    type="text"
                     className="h-7 px-0 mb-3 text-xs"
                     onClick={() => setActive(null)}
                   >
@@ -239,26 +225,23 @@ export function WorkspaceRecipesPanel() {
                   </Button>
                   <h3>{recipes.find((r) => r.id === active)?.name}</h3>
                   {active !== "beats" && (
-                    <Select value={clipId ?? ""} onValueChange={setTarget}>
-                      <SelectTrigger
-                        aria-label={t("Recipe source clip")}
-                        className="h-8 my-3 text-xs"
-                      >
-                        <SelectValue placeholder={t("Select a source clip")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {clips.map((c) => (
-                          <SelectItem value={c.id} key={c.id}>
-                            {
+                    <Select
+  value={clipId ?? ""}
+  onChange={setTarget}
+  aria-label={t("Recipe source clip")}
+  className="h-8 my-3 text-xs"
+  placeholder={t("Select a source clip")}
+  options={[
+    ...(clips.map((c) => (
+                          ({ value: c.id, label: <>{
                               project.mediaLibrary.items.find(
                                 (m) => m.id === c.mediaId,
                               )?.name
-                            }{" "}
-                            · {c.startTime.toFixed(1)}s
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                            }{" "}· {c.startTime.toFixed(1)}s
+                          </> })
+                        )))
+  ]}
+/>
                   )}
                   {active === "beats" ? (
                     <AutoEditPanel onClose={() => setActive(null)} />
@@ -290,7 +273,7 @@ export function WorkspaceRecipesPanel() {
                   <p>
                     {t("Open the clip recipe library to apply and customize all built-in looks. Project packages preserve their settings when you share.")}
                   </p>
-                  <Button variant="secondary" onClick={browseClipLibrary}>
+                  <Button type="default" onClick={browseClipLibrary}>
                     {t("Browse clip recipes")}
                   </Button>
                 </div>
@@ -317,7 +300,7 @@ export function WorkspaceRecipesPanel() {
                           {recipe.steps.length} {t("steps · Saved locally")}
                         </small>
                         <Button
-                          variant="secondary"
+                          type="default"
                           disabled={applying}
                           onClick={async () => {
                             const selectedClip = selected.find(
@@ -352,7 +335,7 @@ export function WorkspaceRecipesPanel() {
                     </article>
                   ))}
                   <Button
-                    variant="outline"
+                    type="default"
                     className="w-full h-8 text-xs"
                     onClick={browseClipLibrary}
                   >
@@ -404,12 +387,12 @@ export function WorkspaceRecipesPanel() {
                             <span>{t("Step")} {silenceActivity.stage} {t("of 4")}</span>
                             <Progress
                               aria-label={t("Remove silences progress")}
-                              value={silenceActivity.progress}
+                              percent={silenceActivity.progress}
                             />
                           </span>
                         ) : (
                           <Button
-                            variant="secondary"
+                            type="default"
                             onClick={() =>
                               r.id === "silence" && active === "silence"
                                 ? setActive(null)
@@ -435,31 +418,24 @@ export function WorkspaceRecipesPanel() {
                           {clipId ? (
                             <>
                               <Select
-                                value={clipId}
-                                onValueChange={(value) => {
+  value={clipId}
+  onChange={(value) => {
                                   setTarget(value);
                                   setSilenceActivity(null);
                                 }}
-                              >
-                                <SelectTrigger
-                                  aria-label={t("Recipe source clip")}
-                                  className="h-8 my-3 text-xs"
-                                >
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {clips.map((clip) => (
-                                    <SelectItem value={clip.id} key={clip.id}>
-                                      {
+  aria-label={t("Recipe source clip")}
+  className="h-8 my-3 text-xs"
+  options={[
+    ...(clips.map((clip) => (
+                                    ({ value: clip.id, label: <>{
                                         project.mediaLibrary.items.find(
                                           (item) => item.id === clip.mediaId,
                                         )?.name
-                                      }{" "}
-                                      · {clip.startTime.toFixed(1)}s
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                                      }{" "}· {clip.startTime.toFixed(1)}s
+                                    </> })
+                                  )))
+  ]}
+/>
                               <AutoCutSilenceSection
                                 key={clipId}
                                 clipId={clipId}
@@ -479,14 +455,14 @@ export function WorkspaceRecipesPanel() {
                 </>
               )}
             </div>
-          </ScrollArea>
+          </div>
         )}
         {!showClipLibrary &&
           (!active || active === "silence") &&
           tab !== "community" && (
             <div className="workspace-recipe-save">
               <Button
-                variant="outline"
+                type="default"
                 disabled={!recentSteps.length}
                 title={t("Record up to six recent transform, blend, color, volume or fade adjustments on one clip. Cuts and imported media cannot be rebound to another clip.")}
                 onClick={() => {
@@ -500,19 +476,23 @@ export function WorkspaceRecipesPanel() {
             </div>
           )}
       </div>
-      <Dialog
-        open={savingSteps !== null}
-        onOpenChange={(open) => {
+      <Modal
+  open={savingSteps !== null}
+  onCancel={() => ((open) => {
           if (!open) setSavingSteps(null);
-        }}
-      >
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{t("Save a clip recipe")}</DialogTitle>
-            <DialogDescription>
+        })(false)}
+  footer={null}
+  title={null}
+  width={384}
+  destroyOnHidden
+  className="max-w-sm"
+>
+          <div className="mb-4 flex flex-col space-y-1.5 text-left">
+            <h3 className="m-0 text-lg font-semibold">{t("Save a clip recipe")}</h3>
+            <p className="m-0 text-sm text-fg-2">
               {t("These adjustments will be available in My recipes on this device.")}
-            </DialogDescription>
-          </DialogHeader>
+            </p>
+          </div>
           <Input
             aria-label={t("Recipe name")}
             value={recipeName}
@@ -523,8 +503,8 @@ export function WorkspaceRecipesPanel() {
               <li key={index}>{t(step.description)}</li>
             ))}
           </ol>
-          <DialogFooter>
-            <Button
+          <div className="mt-4 flex flex-row justify-end gap-2">
+            <Button type="primary"
               onClick={() => {
                 if (!savingSteps?.length) return;
                 useClipRecipesStore.getState().save(recipeName, savingSteps);
@@ -534,9 +514,8 @@ export function WorkspaceRecipesPanel() {
             >
               {t("Save recipe")}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </Modal>
     </div>
   );
 }

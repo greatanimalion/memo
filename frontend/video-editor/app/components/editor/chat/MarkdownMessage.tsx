@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { Button as ShadcnButton } from "@openreel/ui";
+import { Button as ShadcnButton } from "antd";
+
 import type { ComponentPropsWithoutRef, JSX, ReactNode } from "react";
 import { isValidElement, useState } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
@@ -36,8 +37,8 @@ function CodeBlock({ children }: ComponentPropsWithoutRef<"pre">): JSX.Element {
       >
         {children}
       </pre>
-      <ShadcnButton variant="ghost" size="sm"
-        type="button"
+      <ShadcnButton type="text" size="small"
+        htmlType="button"
         onClick={() => void copy()}
         aria-label={copied ? t("Copied code") : t("Copy code")}
         className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-md border p-0 [&_svg]:size-[11px] border-border bg-bg-1/90 text-fg-muted opacity-0 shadow-sm transition hover:text-fg focus:opacity-100 group-hover/code:opacity-100"

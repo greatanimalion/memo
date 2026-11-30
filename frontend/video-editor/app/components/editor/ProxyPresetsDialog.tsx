@@ -1,21 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  cn,
-} from "@openreel/ui";
+import { Button, Input, Select, Modal } from "antd";
+
 import {
   CUSTOM_PROXY_WIDTH_MAX,
   CUSTOM_PROXY_WIDTH_MIN,
@@ -32,6 +18,7 @@ import {
 import { pickPresetFolder } from "../../services/desktop-ingest";
 import { useIngestPresetsStore } from "../../services/ingest-presets-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface ProxyPresetsDialogProps {
   open: boolean;
@@ -116,14 +103,21 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
   const burn = profile.burnIn ?? {};
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl" data-testid="proxy-presets-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("Proxy presets")}</DialogTitle>
-          <DialogDescription className="text-xs text-fg-muted">
+    <Modal
+  open={open}
+  onCancel={() => onOpenChange(false)}
+  footer={null}
+  title={null}
+  width={672}
+  destroyOnHidden
+  className="max-w-2xl"
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Proxy presets")}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "text-xs text-fg-muted")}>
             {t("A preset names a proxy format, size, audio, burn-in and destination. Your presets are kept in the app settings and shared by every project. Frame rate is always kept.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="grid min-w-0 gap-3 sm:grid-cols-[13rem_1fr]">
           <div className="min-w-0">
             <ul className="max-h-72 space-y-1 overflow-y-auto pr-1" aria-label={t("Presets")}>
@@ -142,7 +136,7 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
                 </li>
               ))}
             </ul>
-            <Button type="button" variant="secondary" className="mt-2 h-7 w-full text-[11px]" onClick={createNew}>{t("New preset")}</Button>
+            <Button htmlType="button" type="default" className="mt-2 h-7 w-full text-[11px]" onClick={createNew}>{t("New preset")}</Button>
           </div>
           <div className="min-w-0 space-y-2" data-testid="preset-editor">
             <label className={fieldLabel}>
@@ -153,17 +147,23 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
             <div className="grid grid-cols-2 gap-2">
               <label className={fieldLabel}>
                 {t("Format")}
-                <Select value={profile.codec} disabled={readOnly} onValueChange={(value) => patch({ codec: value as DesktopProxyCodec })}>
-                  <SelectTrigger aria-label={t("Preset format")} className={triggerClass}><SelectValue /></SelectTrigger>
-                  <SelectContent>{DESKTOP_PROXY_CODECS.map((codec) => <SelectItem key={codec.id} value={codec.id}>{codec.label}</SelectItem>)}</SelectContent>
-                </Select>
+                <Select
+  value={profile.codec}
+  disabled={readOnly}
+  onChange={(value) => patch({ codec: value as DesktopProxyCodec })}
+  aria-label={t("Preset format")}
+  className={triggerClass}
+  options={[
+    ...(DESKTOP_PROXY_CODECS.map((codec) => ({ value: codec.id, label: codec.label })))
+  ]}
+/>
               </label>
               <label className={fieldLabel}>
                 {t("Size")}
                 <Select
-                  value={profile.size}
-                  disabled={readOnly}
-                  onValueChange={(value) => {
+  value={profile.size}
+  disabled={readOnly}
+  onChange={(value) => {
                     const size = value as DesktopProxySize;
                     setProfile((current) => {
                       const { customWidth: _drop, ...rest } = current;
@@ -171,10 +171,12 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
                       return size === "custom" ? { ...rest, size, customWidth: current.customWidth ?? 1280 } : { ...rest, size };
                     });
                   }}
-                >
-                  <SelectTrigger aria-label={t("Preset size")} className={triggerClass}><SelectValue /></SelectTrigger>
-                  <SelectContent>{DESKTOP_PROXY_SIZES.map((size) => <SelectItem key={size.id} value={size.id}>{t(size.label)}</SelectItem>)}</SelectContent>
-                </Select>
+  aria-label={t("Preset size")}
+  className={triggerClass}
+  options={[
+    ...(DESKTOP_PROXY_SIZES.map((size) => ({ value: size.id, label: t(size.label) })))
+  ]}
+/>
               </label>
             </div>
             {profile.size === "custom" && (
@@ -199,13 +201,17 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
               </div>
               <label className={fieldLabel}>
                 {t("Audio")}
-                <Select value={profile.audio ?? "keep"} disabled={readOnly} onValueChange={(value) => patch({ audio: value === "strip" ? "strip" : undefined })}>
-                  <SelectTrigger aria-label={t("Preset audio")} className={triggerClass}><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="keep">{t("Keep audio")}</SelectItem>
-                    <SelectItem value="strip">{t("Strip audio")}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Select
+  value={profile.audio ?? "keep"}
+  disabled={readOnly}
+  onChange={(value) => patch({ audio: value === "strip" ? "strip" : undefined })}
+  aria-label={t("Preset audio")}
+  className={triggerClass}
+  options={[
+    ({ value: "keep", label: t("Keep audio") }),
+    ({ value: "strip", label: t("Strip audio") })
+  ]}
+/>
               </label>
             </div>
             <fieldset className="space-y-1 text-[11px] text-fg-muted" disabled={readOnly}>
@@ -216,36 +222,37 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
             <label className={fieldLabel}>
               {t("Destination")}
               <Select
-                value={destination}
-                disabled={readOnly}
-                onValueChange={(value) => {
+  value={destination}
+  disabled={readOnly}
+  onChange={(value) => {
                   const mode = value as DesktopProxyDestinationMode;
                   if (mode === "custom") void chooseFolder();
                   else patch({ destination: { mode } });
                 }}
-              >
-                <SelectTrigger aria-label={t("Preset destination")} className={triggerClass}><SelectValue /></SelectTrigger>
-                <SelectContent>{DESTINATIONS.map((entry) => <SelectItem key={entry.id} value={entry.id}>{t(entry.label)}</SelectItem>)}</SelectContent>
-              </Select>
+  aria-label={t("Preset destination")}
+  className={triggerClass}
+  options={[
+    ...(DESTINATIONS.map((entry) => ({ value: entry.id, label: t(entry.label) })))
+  ]}
+/>
             </label>
             {destination === "custom" && (
               <div className="flex min-w-0 items-center gap-1">
                 <span className="min-w-0 flex-1 truncate rounded border border-border bg-bg-1 px-1.5 py-1 text-[11px] text-fg-2" title={profile.destination?.folder}>{profile.destination?.folder ?? t("No folder chosen")}</span>
-                <Button type="button" variant="secondary" className="h-7 text-[11px]" disabled={readOnly} onClick={() => void chooseFolder()}>{t("Choose…")}</Button>
+                <Button htmlType="button" type="default" className="h-7 text-[11px]" disabled={readOnly} onClick={() => void chooseFolder()}>{t("Choose…")}</Button>
               </div>
             )}
             <p className="text-[10px] leading-snug text-fg-muted" data-testid="preset-summary">{describeDesktopProxyProfile(profile)}</p>
             {message && <p role="status" className="text-[11px] text-fg-2" data-testid="preset-message">{message}</p>}
           </div>
         </div>
-        <DialogFooter className="gap-1">
-          <Button type="button" variant="secondary" onClick={duplicate}>{t("Duplicate")}</Button>
-          <Button type="button" variant="secondary" onClick={remove} disabled={readOnly}>{t("Delete")}</Button>
-          <Button type="button" onClick={save} disabled={!dirty} data-testid="preset-save">{t("Save")}</Button>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>{t("Done")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "gap-1")}>
+          <Button htmlType="button" type="default" onClick={duplicate}>{t("Duplicate")}</Button>
+          <Button htmlType="button" type="default" onClick={remove} disabled={readOnly}>{t("Delete")}</Button>
+          <Button type="primary" htmlType="button" onClick={save} disabled={!dirty} data-testid="preset-save">{t("Save")}</Button>
+          <Button htmlType="button" type="default" onClick={() => onOpenChange(false)}>{t("Done")}</Button>
+        </div>
+      </Modal>
   );
 };
 

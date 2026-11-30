@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MASTER_RACK_TARGET, MAX_RACK_NATIVE_PLUGINS, rackIsLive, nativePluginKeyframeProperty, readNativePluginParams, rackPluginEffects, type AudioPluginRack, type Effect, type NativePluginDescriptor, type NativePluginParameter } from "@openreel/core";
-import { Button, Progress, cn } from "@openreel/ui";
+import { Button, Progress } from "antd";
+
 import { ChevronDown, ChevronUp, Diamond } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import {
@@ -23,6 +24,7 @@ import { getPluginRackPreview, usePluginRackPreviewState } from "../../services/
 import { liveInsertsSupported, pushLiveValues, readLiveBlockFrames, retryLiveInsert, useLiveInsertState, writeLiveBlockFrames } from "../../services/live-plugin-insert-state";
 import { PropertySlider } from "../editor/inspector/shell/PropertySlider";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 /**
  * Hosted audio plugins (Audio Unit today, VST3 behind the same protocol) on a track or a submix bus, like the effect slots of
@@ -77,9 +79,9 @@ const ParameterRow = ({ target, rack, effect, parameter, disabled }: { target: s
         />
       </div>
       <Button
-        variant="ghost"
-        size="icon-sm"
-        type="button"
+        type="text"
+        size="small"
+        htmlType="button"
         disabled={disabled}
         aria-label={t("Keyframe {name}", { name: parameter.name })}
         aria-pressed={animated}
@@ -91,7 +93,7 @@ const ParameterRow = ({ target, rack, effect, parameter, disabled }: { target: s
         <Diamond className={cn("h-3 w-3", animated ? "fill-accent text-accent" : "text-fg-3")} />
       </Button>
       {animated && (
-        <Button variant="ghost" size="sm" type="button" disabled={disabled} className="h-6 px-1 text-[10px]" aria-label={t("Clear {name} keyframes", { name: parameter.name })} onClick={() => void clearRackNativeParameterKeyframes(target, effect.id, parameter.key)}>
+        <Button type="text" size="small" htmlType="button" disabled={disabled} className="h-6 px-1 text-[10px]" aria-label={t("Clear {name} keyframes", { name: parameter.name })} onClick={() => void clearRackNativeParameterKeyframes(target, effect.id, parameter.key)}>
           {t("Clear")}
         </Button>
       )}
@@ -149,10 +151,10 @@ const PluginCard = ({ target, rack, effect, index, count, locked, plugins, scann
           <p className="truncate text-[10px] text-fg-3">{params.vendor || t("Unknown vendor")} · {params.format.toUpperCase()}{latency ? t(" · latency {latency} samples (compensated)", { latency: String(latency) }) : ""}</p>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
-          <Button type="button" variant="ghost" size="icon-sm" className="size-5" aria-label={t("Move {name} earlier", { name: params.name })} disabled={locked || index === 0} onClick={() => void moveRackNativePlugin(target, effect.id, index - 1)}>
+          <Button htmlType="button" type="text" size="small" className="size-5" aria-label={t("Move {name} earlier", { name: params.name })} disabled={locked || index === 0} onClick={() => void moveRackNativePlugin(target, effect.id, index - 1)}>
             <ChevronUp size={11} aria-hidden />
           </Button>
-          <Button type="button" variant="ghost" size="icon-sm" className="size-5" aria-label={t("Move {name} later", { name: params.name })} disabled={locked || index === count - 1} onClick={() => void moveRackNativePlugin(target, effect.id, index + 1)}>
+          <Button htmlType="button" type="text" size="small" className="size-5" aria-label={t("Move {name} later", { name: params.name })} disabled={locked || index === count - 1} onClick={() => void moveRackNativePlugin(target, effect.id, index + 1)}>
             <ChevronDown size={11} aria-hidden />
           </Button>
           <label className="ml-1 flex items-center gap-1 text-[10px] text-fg-3">
@@ -171,8 +173,8 @@ const PluginCard = ({ target, rack, effect, index, count, locked, plugins, scann
         <>
           <div className="flex flex-wrap gap-1.5">
             <Button
-              size="sm"
-              variant="outline"
+              size="small"
+              type="default"
               className="h-6 text-[11px]"
               data-testid="rack-plugin-open-window"
               disabled={locked}
@@ -184,8 +186,8 @@ const PluginCard = ({ target, rack, effect, index, count, locked, plugins, scann
               {t("Open plugin window")}
             </Button>
             <Button
-              size="sm"
-              variant={dry ? "default" : "outline"}
+              size="small"
+              type={dry ? "primary" : "primary"}
               className="h-6 text-[11px]"
               data-testid="rack-plugin-hear-dry"
               aria-pressed={dry}
@@ -201,13 +203,13 @@ const PluginCard = ({ target, rack, effect, index, count, locked, plugins, scann
             <ParameterRow key={parameter.key} target={target} rack={rack} effect={effect} parameter={parameter} disabled={locked || !effect.enabled} />
           ))}
           {parameters && parameters.length > MAX_SHOWN_PARAMS && (
-            <Button size="sm" variant="ghost" className="h-6 text-[11px]" onClick={() => setShowAll((value) => !value)}>
+            <Button size="small" type="text" className="h-6 text-[11px]" onClick={() => setShowAll((value) => !value)}>
               {showAll ? t("Show fewer parameters") : t("Show all {length} parameters", { length: String(parameters.length) })}
             </Button>
           )}
         </>
       )}
-      <Button size="sm" variant="outline" className="w-full text-[11px]" data-testid="rack-plugin-remove" disabled={locked} onClick={() => void removeRackNativePlugin(target, effect.id)}>
+      <Button size="small" type="default" className="w-full text-[11px]" data-testid="rack-plugin-remove" disabled={locked} onClick={() => void removeRackNativePlugin(target, effect.id)}>
         {t("Remove plugin")}
       </Button>
     </div>
@@ -266,7 +268,7 @@ const LivePreviewControl = ({ target, rack, locked }: { target: string; rack: Au
                 : t("Live insert stopped: {reason}. The rendered version plays instead.", { reason: status.reason ?? t("the plugin host is not available") })}
       </p>
       {live && status && status.phase === "failed" && (
-        <Button size="sm" variant="outline" className="h-6 text-[11px]" data-testid="rack-live-retry" onClick={() => retryLiveInsert(target)}>{t("Retry live")}</Button>
+        <Button size="small" type="default" className="h-6 text-[11px]" data-testid="rack-live-retry" onClick={() => retryLiveInsert(target)}>{t("Retry live")}</Button>
       )}
     </div>
   );
@@ -327,15 +329,15 @@ export default function RackPluginsPanel({ target, label }: RackPluginsPanelProp
                 <option key={plugin.id} value={plugin.id}>{plugin.name}{plugin.vendor ? ` (${plugin.vendor})` : ""}</option>
               ))}
             </select>
-            <Button size="sm" className="h-7 text-[11px]" data-testid="rack-plugin-add" disabled={locked || full || !choice} onClick={() => void add()}>{t("Add")}</Button>
-            <Button size="sm" variant="outline" className="h-7 text-[11px]" disabled={host.scanning} onClick={() => void scanNativePlugins(true)}>{t("Rescan")}</Button>
+            <Button type="primary" size="small" className="h-7 text-[11px]" data-testid="rack-plugin-add" disabled={locked || full || !choice} onClick={() => void add()}>{t("Add")}</Button>
+            <Button size="small" type="default" className="h-7 text-[11px]" disabled={host.scanning} onClick={() => void scanNativePlugins(true)}>{t("Rescan")}</Button>
           </div>
-          {host.scanning && host.scanProgress && <Progress value={Math.round((host.scanProgress.done / Math.max(1, host.scanProgress.total)) * 100)} className="h-1.5" />}
+          {host.scanning && host.scanProgress && <Progress percent={Math.round((host.scanProgress.done / Math.max(1, host.scanProgress.total)) * 100)} className="h-1.5" />}
           {host.helperError && <p className="text-[11px] text-destructive" role="alert">{host.helperError}</p>}
           {blocked.map((plugin) => (
             <div key={plugin.id} className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1 text-[10px]">
               <span className="min-w-0 truncate" title={plugin.statusReason}>{plugin.name}: {plugin.statusReason}</span>
-              <Button size="sm" variant="ghost" className="h-5 px-1.5 text-[10px]" onClick={() => void unblockNativePlugin(plugin.id)}>{t("Unblock")}</Button>
+              <Button size="small" type="text" className="h-5 px-1.5 text-[10px]" onClick={() => void unblockNativePlugin(plugin.id)}>{t("Unblock")}</Button>
             </div>
           ))}
         </>

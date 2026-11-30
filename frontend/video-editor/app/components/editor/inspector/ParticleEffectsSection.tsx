@@ -13,23 +13,8 @@ import {
   type ParticleEffect,
   type ParticleConfig,
 } from "@openreel/core";
-import {
-  Button,
-  Card,
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-  Input,
-  Label,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  SelectGroup,
-  SelectLabel,
-  cn,
-} from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+
 import {
   Sparkles,
   Plus,
@@ -44,6 +29,7 @@ import { PropertySlider } from "./shell/PropertySlider";
 import { useNumericDraft } from "./shell/useNumericDraft";
 import { ColorSelector } from "../../../motion/components/primitives";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 interface ParticleEffectsSectionProps {
   clipId: string;
   clipDuration: number;
@@ -99,31 +85,22 @@ export function ParticleEffectsSection({
     <fieldset disabled={disabled} className="min-w-0 space-y-3 border-0 p-0">
       <div className="flex min-w-0 gap-2">
         <Select
-          value={selectedPreset}
-          onValueChange={setSelectedPreset}
-          disabled={disabled}
-        >
-          <SelectTrigger
-            aria-label={t("Particle effect preset")}
-            className="h-[30px] min-w-0 flex-1 text-xs"
-          >
-            <SelectValue placeholder={t("Select effect preset…")} />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(groupedPresets).map(([type, presets]) => (
-              <SelectGroup key={type}>
-                <SelectLabel className="capitalize">{type}</SelectLabel>
-                {presets?.map((preset) => (
-                  <SelectItem key={preset.id} value={preset.id}>
-                    {preset.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button
-          type="button"
+  value={selectedPreset}
+  onChange={setSelectedPreset}
+  disabled={disabled}
+  aria-label={t("Particle effect preset")}
+  className="h-[30px] min-w-0 flex-1 text-xs"
+  placeholder={t("Select effect preset…")}
+  options={[
+    ...(Object.entries(groupedPresets).map(([type, presets]) => (
+              ({ label: type, options: [...(presets?.map((preset) => (
+                  ({ value: preset.id, label: preset.name })
+                )))] })
+            )))
+  ]}
+/>
+        <Button type="primary"
+          htmlType="button"
           aria-label={t("Add")}
           disabled={disabled || !selectedPreset}
           onClick={add}
@@ -246,32 +223,30 @@ function ParticleEditor({
       | ((current: ParticleConfig) => Partial<ParticleConfig>),
   ) => onUpdateEffect(effect.id, config);
   return (
-    <Collapsible open={open} onOpenChange={onOpenChange}>
-      <Card className="min-w-0 overflow-hidden rounded-[7px] border-border bg-bg-2 p-0 shadow-none">
+    <div>
+      <div className="min-w-0 overflow-hidden rounded-[7px] border-border bg-bg-2 p-0 shadow-none">
         <div className="flex min-w-0 items-center gap-2 px-3 py-2">
-          <CollapsibleTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
+          <Button
+              htmlType="button"
+              type="text"
+              size="small"
               aria-label={open ? t("Collapse effect") : t("Expand effect")}
               className="h-7 w-7"
-            >
+             onClick={() => onOpenChange(!(open))}>
               {open ? (
                 <ChevronDown size={14} aria-hidden />
               ) : (
                 <ChevronRight size={14} aria-hidden />
               )}
             </Button>
-          </CollapsibleTrigger>
           <span className="min-w-0 flex-1 truncate text-xs font-medium capitalize text-fg">
             {effect.type}
           </span>
           {onPreviewEffect && (
             <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
+              htmlType="button"
+              type="text"
+              size="small"
               aria-label={t("Preview effect")}
               onClick={() => onPreviewEffect(effect.id)}
               className="h-7 w-7"
@@ -280,9 +255,9 @@ function ParticleEditor({
             </Button>
           )}
           <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+            htmlType="button"
+            type="text"
+            size="small"
             aria-label={effect.enabled ? t("Disable effect") : t("Enable effect")}
             aria-pressed={effect.enabled}
             onClick={() => onToggleEffect(effect.id, !effect.enabled)}
@@ -298,9 +273,9 @@ function ParticleEditor({
             )}
           </Button>
           <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+            htmlType="button"
+            type="text"
+            size="small"
             aria-label={t("Remove effect")}
             onClick={() => onRemoveEffect(effect.id)}
             className="h-7 w-7 text-fg-3 hover:text-red-400"
@@ -309,9 +284,9 @@ function ParticleEditor({
           </Button>
         </div>
         <div inert={!open} aria-hidden={!open}>
-          <CollapsibleContent className="space-y-3 border-t border-border px-3 pb-3 pt-3">
+          {open ? <>
             <div className="grid grid-cols-2 gap-3">
-              <Label className="space-y-1.5 text-xs font-normal text-fg-2">
+              <label className="space-y-1.5 text-xs font-normal text-fg-2">
                 <span>{t("Start Time (s)")}</span>
                 <Input
                   {...start}
@@ -320,8 +295,8 @@ function ParticleEditor({
                   inputMode="decimal"
                   className="h-[30px] text-right font-mono text-[11px]"
                 />
-              </Label>
-              <Label className="space-y-1.5 text-xs font-normal text-fg-2">
+              </label>
+              <label className="space-y-1.5 text-xs font-normal text-fg-2">
                 <span>{t("Duration (s)")}</span>
                 <Input
                   {...duration}
@@ -330,13 +305,13 @@ function ParticleEditor({
                   inputMode="decimal"
                   className="h-[30px] text-right font-mono text-[11px]"
                 />
-              </Label>
+              </label>
             </div>
             <Collapsible open={settingsOpen} onOpenChange={setSettingsOpen}>
               <CollapsibleTrigger asChild>
                 <Button
-                  type="button"
-                  variant="ghost"
+                  htmlType="button"
+                  type="text"
                   className="h-7 w-full justify-between px-0 text-[11px] text-fg-2"
                 >
                   {t("Particle Settings")}
@@ -426,12 +401,12 @@ function ParticleEditor({
                     step={5}
                     onChange={(value) => update({ turbulence: value })}
                   />
-                  <Label className="block space-y-1.5 text-xs font-normal text-fg-2">
+                  <label className="block space-y-1.5 text-xs font-normal text-fg-2">
                     <span>{t("Blend Mode")}</span>
                     <Select
-                      value={effect.config.blendMode}
-                      disabled={disabled}
-                      onValueChange={(value) => {
+  value={effect.config.blendMode}
+  disabled={disabled}
+  onChange={(value) => {
                         if (
                           ["normal", "add", "multiply", "screen"].includes(
                             value,
@@ -441,29 +416,24 @@ function ParticleEditor({
                             blendMode: value as ParticleConfig["blendMode"],
                           });
                       }}
-                    >
-                      <SelectTrigger
-                        aria-label={t("Blend Mode")}
-                        className="h-[30px] text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="normal">{t("Normal")}</SelectItem>
-                        <SelectItem value="add">{t("Additive")}</SelectItem>
-                        <SelectItem value="multiply">{t("Multiply")}</SelectItem>
-                        <SelectItem value="screen">{t("Screen")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </Label>
+  aria-label={t("Blend Mode")}
+  className="h-[30px] text-xs"
+  options={[
+    ({ value: "normal", label: t("Normal") }),
+    ({ value: "add", label: t("Additive") }),
+    ({ value: "multiply", label: t("Multiply") }),
+    ({ value: "screen", label: t("Screen") })
+  ]}
+/>
+                  </label>
                 </CollapsibleContent>
               </div>
             </Collapsible>
             <Collapsible open={colorsOpen} onOpenChange={setColorsOpen}>
               <CollapsibleTrigger asChild>
                 <Button
-                  type="button"
-                  variant="ghost"
+                  htmlType="button"
+                  type="text"
                   className="h-7 w-full justify-between px-0 text-[11px] text-fg-2"
                 >
                   {t("Colors (")}{effect.config.colors.length})
@@ -501,9 +471,9 @@ function ParticleEditor({
                       />
                     ))}
                     <Button
-                      type="button"
-                      variant="outline"
-                      size="icon-sm"
+                      htmlType="button"
+                      type="default"
+                      size="small"
                       aria-label={t("Add color")}
                       onClick={() =>
                         update((current) => ({
@@ -518,10 +488,10 @@ function ParticleEditor({
                 </CollapsibleContent>
               </div>
             </Collapsible>
-          </CollapsibleContent>
+          </> : null}
         </div>
-      </Card>
-    </Collapsible>
+      </div>
+    </div>
   );
 }
 
@@ -536,9 +506,9 @@ const ParticlePresetCard: React.FC<{
 
   return (
     <Button
-      variant="ghost"
-      size="sm"
-      type="button"
+      type="text"
+      size="small"
+      htmlType="button"
       aria-label={t("Preview {name}", { name: preset.name })}
       aria-pressed={selected}
       onClick={onSelect}
@@ -592,10 +562,10 @@ const ColorSwatch: React.FC<ColorSwatchProps> = ({
       />
       {onRemove && (
         <Button
-          variant="ghost"
-          size="icon-sm"
+          type="text"
+          size="small"
           onClick={onRemove}
-          type="button"
+          htmlType="button"
           aria-label={t("Remove color")}
           title={t("Remove color")}
           className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400"

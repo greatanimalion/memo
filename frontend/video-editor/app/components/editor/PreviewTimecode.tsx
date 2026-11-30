@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useId, useRef, useState } from "react";
-import { Input } from "@openreel/ui";
+import { Input } from "antd";
+
 import { sequencePositionOf, sequenceTimecodeAt } from "@openreel/core";
 import { useTimelineStore } from "../../stores/timeline-store";
 import { formatFrameTimecode, parseFrameTimecode } from "../../utils/frame-timecode";

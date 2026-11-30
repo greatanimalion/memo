@@ -1,15 +1,5 @@
 // @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ContextMenu,
-  ContextMenuTrigger,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubTrigger,
-  ContextMenuSubContent,
-} from "@openreel/ui";
 import { Folder } from "@video-app/icons/lucide-compat";
 import { getMediaLabel, type MediaBin } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
@@ -19,6 +9,7 @@ import { moveToBin, renameBin, runOrganize, setBinLabel, createBin } from "../..
 import { moveSequencesToBinCommand } from "../../../services/sequence-commands";
 import { LabelChip, LabelPickerItems } from "./ProjectPanelMenus";
 import { hasPanelPayload, readPanelPayload, writeBinDrag } from "./dnd";
+import { Dropdown } from "antd";
 
 /** Make an element a bin drop target (null = project root). */
 export function useBinDropTarget(binId: string | null) {
@@ -90,26 +81,12 @@ export const BinContextMenu: React.FC<{ bin: MediaBin; children: React.ReactNode
   const t = useT();
   const openBin = useProjectPanelStore((s) => s.openBin);
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent className="w-[200px] [&_[role=menuitem]]:text-xs" data-testid="bin-context-menu">
-        <ContextMenuItem onSelect={() => openBin(bin.id)}>{t("Open")}</ContextMenuItem>
-        <ContextMenuItem onSelect={() => useProjectPanelStore.getState().setRenamingBin(bin.id)}>{t("Rename")}</ContextMenuItem>
-        <ContextMenuItem onSelect={() => void createBin({ parentId: bin.id }).then(({ binId }) => binId && useProjectPanelStore.getState().setRenamingBin(binId))}>
-          {t("New bin inside")}
-        </ContextMenuItem>
-        <ContextMenuSub>
-          <ContextMenuSubTrigger>{t("Label")}</ContextMenuSubTrigger>
-          <ContextMenuSubContent className="max-h-[320px] overflow-auto">
-            <LabelPickerItems kind="context" current={bin.label} onPick={(label) => void runOrganize("Set label", setBinLabel(bin.id, label))} />
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-        <ContextMenuSeparator />
-        <ContextMenuItem data-testid="bin-delete" onSelect={() => useProjectPanelStore.getState().openDialog({ kind: "delete-bin", binId: bin.id })}>
-          {t("Delete bin…")}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+    <Dropdown
+  trigger={["contextMenu"]}
+  menu={{ items: [({ key: "k0", label: (<>{t("Open")}</>), onClick: () => (() => openBin(bin.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k1", label: (<>{t("Rename")}</>), onClick: () => (() => useProjectPanelStore.getState().setRenamingBin(bin.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k2", label: (<>{t("New bin inside")}</>), onClick: () => (() => void createBin({ parentId: bin.id }).then(({ binId }) => binId && useProjectPanelStore.getState().setRenamingBin(binId)))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k3", label: (<>{t("Label")}</>), children: [] }), ({ key: "k4", label: (<>{t("Delete bin…")}</>), onClick: () => (() => useProjectPanelStore.getState().openDialog({ kind: "delete-bin", binId: bin.id }))({ preventDefault() {}, stopPropagation() {} } as any) })], className: "w-[200px] [&_[role=menuitem]]:text-xs" }}
+>
+  {children}
+</Dropdown>
   );
 };
 

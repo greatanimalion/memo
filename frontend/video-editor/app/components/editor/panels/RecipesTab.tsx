@@ -1,5 +1,6 @@
-// @ts-nocheck
-import { Input as ShadcnInput, Button, cn } from "@openreel/ui";
+
+import { Input as ShadcnInput, Button } from "antd";
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -62,6 +63,7 @@ import {
 } from "./EditingTemplateControls";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const formatCategoryLabel = (category: string): string =>
   category.replace(/-/g, " ");
@@ -287,7 +289,7 @@ export const RecipesTab: React.FC = () => {
 
       <div className="px-4 py-3 border-b border-border/50 bg-background-secondary">
         <div className="flex flex-wrap gap-1.5">
-          <Button variant="ghost" type="button" aria-label={t("ALL")} onClick={() => setSelectedCategory("all")} role="checkbox" aria-checked={selectedCategory === "all"} data-selected={(selectedCategory === "all") ? "true" : undefined} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (selectedCategory === "all" ? "border-status-success/25 bg-status-success/10 text-fg hover:bg-status-success/15" : "border-transparent bg-bg-2 text-fg hover:bg-bg-3"), (selectedCategory === "all") && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]", "p-1", `px-3 py-1.5 text-[10px] font-bold rounded-full transition-colors ${
+          <Button type="text" htmlType="button" aria-label={t("ALL")} onClick={() => setSelectedCategory("all")} role="checkbox" aria-checked={selectedCategory === "all"} data-selected={(selectedCategory === "all") ? "true" : undefined} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (selectedCategory === "all" ? "border-status-success/25 bg-status-success/10 text-fg hover:bg-status-success/15" : "border-transparent bg-bg-2 text-fg hover:bg-bg-3"), (selectedCategory === "all") && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]", "p-1", `px-3 py-1.5 text-[10px] font-bold rounded-full transition-colors ${
               selectedCategory === "all"
                 ? "bg-text-primary text-black"
                 : "bg-background-tertiary text-text-muted hover:text-text-primary hover:bg-background-elevated border border-border/50"
@@ -295,7 +297,7 @@ export const RecipesTab: React.FC = () => {
             ALL
           </Button>
           {EDITING_TEMPLATE_CATEGORIES.map((category) => (
-            <Button variant="ghost" key={category.id} type="button" aria-label={category.name} onClick={() => setSelectedCategory(category.id)} role="checkbox" aria-checked={selectedCategory === category.id} data-selected={(selectedCategory === category.id) ? "true" : undefined} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (selectedCategory === category.id ? "border-status-success/25 bg-status-success/10 text-fg hover:bg-status-success/15" : "border-transparent bg-bg-2 text-fg hover:bg-bg-3"), (selectedCategory === category.id) && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]", "p-1", `px-3 py-1.5 text-[10px] font-bold rounded-full uppercase transition-colors ${
+            <Button type="text" key={category.id} htmlType="button" aria-label={category.name} onClick={() => setSelectedCategory(category.id)} role="checkbox" aria-checked={selectedCategory === category.id} data-selected={(selectedCategory === category.id) ? "true" : undefined} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (selectedCategory === category.id ? "border-status-success/25 bg-status-success/10 text-fg hover:bg-status-success/15" : "border-transparent bg-bg-2 text-fg hover:bg-bg-3"), (selectedCategory === category.id) && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]", "p-1", `px-3 py-1.5 text-[10px] font-bold rounded-full uppercase transition-colors ${
                 selectedCategory === category.id
                   ? "bg-text-primary text-black"
                   : "bg-background-tertiary text-text-muted hover:text-text-primary hover:bg-background-elevated border border-border/50"
@@ -363,7 +365,7 @@ export const RecipesTab: React.FC = () => {
                           </span>
                           <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                             {template.controls && template.controls.length > 0 && (
-                              <Button onClick={() => handleExpand(template)} type="button" aria-label={t("Edit recipe controls")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-8 px-3 text-[12px]", "bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg", `h-6 px-2 text-[10px] font-medium rounded transition-colors flex items-center gap-1.5 ${
+                              <Button type="primary" onClick={() => handleExpand(template)} htmlType="button" aria-label={t("Edit recipe controls")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-8 px-3 text-[12px]", "bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg", `h-6 px-2 text-[10px] font-medium rounded transition-colors flex items-center gap-1.5 ${
                                   isExpanded
                                     ? "bg-primary/20 text-primary border border-primary/30"
                                     : "bg-background-secondary border border-border hover:text-text-primary text-text-secondary"
@@ -372,7 +374,7 @@ export const RecipesTab: React.FC = () => {
                                 <span className="truncate">{t("Edit recipe controls")}</span>
                               </Button>
                             )}
-                            <Button onClick={() => void handleApply(template)} type="button" aria-label={(applyingTemplateId === template.id ? "Applying" : "Apply").trim() || undefined} disabled={(applyingTemplateId !== null)} className="inline-flex min-w-0 items-center justify-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-6 px-3 bg-primary text-black text-[10px] font-bold rounded transition-colors hover:bg-primary/80 disabled:opacity-50">
+                            <Button type="primary" onClick={() => void handleApply(template)} htmlType="button" aria-label={(applyingTemplateId === template.id ? "Applying" : "Apply").trim() || undefined} disabled={(applyingTemplateId !== null)} className="inline-flex min-w-0 items-center justify-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-6 px-3 bg-primary text-black text-[10px] font-bold rounded transition-colors hover:bg-primary/80 disabled:opacity-50">
                               <span className="truncate">{applyingTemplateId === template.id ? t("Applying") : t("Apply")}</span>
                             </Button>
                           </div>

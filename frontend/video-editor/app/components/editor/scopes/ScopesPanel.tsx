@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { PanelTop, X } from "@video-app/icons/lucide-compat";
-import { Button, Tabs, TabsList, TabsTrigger } from "@openreel/ui";
+import { Button, Tabs } from "antd";
+
 import {
   NIT_GRATICULE,
   hlsVectorscopePoint,
@@ -530,29 +531,16 @@ const ScopesPanelBody: React.FC = () => {
         title={t("Drag to move, double-click to dock")}
       >
         <Tabs
-          value={kind}
-          onValueChange={(v) => setKind(v as ScopeKind)}
-          className="flex-1"
-        >
-          <TabsList
-            aria-label={t("Scope type")}
-            className="h-7 w-full justify-start gap-0.5 bg-transparent p-0"
-          >
-            {TABS.map((tab) => (
-              <TabsTrigger
-                key={tab.id}
-                value={tab.id}
-                aria-label={t("{name} scope", { name: t(tab.name ?? tab.label) })}
-                className="h-6 rounded-[6px] px-2 py-0 text-[11px] font-medium text-fg-2 data-[state=active]:text-accent"
-              >
-                {t(tab.label)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+  activeKey={kind}
+  onChange={(key) => ((v) => setKind(v as ScopeKind))(key)}
+  className="flex-1"
+  items={[
+    
+  ]}
+/>
         <Button
-          variant="ghost"
-          size="icon-sm"
+          type="text"
+          size="small"
           aria-label={t("Dock scopes")}
           title={t("Dock to top-right")}
           disabled={docked}
@@ -562,8 +550,8 @@ const ScopesPanelBody: React.FC = () => {
           <PanelTop size={12} />
         </Button>
         <Button
-          variant="ghost"
-          size="icon-sm"
+          type="text"
+          size="small"
           aria-label={t("Close scopes")}
           title={t("Close scopes (Shift+S)")}
           onClick={() => setVisible(false)}
@@ -574,8 +562,8 @@ const ScopesPanelBody: React.FC = () => {
       </div>
       <div className="flex items-center gap-1 px-2 pt-1">
         <Button
-          variant={falseColor ? "secondary" : "ghost"}
-          size="sm"
+          type={falseColor ? "primary" : "text"}
+          size="small"
           aria-label={t("False colour")}
           aria-pressed={falseColor}
           title={t("False colour exposure overlay on the Program monitor")}

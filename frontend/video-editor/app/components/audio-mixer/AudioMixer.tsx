@@ -24,18 +24,9 @@ import {
   type AudioBus,
   type AudioRack,
 } from "@openreel/core";
-import {
-  Button,
-  Slider,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+import { Button, Select, Slider } from "antd";
 import { setSequenceChannelLayout } from "../../services/surround-audio";
 
-import { ScrollArea, ScrollBar } from "@openreel/ui";
 import { Plus, X } from "@video-app/icons/lucide-compat";
 import { useTimelineStore } from "../../stores/timeline-store";
 import {
@@ -56,6 +47,7 @@ import { automationRecorder, startAutomationRecorder } from "../../services/auto
 import { createMixerChannelSelector } from "../../services/audio-mixer-channels";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const MixerSnapshots = lazy(() => import("./MixerSnapshots"));
 
@@ -85,7 +77,7 @@ const MasterChannel = memo(function MasterChannel({
   const t = useT();
   const dbValue = volumeToDb(volume);
   return (
-    <div className="flex flex-col items-center gap-2 p-3 bg-bg-1 rounded-lg min-w-[148px] w-[148px] shrink-0 border border-border" data-testid="master-channel">
+    <div className="flex flex-col items-center gap-2 p-3 bg-bg-1 rounded-lg min-w-37 w-37 shrink-0 border border-border" data-testid="master-channel">
       <span className="font-bold text-xs text-fg-2">MASTER</span>
 
       <MixerLevelMeters levels={levels} label={t("Master")} className="w-6" />
@@ -101,11 +93,11 @@ const MasterChannel = memo(function MasterChannel({
           min={0}
           max={4}
           step={0.01}
-          orientation="vertical"
-          value={[volume]}
-          onValueChange={([next]) => onVolumeChange(next)}
-          onValueCommit={([next]) => onVolumeCommit(next)}
-          className="cursor-pointer data-[orientation=vertical]:h-24 [@media(max-height:820px)]:data-[orientation=vertical]:h-16 data-[orientation=vertical]:w-2 [&_[data-slot=slider-track]]:bg-border-strong [&_[data-slot=slider-range]]:bg-transparent [&_[role=slider]]:h-6 [&_[role=slider]]:w-4 [&_[role=slider]]:rounded [&_[role=slider]]:bg-accent [&_[role=slider]]:shadow-md"
+          vertical
+          value={volume}
+          onChange={(next) => onVolumeChange(next)}
+          onChangeComplete={(next) => onVolumeCommit(next)}
+          className="cursor-pointer data-[orientation=vertical]:h-24 [@media(max-height:820px)]:data-[orientation=vertical]:h-16 data-[orientation=vertical]:w-2 **:data-[slot=slider-track]:bg-border-strong **:data-[slot=slider-range]:bg-transparent **:[[role=slider]]:h-6 **:[[role=slider]]:w-4 [&_[role=slider]]:rounded [&_[role=slider]]:bg-accent [&_[role=slider]]:shadow-md"
         />
       </div>
 
@@ -477,32 +469,33 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
         <span className="whitespace-nowrap text-lg font-semibold text-fg">{t("Audio Mixer")}</span>
         <div className="ml-3 flex shrink-0 items-center gap-1.5" data-testid="mixer-channel-layout-group">
           <span className="text-xs text-fg-muted" id="mixer-channel-layout-label">{t("Sequence audio")}</span>
-          <Select value={channelLayout} onValueChange={(next) => void setSequenceChannelLayout(next as ChannelLayout)}>
-            <SelectTrigger className="h-7 w-[140px] text-xs" aria-labelledby="mixer-channel-layout-label" data-testid="mixer-channel-layout">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {CHANNEL_LAYOUTS.map((layout) => (
-                <SelectItem key={layout} value={layout} className="text-xs" data-testid={`mixer-channel-layout-${layout}`}>
-                  {LAYOUT_LABELS[layout]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+            value={channelLayout}
+            onChange={(next) => void setSequenceChannelLayout(next as ChannelLayout)}
+            size="small"
+            className="w-[140px] text-xs"
+            aria-labelledby="mixer-channel-layout-label"
+            data-testid="mixer-channel-layout"
+            options={CHANNEL_LAYOUTS.map((layout) => ({
+              value: layout,
+              label: LAYOUT_LABELS[layout],
+              "data-testid": `mixer-channel-layout-${layout}`,
+            }))}
+          />
         </div>
         <div className="ml-3 flex shrink-0 items-center gap-1.5" data-testid="mixer-output-device-group">
           <span className="text-xs text-fg-muted">{t("Output")}</span>
           <AudioOutputSelect compact testId="mixer-audio-output" />
         </div>
         <div className="ml-auto mr-2 flex flex-wrap items-center justify-end gap-1.5" data-testid="mixer-routing-actions">
-          <Button type="button" variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={addBus} data-testid="add-bus">
+          <Button htmlType="button" type="default" size="small" className="h-7 gap-1 px-2 text-xs" onClick={addBus} data-testid="add-bus">
             <Plus size={12} aria-hidden />
             {t("Add bus")}
           </Button>
           <Button
-            type="button"
-            variant="outline"
-            size="sm"
+            htmlType="button"
+            type="default"
+            size="small"
             className="h-7 px-2 text-xs"
             onClick={addStemBuses}
             title={t("Create Dialogue, Music and FX buses and route tracks by role")}
@@ -514,9 +507,9 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
             <MixerSnapshots />
           </Suspense>
           <Button
-            type="button"
-            variant="outline"
-            size="sm"
+            htmlType="button"
+            type="default"
+            size="small"
             className="h-7 px-2 text-xs"
             disabled={buses.length === 0 || exportingStems !== null}
             title={buses.length === 0 ? t("Add a bus and route tracks into it to export stems") : t("Export every bus as its own WAV")}
@@ -528,10 +521,10 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
         </div>
         {onClose && (
           <Button
-            variant="ghost"
-            size="icon-sm"
+            type="text"
+            size="small"
             onClick={onClose}
-            type="button"
+            htmlType="button"
             aria-label={t("Close mixer")}
             title={t("Close mixer")}
             className="text-fg-muted hover:text-fg"
@@ -543,7 +536,7 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
 
       {/* Channel strips scroll; the Master strip stays pinned on the right so buses never push it off-screen. */}
       <div className="flex w-full items-stretch gap-2" data-testid="mixer-strips-row">
-      <ScrollArea className="min-w-0 flex-1" data-testid="mixer-strips-scroll">
+      <div className={cn("relative overflow-auto", "min-w-0 flex-1")} data-testid="mixer-strips-scroll">
         <div className="flex w-max min-w-full gap-2 pb-3">
           {/* Track channel strips (Requirement 20.1) */}
           {channels.length > 0 ? (
@@ -581,8 +574,7 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
           ))}
 
         </div>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
+      </div>
       <div className="w-px shrink-0 self-stretch bg-border-strong" />
       <div className="shrink-0 pb-3">
         <MasterChannel

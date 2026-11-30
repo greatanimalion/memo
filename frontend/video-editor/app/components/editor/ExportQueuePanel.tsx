@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, Popover, PopoverContent, PopoverTrigger, cn } from "@openreel/ui";
+import { Button, Popover } from "antd";
+
 import {
   ArrowDown,
   ArrowUp,
@@ -19,6 +20,7 @@ import { exportQueueSummary, isStemsJob, planStemExport, type ExportJob, type Ex
 import { initExportQueue, useExportQueueStore } from "../../stores/export-queue-store";
 import { useProjectStore } from "../../stores/project-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const isDesktop = (): boolean => typeof window !== "undefined" && window.openreel?.platform === "desktop";
 
@@ -76,9 +78,9 @@ function IconButton({
 }) {
   return (
     <Button
-      type="button"
-      variant="ghost"
-      size="icon"
+      htmlType="button"
+      type="text"
+      
       className="h-6 w-6 text-fg-2 hover:text-fg-1"
       aria-label={label}
       title={label}
@@ -227,13 +229,12 @@ const AddStemsButton: React.FC = () => {
   const [bitDepth, setBitDepth] = useState<16 | 24>(24);
   const chosen = plan.filter((item) => !excluded.has(item.busId));
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" size="sm" variant="secondary" className="h-6 gap-1 px-2 text-[11px]" aria-label={t("Add stems to queue")} data-testid="export-queue-add-stems">
-          <Layers size={12} aria-hidden /> {t("Stems")}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="z-[70] w-64 p-3" data-testid="export-queue-stems-form">
+    <Popover
+  open={open}
+  onOpenChange={setOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"z-[70] w-64 p-3"} data-testid={"export-queue-stems-form"}>
         <div className="flex flex-col gap-2">
           <span className="text-xs font-semibold text-fg-1">{t("Export stems")}</span>
           {plan.length === 0 ? (
@@ -269,9 +270,9 @@ const AddStemsButton: React.FC = () => {
             {[16, 24].map((depth) => (
               <Button
                 key={depth}
-                type="button"
-                size="sm"
-                variant={bitDepth === depth ? "secondary" : "ghost"}
+                htmlType="button"
+                size="small"
+                type={bitDepth === depth ? "primary" : "text"}
                 className="h-5 px-1.5 text-[10px]"
                 aria-pressed={bitDepth === depth}
                 onClick={() => setBitDepth(depth as 16 | 24)}
@@ -280,9 +281,9 @@ const AddStemsButton: React.FC = () => {
               </Button>
             ))}
           </div>
-          <Button
-            type="button"
-            size="sm"
+          <Button type="primary"
+            htmlType="button"
+            size="small"
             className="h-7 text-[11px]"
             disabled={chosen.length === 0}
             data-testid="export-queue-add-stems-confirm"
@@ -294,8 +295,12 @@ const AddStemsButton: React.FC = () => {
             {t("Add")} {chosen.length} {t("stem")}{chosen.length === 1 ? "" : "s"} {t("to queue")}
           </Button>
         </div>
-      </PopoverContent>
-    </Popover>
+      </div>}
+>
+  <Button htmlType="button" size="small" type="default" className="h-6 gap-1 px-2 text-[11px]" aria-label={t("Add stems to queue")} data-testid="export-queue-add-stems">
+          <Layers size={12} aria-hidden /> {t("Stems")}
+        </Button>
+</Popover>
   );
 };
 
@@ -337,9 +342,9 @@ const ExportQueuePanelBody: React.FC = () => {
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {queue.paused ? (
-            <Button
-              type="button"
-              size="sm"
+            <Button type="primary"
+              htmlType="button"
+              size="small"
               className="h-6 gap-1 px-2 text-[11px]"
               disabled={!canStart}
               onClick={() => store.start()}
@@ -349,9 +354,9 @@ const ExportQueuePanelBody: React.FC = () => {
             </Button>
           ) : (
             <Button
-              type="button"
-              size="sm"
-              variant="secondary"
+              htmlType="button"
+              size="small"
+              type="default"
               className="h-6 gap-1 px-2 text-[11px]"
               onClick={() => store.pause()}
               aria-label={t("Pause queue")}
@@ -404,9 +409,9 @@ export const ExportQueueButton: React.FC<{ className?: string }> = ({ className 
   const open = useExportQueueStore((s) => s.panelOpen);
   return (
     <Button
-      type="button"
-      variant="ghost"
-      size="icon"
+      htmlType="button"
+      type="text"
+      
       className={cn("relative", className)}
       aria-label={t("Export queue")}
       aria-pressed={open}

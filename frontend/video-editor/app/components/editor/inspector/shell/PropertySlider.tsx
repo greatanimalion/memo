@@ -1,11 +1,13 @@
 // @ts-nocheck
 import React, { useState } from "react";
-import { Button, Input, cn } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { useProjectStore } from "../../../../stores/project-store";
 import { useInspectorSelection } from "./InspectorSelection";
 import { InspectorSlider } from "./InspectorSlider";
 import { useNumericDraft } from "./useNumericDraft";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface PropertySliderProps {
   label?: string;
@@ -112,7 +114,7 @@ export const PropertySlider: React.FC<PropertySliderProps> = ({
               value={normalized} onChange={onChange} min={min} max={max} step={step} format={format} parse={parseValue} label={accessibleLabel}
               onReset={typeof defaultValue === "number" ? () => { commit(defaultValue); setEditingScope(null); } : undefined}
               onClose={() => setEditingScope(null)}
-            /> : <Button variant="ghost" size="sm" type="button"
+            /> : <Button type="text" size="small" htmlType="button"
               aria-label={t("Edit {accessibleLabel} value", { accessibleLabel })} disabled={isDisabled} title={t("Click to edit")}
               onClick={() => setEditingScope(scope)}
               onDoubleClick={typeof defaultValue === "number" ? () => { commit(defaultValue); setEditingScope(null); } : undefined}

@@ -16,13 +16,9 @@ import {
   FolderSearch,
   Tags,
 } from "lucide-react";
-import {
-  Button,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@openreel/ui";
+import { Tooltip } from "antd";
+import { Button } from "antd";
+
 import { useUIStore } from "../../stores/ui-store";
 import {
   useEditorWorkspaceStore,
@@ -61,24 +57,20 @@ export function EditorActionRail() {
     onClick: () => void,
     icon: React.ReactNode,
   ) => (
-    <Tooltip key={label}>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t(label)}
-          aria-pressed={active}
-          className={`workspace-rail-button ${active ? "is-active" : ""}`}
-          onClick={onClick}
-        >
-          {icon}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="right">{t(label)}</TooltipContent>
+    <Tooltip key={label} title={t(label)} placement="right">
+      <Button
+        type="text"
+        aria-label={t(label)}
+        aria-pressed={active}
+        className={`workspace-rail-button ${active ? "is-active" : ""}`}
+        onClick={onClick}
+      >
+        {icon}
+      </Button>
     </Tooltip>
   );
   return (
-    <TooltipProvider delayDuration={350}>
+    <>
       <nav
         data-tour="toolbar"
         aria-label={t("Editor tools")}
@@ -108,6 +100,6 @@ export function EditorActionRail() {
           <SlidersHorizontal />,
         )}
       </nav>
-    </TooltipProvider>
+    </>
   );
 }

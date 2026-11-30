@@ -26,7 +26,8 @@ import {
   ChevronLeft,
   Settings2,
 } from "@video-app/icons/lucide-compat";
-import { Button, Card, ToggleGroup, ToggleGroupItem } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import { useEngineStore } from "../../../stores/engine-store";
 import {
@@ -79,7 +80,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
   const t = useT();
 
   return (
-    <Card
+    <div
       className={`relative p-3 rounded-lg border cursor-pointer transition-all w-full max-w-full box-border ${
         isSelected
           ? "border-primary bg-primary/10 ring-1 ring-primary"
@@ -87,8 +88,8 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
       }`}
     >
       <Button
-        variant="ghost"
-        type="button"
+        type="text"
+        htmlType="button"
         aria-label={t("Select {name} template", { name: template.name })}
         aria-pressed={isSelected}
         disabled={isApplying}
@@ -134,12 +135,12 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
       </Button>
       {isSelected && (
-        <Button
+        <Button type="primary"
           onClick={(e) => {
             e.stopPropagation();
             onApply();
           }}
-          type="button"
+          htmlType="button"
           aria-label={t("Use This Template")}
           disabled={isApplying}
           className="inline-flex min-w-0 items-center justify-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 mt-3 w-full py-1.5 text-[10px] font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors"
@@ -153,7 +154,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
           <span className="truncate">{t("Use This Template")}</span>
         </Button>
       )}
-    </Card>
+    </div>
   );
 };
 
@@ -362,9 +363,9 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
   if (showVariablesPanel && loadedTemplate) {
     return (
       <div className="space-y-4 w-full min-w-0 max-w-full">
-        <Button
+        <Button type="primary"
           onClick={handleBackToTemplates}
-          type="button"
+          htmlType="button"
           disabled={isApplying}
           aria-label={t("Back to Templates")}
           className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 bg-transparent hover:bg-bg-2 flex items-center gap-1.5 text-[10px] text-fg-3 hover:text-fg transition-colors"
@@ -421,32 +422,29 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
         </div>
       </div>
 
-      <ToggleGroup
-        type="single"
+      <div
         aria-label={t("Template category")}
-        value={selectedCategory}
-        onValueChange={(value) => {
-          if (value) setSelectedCategory(value as typeof selectedCategory);
-        }}
         className="justify-start gap-1 overflow-x-auto pb-1 -mx-1 px-1"
       >
         {[{ id: "all", name: "All" }, ...TEMPLATE_CATEGORIES].map(
           (category) => {
             const Icon = CATEGORY_ICONS[category.id];
             return (
-              <ToggleGroupItem
+              <Button
                 key={category.id}
                 value={category.id}
                 aria-label={category.name}
                 className="h-8 shrink-0 gap-1.5 whitespace-nowrap rounded-lg bg-bg-2 px-3 text-[10px] text-fg-2 data-[state=on]:bg-primary data-[state=on]:text-white"
-              >
+               type={(category.id) === (selectedCategory) ? "primary" : "default"} onClick={() => ((value) => {
+          if (value) setSelectedCategory(value as typeof selectedCategory);
+        })(category.id)}>
                 {Icon && <Icon size={12} aria-hidden />}
                 {category.name}
-              </ToggleGroupItem>
+              </Button>
             );
           },
         )}
-      </ToggleGroup>
+      </div>
 
       {applyError && (
         <div
@@ -485,12 +483,12 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
       </div>
 
       <div className="pt-2 border-t border-border">
-        <Button
+        <Button type="primary"
           onClick={() => {
             setSaveDialogSession((value) => value + 1);
             setIsSaveDialogOpen(true);
           }}
-          type="button"
+          htmlType="button"
           aria-label={t("Save Current Project as Template")}
           disabled={isApplying}
           className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 hover:bg-bg-2 w-full flex items-center justify-center gap-2 py-2 text-[10px] text-fg-2 hover:text-fg bg-bg-2 rounded-lg transition-colors"

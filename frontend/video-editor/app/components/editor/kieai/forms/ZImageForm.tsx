@@ -1,16 +1,8 @@
 // @ts-nocheck
 import { useId } from "react";
-import {
-  Button,
-  Card,
-  Label,
-  Textarea,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+const Textarea = Input.TextArea;
+
 import type { ZImageInput } from "../../../../services/kieai/image-generation";
 import { ASPECT_RATIO_OPTIONS_BASIC } from "./shared";
 import { useT } from "@openreel/i18n/react";
@@ -27,19 +19,19 @@ export function ZImageForm({ value, onChange, onSubmit, isLoading }: Props) {
   const id = useId();
   return (
     <fieldset disabled={isLoading} className="min-w-0 space-y-4 border-0 p-0">
-      <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
+      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
         <span className="font-normal text-[12px] leading-5 text-fg-2">
           {t("Z-Image generates from text. Describe any details from the source that you want to keep.")}
         </span>
-      </Card>
+      </div>
 
       <div className="space-y-1.5">
-        <Label
+        <label
           htmlFor={`${id}-prompt`}
           className="text-[12px] font-medium text-fg-2"
         >
           {t("Prompt")}
-        </Label>
+        </label>
         <Textarea
           id={`${id}-prompt`}
           value={value.prompt}
@@ -56,41 +48,34 @@ export function ZImageForm({ value, onChange, onSubmit, isLoading }: Props) {
       </div>
 
       <div className="min-w-0 space-y-1.5">
-        <Label
+        <label
           htmlFor={`${id}-aspect-ratio`}
           className="text-[12px] font-medium text-fg-2"
         >
           {t("Aspect Ratio")}
-        </Label>
+        </label>
         <Select
-          value={value.aspect_ratio}
-          onValueChange={(aspect_ratio) =>
+  value={value.aspect_ratio}
+  onChange={(aspect_ratio) =>
             onChange({
               ...value,
               aspect_ratio: aspect_ratio as ZImageInput["aspect_ratio"],
             })
           }
-          disabled={isLoading}
-        >
-          <SelectTrigger
-            id={`${id}-aspect-ratio`}
-            className="h-8 min-w-0 border-border bg-bg-2 text-[12px]"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {[...ASPECT_RATIO_OPTIONS_BASIC].map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {t(option.label)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+  disabled={isLoading}
+  id={`${id}-aspect-ratio`}
+  className="h-8 min-w-0 border-border bg-bg-2 text-[12px]"
+  options={[
+    ...([...ASPECT_RATIO_OPTIONS_BASIC].map((option) => (
+              ({ value: option.value, label: t(option.label) })
+            )))
+  ]}
+/>
       </div>
 
-      <Button
+      <Button type="primary"
         onClick={onSubmit}
-        type="button"
+        htmlType="button"
         aria-label={
           (isLoading ? "Generating..." : "Generate with Z-Image").trim() ||
           undefined

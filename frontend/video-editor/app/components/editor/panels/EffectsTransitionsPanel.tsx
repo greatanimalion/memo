@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { TransitionDurationField } from "../inspector/TransitionInspector";
-import { Button, Input, Switch, ScrollArea } from "@openreel/ui";
+import { Button, Input, Switch } from "antd";
+
 import { useEditorWorkspaceStore } from "../../../stores/editor-workspace-store";
 import React, { useCallback, useMemo, useState } from "react";
 import { Search } from "@video-app/icons/lucide-compat";
@@ -30,6 +31,7 @@ import { CREATIVE_PRESET_PREVIEWS, PRO_EFFECT_PREVIEWS, REPAIR_PRESET_PREVIEWS }
 import { BURN_IN_PREVIEWS } from "./burnInPreviews";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 // ─── Effect & Transition catalogs ──────────────────────────────────
 // Each item ships with a small CSS recipe used to animate the live
@@ -1073,12 +1075,12 @@ const EffectCard: React.FC<{
   );
 
   return (
-    <Button variant="ghost" draggable onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
+    <Button type="text" draggable onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           onApply();
         }
-      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} type="button" aria-label={t("{label}. Drag onto a clip to apply, or double-click to apply to selected clip.", { label: def.label })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
+      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} htmlType="button" aria-label={t("{label}. Drag onto a clip to apply, or double-click to apply to selected clip.", { label: def.label })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
       <div
         data-effect-preview={def.id ?? def.type}
         className="relative aspect-video bg-bg-3 overflow-hidden"
@@ -1133,13 +1135,13 @@ const TransitionCard: React.FC<{
   );
 
   return (
-    <Button variant="ghost" draggable aria-pressed={selected} onClick={onSelect} onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
+    <Button type="text" draggable aria-pressed={selected} onClick={onSelect} onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           onSelect();
           onApply();
         }
-      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} type="button" aria-label={t("{label}. Drag onto a clip edge, or double-click to apply to the selected cut.", { label: def.label })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
+      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} htmlType="button" aria-label={t("{label}. Drag onto a clip edge, or double-click to apply to the selected cut.", { label: def.label })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
       <div className="workspace-transition-tile relative aspect-video overflow-hidden">
         <EffectLivePreview def={previewDef} active={isHover || isFocus} />
         {used && <span className="workspace-transition-used" aria-label={t("Used in timeline")} />}
@@ -1288,9 +1290,9 @@ export const EffectsPanel: React.FC = () => {
           {workspaceEffectCategories.map((category) => {
             return (
               <Button
-                variant="ghost"
+                type="text"
                 key={category}
-                type="button"
+                htmlType="button"
                 aria-pressed={categoryFilter === category}
                 onClick={() => setCategoryFilter(category)}
                 className={`h-6 shrink-0 rounded-md border px-2 text-[9px] font-semibold transition-colors ${
@@ -1305,7 +1307,7 @@ export const EffectsPanel: React.FC = () => {
           })}
         </div>
       </div>
-      <ScrollArea className="flex-1 min-h-0">
+      <div className={cn("relative overflow-auto", "flex-1 min-h-0")}>
         <div className="workspace-effects-content">
           {categoryFilter === "Plugins" && !query.trim() && (
             <div className="workspace-recipes-note">
@@ -1316,7 +1318,7 @@ export const EffectsPanel: React.FC = () => {
                   : t("Plugins you installed. Drag one onto a clip or double-click it to apply.")}
               </p>
               <Button
-                variant="secondary"
+                type="default"
                 onClick={() => usePluginManagerStore.getState().setOpen(true)}
               >
                 {t("Manage plugins")}
@@ -1350,7 +1352,7 @@ export const EffectsPanel: React.FC = () => {
                 {appliedLut && (
                   <label>
                     <Button
-                      variant="ghost"
+                      type="text"
                       aria-label={t("Edit LUT")}
                       className="h-6 flex-1 justify-start p-0 text-xs font-normal"
                       onClick={() =>
@@ -1365,7 +1367,7 @@ export const EffectsPanel: React.FC = () => {
                     <Switch
                       aria-label={t("Enable LUT")}
                       checked={appliedLut.intensity > 0}
-                      onCheckedChange={async (enabled) => {
+                      onChange={async (enabled) => {
                         if (
                           !(await setClipLutEnabled(selectedClip.id, enabled))
                         )
@@ -1379,7 +1381,7 @@ export const EffectsPanel: React.FC = () => {
                 )}
                 {applied.map((effect) => (
                   <label key={effect.id}>
-                    <Button variant="ghost" aria-label={t("Edit {appliedEffectName}", { appliedEffectName: appliedEffectName(effect) })} className="workspace-applied-effect-name"
+                    <Button type="text" aria-label={t("Edit {appliedEffectName}", { appliedEffectName: appliedEffectName(effect) })} className="workspace-applied-effect-name"
                       onClick={() => useInspectorNavigationStore.getState().requestSection("video-effects", selectedClip.id)}>
                       <span aria-hidden="true" className="workspace-effect-grip">⋮⋮</span>
                       <span>{appliedEffectName(effect)}</span>
@@ -1388,7 +1390,7 @@ export const EffectsPanel: React.FC = () => {
                     <Switch
                       aria-label={t("Enable {type}", { type: effect.type })}
                       checked={effect.enabled}
-                      onCheckedChange={(enabled) => {
+                      onChange={(enabled) => {
                         void useProjectStore
                           .getState()
                           .toggleVideoEffect(
@@ -1415,7 +1417,7 @@ export const EffectsPanel: React.FC = () => {
             <div className="workspace-recipes-note">
               <p>{t("Remove a sampled background color from the selected video or image clip.")}</p>
               <Button
-                variant="secondary"
+                type="default"
                 disabled={!keyingClip}
                 onClick={() => {
                   if (keyingClip)
@@ -1438,7 +1440,7 @@ export const EffectsPanel: React.FC = () => {
               </span>
             )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
     </EffectPreviewProvider>
   );
@@ -1492,8 +1494,8 @@ const PresetLibraryFile: React.FC<{ hasPresets: boolean }> = ({ hasPresets }) =>
   return (
     <>
       <Button
-        variant="ghost"
-        size="sm"
+        type="text"
+        size="small"
         disabled={!hasPresets}
         aria-label={t("Export preset library")}
         onClick={async () => {
@@ -1508,7 +1510,7 @@ const PresetLibraryFile: React.FC<{ hasPresets: boolean }> = ({ hasPresets }) =>
       >
         {t("Export presets")}
       </Button>
-      <Button variant="ghost" size="sm" aria-label={t("Import preset library")} onClick={() => inputRef.current?.click()}>
+      <Button type="text" size="small" aria-label={t("Import preset library")} onClick={() => inputRef.current?.click()}>
         {t("Import presets")}
       </Button>
       <input
@@ -1711,7 +1713,7 @@ export const TransitionsPanel: React.FC = () => {
       <div className="workspace-panel-heading">
         <Button
           ref={searchTriggerRef}
-          variant="ghost"
+          type="text"
           className="workspace-transition-search-trigger"
           aria-label={t("Search transitions")}
           title={t("Search all transitions")}
@@ -1752,9 +1754,9 @@ export const TransitionsPanel: React.FC = () => {
         >
           {(["All", ...(presetDefs.length ? (["Presets"] as const) : []), ...TRANSITION_CATEGORIES] as const).map((category) => {
             return (
-              <Button variant="ghost" size="sm"
+              <Button type="text" size="small"
                 key={category}
-                type="button"
+                htmlType="button"
                 aria-pressed={categoryFilter === category}
                 onClick={() => setCategoryFilter(category)}
                 className={`h-6 shrink-0 rounded-md border px-2 text-[9px] font-semibold transition-colors ${
@@ -1780,7 +1782,7 @@ export const TransitionsPanel: React.FC = () => {
         }
       />
       </div>
-      <ScrollArea className="workspace-transition-library-scroll flex-1 min-h-0">
+      <div className={cn("relative overflow-auto", "workspace-transition-library-scroll flex-1 min-h-0")}>
         <div className="workspace-transition-cards">
           <div className="workspace-transition-grid">
             {[...filtered]
@@ -1830,7 +1832,7 @@ export const TransitionsPanel: React.FC = () => {
             </span>
           )}
         </div>
-      </ScrollArea>{" "}
+      </div>{" "}
       <div className="workspace-transition-footer">
         <div className="workspace-transition-default" data-testid="transition-default-row">
           <small title={defaultLink.missing ? t("The preset this default came from is not in this project or the preset library here. The default keeps the settings it was saved with.") : undefined}>
@@ -1838,8 +1840,8 @@ export const TransitionsPanel: React.FC = () => {
             {defaultLink.missing ? t(" (preset not found, using saved settings)") : ""}
           </small>
           <Button
-            variant="ghost"
-            size="sm"
+            type="text"
+            size="small"
             aria-label={t("Set {label} as default transition", { label: selectedTransition.label })}
             onClick={async () => {
               const { setDefaultTransition } = await import("../../../services/transition-presets");
@@ -1857,8 +1859,8 @@ export const TransitionsPanel: React.FC = () => {
           </Button>
           {selectedTransition.presetId && (
             <Button
-              variant="ghost"
-              size="sm"
+              type="text"
+              size="small"
               aria-label={t("Delete preset {label}", { label: selectedTransition.label })}
               onClick={async () => {
                 const { deleteTransitionPreset } = await import("../../../services/transition-presets");
@@ -1878,7 +1880,7 @@ export const TransitionsPanel: React.FC = () => {
           <PresetLibraryFile hasPresets={globalPresets.length > 0} />
         </div>
         <Button
-          variant="secondary"
+          type="default"
           className="w-full h-[34px] rounded-lg text-xs font-semibold"
           disabled={applyingAll || exporting || Boolean(playbackLocked)}
           onClick={async () => {

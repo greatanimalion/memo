@@ -2,7 +2,8 @@
 import type { ActionExecutorLike } from "../../services/lazy-action-executor";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { Button, Label, RadioGroup, RadioGroupItem } from "@openreel/ui";
+import { Button, Radio } from "antd";
+
 import type { Project } from "@openreel/core";
 import { useProjectStore } from "../../stores/project-store";
 import { useOnboardingStore } from "../../stores/onboarding-store";
@@ -168,24 +169,24 @@ export const EmptyProjectStart = memo(function EmptyProjectStart() {
       <div className="workspace-project-card">
         <h1>{t("Start your project")}</h1>
         <p>{t("Pick a format. You can change it any time in Settings.")}</p>
-        <RadioGroup
+        <Radio.Group
           className="workspace-formats"
           aria-label={t("Project format")}
           value={selected}
           disabled={busy}
-          onValueChange={(format) => {
+          onChange={(e) => ((format) => {
             setDraft({ ...owner, format });
             setFailure(null);
-          }}
+          })(e.target.value)}
         >
           {formats.map((format) => (
-            <Label
+            <label
               key={format.label}
               htmlFor={`${id}-${format.label}`}
               data-selected={selected === format.label}
               data-disabled={busy || undefined}
             >
-              <RadioGroupItem
+              <Radio
                 id={`${id}-${format.label}`}
                 value={format.label}
                 className="sr-only"
@@ -201,9 +202,9 @@ export const EmptyProjectStart = memo(function EmptyProjectStart() {
               </span>
               <strong>{t(format.label)}</strong>
               <small>{t(format.description)}</small>
-            </Label>
+            </label>
           ))}
-        </RadioGroup>
+        </Radio.Group>
         {!currentFormat && !sameOwner(draft, owner) && (
           <p className="workspace-current-format">
             {t("Current format:")} {width} × {height}. Choose a preset to change it.
@@ -212,7 +213,7 @@ export const EmptyProjectStart = memo(function EmptyProjectStart() {
         {sameOwner(failure, owner) && <p role="alert">{failure!.message}</p>}
         <footer>
           <p>{t("Or drop footage anywhere to match its format")}</p>
-          <Button disabled={busy} onClick={() => void create()}>
+          <Button type="primary" disabled={busy} onClick={() => void create()}>
             {t("Create project")}
           </Button>
         </footer>

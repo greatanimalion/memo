@@ -7,7 +7,8 @@ import {
   type SourceSearchHit,
   type SourceTranscriptEntry as SearchEntry,
 } from "@openreel/core";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import { useSourceMonitorStore } from "../../stores/source-monitor-store";
 import { useSourceTranscripts, getSourceTranscriptStore } from "../../stores/source-transcript-store";
@@ -197,10 +198,10 @@ export function SourceTranscriptPanel() {
           <span className="text-fg-3" data-testid="source-transcript-selection-range">
             {selected ? `${tc(words[lo].start)} – ${tc(words[hi].end)}` : ""}
           </span>
-          <Button type="button" variant="secondary" size="sm" data-testid="source-transcript-insert" disabled={!selected} title={t("Insert the selected text at the timeline playhead")} onMouseDown={(e) => e.preventDefault()} onClick={() => edit("insert")}>
+          <Button htmlType="button" type="default" size="small" data-testid="source-transcript-insert" disabled={!selected} title={t("Insert the selected text at the timeline playhead")} onMouseDown={(e) => e.preventDefault()} onClick={() => edit("insert")}>
             {t("Insert")}
           </Button>
-          <Button type="button" variant="secondary" size="sm" data-testid="source-transcript-overwrite" disabled={!selected} title={t("Overwrite the timeline from the playhead with the selected text")} onMouseDown={(e) => e.preventDefault()} onClick={() => edit("overwrite")}>
+          <Button htmlType="button" type="default" size="small" data-testid="source-transcript-overwrite" disabled={!selected} title={t("Overwrite the timeline from the playhead with the selected text")} onMouseDown={(e) => e.preventDefault()} onClick={() => edit("overwrite")}>
             {t("Overwrite")}
           </Button>
         </span>
@@ -296,10 +297,10 @@ export function SourceTranscriptPanel() {
               {status === "error" ? entry?.error ?? t("Transcription failed.") : entry?.relinked ? t("This media was relinked to different content, so its earlier transcript was dropped.") : t("This clip has not been transcribed yet.")}
             </p>
             <div className="flex gap-2">
-              <Button type="button" size="sm" variant="secondary" data-testid="source-transcript-transcribe" disabled={status === "checking"} onMouseDown={(e) => e.preventDefault()} onClick={() => void getSourceTranscriptStore().getState().transcribe(media)}>
+              <Button htmlType="button" size="small" type="default" data-testid="source-transcript-transcribe" disabled={status === "checking"} onMouseDown={(e) => e.preventDefault()} onClick={() => void getSourceTranscriptStore().getState().transcribe(media)}>
                 {t("Transcribe clip")}
               </Button>
-              <Button type="button" size="sm" variant="ghost" data-testid="source-transcript-import" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>
+              <Button htmlType="button" size="small" type="text" data-testid="source-transcript-import" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>
                 {t("Import transcript")}
               </Button>
             </div>

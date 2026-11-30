@@ -1,7 +1,9 @@
 // @ts-nocheck
 import type { JSX } from "react";
 import { useCallback, useId, type KeyboardEvent, type Dispatch, type SetStateAction } from "react";
-import { Button, Textarea } from "@openreel/ui";
+import { Button, Input } from "antd";
+const Textarea = Input.TextArea;
+
 import { Square } from "@video-app/icons/lucide-compat";
 import { useChatStore } from "../../../stores/chat-store";
 import { useAIConnectionStore } from "../../../stores/ai-connection-store";
@@ -43,9 +45,9 @@ export function ChatComposer({ text, onTextChange: setText }: { text: string; on
         {["Add captions", "Make a 9:16 version", "Balance audio"].map((s) => (
           <Button
             key={s}
-            variant="outline"
+            type="default"
             className="h-auto shrink-0 font-normal leading-[1.4]"
-            type="button"
+            htmlType="button"
             disabled={!connected}
             onClick={() => setText(s)}
           >
@@ -72,21 +74,21 @@ export function ChatComposer({ text, onTextChange: setText }: { text: string; on
           </div>
           {busy ? (
             <Button
-              type="button"
+              htmlType="button"
               aria-label={t("Stop")}
               title={t("Stop")}
-              size="icon-sm"
-              variant="destructive"
+              size="small"
+              type="primary" danger
               onClick={stop}
               className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-status-error/15 p-0 text-status-error transition-colors hover:bg-status-error/25 [&_svg]:size-3"
             >
               <Square size={12} className="fill-current" aria-hidden />
             </Button>
           ) : (
-            <Button
-              type="button"
+            <Button type="primary"
+              htmlType="button"
               aria-label={t("Send")}
-              size="icon-sm"
+              size="small"
               onClick={submit}
               disabled={!text.trim() || !connected}
               title={connected ? t("Send") : t("Connect a model to send")}

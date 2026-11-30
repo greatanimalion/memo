@@ -1,20 +1,7 @@
 // @ts-nocheck
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Label,
-  Progress,
-  Slider,
-  Switch,
-} from "@openreel/ui";
+import { Button, Progress, Slider, Switch, Modal, Alert } from "antd";
+
 import { Film, Loader2 } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import { useSceneDetectionDialogStore } from "../../stores/scene-detection-dialog-store";
@@ -27,6 +14,7 @@ import {
 } from "../../services/scene-detection";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 function describeEdits(analysis: SceneAnalysis): string {
   const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -195,27 +183,32 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
   const nothingToDo = !splitClip && !addMarkers && !createSubclips;
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
+    <Modal
+  open={true}
+  onCancel={() => ((open) => {
         if (!open) handleClose();
-      }}
-    >
-      <DialogContent className="max-w-md border-border bg-bg-1 text-fg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-sm">
+      })(false)}
+  footer={null}
+  title={null}
+  width={448}
+  destroyOnHidden
+  className="max-w-md border-border bg-bg-1 text-fg"
+  open
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className={cn("m-0 text-lg font-semibold", "flex items-center gap-2 text-sm")}>
             <Film size={16} className="text-primary" aria-hidden />
             {t("Scene Edit Detection")}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-fg-3">
+          </h3>
+          <p className={cn("m-0 text-sm text-fg-2", "text-xs text-fg-3")}>
             {t("Find hard cuts, cross-dissolves and fades to or from black in this clip.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
 
         <div className="space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <Label htmlFor={`${id}-sensitivity`}>{t("Sensitivity")}</Label>
+              <label htmlFor={`${id}-sensitivity`}>{t("Sensitivity")}</label>
               <span className="tabular-nums text-fg-3">{sensitivity}%</span>
             </div>
             <Slider
@@ -224,9 +217,9 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
               min={0}
               max={100}
               step={1}
-              value={[sensitivity]}
+              value={sensitivity}
               disabled={busy}
-              onValueChange={([value]) => {
+              onChange={(value) => {
                 setSensitivity(value);
                 invalidate();
               }}
@@ -234,7 +227,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <Label htmlFor={`${id}-min-length`}>{t("Minimum scene length")}</Label>
+              <label htmlFor={`${id}-min-length`}>{t("Minimum scene length")}</label>
               <span className="tabular-nums text-fg-3">
                 {minLength.toFixed(1)}s
               </span>
@@ -245,9 +238,9 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
               min={0.2}
               max={5}
               step={0.1}
-              value={[minLength]}
+              value={minLength}
               disabled={busy}
-              onValueChange={([value]) => {
+              onChange={(value) => {
                 setMinLength(value);
                 invalidate();
               }}
@@ -256,28 +249,28 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
 
           <div className="space-y-3 border-t border-border pt-3">
             <div className="flex items-start justify-between gap-3">
-              <Label htmlFor={`${id}-dissolves`} className="text-xs">
+              <label htmlFor={`${id}-dissolves`} className="text-xs">
                 {t("Detect cross-dissolves")}
-              </Label>
+              </label>
               <Switch
                 id={`${id}-dissolves`}
                 checked={detectDissolves}
                 disabled={busy}
-                onCheckedChange={(value) => {
+                onChange={(value) => {
                   setDetectDissolves(value);
                   invalidate();
                 }}
               />
             </div>
             <div className="flex items-start justify-between gap-3">
-              <Label htmlFor={`${id}-fades`} className="text-xs">
+              <label htmlFor={`${id}-fades`} className="text-xs">
                 {t("Detect fades to and from black")}
-              </Label>
+              </label>
               <Switch
                 id={`${id}-fades`}
                 checked={detectFades}
                 disabled={busy}
-                onCheckedChange={(value) => {
+                onChange={(value) => {
                   setDetectFades(value);
                   invalidate();
                 }}
@@ -288,9 +281,9 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
           <div className="space-y-3 border-t border-border pt-3">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-0.5">
-                <Label htmlFor={`${id}-split`} className="text-xs">
+                <label htmlFor={`${id}-split`} className="text-xs">
                   {t("Apply a cut at each detected edit")}
-                </Label>
+                </label>
                 <p className="text-[11px] text-fg-3">
                   {t("One undo step. Linked audio is split too.")}
                 </p>
@@ -299,32 +292,32 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
                 id={`${id}-split`}
                 checked={splitClip}
                 disabled={busy}
-                onCheckedChange={setSplitClip}
+                onChange={setSplitClip}
               />
             </div>
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-0.5">
-                <Label htmlFor={`${id}-subclips`} className="text-xs">
+                <label htmlFor={`${id}-subclips`} className="text-xs">
                   {t("Create subclips for each scene")}
-                </Label>
+                </label>
                 <p className="text-[11px] text-fg-3">{t("Added to the Project panel.")}</p>
               </div>
               <Switch
                 id={`${id}-subclips`}
                 checked={createSubclips}
                 disabled={busy}
-                onCheckedChange={setCreateSubclips}
+                onChange={setCreateSubclips}
               />
             </div>
             <div className="flex items-start justify-between gap-3">
-              <Label htmlFor={`${id}-markers`} className="text-xs">
+              <label htmlFor={`${id}-markers`} className="text-xs">
                 {t("Add timeline markers")}
-              </Label>
+              </label>
               <Switch
                 id={`${id}-markers`}
                 checked={addMarkers}
                 disabled={busy}
-                onCheckedChange={setAddMarkers}
+                onChange={setAddMarkers}
               />
             </div>
           </div>
@@ -340,7 +333,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
                 {t("Analysing…")} {Math.round(progress * 100)}%
               </div>
               <Progress
-                value={Math.round(progress * 100)}
+                percent={Math.round(progress * 100)}
                 aria-label={t("Scene detection progress")}
               />
             </div>
@@ -353,17 +346,15 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
           )}
 
           {(error || blockReason) && (
-            <Alert variant="destructive">
-              <AlertDescription>{error ?? blockReason}</AlertDescription>
-            </Alert>
+            <Alert type="info" showIcon description={<>{error ?? blockReason}</>} />
           )}
         </div>
 
-        <DialogFooter>
+        <div className="mt-4 flex flex-row justify-end gap-2">
           {analysing ? (
             <Button
-              variant="outline"
-              size="sm"
+              type="default"
+              size="small"
               onClick={handleCancel}
             >
               {t("Cancel")}
@@ -371,24 +362,24 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
           ) : (
             <>
               <Button
-                variant="ghost"
-                size="sm"
+                type="text"
+                size="small"
                 onClick={handleClose}
                 disabled={busy}
               >
                 {t("Close")}
               </Button>
               <Button
-                variant={phase === "done" && cutCount > 0 ? "outline" : "default"}
-                size="sm"
+                type={phase === "done" && cutCount > 0 ? "primary" : "primary"}
+                size="small"
                 onClick={() => void handleAnalyse()}
                 disabled={busy || !!blockReason}
               >
                 {phase === "done" ? t("Re-analyse") : t("Analyse")}
               </Button>
               {phase !== "idle" && cutCount > 0 && (
-                <Button
-                  size="sm"
+                <Button type="primary"
+                  size="small"
                   onClick={() => void handleApply()}
                   disabled={busy || nothingToDo}
                 >
@@ -397,8 +388,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
               )}
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 }

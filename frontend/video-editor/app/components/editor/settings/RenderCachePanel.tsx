@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useCallback, useEffect, useState } from "react";
-import { Button, Select, Switch, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+import { Button, Switch, Select } from "antd";
+
 import { FolderOpen, RotateCcw, Trash2 } from "@video-app/icons/lucide-compat";
 import type { OpenReelRenderCacheSettings } from "../../../types/global";
 import { renderCacheService, useRenderCacheSnapshot } from "../../../services/render-cache-service";
@@ -93,11 +94,11 @@ export default function RenderCachePanel() {
             <code data-testid="scratch-dir" className="min-w-0 max-w-full flex-1 truncate rounded-md border border-border bg-bg-2 px-2 py-1.5 text-[11px]" title={settings?.scratchDir}>
               {settings?.scratchDir ?? "…"}
             </code>
-            <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => void pick()}>
+            <Button htmlType="button" type="default" size="small" className="h-7 gap-1.5 text-xs" onClick={() => void pick()}>
               <FolderOpen size={14} aria-hidden /> {t("Choose folder")}
             </Button>
             {settings && !settings.isDefault && (
-              <Button type="button" variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => void reset()}>
+              <Button htmlType="button" type="text" size="small" className="h-7 gap-1.5 text-xs" onClick={() => void reset()}>
                 <RotateCcw size={14} aria-hidden /> {t("Use default")}
               </Button>
             )}
@@ -116,12 +117,15 @@ export default function RenderCachePanel() {
 
       <section className="space-y-2" aria-labelledby="cap-heading">
         <h4 id="cap-heading" className="text-xs font-medium">{bridge ? t("Size limit (all projects)") : t("Size limit (this project)")}</h4>
-        <Select value={String(cap)} onValueChange={(value) => void setCap(Number(value))}>
-          <SelectTrigger aria-label={t("Render cache size limit")} className="h-8 w-full rounded-md bg-bg-2 px-2 text-xs sm:w-[180px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {capChoices.map((bytes) => <SelectItem key={bytes} value={String(bytes)}>{capLabel(bytes)}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <Select
+  value={String(cap)}
+  onChange={(value) => void setCap(Number(value))}
+  aria-label={t("Render cache size limit")}
+  className="h-8 w-full rounded-md bg-bg-2 px-2 text-xs sm:w-[180px]"
+  options={[
+    ...(capChoices.map((bytes) => ({ value: String(bytes), label: capLabel(bytes) })))
+  ]}
+/>
       </section>
 
       <section className="space-y-2" aria-labelledby="idle-heading">
@@ -135,7 +139,7 @@ export default function RenderCachePanel() {
           <Switch
             aria-labelledby="idle-heading"
             checked={prefs.idleRender}
-            onCheckedChange={(value) => setPrefs(writeRenderCachePrefs({ idleRender: value }))}
+            onChange={(value) => setPrefs(writeRenderCachePrefs({ idleRender: value }))}
           />
         </div>
       </section>
@@ -143,25 +147,25 @@ export default function RenderCachePanel() {
       <section className="space-y-2" aria-labelledby="res-heading">
         <h4 id="res-heading" className="text-xs font-medium">{t("Preview resolution")}</h4>
         <Select
-          value={prefs.resolution}
-          onValueChange={(value) => setPrefs(writeRenderCachePrefs({ resolution: value as PreviewResolution }))}
-        >
-          <SelectTrigger aria-label={t("Render cache preview resolution")} className="h-8 w-full rounded-md bg-bg-2 px-2 text-xs sm:w-[260px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="full">{t("Full resolution (sequence size)")}</SelectItem>
-            <SelectItem value="1080p">{t("Up to 1920 wide (smaller files)")}</SelectItem>
-          </SelectContent>
-        </Select>
+  value={prefs.resolution}
+  onChange={(value) => setPrefs(writeRenderCachePrefs({ resolution: value as PreviewResolution }))}
+  aria-label={t("Render cache preview resolution")}
+  className="h-8 w-full rounded-md bg-bg-2 px-2 text-xs sm:w-[260px]"
+  options={[
+    ({ value: "full", label: t("Full resolution (sequence size)") }),
+    ({ value: "1080p", label: t("Up to 1920 wide (smaller files)") })
+  ]}
+/>
         <p className="leading-5 text-fg-2">
           {t("Changing this discards the current render files. Exports can reuse render files only when they match the export size, so full resolution is what makes &ldquo;Use previews&rdquo; apply to 4K exports.")}
         </p>
       </section>
 
       <section className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => void renderCacheService.deleteRenderFiles()}>
+        <Button htmlType="button" type="default" size="small" className="h-7 gap-1.5 text-xs" onClick={() => void renderCacheService.deleteRenderFiles()}>
           <Trash2 size={14} aria-hidden /> {t("Delete this project&rsquo;s render files")}
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => void renderCacheService.deleteRenderFiles({ allProjects: true }).then(refreshUsage)}>
+        <Button htmlType="button" type="text" size="small" className="h-7 gap-1.5 text-xs" onClick={() => void renderCacheService.deleteRenderFiles({ allProjects: true }).then(refreshUsage)}>
           {t("Delete all render files")}
         </Button>
       </section>

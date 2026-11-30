@@ -1,9 +1,9 @@
 // @ts-nocheck
 import React, { useState, useCallback } from "react";
-import { Button, cn } from "@openreel/ui";
-import { Card } from "@openreel/ui";
+import { Button, Progress } from "antd";
 
-import { Progress } from "@openreel/ui";
+
+
 import { PropertySlider } from "./shell/PropertySlider";
 import { Scissors, Search, Loader2 } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../../stores/project-store";
@@ -16,6 +16,7 @@ import {
 import { toast } from "../../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface AutoCutSilenceSectionProps {
   clipId: string;
@@ -261,7 +262,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
         </div>
 
         {analysisResult && (
-          <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[12px] leading-5 text-fg-2 font-normal">
                 {t("Silent Sections Found")}
@@ -285,7 +286,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
                 %)
               </span>
             </div>
-          </Card>
+          </div>
         )}
 
         {(isAnalyzing || isCutting) && (
@@ -300,14 +301,14 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
             </div>
             <Progress
               aria-label={isCutting ? t("Silence cutting progress") : t("Silence analysis progress")}
-              value={progress}
+              percent={progress}
               className="h-1 rounded-full bg-bg-1 [&>div]:bg-primary"
             />
           </div>
         )}
 
         <div className="flex gap-2">
-          <Button onClick={handleAnalyze} type="button" aria-label={(isAnalyzing
+          <Button type="primary" onClick={handleAnalyze} htmlType="button" aria-label={(isAnalyzing
                 ? "Analyzing..."
                 : analysisResult
                   ? "Re-analyze"
@@ -329,7 +330,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
           </Button>
 
           {analysisResult && analysisResult.silentRegions.length > 0 && (
-            <Button onClick={handleCutSilence} type="button" aria-label={(isCutting
+            <Button type="primary" onClick={handleCutSilence} htmlType="button" aria-label={(isCutting
                   ? "Cutting..."
                   : `Cut ${analysisResult.silentRegions.length}`).trim() || undefined} disabled={(isCutting)} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 flex-1 py-2 bg-primary hover:bg-primary-hover disabled:bg-primary/50 text-white rounded text-[11px] font-medium transition-colors flex items-center justify-center gap-2">
               <span className="flex h-4 w-4 shrink-0 items-center justify-center">{isCutting ? (

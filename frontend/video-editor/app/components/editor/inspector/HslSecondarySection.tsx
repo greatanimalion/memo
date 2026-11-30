@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import { Button, Switch, cn } from "@openreel/ui";
+import { Button, Switch } from "antd";
+
 import {
   Diamond,
   Eye,
@@ -27,6 +28,7 @@ import {
 } from "../../../stores/color-monitor-store";
 import { PropertySlider } from "./shell/PropertySlider";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const keyframeEngine = new KeyframeEngine();
 const NO_EFFECTS: readonly Effect[] = [];
@@ -204,9 +206,9 @@ export const KeyButton: React.FC<{
   };
   return (
     <Button
-      variant="ghost"
-      size="icon-sm"
-      type="button"
+      type="text"
+      size="small"
+      htmlType="button"
       disabled={disabled}
       aria-label={t("Keyframe {paramKey}", { paramKey })}
       aria-pressed={animated}
@@ -287,9 +289,9 @@ const SecondaryCard: React.FC<{
         <span className="text-[11px] font-semibold text-fg">{t("Secondary")} {index + 1}</span>
         <div className="flex items-center gap-1">
           <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
+            type="text"
+            size="small"
+            htmlType="button"
             className="h-6 w-6"
             aria-label={t("Reset secondary {value}", { value: index + 1 })}
             title={t("Reset to defaults")}
@@ -302,14 +304,14 @@ const SecondaryCard: React.FC<{
             aria-label={t("Enable secondary {value}", { value: index + 1 })}
             checked={effect.enabled !== false}
             disabled={disabled}
-            onCheckedChange={(checked) =>
+            onChange={(checked) =>
               void useProjectStore.getState().toggleVideoEffect(clipId, effect.id, checked)
             }
           />
           <Button
-            variant="ghost"
-            size="icon-sm"
-            type="button"
+            type="text"
+            size="small"
+            htmlType="button"
             className="h-6 w-6"
             aria-label={t("Remove secondary {value}", { value: index + 1 })}
             title={t("Remove secondary")}
@@ -336,9 +338,9 @@ const SecondaryCard: React.FC<{
           ).map(([mode, Icon, title]) => (
             <Button
               key={mode}
-              type="button"
-              variant={eyedropper === mode ? "secondary" : "outline"}
-              size="icon-sm"
+              htmlType="button"
+              type={eyedropper === mode ? "primary" : "primary"}
+              size="small"
               className="h-7 w-7"
               disabled={locked}
               aria-pressed={eyedropper === mode}
@@ -405,7 +407,7 @@ const SecondaryCard: React.FC<{
             aria-label={t("Invert matte {value}", { value: index + 1 })}
             checked={values.invert === true}
             disabled={locked}
-            onCheckedChange={(checked) => update({ invert: checked })}
+            onChange={(checked) => update({ invert: checked })}
           />
         </div>
       </div>
@@ -449,7 +451,7 @@ const SecondaryCard: React.FC<{
                 aria-label={t("Invert shape {value}", { value: index + 1 })}
                 checked={values.maskInvert === true}
                 disabled={locked}
-                onCheckedChange={(checked) => update({ maskInvert: checked })}
+                onChange={(checked) => update({ maskInvert: checked })}
               />
             </div>
           </>
@@ -517,9 +519,9 @@ export const HslSecondarySection: React.FC<{ clipId: string }> = ({ clipId }) =>
         <SecondaryCard key={effect.id} clipId={clipId} effect={effect} index={index} disabled={locked} />
       ))}
       <Button
-        type="button"
-        variant="outline"
-        size="sm"
+        htmlType="button"
+        type="default"
+        size="small"
         className="h-7 text-[10px]"
         disabled={locked}
         onClick={() => void add()}

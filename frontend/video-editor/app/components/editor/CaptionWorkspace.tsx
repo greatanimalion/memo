@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useState } from "react";
-import { Button, ScrollArea } from "@openreel/ui";
+import { Button } from "antd";
+
 import { usePhoneEditor } from "../../hooks/usePhoneEditor";
 import { useProjectStore } from "../../stores/project-store";
 import { useUIStore } from "../../stores/ui-store";
@@ -11,6 +12,7 @@ import { workspaceTabPanel } from "./WorkspacePrimitives";
 import { CaptionEditorPanel } from "./inspector/CaptionEditorPanel";
 import { resolveCaptionSource } from "../../services/caption-source";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const MobileCaptionSheet = React.lazy(() => import("./mobile/MobileCaptionSheet").then(module => ({ default: module.MobileCaptionSheet })));
 
@@ -33,8 +35,8 @@ export function CaptionWorkspace({ active, language, onLanguageChange, style, on
     sourceLabel: source.sourceLabel, maxWordsPerLine: words,
     initialLanguage: language, initialStyle: style, initialHighlightWords: true, initialRemoveFillers: true, referenceStyles: true, onLanguageChange, onStyleChange });
   return <CaptionEditorPanel maxWordsPerLine={words} onMaxWordsPerLineChange={setWords} renderPanel={manual => <>
-    {phone && active && <Button variant="secondary" onClick={() => onOpenChange(true)} className="m-3">{t("Open captions")}</Button>}
-    {!phone && <ScrollArea {...workspaceTabPanel("Text sections", "captions")} hidden={!active} className="min-h-0 flex-1"><div className="space-y-4 px-2.5 py-2.5"><AutoCaptionControlsPanel controls={controls}/>{manual}</div></ScrollArea>}
+    {phone && active && <Button type="default" onClick={() => onOpenChange(true)} className="m-3">{t("Open captions")}</Button>}
+    {!phone && <div {...workspaceTabPanel("Text sections", "captions")} hidden={!active} className={cn("relative overflow-auto", "min-h-0 flex-1")}><div className="space-y-4 px-2.5 py-2.5"><AutoCaptionControlsPanel controls={controls}/>{manual}</div></div>}
     {(phone || mobileMounted) && <React.Suspense fallback={null}><MobileCaptionSheet open={phone && open} onOpenChange={onOpenChange} controls={controls} manualEditor={manual} words={words} onWordsChange={setWords}/></React.Suspense>}
 
   </>}/>;

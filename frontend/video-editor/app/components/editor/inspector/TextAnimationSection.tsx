@@ -1,9 +1,9 @@
-// @ts-nocheck
-import { Button as ShadcnButton, ToggleGroup, ToggleGroupItem } from "@openreel/ui";
+
+import { Button as ShadcnButton, Select, Button } from "antd";
+
 import { translateNow } from "@openreel/i18n/translate";
 import React, { useCallback, useMemo, useState } from "react";
-import { Card } from "@openreel/ui";
-import { Label, Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@openreel/ui";
+
 
 import { Type, Clock, Play } from "@video-app/icons/lucide-compat";
 import { PropertySlider } from "./shell/PropertySlider";
@@ -72,13 +72,18 @@ const PresetSelector: React.FC<{
   outDuration: number;
 }> = ({ value, onChange, source, inDuration, outDuration }) => (
   <div className="space-y-2">
-    <Label className="block space-y-1.5 text-xs font-normal text-fg-2">
+    <label className="block space-y-1.5 text-xs font-normal text-fg-2">
       <span>{translateNow("Animation Preset")}</span>
-      <Select value={value} onValueChange={next => onChange(next as TextAnimationPreset)}>
-        <SelectTrigger aria-label={translateNow("Animation Preset")} className="h-[30px] min-w-0 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent>{ANIMATION_PRESETS.map(preset => <SelectItem key={preset.value} value={preset.value}>{translateNow(preset.label)}</SelectItem>)}</SelectContent>
-      </Select>
-    </Label>
+      <Select
+  value={value}
+  onChange={next => onChange(next as TextAnimationPreset)}
+  aria-label={translateNow("Animation Preset")}
+  className="h-[30px] min-w-0 text-xs"
+  options={[
+    ...(ANIMATION_PRESETS.map(preset => ({ value: preset.value, label: translateNow(preset.label) })))
+  ]}
+/>
+    </label>
     <span className="text-fg-2 font-normal text-[9px]">
       {translateNow(ANIMATION_PRESETS.find((p) => p.value === value)?.description ?? "")}
     </span>
@@ -119,8 +124,8 @@ const TextAnimationPresetCard: React.FC<{
   );
 
   return (
-    <ShadcnButton variant="ghost" size="sm"
-      type="button"
+    <ShadcnButton type="text" size="small"
+      htmlType="button"
       aria-label={t("Preview and apply {label}", { label: preset.label })}
       aria-pressed={selected}
       onClick={onSelect}
@@ -163,13 +168,18 @@ const EasingSelector: React.FC<{
 
   return (
     <div className="space-y-1">
-      <Label className="block space-y-1.5 text-xs font-normal text-fg-2">
+      <label className="block space-y-1.5 text-xs font-normal text-fg-2">
         <span>{t("Easing")}</span>
-        <Select value={value} onValueChange={onChange}>
-          <SelectTrigger aria-label={t("Easing")} className="h-[30px] min-w-0 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>{easingOptions.map(option => <SelectItem key={option.value} value={option.value}>{t(option.label)}</SelectItem>)}</SelectContent>
-        </Select>
-      </Label>
+        <Select
+  value={value}
+  onChange={onChange}
+  aria-label={t("Easing")}
+  className="h-[30px] min-w-0 text-xs"
+  options={[
+    ...(easingOptions.map(option => ({ value: option.value, label: t(option.label) })))
+  ]}
+/>
+      </label>
     </div>
   );
 };
@@ -185,11 +195,10 @@ export const TextAnimationSection: React.FC<TextAnimationSectionProps> = ({
   const [side, setSide] = useState<TextAnimationSide>("entry");
   return <TextAnimationPhaseProvider value={side}>
     <div className="space-y-4">
-      <ToggleGroup type="single" value={side} aria-label={t("Text animation phase")} className="grid grid-cols-2"
-        onValueChange={value => { if (value === "entry" || value === "exit") setSide(value); }}>
-        <ToggleGroupItem value="entry">{t("Entry")}</ToggleGroupItem>
-        <ToggleGroupItem value="exit">{t("Exit")}</ToggleGroupItem>
-      </ToggleGroup>
+      <div aria-label={t("Text animation phase")} className="grid grid-cols-2">
+        <Button value="entry" type={("entry") === (side) ? "primary" : "default"} onClick={() => (value => { if (value === "entry" || value === "exit") setSide(value); })("entry")}>{t("Entry")}</Button>
+        <Button value="exit" type={("exit") === (side) ? "primary" : "default"} onClick={() => (value => { if (value === "entry" || value === "exit") setSide(value); })("exit")}>{t("Exit")}</Button>
+      </div>
       <TextAnimationEditor key={clipId} clipId={clipId} />
     </div>
   </TextAnimationPhaseProvider>;
@@ -280,7 +289,7 @@ const TextAnimationEditor: React.FC<TextAnimationSectionProps> = ({ clipId }) =>
 
       {currentPreset !== "none" && (
         <>
-          <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-3">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-3">
             <div className="flex items-center gap-2 mb-2">
               <Clock size={12} className="text-fg-3" />
               <span className="text-fg-2 text-[10px] font-medium">
@@ -307,13 +316,13 @@ const TextAnimationEditor: React.FC<TextAnimationSectionProps> = ({ clipId }) =>
               step={0.1}
               unit="s"
             />
-          </Card>
+          </div>
 
-          <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
             <EasingSelector value={easing} onChange={handleEasingChange} />
-          </Card>
+          </div>
 
-          <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
+          <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
             <div className="flex items-center gap-2 mb-2">
               <Play size={12} className="text-fg-3" />
               <span className="text-fg-2 text-[10px] font-medium">
@@ -323,7 +332,7 @@ const TextAnimationEditor: React.FC<TextAnimationSectionProps> = ({ clipId }) =>
             <span className="text-fg-2 font-normal text-[9px]">
               {t("Animation will play during preview and export. Total animation time:")} {(inDuration + outDuration).toFixed(1)}s
             </span>
-          </Card>
+          </div>
         </>
       )}
 
@@ -392,7 +401,7 @@ const FadeParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Fade Settings")}
       </span>
@@ -414,7 +423,7 @@ const FadeParams: React.FC<{
         step={0.1}
         unit=""
       />
-    </Card>
+    </div>
   );
 };
 
@@ -440,7 +449,7 @@ const SlideParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Slide Settings")}
       </span>
@@ -453,7 +462,7 @@ const SlideParams: React.FC<{
         step={0.05}
         unit=""
       />
-    </Card>
+    </div>
   );
 };
 
@@ -480,7 +489,7 @@ const ScaleParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Scale Settings")}
       </span>
@@ -502,7 +511,7 @@ const ScaleParams: React.FC<{
         step={0.1}
         unit="x"
       />
-    </Card>
+    </div>
   );
 };
 
@@ -529,7 +538,7 @@ const BounceParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Bounce Settings")}
       </span>
@@ -551,7 +560,7 @@ const BounceParams: React.FC<{
         step={1}
         unit=""
       />
-    </Card>
+    </div>
   );
 };
 
@@ -577,7 +586,7 @@ const RotateParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Rotate Settings")}
       </span>
@@ -590,7 +599,7 @@ const RotateParams: React.FC<{
         step={15}
         unit="°"
       />
-    </Card>
+    </div>
   );
 };
 
@@ -617,7 +626,7 @@ const WaveParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Wave Settings")}
       </span>
@@ -639,7 +648,7 @@ const WaveParams: React.FC<{
         step={0.5}
         unit=""
       />
-    </Card>
+    </div>
   );
 };
 
@@ -666,7 +675,7 @@ const ShakeParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Shake Settings")}
       </span>
@@ -688,7 +697,7 @@ const ShakeParams: React.FC<{
         step={5}
         unit=""
       />
-    </Card>
+    </div>
   );
 };
 
@@ -714,7 +723,7 @@ const PopParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Pop Settings")}
       </span>
@@ -727,7 +736,7 @@ const PopParams: React.FC<{
         step={0.05}
         unit="x"
       />
-    </Card>
+    </div>
   );
 };
 
@@ -754,7 +763,7 @@ const GlitchParams: React.FC<{
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
       <span className="text-fg-2 text-[10px] font-medium">
         {t("Glitch Settings")}
       </span>
@@ -776,6 +785,6 @@ const GlitchParams: React.FC<{
         step={1}
         unit=""
       />
-    </Card>
+    </div>
   );
 };

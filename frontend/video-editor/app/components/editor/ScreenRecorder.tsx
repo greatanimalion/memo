@@ -1,23 +1,6 @@
-// @ts-nocheck
-import {
-  Dialog as ShadcnDialog,
-  DialogContent as ShadcnDialogContent,
-  DialogFooter as ShadcnDialogFooter,
-  DialogHeader as ShadcnDialogHeader,
-  DialogTitle as ShadcnDialogTitle,
-  DialogDescription as ShadcnDialogDescription,
-  DialogClose as ShadcnDialogClose,
-  Select as ShadcnSelect,
-  SelectTrigger as ShadcnSelectTrigger,
-  SelectContent as ShadcnSelectContent,
-  SelectValue as ShadcnSelectValue,
-  SelectItem as ShadcnSelectItem,
-  Label as ShadcnLabel,
-  Switch as ShadcnSwitch,
-  Button,
-  Card,
-  cn,
-} from "@openreel/ui";
+
+import { Switch as ShadcnSwitch, Button, Select, Modal } from "antd";
+
 
 import {
   X as DialogCloseIcon,
@@ -44,6 +27,7 @@ import {
 import { RecordingCountdown } from "./RecordingCountdown";
 import { RecordingControls } from "./RecordingControls";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface ScreenRecorderProps {
   isOpen: boolean;
@@ -153,15 +137,18 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
   }
 
   return (
-    <ShadcnDialog open={true} onOpenChange={(open) => !open && handleCancel()}>
-      <ShadcnDialogContent
-        hideCloseButton
-        className="!p-0 gap-0 overflow-hidden border-border bg-bg-1 text-fg shadow-xl"
-        style={{ maxWidth: 672, width: "calc(100vw - 32px)" }}
-      >
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && handleCancel())(false)}
+  footer={null}
+  title={null}
+  width={640}
+  closable={false}
+  destroyOnHidden
+  className="!p-0 gap-0 overflow-hidden border-border bg-bg-1 text-fg shadow-xl"
+>
         <div className="flex max-h-[90vh] min-h-0 flex-col">
-          {
-            <ShadcnDialogHeader className="flex-row items-start gap-3 space-y-0 border-b border-border bg-bg-1 px-5 py-4">
+          {<div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "flex-row items-start gap-3 space-y-0 border-b border-border bg-bg-1 px-5 py-4")}>
               <span className="mt-0.5 flex shrink-0 items-center justify-center">
                 {
                   <Circle
@@ -172,26 +159,23 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                 }
               </span>
               <div className="min-w-0 flex-1">
-                <ShadcnDialogTitle className="truncate text-[15px] font-semibold leading-5 text-fg">
+                <h3 className={cn("m-0 text-lg font-semibold", "truncate text-[15px] font-semibold leading-5 text-fg")}>
                   {t("Screen Recording")}
-                </ShadcnDialogTitle>
-                <ShadcnDialogDescription className="sr-only">
+                </h3>
+                <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
                   {t("Screen Recording")}
-                </ShadcnDialogDescription>
+                </p>
               </div>
-              <ShadcnDialogClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  type="button"
+              <Button
+                  type="text"
+                  size="small"
+                  htmlType="button"
                   aria-label={t("Close dialog")}
                   className="size-7 shrink-0 rounded-[7px] p-0 text-fg-muted hover:bg-bg-2 hover:text-fg"
-                >
+                 onClick={() => ((open) => !open && handleCancel())(false)}>
                   <DialogCloseIcon size={15} aria-hidden />
                 </Button>
-              </ShadcnDialogClose>
-            </ShadcnDialogHeader>
-          }
+            </div>}
           {
             <div
               className={cn(
@@ -201,7 +185,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
               )}
             >
               {!isSupported && (
-                <Card className="min-w-0 rounded-[7px] shadow-none text-fg p-4 flex items-start gap-3 border border-error/30 bg-error/10">
+                <div className="min-w-0 rounded-[7px] shadow-none text-fg p-4 flex items-start gap-3 border border-error/30 bg-error/10">
                   <AlertCircle
                     size={20}
                     className="text-error flex-shrink-0 mt-0.5"
@@ -215,11 +199,11 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                       {t("Your browser doesn't support screen recording. Please use Chrome, Edge, or Firefox.")}
                     </span>
                   </div>
-                </Card>
+                </div>
               )}
 
               {error && (
-                <Card className="min-w-0 rounded-[7px] shadow-none text-fg p-4 flex items-start gap-3 border border-error/30 bg-error/10">
+                <div className="min-w-0 rounded-[7px] shadow-none text-fg p-4 flex items-start gap-3 border border-error/30 bg-error/10">
                   <AlertCircle
                     size={20}
                     className="text-error flex-shrink-0 mt-0.5"
@@ -233,7 +217,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                       {error}
                     </span>
                   </div>
-                </Card>
+                </div>
               )}
 
               <div className="space-y-4">
@@ -246,19 +230,19 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <ShadcnLabel className="block min-w-0 space-y-1.5">
+                    <label className="block min-w-0 space-y-1.5">
                       <span className="block truncate text-[11px] font-medium text-text-secondary">
                         {t("Resolution")}
                       </span>
-                      <ShadcnSelect
-                        value={
+                      <Select
+  value={
                           options.video.resolution ||
                           "__openreel_empty_option__"
                         }
-                        disabled={!isSupported}
-                        onValueChange={(nextValue) => {
+  disabled={!isSupported}
+  onChange={(nextValue) => {
                           const value =
-                            nextValue === "__openreel_empty_option__"
+                            (nextValue as string) === "__openreel_empty_option__"
                               ? ""
                               : nextValue;
                           return setVideoOption(
@@ -266,38 +250,24 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                             value as VideoResolution,
                           );
                         }}
-                      >
-                        <ShadcnSelectTrigger
-                          aria-label={t("Resolution")}
-                          className={cn(
+  aria-label={t("Resolution")}
+  className={cn(
                             "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                             "h-7 text-[12px]",
                             undefined,
                             undefined,
                           )}
-                        >
-                          <ShadcnSelectValue placeholder={undefined} />
-                        </ShadcnSelectTrigger>
-                        <ShadcnSelectContent>
-                          {RESOLUTION_OPTIONS.map((opt) => ({
+  placeholder={undefined}
+  options={[
+    ...(RESOLUTION_OPTIONS.map((opt) => ({
                             value: opt.value,
                             label: opt.label,
                           })).map((option) => (
-                            <ShadcnSelectItem
-                              key={option.value}
-                              value={
-                                option.value || "__openreel_empty_option__"
-                              }
-                              disabled={
-                                "disabled" in option && option.disabled === true
-                              }
-                            >
-                              {t(option.label)}
-                            </ShadcnSelectItem>
-                          ))}
-                        </ShadcnSelectContent>
-                      </ShadcnSelect>
-                    </ShadcnLabel>
+                            ({ value: option.value || "__openreel_empty_option__", disabled: "disabled" in option && option.disabled === true, label: t(option.label) })
+                          )))
+  ]}
+/>
+                    </label>
                     <span className="text-fg-2 font-normal block mt-1 text-[10px]">
                       {
                         RESOLUTION_OPTIONS.find(
@@ -308,19 +278,19 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                   </div>
 
                   <div>
-                    <ShadcnLabel className="block min-w-0 space-y-1.5">
+                    <label className="block min-w-0 space-y-1.5">
                       <span className="block truncate text-[11px] font-medium text-text-secondary">
                         {t("Frame Rate")}
                       </span>
-                      <ShadcnSelect
-                        value={
+                      <Select
+  value={
                           String(options.video.frameRate) ||
                           "__openreel_empty_option__"
                         }
-                        disabled={!isSupported}
-                        onValueChange={(nextValue) => {
+  disabled={!isSupported}
+  onChange={(nextValue) => {
                           const value =
-                            nextValue === "__openreel_empty_option__"
+                            (nextValue as string) === "__openreel_empty_option__"
                               ? ""
                               : nextValue;
                           return setVideoOption(
@@ -328,38 +298,24 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                             parseInt(value, 10) as FrameRate,
                           );
                         }}
-                      >
-                        <ShadcnSelectTrigger
-                          aria-label={t("Frame Rate")}
-                          className={cn(
+  aria-label={t("Frame Rate")}
+  className={cn(
                             "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                             "h-7 text-[12px]",
                             undefined,
                             undefined,
                           )}
-                        >
-                          <ShadcnSelectValue placeholder={undefined} />
-                        </ShadcnSelectTrigger>
-                        <ShadcnSelectContent>
-                          {FRAMERATE_OPTIONS.map((opt) => ({
+  placeholder={undefined}
+  options={[
+    ...(FRAMERATE_OPTIONS.map((opt) => ({
                             value: String(opt.value),
                             label: opt.label,
                           })).map((option) => (
-                            <ShadcnSelectItem
-                              key={option.value}
-                              value={
-                                option.value || "__openreel_empty_option__"
-                              }
-                              disabled={
-                                "disabled" in option && option.disabled === true
-                              }
-                            >
-                              {t(option.label)}
-                            </ShadcnSelectItem>
-                          ))}
-                        </ShadcnSelectContent>
-                      </ShadcnSelect>
-                    </ShadcnLabel>
+                            ({ value: option.value || "__openreel_empty_option__", disabled: "disabled" in option && option.disabled === true, label: t(option.label) })
+                          )))
+  ]}
+/>
+                    </label>
                   </div>
                 </div>
               </div>
@@ -374,8 +330,8 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
 
                 <div className="flex gap-4">
                   <Button
-                    variant="ghost"
-                    type="button"
+                    type="text"
+                    htmlType="button"
                     aria-label={t("System Audio")}
                     disabled={!isSupported || !features.systemAudio}
                     onClick={() =>
@@ -408,8 +364,8 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                   </Button>
 
                   <Button
-                    variant="ghost"
-                    type="button"
+                    type="text"
+                    htmlType="button"
                     aria-label={t("Microphone")}
                     disabled={!isSupported}
                     onClick={() =>
@@ -461,7 +417,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     aria-label={t("Webcam recording")}
                     checked={options.webcam.enabled}
                     disabled={!isSupported || !features.webcam}
-                    onCheckedChange={(enabled) =>
+                    onChange={(enabled) =>
                       setWebcamOption("enabled", enabled)
                     }
                     className="workspace-switch flex-none"
@@ -471,19 +427,19 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                 {options.webcam.enabled && (
                   <div className="flex gap-4">
                     <div className="flex-1">
-                      <ShadcnLabel className="block min-w-0 space-y-1.5">
+                      <label className="block min-w-0 space-y-1.5">
                         <span className="block truncate text-[11px] font-medium text-text-secondary">
                           {t("Webcam Resolution")}
                         </span>
-                        <ShadcnSelect
-                          value={
+                        <Select
+  value={
                             options.webcam.resolution ||
                             "__openreel_empty_option__"
                           }
-                          disabled={false}
-                          onValueChange={(nextValue) => {
+  disabled={false}
+  onChange={(nextValue) => {
                             const value =
-                              nextValue === "__openreel_empty_option__"
+                              (nextValue as string) === "__openreel_empty_option__"
                                 ? ""
                                 : nextValue;
                             return setWebcamOption(
@@ -491,39 +447,25 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                               value as WebcamResolution,
                             );
                           }}
-                        >
-                          <ShadcnSelectTrigger
-                            aria-label={t("Webcam Resolution")}
-                            className={cn(
+  aria-label={t("Webcam Resolution")}
+  className={cn(
                               "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                               "h-7 text-[12px]",
                               undefined,
                               undefined,
                             )}
-                          >
-                            <ShadcnSelectValue placeholder={undefined} />
-                          </ShadcnSelectTrigger>
-                          <ShadcnSelectContent>
-                            {WEBCAM_RESOLUTION_OPTIONS.map((opt) => ({
+  placeholder={undefined}
+  options={[
+    ...(WEBCAM_RESOLUTION_OPTIONS.map((opt) => ({
                               value: opt.value,
                               label: opt.label,
                             })).map((option) => (
-                              <ShadcnSelectItem
-                                key={option.value}
-                                value={
-                                  option.value || "__openreel_empty_option__"
-                                }
-                                disabled={
-                                  "disabled" in option &&
-                                  option.disabled === true
-                                }
-                              >
-                                {t(option.label)}
-                              </ShadcnSelectItem>
-                            ))}
-                          </ShadcnSelectContent>
-                        </ShadcnSelect>
-                      </ShadcnLabel>
+                              ({ value: option.value || "__openreel_empty_option__", disabled: "disabled" in option &&
+                                  option.disabled === true, label: t(option.label) })
+                            )))
+  ]}
+/>
+                      </label>
                     </div>
 
                     {webcamStream && (
@@ -546,31 +488,28 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
               </div>
             </div>
           }
-          {
-            <ShadcnDialogFooter
-              className={cn(
+          {<div className={cn("mt-4 flex flex-row justify-end gap-2", cn(
                 "flex shrink-0 items-center justify-end gap-2 bg-bg-1 px-5 py-4",
                 "border-t border-border",
                 undefined,
-              )}
-            >
+              ))}>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-fg-2 font-normal text-xs">
                   {t("Recording will start after a 3-second countdown")}
                 </span>
 
                 <div className="flex gap-3">
-                  <Button
+                  <Button type="primary"
                     onClick={handleCancel}
-                    type="button"
+                    htmlType="button"
                     aria-label={t("Cancel")}
                     className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg"
                   >
                     <span className="truncate">{t("Cancel")}</span>
                   </Button>
-                  <Button
+                  <Button type="primary"
                     onClick={handleStartRecording}
-                    type="button"
+                    htmlType="button"
                     aria-label={
                       (status === "requesting"
                         ? "Requesting Access..."
@@ -599,10 +538,8 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                   </Button>
                 </div>
               </div>
-            </ShadcnDialogFooter>
-          }
+            </div>}
         </div>
-      </ShadcnDialogContent>
-    </ShadcnDialog>
+      </Modal>
   );
 };

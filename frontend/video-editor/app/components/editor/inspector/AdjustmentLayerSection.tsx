@@ -1,16 +1,7 @@
 // @ts-nocheck
 import React, { memo, useCallback, useMemo, useState } from "react";
-import {
-  Button,
-  Card,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-  Select,
-  SelectContent,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+import { Button, Select } from "antd";
+
 import {
   Layers,
   Plus,
@@ -375,7 +366,7 @@ function AdjustmentControls({
   );
   return (
     <div className="space-y-3">
-      <Card className="flex items-center gap-2 rounded-[7px] border-primary/30 bg-primary/10 p-2 shadow-none">
+      <div className="flex items-center gap-2 rounded-[7px] border-primary/30 bg-primary/10 p-2 shadow-none">
         <Layers size={16} aria-hidden className="text-primary" />
         <div>
           <span className="block text-[11px] font-bold text-fg">
@@ -385,10 +376,10 @@ function AdjustmentControls({
             {t("Non-destructive effects on clips below")}
           </span>
         </div>
-      </Card>
-      <Button
-        type="button"
-        size="sm"
+      </div>
+      <Button type="primary"
+        htmlType="button"
+        size="small"
         className="w-full"
         onClick={create}
         disabled={disabled || !trackId || lockedTracks.has(trackId)}
@@ -470,20 +461,16 @@ const AdjustmentCard = memo(function AdjustmentCard({
     }));
   const frame = 1 / Math.max(1, frameRate);
   return (
-    <Collapsible
-      open={open}
-      onOpenChange={(value) => setExpanded(value ? layer.id : null)}
-    >
-      <Card className="overflow-hidden rounded-[7px] border-transparent bg-bg-2 p-0 shadow-none">
+    <div>
+      <div className="overflow-hidden rounded-[7px] border-transparent bg-bg-2 p-0 shadow-none">
         <div className="flex items-center gap-1 p-1">
-          <CollapsibleTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+          <Button
+              htmlType="button"
+              type="text"
+              size="small"
               aria-label={`${open ? "Collapse" : "Expand"} ${layer.name}`}
               className="h-auto min-w-0 flex-1 justify-start gap-2 p-1 text-[10px] font-normal"
-            >
+             onClick={() => ((value) => setExpanded(value ? layer.id : null))(!(open))}>
               <ChevronRight
                 size={12}
                 aria-hidden
@@ -492,11 +479,10 @@ const AdjustmentCard = memo(function AdjustmentCard({
               <Layers size={12} aria-hidden className="text-emerald-500" />
               <span className="truncate">{layer.name}</span>
             </Button>
-          </CollapsibleTrigger>
           <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+            htmlType="button"
+            type="text"
+            size="small"
             aria-label={layer.enabled ? t("Hide layer") : t("Show layer")}
             aria-pressed={layer.enabled}
             disabled={disabled}
@@ -509,7 +495,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
             )}
           </Button>
         </div>
-        <CollapsibleContent className="space-y-3 px-2 pb-2">
+        {open ? <>
           <PropertySlider
             label={t("Opacity")}
             min={0}
@@ -554,21 +540,14 @@ const AdjustmentCard = memo(function AdjustmentCard({
             <Select
               value={layer.blendMode}
               disabled={disabled}
-              onValueChange={(value) => {
+              onChange={(value) => {
                 if (isBlendMode(value))
                   update({ blendMode: value as BlendMode });
               }}
-            >
-              <SelectTrigger
-                aria-label={t("Blend mode")}
-                className="h-7 w-full text-[11px]"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <BlendModeSelectItems />
-              </SelectContent>
-            </Select>
+              aria-label={t("Blend mode")}
+              className="h-7 w-full text-[11px]"
+              options={blendModeOptions}
+            />
           </div>
           <div className="space-y-1.5">
             <span className="flex items-center gap-1 text-[10px] text-fg-2">
@@ -582,7 +561,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
                   ),
                   name = preset?.name ?? effect.type;
                 return (
-                  <Card
+                  <div
                     key={effect.id}
                     className="space-y-2 rounded-[7px] border-transparent bg-bg-1 p-2 shadow-none"
                   >
@@ -592,9 +571,9 @@ const AdjustmentCard = memo(function AdjustmentCard({
                       </span>
                       <div className="flex gap-0.5">
                         <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
+                          htmlType="button"
+                          type="text"
+                          size="small"
                           aria-label={effect.enabled === false ? t("Enable {name} effect", { name }) : t("Disable {name} effect", { name })}
                           disabled={disabled}
                           onClick={() =>
@@ -610,9 +589,9 @@ const AdjustmentCard = memo(function AdjustmentCard({
                           )}
                         </Button>
                         <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
+                          htmlType="button"
+                          type="text"
+                          size="small"
                           aria-label={t("Remove {name} effect", { name })}
                           disabled={disabled}
                           className="text-red-400"
@@ -659,15 +638,15 @@ const AdjustmentCard = memo(function AdjustmentCard({
                         />
                       );
                     })}
-                  </Card>
+                  </div>
                 );
               })}
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {EFFECT_PRESETS.map((preset) => (
                 <Button
-                  type="button"
-                  variant="ghost"
+                  htmlType="button"
+                  type="text"
                   key={preset.id}
                   aria-label={`+ ${preset.name}`}
                   disabled={disabled}
@@ -702,9 +681,9 @@ const AdjustmentCard = memo(function AdjustmentCard({
           </div>
           <div className="flex gap-1">
             <Button
-              type="button"
-              variant="outline"
-              size="sm"
+              htmlType="button"
+              type="default"
+              size="small"
               disabled={disabled}
               className="flex-1"
               onClick={() => {
@@ -716,9 +695,9 @@ const AdjustmentCard = memo(function AdjustmentCard({
               {t("Duplicate")}
             </Button>
             <Button
-              type="button"
-              variant="outline"
-              size="sm"
+              htmlType="button"
+              type="default"
+              size="small"
               disabled={disabled}
               className="flex-1 text-red-400"
               onClick={() => {
@@ -730,9 +709,9 @@ const AdjustmentCard = memo(function AdjustmentCard({
               {t("Delete")}
             </Button>
           </div>
-        </CollapsibleContent>
-      </Card>
-    </Collapsible>
+        </> : null}
+      </div>
+    </div>
   );
 });
 

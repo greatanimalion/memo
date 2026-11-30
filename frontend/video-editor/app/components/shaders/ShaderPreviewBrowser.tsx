@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useMemo, useState, type JSX } from "react";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import type { MotionShaderDef, TextStyle, Transform } from "@openreel/core";
 import {
   EffectLivePreview,
@@ -71,9 +72,9 @@ function ShaderTile({
   const { active, handlers } = useLivePreviewActivity();
   return (
     <Button
-      variant="ghost"
-      size="sm"
-      type="button"
+      type="text"
+      size="small"
+      htmlType="button"
       aria-label={name}
       aria-pressed={pressed}
       onClick={() => onSelect(def.id)}
@@ -189,10 +190,10 @@ export function ShaderPreviewBrowser({
                     .length;
             return (
               <Button
-                variant="ghost"
-                size="sm"
+                type="text"
+                size="small"
                 key={entry}
-                type="button"
+                htmlType="button"
                 aria-pressed={collection === entry}
                 onClick={() => setCollection(entry)}
                 className={`h-6 shrink-0 rounded-md border px-2 text-[10px] font-medium transition-colors ${

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { Camera, Trash2 } from "@video-app/icons/lucide-compat";
 import {
   useColorMonitorStore,
@@ -13,6 +14,7 @@ import {
   removeStill,
 } from "../../../services/comparison-service";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const MODES: ReadonlyArray<{ value: ComparisonMode; label: string }> = [
   { value: "off", label: "Off" },
@@ -79,9 +81,9 @@ export const ComparisonSection: React.FC = () => {
       </div>
       <div className="flex items-center gap-2">
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
+          htmlType="button"
+          type="default"
+          size="small"
           className="h-7 text-[10px]"
           onClick={() => void grabStill()}
         >
@@ -118,9 +120,9 @@ export const ComparisonSection: React.FC = () => {
                 )}
               </button>
               <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
+                htmlType="button"
+                type="text"
+                size="small"
                 aria-label={t("Delete {label}", { label: still.label })}
                 className="absolute right-0 top-0 h-5 w-5 bg-black/55 text-white opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
                 onClick={() => removeStill(still.id)}

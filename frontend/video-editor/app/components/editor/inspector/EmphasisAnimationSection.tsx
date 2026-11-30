@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { memo, useCallback, useMemo } from "react";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 
 
 import { RotateCcw, Target, Zap, Clock } from "@video-app/icons/lucide-compat";
@@ -15,6 +16,7 @@ import {
 } from "../panels/effect-previews/EffectLivePreview";
 import { emphasisPreviewDef, type PreviewTextSource } from "../panels/effect-previews/kind-defs";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const formatTime = (seconds: number): string => {
   const mins = Math.floor(seconds / 60);
@@ -176,9 +178,9 @@ const EmphasisTile = memo(function EmphasisTile({
   const def = useMemo(() => emphasisPreviewDef(tileAnimation(type, current), source), [type, current, source]);
   return (
     <Button
-      variant="ghost"
+      type="text"
       onClick={() => onSelect(type)}
-      type="button"
+      htmlType="button"
       aria-label={label}
       aria-pressed={selected}
       {...handlers}
@@ -345,14 +347,14 @@ export const EmphasisAnimationSection: React.FC<
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2">
-        <Button onClick={() => handleTypeChange("none")} type="button" aria-label={t("None")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (currentAnimation.type === "none" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), `py-2 rounded-lg text-[10px] font-medium transition-all ${
+        <Button type="primary" onClick={() => handleTypeChange("none")} htmlType="button" aria-label={t("None")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (currentAnimation.type === "none" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"), `py-2 rounded-lg text-[10px] font-medium transition-all ${
             currentAnimation.type === "none"
               ? "bg-primary text-white"
               : "bg-bg-2 border border-border text-fg-2 hover:text-fg"
           }`)}>
           <span className="truncate">{t("None")}</span>
         </Button>
-        <Button onClick={handleReset} type="button" aria-label={t("Reset")} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 hover:bg-bg-3 py-2 rounded-lg text-[10px] font-medium bg-bg-2 border border-border text-fg-2 hover:text-fg transition-all flex items-center justify-center gap-1">
+        <Button type="primary" onClick={handleReset} htmlType="button" aria-label={t("Reset")} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 hover:bg-bg-3 py-2 rounded-lg text-[10px] font-medium bg-bg-2 border border-border text-fg-2 hover:text-fg transition-all flex items-center justify-center gap-1">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RotateCcw size={10} />}</span>
           <span className="truncate">{t("Reset")}</span>
         </Button>
@@ -513,12 +515,12 @@ export const EmphasisAnimationSection: React.FC<
                 <span className="text-[12px] leading-5 text-fg-2 font-normal">
                   0s
                 </span>
-                <Button onClick={() =>
+                <Button type="primary" onClick={() =>
                     handleAnimationChange({
                       startTime: 0,
                       animationDuration: undefined,
                     })
-                  } type="button" aria-label={t("Reset to full clip")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent hover:bg-bg-2 hover:text-fg text-primary hover:underline">
+                  } htmlType="button" aria-label={t("Reset to full clip")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent hover:bg-bg-2 hover:text-fg text-primary hover:underline">
                   <span className="truncate">{t("Reset to full clip")}</span>
                 </Button>
                 <span className="text-[12px] leading-5 text-fg-2 font-normal">
@@ -642,11 +644,11 @@ export const EmphasisAnimationSection: React.FC<
                     { x: 0.5, y: 1, label: "BC" },
                     { x: 1, y: 1, label: "BR" },
                   ].map((preset) => (
-                    <Button variant="ghost" key={preset.label} onClick={() =>
+                    <Button type="text" key={preset.label} onClick={() =>
                         handleAnimationChange({
                           focusPoint: { x: preset.x, y: preset.y },
                         })
-                      } type="button" aria-label={t("Focus {label}", { label: preset.label })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `py-1.5 rounded text-[9px] transition-all ${
+                      } htmlType="button" aria-label={t("Focus {label}", { label: preset.label })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `py-1.5 rounded text-[9px] transition-all ${
                         currentAnimation.focusPoint?.x === preset.x &&
                         currentAnimation.focusPoint?.y === preset.y
                           ? "bg-primary text-white"

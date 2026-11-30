@@ -10,31 +10,14 @@ import {
   Loader2,
   X,
 } from "@video-app/icons/lucide-compat";
-import {
-  Button,
-  Card,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  Input,
-  Textarea,
-  Label,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  RadioGroup,
-  RadioGroupItem,
-  cn,
-} from "@openreel/ui";
+import { Button, Input, Select, Modal, Radio } from "antd";
+const Textarea = Input.TextArea;
+
 import { TEMPLATE_CATEGORIES, type TemplateCategory } from "@openreel/core";
 import { useProjectStore } from "../../stores/project-store";
 import { saveProjectTemplate } from "../../services/project-templates";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface SaveTemplateDialogProps {
   isOpen: boolean;
@@ -169,22 +152,18 @@ export function SaveTemplateDialog({
   // Stays mounted while closed so the dialog plays its exit animation (the owner remounts it, keyed, per opening).
   const busy = phase !== "idle";
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
+    <Modal
+  open={isOpen}
+  onCancel={() => ((open) => {
         if (!open) close();
-      }}
-    >
-      <DialogContent
-        hideCloseButton
-        className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[512px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg shadow-xl"
-        onEscapeKeyDown={(event) => {
-          if (phaseRef.current === "saving") event.preventDefault();
-        }}
-        onInteractOutside={(event) => {
-          if (phaseRef.current === "saving") event.preventDefault();
-        }}
-      >
+      })(false)}
+  footer={null}
+  title={null}
+  width={512}
+  closable={false}
+  destroyOnHidden
+  className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[512px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg shadow-xl"
+>
         <form
           className="flex max-h-[90dvh] min-h-0 flex-col"
           onSubmit={(event) => {
@@ -192,17 +171,17 @@ export function SaveTemplateDialog({
             void save();
           }}
         >
-          <DialogHeader className="shrink-0 flex-row items-start gap-3 space-y-0 border-b border-border px-5 py-4 text-left">
-            <DialogTitle className="min-w-0 flex-1 text-[15px] font-semibold leading-5">
+          <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 flex-row items-start gap-3 space-y-0 border-b border-border px-5 py-4 text-left")}>
+            <h3 className={cn("m-0 text-lg font-semibold", "min-w-0 flex-1 text-[15px] font-semibold leading-5")}>
               {t("Save as Template")}
-            </DialogTitle>
-            <DialogDescription className="sr-only">
+            </h3>
+            <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
               {t("Save your current project's editable content as a reusable template.")}
-            </DialogDescription>
+            </p>
             <Button
-              variant="ghost"
-              size="icon-sm"
-              type="button"
+              type="text"
+              size="small"
+              htmlType="button"
               aria-label={t("Close dialog")}
               onClick={close}
               disabled={phase === "saving"}
@@ -210,35 +189,35 @@ export function SaveTemplateDialog({
             >
               <X size={15} aria-hidden />
             </Button>
-          </DialogHeader>
+          </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             <div className="space-y-4">
               {success && (
-                <Card
+                <div
                   role="status"
                   className="flex items-center gap-2 rounded-[7px] border-green-500/30 bg-status-success/10 p-3 text-[12px] text-green-400 shadow-none"
                 >
                   <Check size={16} aria-hidden />
                   {t("Template saved successfully!")}
-                </Card>
+                </div>
               )}
               {error && (
-                <Card
+                <div
                   role="alert"
                   className="flex items-center gap-2 rounded-[7px] border-red-500/30 bg-status-error/10 p-3 text-[12px] text-red-400 shadow-none"
                 >
                   <AlertCircle size={16} aria-hidden />
                   {error}
-                </Card>
+                </div>
               )}
               <fieldset
                 disabled={busy || success}
                 className="min-w-0 space-y-4"
               >
                 <div className="space-y-1.5">
-                  <Label htmlFor={`${id}-name`} className={labelClass}>
+                  <label htmlFor={`${id}-name`} className={labelClass}>
                     {t("Template Name")}
-                  </Label>
+                  </label>
                   <Input
                     id={`${id}-name`}
                     required
@@ -256,9 +235,9 @@ export function SaveTemplateDialog({
                   </p>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`${id}-description`} className={labelClass}>
+                  <label htmlFor={`${id}-description`} className={labelClass}>
                     {t("Description")}
-                  </Label>
+                  </label>
                   <Textarea
                     id={`${id}-description`}
                     required
@@ -276,32 +255,28 @@ export function SaveTemplateDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`${id}-category`} className={labelClass}>
+                  <label htmlFor={`${id}-category`} className={labelClass}>
                     {t("Category")}
-                  </Label>
+                  </label>
                   <Select
-                    value={category}
-                    disabled={busy || success}
-                    onValueChange={(value) =>
+  value={category}
+  disabled={busy || success}
+  onChange={(value) =>
                       setCategory(value as TemplateCategory)
                     }
-                  >
-                    <SelectTrigger id={`${id}-category`} className={inputClass}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TEMPLATE_CATEGORIES.map((item) => (
-                        <SelectItem key={item.id} value={item.id}>
-                          {item.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+  id={`${id}-category`}
+  className={inputClass}
+  options={[
+    ...(TEMPLATE_CATEGORIES.map((item) => (
+                        ({ value: item.id, label: item.name })
+                      )))
+  ]}
+/>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`${id}-tags`} className={labelClass}>
+                  <label htmlFor={`${id}-tags`} className={labelClass}>
                     {t("Tags (comma-separated)")}
-                  </Label>
+                  </label>
                   <Input
                     id={`${id}-tags`}
                     value={tags}
@@ -311,9 +286,9 @@ export function SaveTemplateDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`${id}-author`} className={labelClass}>
+                  <label htmlFor={`${id}-author`} className={labelClass}>
                     {t("Author Name")}
-                  </Label>
+                  </label>
                   <Input
                     id={`${id}-author`}
                     value={author}
@@ -323,18 +298,17 @@ export function SaveTemplateDialog({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label
+                  <label
                     id={`${id}-location`}
                     className="text-[12px] font-bold text-fg-2"
                   >
                     {t("Save Location")}
-                  </Label>
-                  <RadioGroup
+                  </label>
+                  <Radio.Group
                     value={location}
                     disabled={busy || success}
-                    onValueChange={(value) =>
-                      setLocation(value as "cloud" | "local")
-                    }
+                    onChange={(e) => ((value) =>
+                      setLocation(value as "cloud" | "local"))(e.target.value)}
                     aria-labelledby={`${id}-location`}
                     className="grid grid-cols-2 gap-2"
                   >
@@ -342,7 +316,7 @@ export function SaveTemplateDialog({
                       const Icon = value === "cloud" ? Cloud : HardDrive;
                       const title = value === "cloud" ? "Cloud" : "Local";
                       return (
-                        <Label
+                        <label
                           key={value}
                           htmlFor={`${id}-${value}`}
                           className={cn(
@@ -360,10 +334,10 @@ export function SaveTemplateDialog({
                           />
                           <Icon size={16} aria-hidden />
                           {title}
-                        </Label>
+                        </label>
                       );
                     })}
-                  </RadioGroup>
+                  </Radio.Group>
                   <p className="text-[10px] text-fg-2">
                     {location === "cloud"
                       ? t("Saves your edits to cloud. Original media must be relinked on another device.")
@@ -373,18 +347,18 @@ export function SaveTemplateDialog({
               </fieldset>
             </div>
           </div>
-          <DialogFooter className="shrink-0 flex-row justify-end gap-2 space-x-0 border-t border-border px-5 py-4">
+          <div className={cn("mt-4 flex flex-row justify-end gap-2", "shrink-0 flex-row justify-end gap-2 space-x-0 border-t border-border px-5 py-4")}>
             <Button
-              variant="ghost"
-              type="button"
+              type="text"
+              htmlType="button"
               onClick={close}
               disabled={phase === "saving"}
               className="h-8 rounded-[7px] px-3 text-[12px]"
             >
               {t("Cancel")}
             </Button>
-            <Button
-              type="submit"
+            <Button type="primary"
+              htmlType="submit"
               disabled={busy || success || !name.trim() || !description.trim()}
               className="h-8 gap-1.5 rounded-[7px] bg-accent px-3 text-[12px] text-accent-fg hover:bg-accent/90"
             >
@@ -395,9 +369,8 @@ export function SaveTemplateDialog({
               )}
               {busy ? t("Saving...") : t("Save Template")}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MediaItem } from "@openreel/core";
 import { normalizeKeywords } from "@openreel/core";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { Tag, X } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import { useUIStore } from "../../stores/ui-store";
@@ -197,11 +198,11 @@ export function MetadataPanel() {
         {desktop ? (
           <>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="secondary" size="sm" data-testid="metadata-read-xmp" disabled={items.length !== 1} onClick={() => void rereadXmpForItem(first.id)}>{t("Read XMP from file")}</Button>
+              <Button htmlType="button" type="default" size="small" data-testid="metadata-read-xmp" disabled={items.length !== 1} onClick={() => void rereadXmpForItem(first.id)}>{t("Read XMP from file")}</Button>
               <Button
-                type="button"
-                variant="secondary"
-                size="sm"
+                htmlType="button"
+                type="default"
+                size="small"
                 data-testid="metadata-write-sidecar"
                 disabled={items.length !== 1}
                 onClick={() =>

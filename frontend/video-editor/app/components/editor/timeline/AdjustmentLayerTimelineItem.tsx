@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useT } from "@openreel/i18n/react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useTimelineTouchGesture, listenTimelineGesture } from "./touch-gestures";
 import { TimelineTouchMoveHandle } from "./TimelineTouchMoveHandle";
 import { Layers } from "@video-app/icons/lucide-compat";
@@ -114,20 +115,20 @@ export const AdjustmentLayerTimelineItem: React.FC<AdjustmentLayerTimelineItemPr
       onClick={(event) => { if (touchGesture.consumeTap()) onSelectOwner(); event.stopPropagation(); }}
     >
       {isSelected && <TimelineTouchMoveHandle label={t("Move {name}", { name: layer.name })} onPointerDown={(event) => touchGesture.start(event, (e) => startGesture(e, "move"))} />}
-      <Button variant="ghost" size="sm"
+      <Button type="text" size="small"
         data-timeline-trim="left"
         onPointerDown={(event) => touchGesture.start(event, (e) => startGesture(e, "left"))}
-        type="button"
+        htmlType="button"
         aria-label={t("Trim start of {name}", { name: layer.name })}
         className="h-full w-1.5 shrink-0 rounded-none p-0 cursor-ew-resize bg-white/20 hover:bg-white/50"
         onMouseDown={(event) => startGesture(event, "left")}
       />
       <Layers size={10} className="ml-1 shrink-0" aria-hidden />
       <span className="truncate px-1">FX · {layer.name}</span>
-      <Button variant="ghost" size="sm"
+      <Button type="text" size="small"
         data-timeline-trim="right"
         onPointerDown={(event) => touchGesture.start(event, (e) => startGesture(e, "right"))}
-        type="button"
+        htmlType="button"
         aria-label={t("Trim end of {name}", { name: layer.name })}
         className="ml-auto h-full w-1.5 shrink-0 rounded-none p-0 cursor-ew-resize bg-white/20 hover:bg-white/50"
         onMouseDown={(event) => startGesture(event, "right")}

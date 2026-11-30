@@ -44,37 +44,9 @@ import {
 } from "@video-app/icons/lucide-compat";
 import { isBroadcastCodec, isDolbyFormat, dolbyContainerProblem, defaultDolbyBitrate, DOLBY_LABEL, DOLBY_VIDEO_CONTAINERS, DOLBY_VIDEO_DESKTOP_ONLY_REASON, effectiveRateControl, twoPassAvailability, BURN_IN_POSITIONS, DEFAULT_TIMECODE_BURN_IN, type TimecodeBurnInSettings, type BurnInPosition } from "@openreel/core";
 import { EncoderPicker } from "./EncoderPicker";
-import {
-  Button,
-  Alert,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-  Input,
-  Label,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Slider,
-  Switch,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-  RadioGroup,
-  RadioGroupItem,
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-  Progress,
-  cn,
-} from "@openreel/ui";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@openreel/ui";
+import { Button, Input, Slider, Switch, Progress, Select, Modal, Radio, Alert } from "antd";
+
 
 import {
   exportPresetsManager,
@@ -139,6 +111,7 @@ import { exportFilename } from "../../services/export-runner";
 import type { CaptionExportSettings } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const MobileExportSheet = lazy(() =>
   import("./mobile/MobileExportSheet").then((module) => ({
@@ -285,9 +258,9 @@ function TimecodeBurnInControl({
     <div className="space-y-2" data-testid="export-timecode-burn-in">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <Label htmlFor="export-burn-in-timecode" className="text-[12px] font-semibold text-fg">
+          <label htmlFor="export-burn-in-timecode" className="text-[12px] font-semibold text-fg">
             {t("Burn in timecode")}
-          </Label>
+          </label>
           <p className="text-[10px] text-fg-muted">
             {t("Draws the")} {source === "source" ? t("source file") : t("sequence")} {t("timecode into every frame. Frames are re-rendered, so no stream copy.")}
           </p>
@@ -296,35 +269,39 @@ function TimecodeBurnInControl({
           id="export-burn-in-timecode"
           aria-label={t("Burn in timecode")}
           checked={value.enabled}
-          onCheckedChange={(enabled) => onChange({ ...value, enabled })}
+          onChange={(enabled) => onChange({ ...value, enabled })}
         />
       </div>
       {value.enabled && (
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <Label htmlFor="export-burn-in-source" className="text-[10px] text-fg-muted">{t("Timecode")}</Label>
-            <Select value={source} onValueChange={(next) => onChange({ ...value, source: next as "sequence" | "source" })}>
-              <SelectTrigger id="export-burn-in-source" aria-label={t("Burn-in timecode source")} className="h-7 w-full text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="sequence" className="text-xs">{t("Sequence")}</SelectItem>
-                <SelectItem value="source" className="text-xs">{t("Source file (topmost clip)")}</SelectItem>
-              </SelectContent>
-            </Select>
+            <label htmlFor="export-burn-in-source" className="text-[10px] text-fg-muted">{t("Timecode")}</label>
+            <Select
+  value={source}
+  onChange={(next) => onChange({ ...value, source: next as "sequence" | "source" })}
+  id="export-burn-in-source"
+  aria-label={t("Burn-in timecode source")}
+  className="h-7 w-full text-xs"
+  options={[
+    ({ value: "sequence", className: "text-xs", label: t("Sequence") }),
+    ({ value: "source", className: "text-xs", label: t("Source file (topmost clip)") })
+  ]}
+/>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="export-burn-in-position" className="text-[10px] text-fg-muted">{t("Position")}</Label>
-            <Select value={position} onValueChange={(next) => onChange({ ...value, position: next as BurnInPosition })}>
-              <SelectTrigger id="export-burn-in-position" aria-label={t("Burn-in position")} className="h-7 w-full text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {BURN_IN_POSITIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value} className="text-xs">{t(option.label)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <label htmlFor="export-burn-in-position" className="text-[10px] text-fg-muted">{t("Position")}</label>
+            <Select
+  value={position}
+  onChange={(next) => onChange({ ...value, position: next as BurnInPosition })}
+  id="export-burn-in-position"
+  aria-label={t("Burn-in position")}
+  className="h-7 w-full text-xs"
+  options={[
+    ...(BURN_IN_POSITIONS.map((option) => (
+                  ({ value: option.value, className: "text-xs", label: t(option.label) })
+                )))
+  ]}
+/>
           </div>
         </div>
       )}
@@ -420,7 +397,7 @@ const UsePreviewsToggle: React.FC<{
           : t("No frames rendered with Render In to Out match this export's resolution and frame rate, so everything renders fresh.")
       }
     >
-      <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={t("Use previews")} />
+      <Switch checked={checked} onChange={onCheckedChange} aria-label={t("Use previews")} />
       <span>{t("Use previews")}</span>
       <span className="text-fg-muted/70">{match ? t("Rendered frames available") : t("Nothing rendered yet")}</span>
     </label>
@@ -442,7 +419,7 @@ const SmartRenderToggle: React.FC<{ checked: boolean; onCheckedChange: (value: b
     className="flex items-center gap-1.5"
     title={translateNow("When the export format matches the source files (codec, size, frame rate, colour), parts of the timeline you did not edit are copied without re-encoding: faster, and no quality loss there. Edited parts and the group of pictures around each cut are re-encoded. The finished export reports how many seconds were copied.")}
   >
-    <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={translateNow("Smart render when possible")} />
+    <Switch checked={checked} onChange={onCheckedChange} aria-label={translateNow("Smart render when possible")} />
     <span>{translateNow("Smart render when possible")}</span>
   </label>
 );
@@ -1228,20 +1205,22 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
     );
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
+    <Modal
+  open={isOpen}
+  onCancel={() => ((open) => {
         if (!open) onClose();
-      }}
-    >
-      <DialogContent
-        hideCloseButton
-        className={cn(
+      })(false)}
+  footer={null}
+  title={null}
+  width={640}
+  closable={false}
+  destroyOnHidden
+  className={cn(
           "flex h-[min(820px,calc(100dvh-32px))] w-[1000px] max-w-[calc(100vw-32px)] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg p-0 text-fg",
           phone && "mobile-export-advanced",
         )}
-      >
-        <DialogHeader className="shrink-0 border-b border-border px-5 py-4 text-left sm:text-left [@media(max-height:760px)]:py-2.5">
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left [@media(max-height:760px)]:py-2.5")}>
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <Download
@@ -1250,30 +1229,30 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 aria-hidden
               />
               <div className="space-y-1">
-                <DialogTitle className="text-[15px] font-semibold">
+                <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
                   {t("Export Video")}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-fg-muted">
+                </h3>
+                <p className={cn("m-0 text-sm text-fg-2", "text-xs text-fg-muted")}>
                   {t("Choose a ready-made preset or fine-tune every setting.")}
-                </DialogDescription>
+                </p>
                 <ExportSequencePicker />
               </div>
             </div>
-            <DialogClose asChild>
-              <Button
-                variant="ghost"
-                size="icon"
+            <Button
+                type="text"
+                
                 aria-label={t("Close export dialog")}
                 className={cn(
                   "size-7 shrink-0 text-fg-muted",
                   phone && "size-11",
                 )}
-              >
+               onClick={() => ((open) => {
+        if (!open) onClose();
+      })(false)}>
                 <X size={14} />
               </Button>
-            </DialogClose>
           </div>
-        </DialogHeader>
+        </div>
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as typeof activeTab)}
@@ -1281,11 +1260,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
         >
           {phone && (
             <Button
-              variant="ghost"
-              size="sm"
+              type="text"
+              size="small"
               className="h-8 shrink-0 self-start m-2 text-xs text-fg-2"
               onClick={() => setAdvanced(false)}
-              type="button"
+              htmlType="button"
               aria-label={t("Back to export summary")}
             >
               <span className="truncate">{t("Back to export summary")}</span>
@@ -1296,25 +1275,24 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               <legend className="text-[12px] font-semibold text-fg">
                 {t("Export section")}
               </legend>
-              <RadioGroup
+              <Radio.Group
                 aria-label={t("Export section")}
                 name="export-section"
                 orientation="horizontal"
                 value={exportSection}
-                onValueChange={(value) =>
-                  setExportSection(value as "all" | "range")
-                }
+                onChange={(e) => ((value) =>
+                  setExportSection(value as "all" | "range"))(e.target.value)}
                 className="flex flex-wrap items-center gap-5 text-[12px] text-fg"
               >
-                <Label className="flex items-center gap-2 text-xs">
+                <label className="flex items-center gap-2 text-xs">
                   <RadioGroupItem
                     value="all"
                     aria-label={t("Entire timeline")}
                     className="size-3.5 [&_svg]:size-2"
                   />
                   {t("Entire timeline")}
-                </Label>
-                <Label
+                </label>
+                <label
                   className={`flex items-center gap-2 text-xs ${!validMarkedRange ? "text-fg-muted" : ""}`}
                 >
                   <RadioGroupItem
@@ -1324,13 +1302,13 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     className="size-3.5 [&_svg]:size-2"
                   />
                   {t("Marked In/Out")}
-                </Label>
+                </label>
                 <span className="text-fg-muted">
                   {validMarkedRange
                     ? `${formatFrameTimecode(validMarkedRange.startTime, frameRate)} – ${formatFrameTimecode(validMarkedRange.endTime, frameRate)}`
                     : t("Mark In and Out on the timeline to export a section.")}
                 </span>
-              </RadioGroup>
+              </Radio.Group>
             </fieldset>
             {activeTab !== "stills" && (
               <TimecodeBurnInControl value={timecodeBurnIn} onChange={setTimecodeBurnIn} />
@@ -1390,11 +1368,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   </div>
                 </div>
                 <Button
-                  variant="default"
-                  size="sm"
+                  type="primary"
+                  size="small"
                   className="h-7 shrink-0 text-xs"
                   onClick={handleMatchSourceExport}
-                  type="button"
+                  htmlType="button"
                   aria-label={t("Quick Export")}
                   disabled={duration <= 0}
                 >
@@ -1414,16 +1392,16 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               "mt-0 data-[state=inactive]:hidden",
             )}
           >
-            <RadioGroup
+            <Radio.Group
               aria-label={t("Export platform")}
               value={selectedPlatform ?? "recommended"}
-              onValueChange={(value) => setSelectedPlatform(value)}
+              onChange={(e) => ((value) => setSelectedPlatform(value))(e.target.value)}
               className="export-platforms block w-52 shrink-0 overflow-y-auto border-r border-border bg-bg-1 p-3"
             >
               <div className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-fg-muted">
                 {t("Browse presets")}
               </div>
-              <Label
+              <label
                 data-selected={
                   selectedPlatform === "recommended" ? "true" : undefined
                 }
@@ -1452,12 +1430,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 <span className="ml-5 mt-1 text-[10px] leading-4 text-fg-muted">
                   {getAspectRatioLabel(aspectType)}
                 </span>
-              </Label>
+              </label>
               <div className="mb-2 h-px bg-border" />
               {platforms.map((platform) => {
                 const PlatformIcon = PLATFORM_ICONS[platform] ?? Globe;
                 return (
-                  <Label
+                  <label
                     key={platform}
                     data-selected={
                       selectedPlatform === platform ? "true" : undefined
@@ -1489,10 +1467,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       }
                     />
                     {platform}
-                  </Label>
+                  </label>
                 );
               })}
-            </RadioGroup>
+            </Radio.Group>
 
             <main className="export-preset-list min-w-0 flex-1 overflow-y-auto p-5">
               <div className="mb-4 flex items-end justify-between gap-4">
@@ -1522,22 +1500,22 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   setSelectedPreset(projectPreset);
                 }}
               />
-              <RadioGroup
+              <Radio.Group
                 aria-label={t("Export preset")}
                 value={selectedPreset?.id ?? ""}
-                onValueChange={(value) => {
+                onChange={(e) => ((value) => {
                   const preset = filteredPresets.find(
                     (item) => item.id === value,
                   );
                   if (preset) setSelectedPreset(preset);
-                }}
+                })(e.target.value)}
                 className="grid grid-cols-2 gap-3"
               >
                 {filteredPresets.map((preset) => {
                   const PlatformIcon = PLATFORM_ICONS[preset.platform] ?? Globe;
                   const isSelected = selectedPreset?.id === preset.id;
                   return (
-                    <Label
+                    <label
                       key={preset.id}
                       data-selected={
                         selectedPreset?.id === preset.id ? "true" : undefined
@@ -1619,10 +1597,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           {t("Max")} {preset.maxDuration}s
                         </div>
                       )}
-                    </Label>
+                    </label>
                   );
                 })}
-              </RadioGroup>
+              </Radio.Group>
             </main>
           </TabsContent>
 
@@ -1645,12 +1623,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 <span className="text-fg-2 font-bold block mb-2 text-xs">
                   {t("Reduce by")}
                 </span>
-                <RadioGroup
+                <Radio.Group
                   aria-label={t("Reduce by")}
                   value={reduceMode}
-                  onValueChange={(value) =>
-                    setReduceMode(value as typeof reduceMode)
-                  }
+                  onChange={(e) => ((value) =>
+                    setReduceMode(value as typeof reduceMode))(e.target.value)}
                   className="flex gap-2"
                 >
                   {(
@@ -1659,7 +1636,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       ["size", "Target size"],
                     ] as const
                   ).map(([value, label]) => (
-                    <Label
+                    <label
                       key={value}
                       data-selected={reduceMode === value ? "true" : undefined}
                       className={cn(
@@ -1681,9 +1658,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         className="sr-only"
                       />
                       {label}
-                    </Label>
+                    </label>
                   ))}
-                </RadioGroup>
+                </Radio.Group>
               </div>
 
               {reduceMode === "quality" ? (
@@ -1691,12 +1668,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   <span className="text-fg-2 font-bold block mb-2 text-xs">
                     {t("Quality")}
                   </span>
-                  <RadioGroup
+                  <Radio.Group
                     aria-label={t("Compression quality")}
                     value={reduceQuality}
-                    onValueChange={(value) =>
-                      setReduceQuality(value as CompressionQuality)
-                    }
+                    onChange={(e) => ((value) =>
+                      setReduceQuality(value as CompressionQuality))(e.target.value)}
                     className="grid grid-cols-3 gap-2"
                   >
                     {(
@@ -1706,7 +1682,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         ["strong", "Strong", "Smallest file"],
                       ] as const
                     ).map(([value, label, hint]) => (
-                      <Label
+                      <label
                         key={value}
                         data-selected={
                           reduceQuality === value ? "true" : undefined
@@ -1741,23 +1717,23 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         <div className="text-[10px] text-text-muted mt-0.5">
                           {hint}
                         </div>
-                      </Label>
+                      </label>
                     ))}
-                  </RadioGroup>
+                  </Radio.Group>
                 </div>
               ) : (
                 <div>
                   <span className="text-fg-2 font-bold block mb-2 text-xs">
                     {t("Target size")}
                   </span>
-                  <RadioGroup
+                  <Radio.Group
                     aria-label={t("Target file size")}
                     value={reduceSizePresetId}
-                    onValueChange={(value) => setReduceSizePresetId(value)}
+                    onChange={(e) => ((value) => setReduceSizePresetId(value))(e.target.value)}
                     className="grid grid-cols-3 gap-2"
                   >
                     {COMPRESSION_SIZE_PRESETS.map((preset) => (
-                      <Label
+                      <label
                         key={preset.id}
                         data-selected={
                           reduceSizePresetId === preset.id ? "true" : undefined
@@ -1781,9 +1757,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           className="sr-only"
                         />
                         {t(preset.label)}
-                      </Label>
+                      </label>
                     ))}
-                  </RadioGroup>
+                  </Radio.Group>
                 </div>
               )}
 
@@ -1862,15 +1838,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label
+                    <label
                       htmlFor="export-format"
                       className="text-[11px] text-fg-2"
                     >
                       {t("Format")}
-                    </Label>
+                    </label>
                     <Select
-                      value={customSettings.format}
-                      onValueChange={(value) =>
+  value={customSettings.format}
+  onChange={(value) =>
                         setCustomSettings({
                           ...customSettings,
                           format: value as VideoExportSettings["format"],
@@ -1896,42 +1872,31 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             : { ...customSettings.broadcast, mxfPattern: undefined },
                         })
                       }
-                    >
-                      <SelectTrigger
-                        id="export-format"
-                        className="h-8 w-full text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {[
+  id="export-format"
+  className="h-8 w-full text-xs"
+  options={[
+    ...([
                           { value: "mp4", label: "MP4" },
                           { value: "webm", label: "WebM" },
                           { value: "mov", label: "MOV" },
                           ...(isDesktop ? [{ value: "mxf", label: "MXF" }, { value: "mkv", label: "MKV" }] : []),
                         ].map((option) => (
-                          <SelectItem
-                            key={option.value}
-                            value={option.value}
-                            className="text-xs"
-                          >
-                            {t(option.label)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                          ({ value: option.value, className: "text-xs", label: t(option.label) })
+                        )))
+  ]}
+/>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label
+                    <label
                       htmlFor="export-codec"
                       className="text-[11px] text-fg-2"
                     >
                       {t("Codec")}
-                    </Label>
+                    </label>
                     <Select
-                      value={customSettings.codec}
-                      onValueChange={(value) => {
+  value={customSettings.codec}
+  onChange={(value) => {
                         const codec = value as VideoExportSettings["codec"];
                         const hdrActive = !!customSettings.hdr && customSettings.hdr !== "none";
                         // HDR is H.265 Main10 or (desktop) ProRes 4444 XQ; any other codec turns it off.
@@ -1967,15 +1932,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           ...hdrOverride,
                         });
                       }}
-                    >
-                      <SelectTrigger
-                        id="export-codec"
-                        className="h-8 w-full text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {[
+  id="export-codec"
+  className="h-8 w-full text-xs"
+  options={[
+    ...([
                           { value: "h264", label: "H.264" },
                           { value: "h265", label: "H.265 (HEVC)" },
                           { value: "prores", label: "ProRes" },
@@ -1993,30 +1953,24 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               (isDesktop || (option.value !== "dnxhr" && !isBroadcastCodec(option.value))),
                           )
                           .map((option) => (
-                            <SelectItem
-                              key={option.value}
-                              value={option.value}
-                              className="text-xs"
-                            >
-                              {t(option.label)}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
+                            ({ value: option.value, className: "text-xs", label: t(option.label) })
+                          )))
+  ]}
+/>
                   </div>
 
                   {(customSettings.codec === "prores" || customSettings.codec === "dnxhr") && (
                     <div className="space-y-1.5" data-testid="export-pro-profile">
-                      <Label htmlFor="export-pro-profile" className="text-[11px] text-fg-2">
+                      <label htmlFor="export-pro-profile" className="text-[11px] text-fg-2">
                         {customSettings.codec === "prores" ? t("ProRes profile") : t("DNxHR profile")}
-                      </Label>
+                      </label>
                       <Select
-                        value={
+  value={
                           customSettings.codec === "prores"
                             ? (customSettings.proresProfile ?? "hq")
                             : (customSettings.dnxhrProfile ?? "hq")
                         }
-                        onValueChange={(value) =>
+  onChange={(value) =>
                           setCustomSettings(
                             customSettings.codec === "prores"
                               ? {
@@ -2027,12 +1981,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               : { ...customSettings, dnxhrProfile: value as NonNullable<VideoExportSettings["dnxhrProfile"]> },
                           )
                         }
-                      >
-                        <SelectTrigger id="export-pro-profile" aria-label={t("Codec profile")} className="h-8 w-full text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(customSettings.codec === "prores"
+  id="export-pro-profile"
+  aria-label={t("Codec profile")}
+  className="h-8 w-full text-xs"
+  options={[
+    ...((customSettings.codec === "prores"
                             ? [
                                 { value: "proxy", label: "422 Proxy" },
                                 { value: "lt", label: "422 LT" },
@@ -2049,18 +2002,16 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                 { value: "444", label: "444 (10-bit 4:4:4)" },
                               ]
                           ).map((option) => (
-                            <SelectItem key={option.value} value={option.value} className="text-xs">
-                              {t(option.label)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                            ({ value: option.value, className: "text-xs", label: t(option.label) })
+                          )))
+  ]}
+/>
                       {customSettings.codec === "prores" &&
                         (customSettings.proresProfile === "4444" || customSettings.proresProfile === "4444xq") && (
                           <label className="flex items-center gap-2 pt-1 text-[11px] text-fg-2">
                             <Switch
                               checked={customSettings.alpha === true}
-                              onCheckedChange={(checked) => setCustomSettings({ ...customSettings, alpha: checked || undefined })}
+                              onChange={(checked) => setCustomSettings({ ...customSettings, alpha: checked || undefined })}
                               aria-label={t("Write alpha channel")}
                             />
                             {t("Write alpha channel (transparent background)")}
@@ -2070,15 +2021,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   )}
 
                   <div className="space-y-1.5" data-testid="export-hdr-control">
-                    <Label
+                    <label
                       htmlFor="export-hdr"
                       className="text-[11px] text-fg-2"
                     >
                       {t("Color / HDR")}
-                    </Label>
+                    </label>
                     <Select
-                      value={customSettings.hdr ?? "none"}
-                      onValueChange={(value) => {
+  value={customSettings.hdr ?? "none"}
+  onChange={(value) => {
                         const hdr = value as NonNullable<VideoExportSettings["hdr"]>;
                         rememberExportSdrChoice(exportSequenceKey, hdr === "none");
                         setCustomSettings(
@@ -2103,36 +2054,17 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                 },
                         );
                       }}
-                    >
-                      <SelectTrigger
-                        id="export-hdr"
-                        aria-label={t("Color and HDR")}
-                        className="h-8 w-full text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none" className="text-xs">
-                          {workingColorSpace === "rec2020"
+  id="export-hdr"
+  aria-label={t("Color and HDR")}
+  className="h-8 w-full text-xs"
+  options={[
+    ({ value: "none", className: "text-xs", label: (workingColorSpace === "rec2020"
                             ? t("SDR, Rec.2020")
-                            : t("SDR, Rec.709")}
-                        </SelectItem>
-                        <SelectItem
-                          value="pq"
-                          disabled={!hdrSupport?.supported}
-                          className="text-xs"
-                        >
-                          {t("HDR10 (PQ, BT.2020)")}
-                        </SelectItem>
-                        <SelectItem
-                          value="hlg"
-                          disabled={!hdrSupport?.supported}
-                          className="text-xs"
-                        >
-                          {t("HLG (BT.2020)")}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
+                            : t("SDR, Rec.709")) }),
+    ({ value: "pq", disabled: !hdrSupport?.supported, className: "text-xs", label: t("HDR10 (PQ, BT.2020)") }),
+    ({ value: "hlg", disabled: !hdrSupport?.supported, className: "text-xs", label: t("HLG (BT.2020)") })
+  ]}
+/>
                     {hdrSupport && !hdrSupport.supported && (
                       <p
                         className="text-[10px] leading-snug text-fg-3"
@@ -2177,15 +2109,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   />
 
                   <div className="space-y-1.5">
-                    <Label
+                    <label
                       htmlFor="export-resolution"
                       className="text-[11px] text-fg-2"
                     >
                       {t("Resolution")}
-                    </Label>
+                    </label>
                     <Select
-                      value={`${customSettings.width}x${customSettings.height}`}
-                      onValueChange={(value) => {
+  value={`${customSettings.width}x${customSettings.height}`}
+  onChange={(value) => {
                         const [w, h] = value.split("x").map(Number);
                         setCustomSettings({
                           ...customSettings,
@@ -2193,61 +2125,39 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           height: h,
                         });
                       }}
-                    >
-                      <SelectTrigger
-                        id="export-resolution"
-                        className="h-8 w-full text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {resolutionOptions.map((option) => (
-                          <SelectItem
-                            key={option.value}
-                            value={option.value}
-                            className="text-xs"
-                          >
-                            {t(option.label)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+  id="export-resolution"
+  className="h-8 w-full text-xs"
+  options={[
+    ...(resolutionOptions.map((option) => (
+                          ({ value: option.value, className: "text-xs", label: t(option.label) })
+                        )))
+  ]}
+/>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label
+                    <label
                       htmlFor="export-frame-rate"
                       className="text-[11px] text-fg-2"
                     >
                       {t("Frame rate")}
-                    </Label>
+                    </label>
                     <Select
-                      value={String(customSettings.frameRate)}
-                      onValueChange={(value) =>
+  value={String(customSettings.frameRate)}
+  onChange={(value) =>
                         setCustomSettings({
                           ...customSettings,
                           frameRate: Number(value),
                         })
                       }
-                    >
-                      <SelectTrigger
-                        id="export-frame-rate"
-                        className="h-8 w-full text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {frameRateOptions.map((option) => (
-                          <SelectItem
-                            key={option.value}
-                            value={option.value}
-                            className="text-xs"
-                          >
-                            {t(option.label)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+  id="export-frame-rate"
+  className="h-8 w-full text-xs"
+  options={[
+    ...(frameRateOptions.map((option) => (
+                          ({ value: option.value, className: "text-xs", label: t(option.label) })
+                        )))
+  ]}
+/>
                   </div>
                 </div>
               </section>
@@ -2268,12 +2178,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label
+                    <label
                       htmlFor="export-bitrate"
                       className="text-[11px] text-fg-2"
                     >
                       {t("Bitrate (kbps)")}
-                    </Label>
+                    </label>
                     <Input
                       id="export-bitrate"
                       type="number"
@@ -2298,9 +2208,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   {!["prores", "dnxhr", "xdcamhd422", "avcintra100", "av1"].includes(customSettings.codec) && (
                     <div className="col-span-2 grid grid-cols-2 gap-4" data-testid="export-rate-control">
                       <div className="space-y-1.5">
-                        <Label htmlFor="export-rate-control" className="text-[11px] text-fg-2">
+                        <label htmlFor="export-rate-control" className="text-[11px] text-fg-2">
                           {t("Rate control")}
-                        </Label>
+                        </label>
                         <select
                           id="export-rate-control"
                           value={effectiveRateControl(customSettings)}
@@ -2325,9 +2235,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       </div>
                       {effectiveRateControl(customSettings) !== "quality" && (
                         <div className="space-y-1.5">
-                          <Label htmlFor="export-max-bitrate" className="text-[11px] text-fg-2">
+                          <label htmlFor="export-max-bitrate" className="text-[11px] text-fg-2">
                             {t("Max bitrate (kbps)")}
-                          </Label>
+                          </label>
                           <Input
                             id="export-max-bitrate"
                             type="number"
@@ -2357,23 +2267,21 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 
                   <div>
                     <div className="space-y-2">
-                      <Label
+                      <label
                         htmlFor="export-quality"
                         className="text-[11px] text-fg-2"
                       >
                         {t("Quality")}
-                      </Label>
+                      </label>
                       <Slider
                         id="export-quality"
                         aria-label={t("Quality")}
-                        value={[customSettings.quality]}
-                        onValueChange={([value]) =>
-                          ((quality: number) =>
+                        value={customSettings.quality}
+                        onChange={(value) => ((quality: number) =>
                             setCustomSettings({
                               ...customSettings,
                               quality,
-                            }))(value)
-                        }
+                            }))(value)}
                         min={50}
                         max={100}
                         step={1}
@@ -2406,16 +2314,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       <span className="text-fg-2 font-bold block mb-2 text-[11px]">
                         {t("Export mode")}
                       </span>
-                      <RadioGroup
+                      <Radio.Group
                         aria-label={t("Encoding mode")}
                         value={customSettings.encodeMode ?? "balanced"}
-                        onValueChange={(value) =>
+                        onChange={(e) => ((value) =>
                           setCustomSettings((current) => ({
                             ...current,
                             encodeMode:
                               value as VideoExportSettings["encodeMode"],
-                          }))
-                        }
+                          })))(e.target.value)}
                         className="grid grid-cols-3 gap-2"
                       >
                         {(
@@ -2429,7 +2336,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             ["smallest", "Smallest", "Software, smallest file"],
                           ] as const
                         ).map(([value, label, hint]) => (
-                          <Label
+                          <label
                             key={value}
                             data-selected={
                               customSettings.encodeMode === value
@@ -2456,9 +2363,9 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             <span className="mt-0.5 block text-[9px] leading-3 text-fg-muted">
                               {hint}
                             </span>
-                          </Label>
+                          </label>
                         ))}
-                      </RadioGroup>
+                      </Radio.Group>
                     </div>
                   )}
                 </div>
@@ -2499,15 +2406,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     </div>
                   ) : (
                     <div className="space-y-1.5">
-                      <Label
+                      <label
                         htmlFor="export-audio-format"
                         className="text-[11px] text-fg-2"
                       >
                         {t("Audio format")}
-                      </Label>
+                      </label>
                       <Select
-                        value={customSettings.audioSettings.format}
-                        onValueChange={(value) =>
+  value={customSettings.audioSettings.format}
+  onChange={(value) =>
                           setCustomSettings({
                             ...customSettings,
                             audioSettings: {
@@ -2522,15 +2429,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             },
                           })
                         }
-                      >
-                        <SelectTrigger
-                          id="export-audio-format"
-                          className="h-8 w-full text-xs"
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {[
+  id="export-audio-format"
+  className="h-8 w-full text-xs"
+  options={[
+    ...([
                             { value: "aac", label: "AAC" },
                             { value: "mp3", label: "MP3" },
                             { value: "wav", label: "WAV" },
@@ -2538,28 +2440,22 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               ? (["ac3", "eac3"] as const).map((codec) => ({ value: codec, label: DOLBY_LABEL[codec] }))
                               : []),
                           ].map((option) => (
-                            <SelectItem
-                              key={option.value}
-                              value={option.value}
-                              className="text-xs"
-                            >
-                              {t(option.label)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                            ({ value: option.value, className: "text-xs", label: t(option.label) })
+                          )))
+  ]}
+/>
                     </div>
                   )}
                   <div className="space-y-1.5">
-                    <Label
+                    <label
                       htmlFor="export-sample-rate"
                       className="text-[11px] text-fg-2"
                     >
                       {t("Sample rate")}
-                    </Label>
+                    </label>
                     <Select
-                      value={String(customSettings.audioSettings.sampleRate)}
-                      onValueChange={(value) =>
+  value={String(customSettings.audioSettings.sampleRate)}
+  onChange={(value) =>
                         setCustomSettings({
                           ...customSettings,
                           audioSettings: {
@@ -2568,41 +2464,30 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                           },
                         })
                       }
-                    >
-                      <SelectTrigger
-                        id="export-sample-rate"
-                        className="h-8 w-full text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {[
+  id="export-sample-rate"
+  className="h-8 w-full text-xs"
+  options={[
+    ...([
                           { value: "44100", label: "44.1 kHz" },
                           { value: "48000", label: "48 kHz" },
                           ...(isDolbyFormat(customSettings.audioSettings.format) ? [] : [{ value: "96000", label: "96 kHz" }]),
                         ].map((option) => (
-                          <SelectItem
-                            key={option.value}
-                            value={option.value}
-                            className="text-xs"
-                          >
-                            {t(option.label)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                          ({ value: option.value, className: "text-xs", label: t(option.label) })
+                        )))
+  ]}
+/>
                   </div>
                   {!(isDesktop && isDolbyFormat(customSettings.audioSettings.format)) && (
                     <div className="space-y-1.5">
-                      <Label
+                      <label
                         htmlFor="export-audio-bitrate"
                         className="text-[11px] text-fg-2"
                       >
                         {t("Audio bitrate")}
-                      </Label>
+                      </label>
                       <Select
-                        value={String(customSettings.audioSettings.bitrate)}
-                        onValueChange={(value) =>
+  value={String(customSettings.audioSettings.bitrate)}
+  onChange={(value) =>
                           setCustomSettings({
                             ...customSettings,
                             audioSettings: {
@@ -2611,30 +2496,19 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             },
                           })
                         }
-                      >
-                        <SelectTrigger
-                          id="export-audio-bitrate"
-                          className="h-8 w-full text-xs"
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {[
+  id="export-audio-bitrate"
+  className="h-8 w-full text-xs"
+  options={[
+    ...([
                             { value: "128", label: "128 kbps" },
                             { value: "192", label: "192 kbps" },
                             { value: "256", label: "256 kbps" },
                             { value: "320", label: "320 kbps" },
                           ].map((option) => (
-                            <SelectItem
-                              key={option.value}
-                              value={option.value}
-                              className="text-xs"
-                            >
-                              {t(option.label)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                            ({ value: option.value, className: "text-xs", label: t(option.label) })
+                          )))
+  ]}
+/>
                     </div>
                   )}
                   {isDesktop && (
@@ -2646,18 +2520,20 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   )}
                   {sequenceIsSurround && (
                     <div className="space-y-1.5" data-testid="export-audio-channels">
-                      <Label htmlFor="export-audio-channels-select" className="text-[11px] text-fg-2">
+                      <label htmlFor="export-audio-channels-select" className="text-[11px] text-fg-2">
                         {t("Audio channels")}
-                      </Label>
-                      <Select value={audioChannelChoice} onValueChange={(value) => setAudioChannelChoice(value as "5.1" | "stereo")}>
-                        <SelectTrigger id="export-audio-channels-select" className="h-8 w-full text-xs" data-testid="export-audio-channels-select">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="5.1" className="text-xs">5.1 surround (6 channels, 384 kbps or more)</SelectItem>
-                          <SelectItem value="stereo" className="text-xs">{t("Stereo downmix")}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      </label>
+                      <Select
+  value={audioChannelChoice}
+  onChange={(value) => setAudioChannelChoice(value as "5.1" | "stereo")}
+  id="export-audio-channels-select"
+  className="h-8 w-full text-xs"
+  data-testid="export-audio-channels-select"
+  options={[
+    ({ value: "5.1", className: "text-xs", label: "5.1 surround (6 channels, 384 kbps or more)" }),
+    ({ value: "stereo", className: "text-xs", label: t("Stereo downmix") })
+  ]}
+/>
                       {audioChannelChoice === "5.1" && settingsFormatIsWebm(customSettings) && (
                         <p className="text-[10px] text-status-warning" data-testid="export-audio-channels-webm">
                           {t("WebM cannot carry 5.1. Choose MP4 or MOV, or a stereo downmix.")}
@@ -2672,12 +2548,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <Label
+                      <label
                         htmlFor="export-normalize-loudness"
                         className="text-[11px] text-fg"
                       >
                         {t("Normalize to target loudness")}
-                      </Label>
+                      </label>
                       <p className="text-[10px] text-fg-muted">
                         {t("Measures the mix (ITU-R BS.1770-4), sets the gain, and limits true peaks to the ceiling.")}
                       </p>
@@ -2686,7 +2562,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       id="export-normalize-loudness"
                       aria-label={t("Normalize to target loudness")}
                       checked={loudness.enabled}
-                      onCheckedChange={(enabled) =>
+                      onChange={(enabled) =>
                         setLoudness((current) => ({ ...current, enabled }))
                       }
                     />
@@ -2694,15 +2570,15 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   {loudness.enabled && (
                     <div className="mt-2 grid grid-cols-3 gap-2">
                       <div className="space-y-1.5">
-                        <Label
+                        <label
                           htmlFor="export-loudness-preset"
                           className="text-[11px] text-fg-2"
                         >
                           {t("Target")}
-                        </Label>
+                        </label>
                         <Select
-                          value={loudnessPreset}
-                          onValueChange={(value) => {
+  value={loudnessPreset}
+  onChange={(value) => {
                             setLoudnessPreset(value);
                             const preset = LOUDNESS_PRESETS.find(
                               (item) => item.id === value,
@@ -2719,37 +2595,24 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                 truePeakCeilingDb: current.truePeakCeilingDb,
                               }));
                           }}
-                        >
-                          <SelectTrigger
-                            id="export-loudness-preset"
-                            aria-label={t("Loudness target preset")}
-                            className="h-8 w-full text-xs"
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {LOUDNESS_PRESETS.map((preset) => (
-                              <SelectItem
-                                key={preset.id}
-                                value={preset.id}
-                                className="text-xs"
-                              >
-                                {t(preset.label)}
-                              </SelectItem>
-                            ))}
-                            <SelectItem value="custom" className="text-xs">
-                              {t("Custom")}
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+  id="export-loudness-preset"
+  aria-label={t("Loudness target preset")}
+  className="h-8 w-full text-xs"
+  options={[
+    ...(LOUDNESS_PRESETS.map((preset) => (
+                              ({ value: preset.id, className: "text-xs", label: t(preset.label) })
+                            ))),
+    ({ value: "custom", className: "text-xs", label: t("Custom") })
+  ]}
+/>
                       </div>
                       <div className="space-y-1.5">
-                        <Label
+                        <label
                           htmlFor="export-loudness-lufs"
                           className="text-[11px] text-fg-2"
                         >
                           {t("Integrated (LUFS)")}
-                        </Label>
+                        </label>
                         <Input
                           id="export-loudness-lufs"
                           type="number"
@@ -2769,12 +2632,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label
+                        <label
                           htmlFor="export-loudness-ceiling"
                           className="text-[11px] text-fg-2"
                         >
                           {t("True-peak ceiling (dBTP)")}
-                        </Label>
+                        </label>
                         <Input
                           id="export-loudness-ceiling"
                           type="number"
@@ -2827,12 +2690,12 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               {chapterMarkerCount > 0 && (customSettings.format === "mp4" || customSettings.format === "mov") && (
                 <section className="mt-3 flex items-center justify-between gap-3 rounded-md border border-border bg-bg-2 px-3 py-2" data-testid="export-chapters">
                   <div>
-                    <Label htmlFor="export-embed-chapters" className="text-[12px] font-semibold text-fg">{t("Chapters")}</Label>
+                    <label htmlFor="export-embed-chapters" className="text-[12px] font-semibold text-fg">{t("Chapters")}</label>
                     <p className="text-[10px] text-fg-muted">
                       {t("Write the")} {chapterMarkerCount} {t("chapter marker")}{chapterMarkerCount === 1 ? "" : "s"} {t("as chapters of the file")}
                     </p>
                   </div>
-                  <Switch id="export-embed-chapters" aria-label={t("Write chapter markers as file chapters")} checked={embedChapters} onCheckedChange={setEmbedChapters} />
+                  <Switch id="export-embed-chapters" aria-label={t("Write chapter markers as file chapters")} checked={embedChapters} onChange={setEmbedChapters} />
                 </section>
               )}
 
@@ -2863,7 +2726,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                   <Switch
                     aria-label={t("Enhance quality with upscaling")}
                     checked={customSettings.upscaling?.enabled ?? false}
-                    onCheckedChange={(checked) =>
+                    onChange={(checked) =>
                       setCustomSettings({
                         ...customSettings,
                         upscaling: {
@@ -2881,23 +2744,22 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       <span className="text-fg-2 block mb-2 text-[10px] font-semibold">
                         {t("Quality Mode")}
                       </span>
-                      <RadioGroup
+                      <Radio.Group
                         aria-label={t("Upscaling quality")}
                         value={customSettings.upscaling?.quality ?? "balanced"}
-                        onValueChange={(value) =>
+                        onChange={(e) => ((value) =>
                           setCustomSettings((current) => ({
                             ...current,
                             upscaling: {
                               ...current.upscaling!,
                               quality: value as UpscaleQuality,
                             },
-                          }))
-                        }
+                          })))(e.target.value)}
                         className="grid grid-cols-3 gap-2"
                       >
                         {(["fast", "balanced", "quality"] as const).map(
                           (mode) => (
-                            <Label
+                            <label
                               key={mode}
                               data-selected={
                                 customSettings.upscaling?.quality === mode
@@ -2919,39 +2781,35 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                                 className="sr-only"
                               />
                               {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                            </Label>
+                            </label>
                           ),
                         )}
-                      </RadioGroup>
+                      </Radio.Group>
                     </div>
 
                     <div>
                       <div className="space-y-2">
-                        <Label
+                        <label
                           htmlFor="export-sharpening"
                           className="text-[11px] text-fg-2"
                         >
                           {t("Sharpening")}
-                        </Label>
+                        </label>
                         <Slider
                           id="export-sharpening"
                           aria-label={t("Sharpening")}
-                          value={[
-                            Math.round(
+                          value={Math.round(
                               (customSettings.upscaling?.sharpening ?? 0.3) *
                                 100,
-                            ),
-                          ]}
-                          onValueChange={([value]) =>
-                            ((value: number) =>
+                            )}
+                          onChange={(value) => ((value: number) =>
                               setCustomSettings({
                                 ...customSettings,
                                 upscaling: {
                                   ...customSettings.upscaling!,
                                   sharpening: value / 100,
                                 },
-                              }))(value)
-                          }
+                              }))(value)}
                           min={0}
                           max={100}
                           step={1}
@@ -2990,25 +2848,19 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
           </TabsContent>
 
           {deviceProfile && (
-            <Collapsible
-              open={showDeviceInfo}
-              onOpenChange={setShowDeviceInfo}
-              className="export-device-estimate shrink-0 border-t border-border bg-bg-1 px-5 py-2.5"
-            >
+            <div className="export-device-estimate shrink-0 border-t border-border bg-bg-1 px-5 py-2.5">
               <div className="export-device-estimate-row flex items-center justify-between gap-4">
-                <CollapsibleTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                <Button
+                    type="text"
+                    size="small"
                     className="-ml-2 h-7 text-[11px] text-fg-muted [&_svg]:size-3"
-                    type="button"
+                    htmlType="button"
                     aria-label={t("Show device export estimate details")}
-                  >
+                   onClick={() => setShowDeviceInfo(!(showDeviceInfo))}>
                     <Cpu size={12} />
                     <span>{formatDeviceSummary(deviceProfile)}</span>
                     <Info size={10} className="text-fg-muted" />
                   </Button>
-                </CollapsibleTrigger>
 
                 {timeEstimate && (
                   <div className="export-estimate-actions flex items-center gap-3">
@@ -3030,11 +2882,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     {shouldRecommendBenchmark(deviceProfile) &&
                       !isBenchmarking && (
                         <Button
-                          variant="ghost"
-                          size="sm"
+                          type="text"
+                          size="small"
                           className="h-7 text-[10px] text-accent [&_svg]:size-3"
                           onClick={handleRunBenchmark}
-                          type="button"
+                          htmlType="button"
                           aria-label={t("Get accurate estimate")}
                         >
                           <Zap size={10} />
@@ -3051,7 +2903,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       <div className="flex items-center gap-2 text-[10px] text-fg-muted">
                         <Progress
                           aria-label={t("Export benchmark progress")}
-                          value={benchmarkProgress.progress * 100}
+                          percent={benchmarkProgress.progress * 100}
                           className="h-1 w-16"
                         />
                         <span>{t("Testing...")}</span>
@@ -3061,7 +2913,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 )}
               </div>
 
-              <CollapsibleContent className="mt-2 grid grid-cols-3 gap-4 rounded-lg bg-bg-2 px-3 py-2.5 text-[10px]">
+              {showDeviceInfo ? <>
                 <div>
                   <span className="text-fg-muted">CPU</span>
                   <span className="text-[12px] leading-5 font-bold block text-fg">
@@ -3103,47 +2955,36 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     ))}
                   </div>
                 </div>
-              </CollapsibleContent>
-            </Collapsible>
+              </> : null}
+            </div>
           )}
         </Tabs>
-        <DialogFooter className="export-dialog-footer flex-col items-stretch gap-2 border-t border-border px-5 py-3 sm:flex-col sm:items-stretch sm:space-x-0">
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "export-dialog-footer flex-col items-stretch gap-2 border-t border-border px-5 py-3 sm:flex-col sm:items-stretch sm:space-x-0")}>
           {!isDesktop && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <div className="flex items-center gap-2">
-                <Label
+                <label
                   htmlFor="export-save-video"
                   className="text-[11px] text-fg-2"
                 >
                   {t("Save video")}
-                </Label>
+                </label>
                 <Select
-                  value={delivery}
-                  onValueChange={(value) =>
+  value={delivery}
+  onChange={(value) =>
                     setDelivery(value as ExportDeliveryMode)
                   }
-                >
-                  <SelectTrigger
-                    id="export-save-video"
-                    className="h-8 w-[220px] text-xs"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[
+  id="export-save-video"
+  className="h-8 w-[220px] text-xs"
+  options={[
+    ...([
                       { value: "download", label: "Download to this device" },
                       { value: "file", label: "Choose a file location" },
                     ].map((option) => (
-                      <SelectItem
-                        key={option.value}
-                        value={option.value}
-                        className="text-xs"
-                      >
-                        {t(option.label)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                      ({ value: option.value, className: "text-xs", label: t(option.label) })
+                    )))
+  ]}
+/>
               </div>
               <p className="min-w-0 flex-1 text-[11px] text-fg-muted">
                 {t("Choose a file location to stream large exports straight to disk.")}
@@ -3158,69 +2999,46 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
             </p>
           )}
           {capabilityError && (
-            <Alert
-              role="alert"
-              className="rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] text-status-warning"
-            >
-              {capabilityError}
-            </Alert>
+            <Alert type="info" role="alert" className="rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] text-status-warning" showIcon description={<>{capabilityError}</>} />
           )}
           {validationError && (
-            <Alert
-              role="alert"
-              className="rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] text-status-warning"
-            >
-              {validationError}
-            </Alert>
+            <Alert type="info" role="alert" className="rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] text-status-warning" showIcon description={<>{validationError}</>} />
           )}
           {webExportAdjustment?.wasAdjusted && (
-            <Alert
-              role="alert"
-              className="flex items-start gap-2 rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] leading-4 text-status-warning"
-            >
-              <AlertTriangle
+            <Alert type="info" role="alert" className="flex items-start gap-2 rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[11px] leading-4 text-status-warning" showIcon description={<><AlertTriangle
                 size={14}
                 className="mt-0.5 shrink-0"
                 aria-hidden
-              />
-              {t("Browser safety limits will export this video at")}{" "}
-              {webExportAdjustment.settings.width}×
-              {webExportAdjustment.settings.height} •{" "}
-              {webExportAdjustment.settings.frameRate}fps.
-            </Alert>
+              />{t("Browser safety limits will export this video at")}{" "}{webExportAdjustment.settings.width}×
+              {webExportAdjustment.settings.height} •{" "}{webExportAdjustment.settings.frameRate}fps.
+            </>} />
           )}
           {guardrailActive && (
-            <Alert
-              role="alert"
-              className="flex flex-col gap-2 rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2"
-            >
-              <span className="flex items-start gap-2 text-[11px] leading-4 text-status-warning">
+            <Alert type="info" role="alert" className="flex flex-col gap-2 rounded-md border border-status-warning/30 bg-status-warning/10 px-3 py-2" showIcon description={<><span className="flex items-start gap-2 text-[11px] leading-4 text-status-warning">
                 <AlertTriangle
                   size={14}
                   className="mt-0.5 shrink-0"
                   aria-hidden
                 />
                 {WEB_EXPORT_GUARDRAIL_MESSAGE}
-              </span>
-              {h264FallbackAcknowledged ? (
+              </span>{h264FallbackAcknowledged ? (
                 <span className="text-[11px] text-fg-muted">
                   {t("Will encode H.264 without transparency.")}
                 </span>
               ) : (
                 <div>
                   <Button
-                    variant="secondary"
-                    size="sm"
+                    type="default"
+                    size="small"
                     className="h-8 text-xs"
                     onClick={() => setH264FallbackAcknowledged(true)}
-                    type="button"
+                    htmlType="button"
                     aria-label={t("Export as H.264 anyway")}
                   >
                     <span className="truncate">{t("Export as H.264 anyway")}</span>
                   </Button>
                 </div>
-              )}
-            </Alert>
+              )}</>} />
           )}
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-fg-muted">
@@ -3266,22 +3084,22 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
             </div>
             <div className="flex items-center gap-2">
               <Button
-                variant="ghost"
-                size="sm"
+                type="text"
+                size="small"
                 className="h-8 text-xs text-fg-2"
                 onClick={onClose}
-                type="button"
+                htmlType="button"
                 aria-label={t("Cancel")}
               >
                 <span className="truncate">{t("Cancel")}</span>
               </Button>
               {onAddToQueue && activeTab !== "stills" && (
                 <Button
-                  variant="secondary"
-                  size="sm"
+                  type="default"
+                  size="small"
                   className="h-8 text-xs"
                   onClick={handleAddToQueue}
-                  type="button"
+                  htmlType="button"
                   aria-label={t("Add to queue")}
                   disabled={exportDisabled}
                 >
@@ -3292,11 +3110,11 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 </Button>
               )}
               {activeTab !== "stills" && <Button
-                variant="default"
-                size="sm"
+                type="primary"
+                size="small"
                 className="h-8 text-xs"
                 onClick={handleExport}
-                type="button"
+                htmlType="button"
                 aria-label={
                   (activeTab === "reduce"
                     ? "Compress & Export"
@@ -3320,8 +3138,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               </Button>}
             </div>
           </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 };

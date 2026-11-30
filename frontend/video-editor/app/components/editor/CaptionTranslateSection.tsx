@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useEffect, useRef, useState } from "react";
 import type { CaptionTranslationProgress } from "@openreel/core";
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+
 import { toast } from "../../stores/notification-store";
 import { detectTranslator, languageName, makeTranslator, type TranslatorAvailability } from "../../services/caption-translator";
 import { translateCaptionTrackCommand } from "../../services/transcript-commands";
@@ -101,18 +102,19 @@ export function CaptionTranslateSection({ trackId, trackLanguage, cueCount, onTr
           className="h-7 w-20 shrink-0 text-[11px]"
         />
         <span aria-hidden>→</span>
-        <Select value={target} onValueChange={setTarget} disabled={running}>
-          <SelectTrigger aria-label={t("Target language")} className="h-7 min-w-0 flex-1 text-[11px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {TRANSLATION_LANGUAGES.map((code) => (
-              <SelectItem key={code} value={code}>
-                {languageName(code)} ({code})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select
+  value={target}
+  onChange={setTarget}
+  disabled={running}
+  aria-label={t("Target language")}
+  className="h-7 min-w-0 flex-1 text-[11px]"
+  options={[
+    ...(TRANSLATION_LANGUAGES.map((code) => (
+              ({ value: code, label: <>{languageName(code)}({code})
+              </> })
+            )))
+  ]}
+/>
       </div>
       {unavailable ? (
         <p role="status" data-testid="translate-unavailable" className="text-[11px] text-fg-3">
@@ -141,14 +143,14 @@ export function CaptionTranslateSection({ trackId, trackLanguage, cueCount, onTr
                 ? t("Downloading language pack {value}%", { value: String(Math.round(download * 100)) })
                 : t("{value} / {value2} captions", { value: String(progress?.done ?? 0), value2: String(progress?.total ?? 0) })}
             </span>
-            <Button type="button" variant="ghost" className="h-6 px-2 text-[11px]" onClick={() => controller.current?.abort()}>
+            <Button htmlType="button" type="text" className="h-6 px-2 text-[11px]" onClick={() => controller.current?.abort()}>
               {t("Cancel")}
             </Button>
           </div>
         </div>
       ) : (
-        <Button
-          type="button"
+        <Button type="primary"
+          htmlType="button"
           className="h-7 w-full text-[11px]"
           disabled={!availability || availability.engine === null || target === source.trim() || cueCount === 0}
           onClick={() => void start()}

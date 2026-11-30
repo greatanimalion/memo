@@ -6,8 +6,10 @@ import {
   type BezierHandles, type EasePresetId, type Keyframe, type Clip,
 } from "@openreel/core";
 import { X, Copy, Clipboard, Trash2, ChevronLeft, ChevronRight } from "@video-app/icons/lucide-compat";
-import { Button, ScrollArea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuCheckboxItem, ContextMenuLabel, ContextMenuSeparator, cn } from "@openreel/ui";
+import { Button, Select, Dropdown } from "antd";
+
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const PROPERTY_COLORS: Record<string, string> = {
   "position.x": "#22d3ee", "position.y": "#34d399", "scale.x": "#4ade80", "scale.y": "#86efac",
@@ -51,32 +53,16 @@ function InterpolationMenu({ children, disabled, side, resolveIds, typesOf, onAp
     return op !== "ease-in" && op !== "ease-out" && wanted.some(Boolean) && wanted.filter(Boolean).every(type => type === op);
   };
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild disabled={disabled}
-        onContextMenuCapture={(event: React.MouseEvent) => {
-          ids.current = resolveIds(event);
-          setCurrent(ids.current.length ? typesOf(ids.current[0]) : {});
-          const positional = spatial ? ids.current.filter(id => spatial.modeOf(id) !== null) : [];
-          setSpatialIds(positional);
-          setSpatialCurrent(positional.length ? spatial!.modeOf(positional[0]) : null);
-          if (!ids.current.length) event.preventDefault();
-        }}>
-        {children}
-      </ContextMenuTrigger>
-      <ContextMenuContent aria-label={t("Keyframe interpolation")}>
-        <ContextMenuLabel>{t("Temporal Interpolation ({side})", { side: t(KEYFRAME_INTERPOLATION_SIDE_LABELS[side]) })}</ContextMenuLabel>
-        {KEYFRAME_INTERPOLATION_OPS.map(op => (
-          <ContextMenuCheckboxItem key={op} checked={isCurrent(op)} onSelect={() => onApply(ids.current, op)}>{t(KEYFRAME_INTERPOLATION_LABELS[op])}</ContextMenuCheckboxItem>
-        ))}
-        {spatial && spatialIds.length > 0 && <>
-          <ContextMenuSeparator/>
-          <ContextMenuLabel>{t("Spatial Interpolation (position path)")}</ContextMenuLabel>
-          {SPATIAL_INTERPOLATION_OPS.map(op => (
-            <ContextMenuCheckboxItem key={`spatial-${op}`} checked={spatialCurrent === op} aria-label={t("Spatial {value}", { value: SPATIAL_INTERPOLATION_LABELS[op] })} onSelect={() => spatial.onApply(spatialIds, op)}>{t(SPATIAL_INTERPOLATION_LABELS[op])}</ContextMenuCheckboxItem>
-          ))}
-        </>}
-      </ContextMenuContent>
-    </ContextMenu>
+    <Dropdown
+  trigger={["contextMenu"]}
+  menu={{ items: [{ key: "k0", label: (<>{t("Temporal Interpolation ({side})", { side: t(KEYFRAME_INTERPOLATION_SIDE_LABELS[side]) })}</>), disabled: true }, ...(KEYFRAME_INTERPOLATION_OPS.map(op => (
+          ({ key: op, label: (<>{isCurrent(op) ? "✓ " : ""}{t(KEYFRAME_INTERPOLATION_LABELS[op])}</>), onClick: () => { (() => onApply(ids.current, op))({ preventDefault() {}, stopPropagation() {} } as any); } })
+        ))), ...((spatial && spatialIds.length > 0 ? [[{ type: "divider" }], [{ label: (<>{t("Spatial Interpolation (position path)")}</>), disabled: true }], SPATIAL_INTERPOLATION_OPS.map(op => (
+            ({ key: `spatial-${op}`, label: (<>{spatialCurrent === op ? "✓ " : ""}{t(SPATIAL_INTERPOLATION_LABELS[op])}</>), onClick: () => { (() => spatial.onApply(spatialIds, op))({ preventDefault() {}, stopPropagation() {} } as any); } })
+          ))] : []))] }}
+>
+  {children}
+</Dropdown>
   );
 }
 const numericKey = (key: Keyframe): key is Keyframe & { value: number } =>
@@ -580,22 +566,29 @@ export function KeyframeEditorPanel({ clip, disabled = false, playheadTime = 0, 
     <section aria-label={t("Keyframe editor")} className="flex h-full min-h-0 min-w-0 flex-col border-l border-border bg-bg-1 text-fg">
       <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
         <h2 className="text-[12px] font-semibold">{t("Keyframe Editor")}</h2>
-        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("Close keyframe editor")}><X size={16}/></Button>
+        <Button type="text" size="small" onClick={onClose} aria-label={t("Close keyframe editor")}><X size={16}/></Button>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border bg-bg-2 px-3 py-2">
-        <Select value={activeGroup?.property ?? ""} onValueChange={setActiveProperty} disabled={!propertyGroups.length}>
-          <SelectTrigger aria-label={t("Property")} className="mr-auto h-7 w-44 min-w-0 bg-bg-1 px-2 text-[12px]"><SelectValue placeholder={t("No keyframes")}/></SelectTrigger>
-          <SelectContent>{propertyGroups.map(group => <SelectItem key={group.property} value={group.property}>{group.property}</SelectItem>)}</SelectContent>
-        </Select>
-        <Button variant="ghost" size="sm" onClick={() => onCopyKeyframes(selectedIds)} disabled={!selectedIds.length} aria-label={t("Copy")} className="h-7 gap-1 px-2 text-[11px]"><Copy size={13}/>{t("Copy")}</Button>
-        <Button variant="ghost" size="sm" onClick={() => pasteIntoActive && activeGroup ? onPasteKeyframes(clip.id, playheadTime, activeGroup.property) : onPasteKeyframes(clip.id, playheadTime)}
+        <Select
+  value={activeGroup?.property ?? ""}
+  onChange={setActiveProperty}
+  disabled={!propertyGroups.length}
+  aria-label={t("Property")}
+  className="mr-auto h-7 w-44 min-w-0 bg-bg-1 px-2 text-[12px]"
+  placeholder={t("No keyframes")}
+  options={[
+    ...(propertyGroups.map(group => ({ value: group.property, label: group.property })))
+  ]}
+/>
+        <Button type="text" size="small" onClick={() => onCopyKeyframes(selectedIds)} disabled={!selectedIds.length} aria-label={t("Copy")} className="h-7 gap-1 px-2 text-[11px]"><Copy size={13}/>{t("Copy")}</Button>
+        <Button type="text" size="small" onClick={() => pasteIntoActive && activeGroup ? onPasteKeyframes(clip.id, playheadTime, activeGroup.property) : onPasteKeyframes(clip.id, playheadTime)}
           disabled={disabled || !copiedKeyframes.length} aria-label={t("Paste")} title={t("Paste at the playhead")} className="h-7 gap-1 px-2 text-[11px]"><Clipboard size={13}/>{t("Paste")}</Button>
-        <Button variant="ghost" size="sm" onClick={() => onDeleteKeyframes(selectedIds)} disabled={disabled || !selectedIds.length} aria-label={t("Delete")} className="h-7 gap-1 px-2 text-[11px] text-red-400"><Trash2 size={13}/>{t("Delete")}</Button>
+        <Button type="text" size="small" onClick={() => onDeleteKeyframes(selectedIds)} disabled={disabled || !selectedIds.length} aria-label={t("Delete")} className="h-7 gap-1 px-2 text-[11px] text-red-400"><Trash2 size={13}/>{t("Delete")}</Button>
         <label className="flex items-center gap-1 text-[10px] text-fg-muted" title={t("Paste copied keys into the property shown in the graph")}>
           <input type="checkbox" checked={pasteIntoActive} onChange={event => setPasteIntoActive(event.target.checked)} aria-label={t("Paste into active property")}/>{t("into")} {activeGroup?.property ?? t("property")}
         </label>
       </div>
-      <ScrollArea className="min-h-0 flex-1">
+      <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
       {propertyGroups.length > 0 && <div role="group" aria-label={t("Overlay properties")} className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border px-3 py-1.5">
         <span className="mr-1 text-[10px] text-fg-muted">{t("Overlay")}</span>
         {propertyGroups.map(group => {
@@ -633,31 +626,52 @@ export function KeyframeEditorPanel({ clip, disabled = false, playheadTime = 0, 
           {rows.map(key => <InterpolationMenu key={key.id} disabled={disabled || !onApplyInterpolation} side={interpSide} typesOf={typesOf} spatial={spatialMenu} onApply={(ids, op) => onApplyInterpolation?.(ids, op, interpSide)} resolveIds={() => {
             if (!selectedIdSet.has(key.id)) onSelectKeyframe(key.id, false);
             return selectedIdSet.has(key.id) ? selectedIds : [key.id];
-          }}><Button variant="ghost" aria-pressed={selectedIdSet.has(key.id)} aria-label={t("Keyframe at {value}s, value {value2}, {sideTypesLabel}{pathLabelOf}", { value: key.time.toFixed(3), value2: formatValue(key.value), sideTypesLabel: sideTypesLabel(typesOf(key.id)), pathLabelOf: pathLabelOf(key.id) })} onClick={event => onSelectKeyframe(key.id, event.shiftKey || event.metaKey || event.ctrlKey)} className={cn("grid h-auto w-full grid-cols-[1fr_1fr_2fr] gap-2 whitespace-normal rounded px-2 py-1.5 text-left text-[11px] font-normal", selectedIdSet.has(key.id) && "bg-accent/10 text-accent")}>
+          }}><Button type="text" aria-pressed={selectedIdSet.has(key.id)} aria-label={t("Keyframe at {value}s, value {value2}, {sideTypesLabel}{pathLabelOf}", { value: key.time.toFixed(3), value2: formatValue(key.value), sideTypesLabel: sideTypesLabel(typesOf(key.id)), pathLabelOf: pathLabelOf(key.id) })} onClick={event => onSelectKeyframe(key.id, event.shiftKey || event.metaKey || event.ctrlKey)} className={cn("grid h-auto w-full grid-cols-[1fr_1fr_2fr] gap-2 whitespace-normal rounded px-2 py-1.5 text-left text-[11px] font-normal", selectedIdSet.has(key.id) && "bg-accent/10 text-accent")}>
             <span className="font-mono">{key.time.toFixed(3)}s</span><span className="min-w-0 break-words font-mono">{formatValue(key.value)}</span><span>{sideTypesLabel(typesOf(key.id))}{pathLabelOf(key.id)}</span>
           </Button></InterpolationMenu>)}
           {pageCount > 1 && <div className="flex items-center justify-between py-2">
-            <Button variant="ghost" size="icon-sm" aria-label={t("Previous keyframe page")} disabled={visiblePage === 1} onClick={() => setPage(visiblePage - 1)}><ChevronLeft size={14}/></Button>
+            <Button type="text" size="small" aria-label={t("Previous keyframe page")} disabled={visiblePage === 1} onClick={() => setPage(visiblePage - 1)}><ChevronLeft size={14}/></Button>
             <span className="text-[10px] text-fg-muted">{t("Page")} {visiblePage} {t("of")} {pageCount}</span>
-            <Button variant="ghost" size="icon-sm" aria-label={t("Next keyframe page")} disabled={visiblePage === pageCount} onClick={() => setPage(visiblePage + 1)}><ChevronRight size={14}/></Button>
+            <Button type="text" size="small" aria-label={t("Next keyframe page")} disabled={visiblePage === pageCount} onClick={() => setPage(visiblePage + 1)}><ChevronRight size={14}/></Button>
           </div>}
         </div>}
-      </ScrollArea>
+      </div>
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-border bg-bg-2 px-3 py-1.5 text-[11px]">
-                <Select value={selectedEasing} onValueChange={value => onUpdateKeyframes(selectedIds, { easing: value as Keyframe["easing"] })} disabled={disabled || !selectedIds.length}>
-          <SelectTrigger aria-label={t("Easing")} className="h-7 w-32 bg-bg-1 px-2 text-[12px]"><SelectValue placeholder={selectedIds.length ? t("Mixed") : t("Select keyframes")}/></SelectTrigger>
-          <SelectContent>{EASING_TYPES.map(easing => <SelectItem key={easing} value={easing}>{easingLabel(easing)}</SelectItem>)}</SelectContent>
-        </Select>
-        <Select value={interpSide} onValueChange={value => setInterpSide(value as KeyframeInterpolationSide)} disabled={disabled}>
-          <SelectTrigger aria-label={t("Interpolation side")} title={t("Which side of each selected keyframe an interpolation type applies to")} className="h-7 w-24 bg-bg-1 px-2 text-[12px]"><SelectValue/></SelectTrigger>
-          <SelectContent>{(Object.keys(KEYFRAME_INTERPOLATION_SIDE_LABELS) as KeyframeInterpolationSide[]).map(sideId => <SelectItem key={sideId} value={sideId}>{KEYFRAME_INTERPOLATION_SIDE_LABELS[sideId]}</SelectItem>)}</SelectContent>
-        </Select>
-        <Select value="" onValueChange={value => onApplyInterpolation?.(selectedIds, value as KeyframeInterpolationOp, interpSide)} disabled={disabled || !selectedIds.length || !onApplyInterpolation}>
-          <SelectTrigger aria-label={t("Interpolation")} className="h-7 w-32 bg-bg-1 px-2 text-[12px]"><SelectValue placeholder={t("Interpolation")}/></SelectTrigger>
-          <SelectContent>{KEYFRAME_INTERPOLATION_OPS.map(op => <SelectItem key={op} value={op}>{KEYFRAME_INTERPOLATION_LABELS[op]}</SelectItem>)}</SelectContent>
-        </Select>
+                <Select
+  value={selectedEasing}
+  onChange={value => onUpdateKeyframes(selectedIds, { easing: value as Keyframe["easing"] })}
+  disabled={disabled || !selectedIds.length}
+  aria-label={t("Easing")}
+  className="h-7 w-32 bg-bg-1 px-2 text-[12px]"
+  placeholder={selectedIds.length ? t("Mixed") : t("Select keyframes")}
+  options={[
+    ...(EASING_TYPES.map(easing => ({ value: easing, label: easingLabel(easing) })))
+  ]}
+/>
+        <Select
+  value={interpSide}
+  onChange={value => setInterpSide(value as KeyframeInterpolationSide)}
+  disabled={disabled}
+  aria-label={t("Interpolation side")}
+  title={t("Which side of each selected keyframe an interpolation type applies to")}
+  className="h-7 w-24 bg-bg-1 px-2 text-[12px]"
+  options={[
+    ...((Object.keys(KEYFRAME_INTERPOLATION_SIDE_LABELS) as KeyframeInterpolationSide[]).map(sideId => ({ value: sideId, label: (KEYFRAME_INTERPOLATION_SIDE_LABELS[sideId]) })))
+  ]}
+/>
+        <Select
+  value=""
+  onChange={value => onApplyInterpolation?.(selectedIds, value as KeyframeInterpolationOp, interpSide)}
+  disabled={disabled || !selectedIds.length || !onApplyInterpolation}
+  aria-label={t("Interpolation")}
+  className="h-7 w-32 bg-bg-1 px-2 text-[12px]"
+  placeholder={t("Interpolation")}
+  options={[
+    ...(KEYFRAME_INTERPOLATION_OPS.map(op => ({ value: op, label: (KEYFRAME_INTERPOLATION_LABELS[op]) })))
+  ]}
+/>
         <div role="group" aria-label={t("Ease presets")} className="flex flex-wrap gap-1">
-          {PRESET_BUTTONS.map(preset => <Button key={preset.id} variant="ghost" size="sm" aria-label={t("Apply {label}", { label: preset.label })}
+          {PRESET_BUTTONS.map(preset => <Button key={preset.id} type="text" size="small" aria-label={t("Apply {label}", { label: preset.label })}
             disabled={disabled || !selectedIds.length}
             onClick={() => onUpdateKeyframes(selectedIds, { easing: EASE_PRESETS[preset.id].easing, bezierHandles: EASE_PRESETS[preset.id].bezierHandles })}
             className="h-7 px-2 text-[11px]">{t(preset.label)}</Button>)}

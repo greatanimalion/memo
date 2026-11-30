@@ -1,25 +1,8 @@
 // @ts-nocheck
 import { useEffect, useRef, useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  Input,
-  Switch,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  ToggleGroup,
-  ToggleGroupItem,
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  ScrollArea,
-} from "@openreel/ui";
+import { Modal, Button, Popover } from "antd";
+import { Button, Input, Switch, Select } from "antd";
+
 import {
   Check,
   Loader2,
@@ -42,6 +25,7 @@ import {
   validateAIEndpoint,
 } from "../../../services/agent/direct-llm-transport";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const providers = [
   {
@@ -104,9 +88,17 @@ export function AIConnectionDialog() {
   const open = useEditorWorkspaceStore((s) => s.aiConnectionOpen);
   const setOpen = useEditorWorkspaceStore((s) => s.setAIConnectionOpen);
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Modal
+      open={open}
+      onCancel={() => setOpen(false)}
+      footer={null}
+      title={null}
+      width={600}
+      destroyOnHidden
+      styles={{ body: { padding: 0 } }}
+    >
       {open && <ConnectionForm onClose={() => setOpen(false)} />}
-    </Dialog>
+    </Modal>
   );
 }
 function ConnectionForm({ onClose }: { onClose: () => void }) {
@@ -180,39 +172,35 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
     }
   };
   return (
-    <DialogContent
-      className="workspace-ai-connect"
-      overlayClassName="bg-black/50"
-      onEscapeKeyDown={() => abort.current?.abort()}
-    >
+    <div className="workspace-ai-connect">
       <div className="workspace-ai-connect-heading">
         <span>
           <AssistantIcon size={18} />
         </span>
         <div>
-          <DialogTitle>{t("Connect your AI")}</DialogTitle>
-          <DialogDescription>
+          <h3 className="m-0 text-lg font-semibold">{t("Connect your AI")}</h3>
+          <p className="m-0 text-sm text-fg-2">
             {t("AI assist edits your timeline for you. Connect the provider you already use, or run a model on your device.")}
-          </DialogDescription>
+          </p>
         </div>
       </div>
-      <ScrollArea className="workspace-ai-connect-scroll">
+      <div className={cn("relative overflow-auto", "workspace-ai-connect-scroll")}>
       <div className="workspace-ai-connect-content">
-      <ToggleGroup type="single" value="provider" role="radiogroup" aria-label={t("How to power AI assist")} className="workspace-ai-plans">
-        <ToggleGroupItem value="hosted" disabled title={t("OpenReel-hosted AI is not available in this installation")}>
+      <div role="radiogroup" aria-label={t("How to power AI assist")} className="workspace-ai-plans">
+        <Button value="hosted" disabled title={t("OpenReel-hosted AI is not available in this installation")} type={("hosted") === ("provider") ? "primary" : "default"}>
           <strong>{t("OpenReel AI")}</strong>
           <span>{t("Hosted service not configured")}</span>
-        </ToggleGroupItem>
-        <ToggleGroupItem value="provider">
+        </Button>
+        <Button value="provider" type={("provider") === ("provider") ? "primary" : "default"}>
           <strong>{t("Your own provider")}</strong>
           <span>{t("Pay them directly · no OpenReel limits")}</span>
-        </ToggleGroupItem>
-      </ToggleGroup>
+        </Button>
+      </div>
       <div className="workspace-ai-providers">
         {providers.map((p) => (
           <Button
             key={p.id}
-            variant="outline"
+            type="default"
             aria-pressed={selected === p.id}
             onClick={() => {
               if (selected === p.id) return;
@@ -259,8 +247,8 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
                 }
               />
               <Button
-                variant="ghost"
-                size="icon-xs"
+                type="text"
+                size="small"
                 aria-label={reveal ? t("Hide API key") : t("Show API key")}
                 className="workspace-ai-key-visibility absolute right-1 top-1"
                 onClick={() => setReveal(!reveal)}
@@ -269,7 +257,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
               </Button>
             </div>
             <Button
-              variant="secondary"
+              type="default"
               disabled={testing}
               onClick={() => void test()}
             >
@@ -305,34 +293,37 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
         <div className="workspace-ai-model-fields">
           <label>
             {t("Editing model")}
-            <Popover open={modelOpen} onOpenChange={setModelOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" aria-haspopup="dialog" aria-expanded={modelOpen}
-                  aria-label={t("AI editing model")} title={draft.model || t("Choose a model or enter a model ID")}>
-                  <span className="truncate">{aiModelLabel(draft.provider, draft.model)}</span><span aria-hidden="true" className="workspace-ai-caret">▾</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="start" aria-label={t("Choose AI editing model")} className="workspace-ai-model-menu">
-                {draft.provider !== "compatible" && <Button variant="ghost" className="w-full justify-start"
+            <Popover
+  open={modelOpen}
+  onOpenChange={setModelOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"workspace-ai-model-menu"} aria-label={t("Choose AI editing model")}>
+                {draft.provider !== "compatible" && <Button type="text" className="w-full justify-start"
                   onClick={() => { update({ model: AI_PROVIDER_DEFAULTS[draft.provider].model }); setModelOpen(false); }}>
                   {aiModelLabel(draft.provider, AI_PROVIDER_DEFAULTS[draft.provider].model)}
                 </Button>}
                 <label>{t("Model ID")}<Input aria-label={t("AI model ID")} value={draft.model} onChange={e => update({ model: e.target.value })}
                   placeholder={t("Tool-capable model ID")} spellCheck={false} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); setModelOpen(false); } }} /></label>
-                <Button variant="secondary" onClick={() => setModelOpen(false)}>{t("Done")}</Button>
-              </PopoverContent>
-            </Popover>
+                <Button type="default" onClick={() => setModelOpen(false)}>{t("Done")}</Button>
+              </div>}
+>
+  <Button type="default" role="combobox" aria-haspopup="dialog" aria-expanded={modelOpen}
+                  aria-label={t("AI editing model")} title={draft.model || t("Choose a model or enter a model ID")}>
+                  <span className="truncate">{aiModelLabel(draft.provider, draft.model)}</span><span aria-hidden="true" className="workspace-ai-caret">▾</span>
+                </Button>
+</Popover>
           </label>
           <label>
             {t("Transcription")}
-            <Select value="whisper">
-              <SelectTrigger aria-label={t("Transcription engine")} icon={<span className="workspace-ai-caret" aria-hidden="true">▾</span>}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="whisper">{t("On-device (Whisper)")}</SelectItem>
-              </SelectContent>
-            </Select>
+            <Select
+  value="whisper"
+  aria-label={t("Transcription engine")}
+  icon={<span className="workspace-ai-caret" aria-hidden="true">▾</span>}
+  options={[
+    ({ value: "whisper", label: t("On-device (Whisper)") })
+  ]}
+/>
           </label>
         </div>
         {rememberAvailable && (
@@ -357,11 +348,11 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
         <h3>WHAT THE ASSISTANT MAY DO</h3>
         <label>
           {t("Edit the timeline directly (every change is undoable)")}
-          <Switch checked={!dryRun} onCheckedChange={(v) => setDryRun(!v)} />
+          <Switch checked={!dryRun} onChange={(v) => setDryRun(!v)} />
         </label>
         <label>
           {t("Approve destructive edits automatically")}
-          <Switch checked={autoConfirm} onCheckedChange={setAutoConfirm} />
+          <Switch checked={autoConfirm} onChange={setAutoConfirm} />
         </label>
         <label title={t("Export always opens its settings dialog for your review and confirmation.")}>
           {t("Export or publish without asking")}
@@ -374,16 +365,16 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
         </p>
       )}
       </div>
-      </ScrollArea>
+      </div>
       <footer>
-        <Button variant="link" onClick={() => setPrivacy(!privacy)}>
+        <Button type="link" onClick={() => setPrivacy(!privacy)}>
           {t("What gets sent to the provider?")}
         </Button>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={onClose}>
+          <Button type="default" onClick={onClose}>
             {t("Cancel")}
           </Button>
-          <Button
+          <Button type="primary"
             className="workspace-ai-primary"
             onClick={() => {
               try {
@@ -408,6 +399,6 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
       </footer>
-    </DialogContent>
+    </div>
   );
 }

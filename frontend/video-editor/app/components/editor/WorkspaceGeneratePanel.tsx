@@ -1,19 +1,8 @@
 // @ts-nocheck
 import { useState } from "react";
-import {
-  Button,
-  Textarea,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  ScrollArea,
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  Progress,
-} from "@openreel/ui";
+import { Button, Progress, Input, Select, Popover } from "antd";
+const Textarea = Input.TextArea;
+
 import {
   Sparkle,
   Loader2,
@@ -44,6 +33,7 @@ import { kieaiPostJson } from "../../services/kieai/client";
 import { toast } from "../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const STYLE_CHIPS = [
   ["Cinematic", Film],
@@ -225,9 +215,9 @@ export function WorkspaceGeneratePanel() {
           { value: "music", label: "Music" },
         ]}
       />
-      <ScrollArea
+      <div
         {...workspaceTabPanel("Generation types", tab)}
-        className="flex-1 min-h-0"
+        className={cn("relative overflow-auto", "flex-1 min-h-0")}
       >
         <div className="p-2.5">
           {tab === "voice" ? (
@@ -237,7 +227,7 @@ export function WorkspaceGeneratePanel() {
           ) : tab === "tools" ? (
             <>
               <Button
-                variant="ghost"
+                type="text"
                 className="text-xs h-7 mb-2"
                 onClick={() => setTab("image")}
               >
@@ -248,10 +238,85 @@ export function WorkspaceGeneratePanel() {
             </>
           ) : (
             <>
-              <Popover open={settingsOpen} onOpenChange={setSettingsOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
+              <Popover
+  open={settingsOpen}
+  onOpenChange={setSettingsOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"workspace-generation-settings"} aria-label={t("Generation settings")}>
+                  <h3>{t("Generation settings")}</h3>
+                  <div className="workspace-generation-options">
+                    <label>{t("Model")}</label>
+                    <Select
+                      value={tab === "video" ? "kling-2.6" : model}
+                      onChange={setModel}
+                      aria-label={t("Generation model")}
+                      className="workspace-generation-model"
+                      options={
+                        tab === "video"
+                          ? [{ value: "kling-2.6", label: t("Kling 2.6 · KieAI") }]
+                          : [
+                              { value: "z-image", label: t("Z-Image · KieAI") },
+                              { value: "nano-banana-2", label: t("Nano Banana 2 · KieAI") },
+                            ]
+                      }
+                    />
+                    <label>{t("Variations")}</label>
+                    <Select
+  value={count}
+  onChange={setCount}
+  aria-label={t("Number of variations")}
+  className="h-8 w-full text-xs"
+  options={[
+    ...(["1", "2", "4"].map((c) => (
+                          ({ value: c, label: <>{c}{c === "1" ? t("variation") : t("variations")}</> })
+                        )))
+  ]}
+/>
+                    {tab === "video" && (
+                      <div className="contents">
+                        <label>{t("Duration")}</label>
+                        <Select
+  value={duration}
+  onChange={setDuration}
+  aria-label={t("Video duration")}
+  className="h-8 w-full text-xs"
+  options={[
+    ({ value: "5", label: "5 seconds" }),
+    ({ value: "10", label: "10 seconds" })
+  ]}
+/>
+                      </div>
+                    )}
+                  </div>
+                  <p className="workspace-generate-disclosure">
+                    {t("Uses your KieAI credits. Results save to Project media.")}
+                  </p>
+                  <div className="workspace-generation-settings-actions">
+                    <Button
+                      type="text"
+                      onClick={() => {
+                        setSettingsOpen(false);
+                        setTab("tools");
+                      }}
+                    >
+                      <Settings2 size={12} />
+                      {t("All AI tools")}
+                    </Button>
+                    <Button
+                      type="text"
+                      onClick={() => {
+                        setSettingsOpen(false);
+                        useSettingsStore.getState().openSettings("api-keys");
+                      }}
+                    >
+                      {t("Provider settings")}
+                    </Button>
+                  </div>
+                </div>}
+>
+  <Button
+                    type="default"
                     className="workspace-generation-model"
                     aria-label={t("Generation model and settings")}
                   >
@@ -268,102 +333,7 @@ export function WorkspaceGeneratePanel() {
                       }
                     />
                   </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  align="start"
-                  className="workspace-generation-settings"
-                  aria-label={t("Generation settings")}
-                >
-                  <h3>{t("Generation settings")}</h3>
-                  <div className="workspace-generation-options">
-                    <label>{t("Model")}</label>
-                    <Select
-                      value={tab === "video" ? "kling-2.6" : model}
-                      onValueChange={setModel}
-                    >
-                      <SelectTrigger
-                        aria-label={t("Generation model")}
-                        className="workspace-generation-model"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {tab === "video" ? (
-                          <SelectItem value="kling-2.6">
-                            {t("Kling 2.6 · KieAI")}
-                          </SelectItem>
-                        ) : (
-                          <>
-                            <SelectItem value="z-image">
-                              {t("Z-Image · KieAI")}
-                            </SelectItem>
-                            <SelectItem value="nano-banana-2">
-                              {t("Nano Banana 2 · KieAI")}
-                            </SelectItem>
-                          </>
-                        )}
-                      </SelectContent>
-                    </Select>
-                    <label>{t("Variations")}</label>
-                    <Select value={count} onValueChange={setCount}>
-                      <SelectTrigger
-                        aria-label={t("Number of variations")}
-                        className="h-8 w-full text-xs"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {["1", "2", "4"].map((c) => (
-                          <SelectItem value={c} key={c}>
-                            {c} {c === "1" ? t("variation") : t("variations")}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {tab === "video" && (
-                      <div className="contents">
-                        <label>{t("Duration")}</label>
-                        <Select value={duration} onValueChange={setDuration}>
-                          <SelectTrigger
-                            aria-label={t("Video duration")}
-                            className="h-8 w-full text-xs"
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="5">5 seconds</SelectItem>
-                            <SelectItem value="10">10 seconds</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-                  </div>
-                  <p className="workspace-generate-disclosure">
-                    {t("Uses your KieAI credits. Results save to Project media.")}
-                  </p>
-                  <div className="workspace-generation-settings-actions">
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        setSettingsOpen(false);
-                        setTab("tools");
-                      }}
-                    >
-                      <Settings2 size={12} />
-                      {t("All AI tools")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => {
-                        setSettingsOpen(false);
-                        useSettingsStore.getState().openSettings("api-keys");
-                      }}
-                    >
-                      {t("Provider settings")}
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
+</Popover>
               <label className="workspace-generate-prompt">
                 PROMPT
                 <Textarea
@@ -382,7 +352,7 @@ export function WorkspaceGeneratePanel() {
                   ([s, Icon]) => (
                     <Button
                       key={s}
-                      variant="ghost"
+                      type="text"
                       aria-pressed={style === s}
                       onClick={() => setStyle(s)}
                     >
@@ -396,7 +366,7 @@ export function WorkspaceGeneratePanel() {
                 {(["16:9", "9:16", "1:1"] as const).map((r) => (
                   <Button
                     key={r}
-                    variant="outline"
+                    type="default"
                     aria-pressed={ratio === r}
                     onClick={() => setRatio(r)}
                   >
@@ -405,7 +375,7 @@ export function WorkspaceGeneratePanel() {
                 ))}
               </div>
 
-              <Button
+              <Button type="primary"
                 className="workspace-ai-primary w-full h-8 text-xs"
                 disabled={!prompt.trim() || submitting || !keyConnected}
                 title={disabledReason ?? undefined}
@@ -423,7 +393,7 @@ export function WorkspaceGeneratePanel() {
                   {disabledReason}
                   {(keyStatus === "missing" || keyStatus === "locked") && (
                     <Button
-                      variant="link"
+                      type="link"
                       onClick={() =>
                         useSettingsStore.getState().openSettings("api-keys")
                       }
@@ -438,7 +408,7 @@ export function WorkspaceGeneratePanel() {
                   <AlertCircle size={13} />
                   <p>{error}</p>
                   <Button
-                    variant="link"
+                    type="link"
                     onClick={() =>
                       useSettingsStore.getState().openSettings("api-keys")
                     }
@@ -467,7 +437,7 @@ export function WorkspaceGeneratePanel() {
                     }
                   >
                     <Button
-                      variant="outline"
+                      type="default"
                       aria-label={t("Select result {name}", { name: m.name })}
                       aria-pressed={selectedResult?.id === m.id}
                       disabled={
@@ -501,7 +471,7 @@ export function WorkspaceGeneratePanel() {
                     </Button>
                     {m.kieaiError && (
                       <Button
-                        variant="secondary"
+                        type="default"
                         className="workspace-generation-retry"
                         aria-label={t("Retry generation {name}", { name: m.name })}
                         disabled={!tasks.some((task) => task.mediaId === m.id)}
@@ -535,7 +505,7 @@ export function WorkspaceGeneratePanel() {
                 </div>
               )}
               <Button
-                variant="secondary"
+                type="default"
                 className="w-full h-8 mt-3 text-xs"
                 disabled={!selectedResult}
                 onClick={() => void add()}
@@ -546,11 +516,11 @@ export function WorkspaceGeneratePanel() {
             </>
           )}
         </div>
-      </ScrollArea>
+      </div>
       {(tab === "voice" || tab === "music" || tab === "tools") && (
         <footer className="workspace-panel-footer">
           <Button
-            variant="ghost"
+            type="text"
             className="h-6 p-0 text-[10px]"
             onClick={() => setTab("tools")}
           >
@@ -558,7 +528,7 @@ export function WorkspaceGeneratePanel() {
             {t("All AI tools")}
           </Button>
           <Button
-            variant="ghost"
+            type="text"
             className="h-6 p-0 text-[10px]"
             onClick={() => useSettingsStore.getState().openSettings("api-keys")}
           >

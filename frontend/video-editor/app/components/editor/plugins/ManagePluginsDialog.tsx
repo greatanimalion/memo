@@ -1,15 +1,8 @@
 // @ts-nocheck
 import { useRef, useState } from "react";
 import { Plug } from "@video-app/icons/lucide-compat";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  ScrollArea,
-} from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import { getPluginRegistry, type LoadedPlugin } from "@openreel/core";
 import { useInstalledPlugins } from "../../../hooks/use-plugin-registry";
 import { usePluginManagerStore } from "../../../stores/plugin-manager-store";
@@ -22,6 +15,7 @@ import {
 } from "../../../services/plugin-service";
 import { toast } from "../../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface Report {
   readonly kind: "success" | "error";
@@ -73,13 +67,13 @@ function PluginRow({ plugin }: { plugin: LoadedPlugin }) {
         </div>
         <div className="flex shrink-0 gap-2">
           {health.tripped ? (
-            <Button variant="secondary" size="sm" onClick={() => retryPlugin(manifest.id)}>
+            <Button type="default" size="small" onClick={() => retryPlugin(manifest.id)}>
               {t("Retry")}
             </Button>
           ) : null}
           <Button
-            variant="secondary"
-            size="sm"
+            type="default"
+            size="small"
             disabled={busy}
             aria-label={t("Uninstall {name}", { name: manifest.name })}
             onClick={async () => {
@@ -145,26 +139,33 @@ export function ManagePluginsDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="flex h-[min(640px,calc(100dvh-32px))] w-[calc(100vw-24px)] max-w-[640px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0">
-        <DialogHeader className="shrink-0 border-b border-border px-5 py-4 pr-12 text-left">
-          <DialogTitle className="flex items-center gap-2 text-sm">
+    <Modal
+  open={open}
+  onCancel={() => setOpen(false)}
+  footer={null}
+  title={null}
+  width={640}
+  destroyOnHidden
+  className="flex h-[min(640px,calc(100dvh-32px))] w-[calc(100vw-24px)] max-w-[640px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0"
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 pr-12 text-left")}>
+          <h3 className={cn("m-0 text-lg font-semibold", "flex items-center gap-2 text-sm")}>
             <Plug size={18} className="text-primary" aria-hidden />
             {t("Manage Plugins")}
-          </DialogTitle>
-          <DialogDescription className="text-xs leading-5 text-fg-2">
+          </h3>
+          <p className={cn("m-0 text-sm text-fg-2", "text-xs leading-5 text-fg-2")}>
             {t("Install effect plugins (.orplugin) built with the OpenReel plugin SDK. Installed plugins appear in the Effects panel and are saved by id and version in your projects.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-5 py-3">
-          <Button size="sm" disabled={installing} onClick={() => fileInput.current?.click()}>
+          <Button type="primary" size="small" disabled={installing} onClick={() => fileInput.current?.click()}>
             {t("Install from file…")}
           </Button>
-          <Button size="sm" variant="secondary" disabled={installing} onClick={() => folderInput.current?.click()}>
+          <Button size="small" type="default" disabled={installing} onClick={() => folderInput.current?.click()}>
             {t("Install from folder…")}
           </Button>
           {desktop ? (
-            <Button size="sm" variant="secondary" onClick={() => void window.openreel?.plugins?.revealFolder()}>
+            <Button size="small" type="default" onClick={() => void window.openreel?.plugins?.revealFolder()}>
               {t("Open plugins folder")}
             </Button>
           ) : null}
@@ -204,7 +205,7 @@ export function ManagePluginsDialog() {
             ))}
           </div>
         ) : null}
-        <ScrollArea className="min-h-0 flex-1">
+        <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
           <div className="px-5 py-4">
             {plugins.length === 0 ? (
               <p className="py-8 text-center text-xs text-fg-2" data-testid="plugin-empty">
@@ -218,8 +219,7 @@ export function ManagePluginsDialog() {
               </ul>
             )}
           </div>
-        </ScrollArea>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 }

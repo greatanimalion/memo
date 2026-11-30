@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useEffect, useMemo, useState } from "react";
 import { SPEED_MAX, SPEED_MIN, type ClipSpeedEdit } from "@openreel/core";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from "@openreel/ui";
+import { Button, Input, Modal } from "antd";
+
 import { useClipSpeedDialogStore } from "../../stores/clip-speed-dialog-store";
 import { useProjectStore } from "../../stores/project-store";
 import { toast } from "../../stores/notification-store";
@@ -104,16 +105,23 @@ export function ClipSpeedDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t("Clip speed / duration")}</DialogTitle>
-          <DialogDescription>
+    <Modal
+  open={open}
+  onCancel={() => setOpen(false)}
+  footer={null}
+  title={null}
+  width={384}
+  destroyOnHidden
+  className="max-w-sm"
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Clip speed / duration")}</h3>
+          <p className="m-0 text-sm text-fg-2">
             {clips.length > 1
               ? t("Applies to {length} selected clips, including linked audio, as one undo step.", { length: String(clips.length) })
               : t("Change how fast the clip plays. Linked audio follows.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -155,12 +163,11 @@ export function ClipSpeedDialog() {
               {t("Ripple edit, shifting trailing clips")}
             </label>
           </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
-            <Button type="submit" disabled={!valid}>OK</Button>
-          </DialogFooter>
+          <div className="mt-4 flex flex-row justify-end gap-2">
+            <Button htmlType="button" type="text" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
+            <Button type="primary" htmlType="submit" disabled={!valid}>OK</Button>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

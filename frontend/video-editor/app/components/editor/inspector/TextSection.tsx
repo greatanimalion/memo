@@ -1,11 +1,9 @@
 // @ts-nocheck
 import React, { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ensureFontFamily } from "../../../services/project-fonts";
-import {
-  Button, Card, Input, Label, RadioGroup, RadioGroupItem,
-  Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem,
-  Switch, Textarea, cn,
-} from "@openreel/ui";
+import { Button, Input, Switch, Select, Radio } from "antd";
+const Textarea = Input.TextArea;
+
 import {
   AlignLeft,
   AlignCenter,
@@ -54,6 +52,7 @@ import { useTextSelectionStore } from "../../../stores/text-selection-store";
 import { lazyWithRetry } from "./lazy-retry";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 // Gradient / run / stroke editors load on first use so the plain title path stays small.
 const RichTextSection = lazyWithRetry(() => import("./RichTextSection"));
@@ -109,7 +108,7 @@ const NumberInput: React.FC<{
   const input = useNumericDraft({ value, onChange, min, max, step });
   return (
     <div className="min-w-0 space-y-1.5 w-full">
-      <Label htmlFor={id} className="block truncate text-[11px] font-medium leading-[1.4] text-text-secondary">{label}</Label>
+      <label htmlFor={id} className="block truncate text-[11px] font-medium leading-[1.4] text-text-secondary">{label}</label>
       <div className="relative min-w-0">
         <Input
           {...input}
@@ -136,12 +135,12 @@ const ToggleButtonGroup: React.FC<{
     {options.map((option) => (
       <Button
         key={option.value}
-        type="button"
+        htmlType="button"
         aria-label={option.label}
         title={option.label}
         aria-pressed={value === option.value}
-        size="icon-sm"
-        variant="ghost"
+        size="small"
+        type="text"
         className={cn(textIconButtonClassName, value === option.value ? activeTextButtonClassName : inactiveTextButtonClassName)}
         onClick={() => onChange(option.value)}
       >
@@ -186,19 +185,17 @@ const FontSelector: React.FC<{
         {t("Font")}
       </span>
       <div className="min-w-0 space-y-1.5 w-[160px]">
-        <Select value={value} onValueChange={onChange}>
-          <SelectTrigger aria-label={t("Font")} className={cn(textControlClassName, "h-7 text-[12px]")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((section) => (
-              <SelectGroup key={section.title}>
-                <SelectLabel>{t(section.title)}</SelectLabel>
-                {section.options.map((font) => <SelectItem key={font.value} value={font.value}>{font.label}</SelectItem>)}
-              </SelectGroup>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select
+  value={value}
+  onChange={onChange}
+  aria-label={t("Font")}
+  className={cn(textControlClassName, "h-7 text-[12px]")}
+  options={[
+    ...(options.map((section) => (
+              ({ label: t(section.title), options: [...(section.options.map((font) => ({ value: font.value, label: font.label })))] })
+            )))
+  ]}
+/>
       </div>
     </div>
   );
@@ -396,14 +393,14 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
   return (
     <div className="space-y-4">
       {isBatch ? (
-        <Card className="min-w-0 rounded-[7px] border border-status-success/25 bg-status-success/10 p-3 text-fg shadow-none">
+        <div className="min-w-0 rounded-[7px] border border-status-success/25 bg-status-success/10 p-3 text-fg shadow-none">
           <span className="font-normal block text-[10px] text-fg-2">
             {t("Applying the full Text inspector to")} {textClips.length} {t("selected clips. Caption content and timing stay unchanged.")}
           </span>
-        </Card>
+        </div>
       ) : (
         <div className="min-w-0 space-y-1.5 w-full">
-          <Label htmlFor={contentId} className="block truncate text-[11px] font-medium leading-[1.4] text-text-secondary">{t("Text Content")}</Label>
+          <label htmlFor={contentId} className="block truncate text-[11px] font-medium leading-[1.4] text-text-secondary">{t("Text Content")}</label>
           <Textarea
             id={contentId}
             className={cn(textControlClassName, "min-h-[5.75rem] resize-y leading-5 text-[12px]")}
@@ -426,7 +423,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         </Suspense>
       )}
 
-      <Card className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
         <div className="space-y-2">
           <FontSelector
             value={style.fontFamily}
@@ -446,9 +443,9 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
               }}
             />
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+              htmlType="button"
+              type="text"
+              size="small"
               aria-label={t("Custom Font")}
               className={cn(
                 "flex h-8 w-full min-w-0 cursor-pointer items-center justify-center gap-2 whitespace-normal rounded-[7px] border border-solid border-border bg-bg-2 px-2.5 text-center text-[12px] font-semibold leading-[1.4] text-fg-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
@@ -484,7 +481,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             </span>
             <div className="flex gap-1">
               <Button
-                type="button" variant="ghost" size="icon-sm"
+                htmlType="button" type="text" size="small"
                 aria-label={t("Bold")} title={t("Bold")} aria-pressed={allBold}
                 className={cn(textIconButtonClassName, allBold ? activeTextButtonClassName : inactiveTextButtonClassName)}
                 onClick={() =>
@@ -496,7 +493,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
                 <Bold size={12} />
               </Button>
               <Button
-                type="button" variant="ghost" size="icon-sm"
+                htmlType="button" type="text" size="small"
                 aria-label={t("Italic")} title={t("Italic")} aria-pressed={allItalic}
                 className={cn(textIconButtonClassName, allItalic ? activeTextButtonClassName : inactiveTextButtonClassName)}
                 onClick={() =>
@@ -508,7 +505,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
                 <Italic size={12} />
               </Button>
               <Button
-                type="button" variant="ghost" size="icon-sm"
+                htmlType="button" type="text" size="small"
                 aria-label={t("Underline")} title={t("Underline")} aria-pressed={allUnderlined}
                 className={cn(textIconButtonClassName, allUnderlined ? activeTextButtonClassName : inactiveTextButtonClassName)}
                 onClick={() =>
@@ -523,7 +520,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
       <div className="flex items-center justify-between">
         <span className="text-[12px] leading-5 text-fg-2 font-normal">
@@ -548,7 +545,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         />
       </div>
 
-      <Card className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
         <div className="space-y-2">
           <span className="text-[12px] leading-5 text-fg font-medium">
             {t("Position on Canvas")}
@@ -559,7 +556,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             </span>
             <div className="flex gap-1">
               <Button
-                type="button" variant="ghost" size="icon-sm"
+                htmlType="button" type="text" size="small"
                 aria-label={t("Center Horizontally")} title={t("Center Horizontally")}
                 className={cn(textIconButtonClassName, inactiveTextButtonClassName)}
                 onClick={handleCenterHorizontal}
@@ -567,7 +564,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
                 <AlignHorizontalJustifyCenter size={12} />
               </Button>
               <Button
-                type="button" variant="ghost" size="icon-sm"
+                htmlType="button" type="text" size="small"
                 aria-label={t("Center Vertically")} title={t("Center Vertically")}
                 className={cn(textIconButtonClassName, inactiveTextButtonClassName)}
                 onClick={handleCenterVertical}
@@ -575,7 +572,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
                 <AlignVerticalJustifyCenter size={12} />
               </Button>
               <Button
-                type="button" variant="ghost" size="icon-sm"
+                htmlType="button" type="text" size="small"
                 aria-label={t("Center Both")} title={t("Center Both")}
                 className={cn(textIconButtonClassName, activeTextButtonClassName)}
                 onClick={handleCenterBoth}
@@ -585,9 +582,9 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
-      <Card className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
         <div className="space-y-2">
           <ColorField
             label={t("Text Color")}
@@ -602,9 +599,9 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             allowTransparent
           />
         </div>
-      </Card>
+      </div>
 
-      <Card className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
         <div className="space-y-2">
           <span className="text-[12px] leading-5 text-fg font-medium">
             {t("Stroke")}
@@ -623,9 +620,9 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             unit="px"
           />
         </div>
-      </Card>
+      </div>
 
-      <Card className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
         <div className="space-y-2">
           <span className="text-[12px] leading-5 text-fg font-medium">
             {t("Shadow")}
@@ -661,9 +658,9 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             unit="px"
           />
         </div>
-      </Card>
+      </div>
 
-      <Card className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
         <div className="space-y-2">
           <NumberInput key={`${numericScope}:Line Height`}
             label={t("Line Height")}
@@ -682,7 +679,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             unit="px"
           />
         </div>
-      </Card>
+      </div>
 
       <TextShaderControls
         historyKey={numericScope}
@@ -762,25 +759,23 @@ const TextShaderControls: React.FC<{
   );
 
   return (
-    <Card data-inspector-anchor="text-materials" className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+    <div data-inspector-anchor="text-materials" className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
       <div className="space-y-2">
         <span className="text-[12px] leading-5 text-fg font-medium">
           {t("Text Material")}
         </span>
         <div className="min-w-0 space-y-1.5 w-full">
-          <Select value={shader?.shaderId ?? "__no_text_material__"} onValueChange={(value) => handleShaderSelect(value === "__no_text_material__" ? "" : value)}>
-            <SelectTrigger aria-label={t("Text Material")} className={cn(textControlClassName, "h-7 text-[12px]")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {shaderOptions.map((section) => (
-                <SelectGroup key={section.title}>
-                  <SelectLabel>{t(section.title)}</SelectLabel>
-                  {section.options.map((option) => <SelectItem key={option.value} value={option.value || "__no_text_material__"}>{t(option.label)}</SelectItem>)}
-                </SelectGroup>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+  value={shader?.shaderId ?? "__no_text_material__"}
+  onChange={(value) => handleShaderSelect(value === "__no_text_material__" ? "" : value)}
+  aria-label={t("Text Material")}
+  className={cn(textControlClassName, "h-7 text-[12px]")}
+  options={[
+    ...(shaderOptions.map((section) => (
+                ({ label: t(section.title), options: [...(section.options.map((option) => ({ value: option.value || "__no_text_material__", label: t(option.label) })))] })
+              )))
+  ]}
+/>
         </div>
         <ShaderPreviewBrowser
           defs={materialDefs}
@@ -816,7 +811,7 @@ const TextShaderControls: React.FC<{
           </>
         ) : null}
       </div>
-    </Card>
+    </div>
   );
 };
 
@@ -908,14 +903,14 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
   );
 
   return (
-    <Card className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+    <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[12px] leading-5 text-fg font-medium">
             3D Text
           </span>
           <div className="flex min-w-0 items-center justify-between gap-3 py-1">
-            <Switch aria-label={t("3D Text")} checked={enabled} onCheckedChange={handleEnabledChange} className="workspace-switch flex-none" />
+            <Switch aria-label={t("3D Text")} checked={enabled} onChange={handleEnabledChange} className="workspace-switch flex-none" />
           </div>
         </div>
         {enabled && (
@@ -955,12 +950,12 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
               max={8}
               step={1}
             />
-            <RadioGroup
+            <Radio.Group
               aria-label={t("Material")}
               value={text3d?.material ?? "physical"}
-              onValueChange={(material) => {
+              onChange={(e) => ((material) => {
                 if (material === "basic" || material === "physical") apply({ material });
-              }}
+              })(e.target.value)}
               className="grid min-h-8 min-w-0 grid-cols-2 gap-0 rounded-[7px] border border-border bg-bg-1 p-0.5"
             >
               {(["basic", "physical"] as const).map((material) => (
@@ -977,7 +972,7 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
                       if (next && next !== (text3d?.material ?? "physical")) apply({ material: next });
                     }}
                   />
-                  <Label
+                  <label
                     htmlFor={`${materialId}-${material}`}
                     className={cn(
                       "inline-flex h-7 w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold leading-[1.4] text-fg-muted transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
@@ -987,10 +982,10 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
                     )}
                   >
                     <span className="truncate">{material === "basic" ? t("Basic") : t("Physical")}</span>
-                  </Label>
+                  </label>
                 </div>
               ))}
-            </RadioGroup>
+            </Radio.Group>
             {(text3d?.material ?? "physical") === "physical" && (
               <>
                 <NumberInput key={`${numericScope}:Metalness`}
@@ -1018,6 +1013,6 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
           </>
         )}
       </div>
-    </Card>
+    </div>
   );
 };

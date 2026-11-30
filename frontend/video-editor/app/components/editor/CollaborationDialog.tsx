@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "@openreel/ui";
+import { Button, Input, Modal } from "antd";
+
 import { toast } from "../../stores/notification-store";
 import { useProjectStore } from "../../stores/project-store";
 import { connectionOf, parseInviteLink, useCollabStore, type CollabInvite } from "../../services/collab/collab-store";
@@ -19,7 +20,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
     <div className="flex items-center gap-2" data-testid={`collab-invite-${label.toLowerCase()}`}>
       <span className="w-14 shrink-0 text-xs text-fg-2">{label}</span>
       <Input aria-label={t("{label} invite link", { label })} readOnly value={value} onFocus={(event) => event.currentTarget.select()} />
-      <Button type="button" size="sm" variant="secondary" onClick={() => void navigator.clipboard.writeText(value).then(() => toast.success(t("Invite link copied")), () => toast.error(t("Could not copy the link")))}>{t("Copy")}</Button>
+      <Button htmlType="button" size="small" type="default" onClick={() => void navigator.clipboard.writeText(value).then(() => toast.success(t("Invite link copied")), () => toast.error(t("Could not copy the link")))}>{t("Copy")}</Button>
     </div>
   );
 }
@@ -50,20 +51,20 @@ function LockList() {
           <li key={lock.resource} className="flex items-center gap-2 text-sm">
             <span className="min-w-0 flex-1 truncate">{label(lock.resource)} <span className="text-fg-2">{t("held by")} {mine(lock.clientId) ? t("you") : lock.user.name}</span></span>
             {mine(lock.clientId)
-              ? <Button type="button" size="sm" variant="secondary" onClick={() => void act(lock.resource, false)}>{t("Release")}</Button>
-              : <Button type="button" size="sm" variant="secondary" onClick={() => void act(lock.resource, true, true)}>{t("Take over")}</Button>}
+              ? <Button htmlType="button" size="small" type="default" onClick={() => void act(lock.resource, false)}>{t("Release")}</Button>
+              : <Button htmlType="button" size="small" type="default" onClick={() => void act(lock.resource, true, true)}>{t("Take over")}</Button>}
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        {sequenceId && <Button type="button" size="sm" variant="secondary" onClick={() => void act(`sequence:${sequenceId}`, true)}>{t("Lock active sequence")}</Button>}
+        {sequenceId && <Button htmlType="button" size="small" type="default" onClick={() => void act(`sequence:${sequenceId}`, true)}>{t("Lock active sequence")}</Button>}
         {bins.length > 0 && (
           <>
             <select aria-label={t("Bin to lock")} className="h-8 rounded-md border border-border bg-bg-1 px-2 text-sm" value={binId} onChange={(event) => setBinId(event.target.value)}>
               <option value="">{t("Choose a bin…")}</option>
               {bins.map((bin) => <option key={bin.id} value={bin.id}>{bin.name}</option>)}
             </select>
-            <Button type="button" size="sm" variant="secondary" disabled={!binId} onClick={() => void act(`bin:${binId}`, true)}>{t("Lock bin")}</Button>
+            <Button htmlType="button" size="small" type="default" disabled={!binId} onClick={() => void act(`bin:${binId}`, true)}>{t("Lock bin")}</Button>
           </>
         )}
       </div>
@@ -133,12 +134,19 @@ export function CollaborationDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next) closeDialog(); }}>
-      <DialogContent className="max-w-lg" data-testid="collab-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("Collaborate")}</DialogTitle>
-          <DialogDescription>{t("Edit this project together in real time. Media files are not uploaded: each person links their own copy of the footage.")}</DialogDescription>
-        </DialogHeader>
+    <Modal
+  open={open}
+  onCancel={() => ((next) => { if (!next) closeDialog(); })(false)}
+  footer={null}
+  title={null}
+  width={512}
+  destroyOnHidden
+  className="max-w-lg"
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Collaborate")}</h3>
+          <p className="m-0 text-sm text-fg-2">{t("Edit this project together in real time. Media files are not uploaded: each person links their own copy of the footage.")}</p>
+        </div>
 
         {error && <p role="alert" className="rounded-md border border-border bg-status-warning/10 px-3 py-2 text-xs" data-testid="collab-error">{error}</p>}
 
@@ -161,7 +169,7 @@ export function CollaborationDialog() {
             )}
             <LockList />
             <div className="flex justify-end">
-              <Button type="button" variant="secondary" onClick={() => void leave()}>{t("Leave session")}</Button>
+              <Button htmlType="button" type="default" onClick={() => void leave()}>{t("Leave session")}</Button>
             </div>
           </div>
         ) : (
@@ -180,8 +188,8 @@ export function CollaborationDialog() {
                   </p>
                 )}
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="secondary" onClick={() => useCollabStore.getState().setPendingInvite(null)}>{t("Not now")}</Button>
-                  <Button type="button" disabled={busy} onClick={() => void join()}>{t("Join session")}</Button>
+                  <Button htmlType="button" type="default" onClick={() => useCollabStore.getState().setPendingInvite(null)}>{t("Not now")}</Button>
+                  <Button type="primary" htmlType="button" disabled={busy} onClick={() => void join()}>{t("Join session")}</Button>
                 </div>
               </section>
             ) : (
@@ -191,7 +199,7 @@ export function CollaborationDialog() {
                   <p className="text-xs text-fg-muted">{t("Starts a room from the open project. You get an editor link and a view-only link.")}</p>
                   <div className="flex items-center justify-between gap-2">
                     <button type="button" className="text-xs text-fg-2 underline" onClick={() => setAdvanced((v) => !v)}>{advanced ? t("Hide server") : t("Server…")}</button>
-                    <Button type="button" disabled={busy} onClick={() => void start()}>{t("Start session")}</Button>
+                    <Button type="primary" htmlType="button" disabled={busy} onClick={() => void start()}>{t("Start session")}</Button>
                   </div>
                   {advanced && <Input aria-label={t("Collaboration server")} placeholder={OPENREEL_CLOUD_URL} value={server} onChange={(event) => setServer(event.target.value)} />}
                 </section>
@@ -199,14 +207,13 @@ export function CollaborationDialog() {
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-2">{t("Join with an invite link")}</h3>
                   <Input aria-label={t("Invite link")} placeholder={t("Paste an invite link")} value={link} onChange={(event) => setLink(event.target.value)} />
                   <div className="flex justify-end">
-                    <Button type="button" variant="secondary" disabled={busy || !invite} onClick={() => void join()}>{t("Join session")}</Button>
+                    <Button htmlType="button" type="default" disabled={busy || !invite} onClick={() => void join()}>{t("Join session")}</Button>
                   </div>
                 </section>
               </>
             )}
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </Modal>
   );
 }

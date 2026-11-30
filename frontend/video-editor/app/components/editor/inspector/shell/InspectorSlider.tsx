@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useCallback, useEffect, useRef, type ComponentProps } from "react";
-import { Slider } from "@openreel/ui";
+import { Slider } from "antd";
+
 import type { ActionHistory } from "@openreel/core";
 import { useProjectStore } from "../../../../stores/project-store";
 
@@ -9,7 +10,11 @@ type InputKind = "pointer" | "keyboard" | "discrete";
 
 /** Group synchronous authoring updates without changing the shadcn control. */
 export function InspectorSlider({ historyKey, onValueChange, onValueCommit, onPointerDownCapture, onKeyDownCapture, onKeyUpCapture, onBlurCapture, ...props }:
-  ComponentProps<typeof Slider> & { historyKey: string }) {
+  Record<string, any> & {
+    historyKey: string;
+    onValueChange?: (values: number[]) => void;
+    onValueCommit?: (values: number[]) => void;
+  }) {
   const projectId = useProjectStore(state => state.project.id);
   const gesture = useRef<{ history: ActionHistory | null; input: InputKind } | null>(null);
   const finish = useCallback(() => {
@@ -51,7 +56,7 @@ export function InspectorSlider({ historyKey, onValueChange, onValueCommit, onPo
       onBlurCapture?.(event);
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) finish();
     }}
-    onValueChange={values => {
+    onChange={values => {
       // Native accessibility adjustments can arrive without a pointer/key
       // gesture. Treat each as a discrete edit and never leave a group open.
       const discrete = !gesture.current;
@@ -66,7 +71,7 @@ export function InspectorSlider({ historyKey, onValueChange, onValueCommit, onPo
       try { onValueChange?.(values); }
       finally { if (discrete) finish(); }
     }}
-    onValueCommit={values => {
+    onChangeComplete={values => {
       try { onValueCommit?.(values); }
       finally {
         // Radix commits each keyboard step before its value-change callback;

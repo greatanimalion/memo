@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useId, useMemo, useRef, useState } from "react";
-import { Button, Card, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { Palette } from "@video-app/icons/lucide-compat";
 import {
   FILTER_CATEGORIES,
@@ -30,6 +31,7 @@ import type { ColorGradingSettings } from "../../../../bridges/effects-bridge";
 import { presetSummary } from "./look-labels";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 /**
  * The card renders what `applyFilterPreset` leaves on the clip: the preset's effects (the very units and order it
@@ -222,7 +224,7 @@ const Panel: React.FC<FilterLooksPanelProps> = ({ clipId, embedded = false, comp
       </div>
 
       {applied && (
-        <Card className="min-w-0 space-y-3 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+        <div className="min-w-0 space-y-3 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
           <PropertySlider
             label={t("Intensity")}
             min={0}
@@ -233,16 +235,16 @@ const Panel: React.FC<FilterLooksPanelProps> = ({ clipId, embedded = false, comp
             isDisabled={busy || !!targetTrack?.locked}
             formatValue={(value) => `${value}%`}
           />
-          <Button
+          <Button type="primary"
             onClick={handleClearEffects}
             disabled={busy || !!targetTrack?.locked}
-            type="button"
+            htmlType="button"
             aria-label={t("Remove All Effects")}
             className="inline-flex h-7 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-red-500/10 px-2.5 py-2 text-[10px] font-semibold text-red-400 outline-none transition-colors hover:bg-status-error/90 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           >
             <span className="truncate">{t("Remove All Effects")}</span>
           </Button>
-        </Card>
+        </div>
       )}
 
       <span className="block text-center text-[9px] font-normal text-fg-2">

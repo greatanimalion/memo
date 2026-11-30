@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { Suspense, lazy, useMemo, useState } from "react";
-import { Button, Popover, PopoverContent, PopoverTrigger, Progress, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+import { Button, Progress, Select, Popover } from "antd";
+
 import { ChevronDown, ChevronRight } from "@video-app/icons/lucide-compat";
 import {
   INGEST_CHECKSUMS,
@@ -230,26 +231,12 @@ export const ProxyIngestPanel: React.FC = () => {
 
   return (
     <section aria-label={t("Proxies and ingest")} data-testid="proxy-panel" className={`min-w-0 text-[11px] ${quiet ? "mx-2 mb-0.5" : "mx-3 mb-2 rounded-md border border-border bg-bg-2"}`}>
-      <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        title={t("Proxy and ingest settings")}
-        className={`flex w-full min-w-0 items-center gap-1.5 px-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${quiet ? "h-5 text-fg-muted hover:text-fg-2" : "h-7 text-fg-2"}`}
-        data-quiet={quiet || undefined}
-      >
-        <ChevronRight size={12} aria-hidden />
-        <span className="font-semibold">{t("Proxies")}</span>
-        <span className="min-w-0 flex-1 truncate text-fg-muted" data-testid="proxy-summary">{summary}</span>
-        {attention.length > 0 && <span className="shrink-0 rounded bg-yellow-500/20 px-1 text-[10px] text-yellow-500" data-testid="proxy-attention">{attention.length} {t("need attention")}</span>}
-        {offlineCount > 0 && <span className="shrink-0 rounded bg-yellow-500/20 px-1 text-[10px] text-yellow-500" data-testid="offline-count">{offlineCount} {t("offline")}</span>}
-        {mode === "proxies" && <span className="shrink-0 rounded bg-accent-soft px-1 text-[10px] text-accent">{t("Ingest on")}</span>}
-        {(mode === "copy" || mode === "copy-proxies") && desktop && <span className="shrink-0 rounded bg-accent-soft px-1 text-[10px] text-accent">{mode === "copy" ? t("Copy on") : t("Copy + proxies")}</span>}
-      </button>
-      </PopoverTrigger>
-      <PopoverContent side="right" align="start" collisionPadding={8} className="w-[22rem] max-w-[calc(100vw-1rem)] border-border bg-bg-2 p-0 text-[11px]" aria-label={t("Proxies and ingest settings")}>
+      <Popover
+  open={open}
+  onOpenChange={setOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"w-[22rem] max-w-[calc(100vw-1rem)] border-border bg-bg-2 p-0 text-[11px]"} aria-label={t("Proxies and ingest settings")}>
         <div className="max-h-[min(36rem,var(--radix-popover-content-available-height,36rem))] space-y-2 overflow-y-auto p-2" data-testid="proxy-panel-body">
           <dl className="grid grid-cols-4 gap-1 text-center" data-testid="proxy-counts" aria-label={t("Proxy state counts")}>
             {([["Ready", counts.ready, "ready"], ["Building", counts.building, "building"], ["Missing", counts.missing, "missing"], ["Failed", counts.failed, "failed"]] as const).map(([label, value, key]) => (
@@ -262,22 +249,28 @@ export const ProxyIngestPanel: React.FC = () => {
           <div className="grid grid-cols-2 gap-2">
             <label className="min-w-0 text-fg-muted">
               {t("Ingest preset")}
-              <Select value={!desktop && (mode === "copy" || mode === "copy-proxies") ? "none" : mode} onValueChange={(value) => void setProjectIngestMode(value as IngestMode)}>
-                <SelectTrigger aria-label={t("Ingest preset")} className="mt-1 h-8 min-w-0 text-[11px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {presetEntries(desktop).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Select
+  value={!desktop && (mode === "copy" || mode === "copy-proxies") ? "none" : mode}
+  onChange={(value) => void setProjectIngestMode(value as IngestMode)}
+  aria-label={t("Ingest preset")}
+  className="mt-1 h-8 min-w-0 text-[11px]"
+  options={[
+    ...(presetEntries(desktop).map(([value, label]) => ({ value: value, label: label })))
+  ]}
+/>
             </label>
             <label className="min-w-0 text-fg-muted">
               {t("This import")}
-              <Select value={override ?? "default"} onValueChange={(value) => setImportOverride(value === "default" ? null : (value as IngestMode))}>
-                <SelectTrigger aria-label={t("Ingest for this import")} className="mt-1 h-8 min-w-0 text-[11px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="default">{t("Project default")}</SelectItem>
-                  {presetEntries(desktop).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Select
+  value={override ?? "default"}
+  onChange={(value) => setImportOverride(value === "default" ? null : (value as IngestMode))}
+  aria-label={t("Ingest for this import")}
+  className="mt-1 h-8 min-w-0 text-[11px]"
+  options={[
+    ({ value: "default", label: t("Project default") }),
+    ...(presetEntries(desktop).map(([value, label]) => ({ value: value, label: label })))
+  ]}
+/>
             </label>
           </div>
           {desktop ? (
@@ -285,29 +278,34 @@ export const ProxyIngestPanel: React.FC = () => {
               <label className="block min-w-0 text-fg-muted">
                 {t("Proxy preset")}
                 <Select
-                  value={matched?.id ?? "custom"}
-                  onValueChange={(value) => {
+  value={matched?.id ?? "custom"}
+  onChange={(value) => {
                     const chosen = allIngestPresets(userPresets).find((entry) => entry.id === value);
                     if (chosen) void setDesktopProxyProfile(chosen.profile, chosen.id);
                   }}
-                >
-                  <SelectTrigger aria-label={t("Proxy preset")} className="mt-1 h-8 min-w-0 text-[11px]"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {allIngestPresets(userPresets).map((entry) => <SelectItem key={entry.id} value={entry.id}>{entry.name}</SelectItem>)}
-                    {!matched && <SelectItem value="custom" disabled>{t("Custom")}</SelectItem>}
-                  </SelectContent>
-                </Select>
+  aria-label={t("Proxy preset")}
+  className="mt-1 h-8 min-w-0 text-[11px]"
+  options={[
+    ...(allIngestPresets(userPresets).map((entry) => ({ value: entry.id, label: entry.name }))),
+    ...(!matched && ({ value: "custom", disabled: true, label: t("Custom") }))
+  ]}
+/>
               </label>
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="min-w-0 flex-1 truncate text-fg-muted" data-testid="proxy-profile-summary" title={describeDesktopProxyProfile(profile)}>{describeDesktopProxyProfile(profile)}</span>
-                <Button type="button" variant="secondary" className={smallButton} onClick={() => setManagerOpen(true)} aria-label={t("Manage proxy presets")}>{t("Manage presets…")}</Button>
+                <Button htmlType="button" type="default" className={smallButton} onClick={() => setManagerOpen(true)} aria-label={t("Manage proxy presets")}>{t("Manage presets…")}</Button>
               </div>
               <label className="block min-w-0 text-fg-muted">
                 {t("Copy checksum")}
-                <Select value={checksum} onValueChange={(value) => void updateDesktopIngestConfig({ checksum: value as IngestChecksumAlgorithm }, "Set copy checksum")}>
-                  <SelectTrigger aria-label={t("Copy checksum")} className="mt-1 h-8 min-w-0 text-[11px]"><SelectValue /></SelectTrigger>
-                  <SelectContent>{INGEST_CHECKSUMS.map((entry) => <SelectItem key={entry.id} value={entry.id}>{t(entry.label)}</SelectItem>)}</SelectContent>
-                </Select>
+                <Select
+  value={checksum}
+  onChange={(value) => void updateDesktopIngestConfig({ checksum: value as IngestChecksumAlgorithm }, "Set copy checksum")}
+  aria-label={t("Copy checksum")}
+  className="mt-1 h-8 min-w-0 text-[11px]"
+  options={[
+    ...(INGEST_CHECKSUMS.map((entry) => ({ value: entry.id, label: t(entry.label) })))
+  ]}
+/>
               </label>
               <button
                 type="button"
@@ -324,13 +322,16 @@ export const ProxyIngestPanel: React.FC = () => {
               <div className="grid grid-cols-1 gap-2">
                 <label className="min-w-0 text-fg-muted">
                   {t("Build at once")}
-                  <Select value={String(concurrency)} onValueChange={(value) => void updateDesktopIngestConfig({ concurrency: Number(value) === 2 ? 2 : 1 }, "Set proxy jobs at once")}>
-                    <SelectTrigger aria-label={t("Proxy jobs at once")} className="mt-1 h-8 min-w-0 text-[11px]"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1 job</SelectItem>
-                      <SelectItem value="2">2 jobs</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select
+  value={String(concurrency)}
+  onChange={(value) => void updateDesktopIngestConfig({ concurrency: Number(value) === 2 ? 2 : 1 }, "Set proxy jobs at once")}
+  aria-label={t("Proxy jobs at once")}
+  className="mt-1 h-8 min-w-0 text-[11px]"
+  options={[
+    ({ value: "1", label: "1 job" }),
+    ({ value: "2", label: "2 jobs" })
+  ]}
+/>
                 </label>
               </div>
               {(["proxy", "media"] as const).map((kind) => {
@@ -340,8 +341,8 @@ export const ProxyIngestPanel: React.FC = () => {
                     <div className="text-fg-muted">{kind === "proxy" ? t("Proxies folder") : t("Media folder (copy to project)")}</div>
                     <div className="mt-1 flex min-w-0 items-center gap-1">
                       <span className="min-w-0 flex-1 truncate rounded border border-border bg-bg-1 px-1.5 py-1 text-fg-2" title={dir ?? ""}>{dir ?? t("Next to the project")}</span>
-                      <Button type="button" variant="secondary" className={smallButton} onClick={() => void chooseIngestFolder(kind)} aria-label={kind === "proxy" ? t("Choose proxies folder") : t("Choose media folder")}>{t("Choose…")}</Button>
-                      <Button type="button" variant="secondary" className={smallButton} onClick={() => revealIngestFolder(kind)} aria-label={kind === "proxy" ? t("Reveal proxies folder") : t("Reveal media folder")}>{t("Reveal")}</Button>
+                      <Button htmlType="button" type="default" className={smallButton} onClick={() => void chooseIngestFolder(kind)} aria-label={kind === "proxy" ? t("Choose proxies folder") : t("Choose media folder")}>{t("Choose…")}</Button>
+                      <Button htmlType="button" type="default" className={smallButton} onClick={() => revealIngestFolder(kind)} aria-label={kind === "proxy" ? t("Reveal proxies folder") : t("Reveal media folder")}>{t("Reveal")}</Button>
                     </div>
                   </div>
                 );
@@ -353,35 +354,38 @@ export const ProxyIngestPanel: React.FC = () => {
           ) : (
             <label className="block text-fg-muted">
               {t("Proxy size")}
-              <Select value={quality} onValueChange={(value) => setProxyQuality(value as PreviewProxyPreset)}>
-                <SelectTrigger aria-label={t("Proxy size")} className="mt-1 h-8 min-w-0 text-[11px]"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(QUALITY_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Select
+  value={quality}
+  onChange={(value) => setProxyQuality(value as PreviewProxyPreset)}
+  aria-label={t("Proxy size")}
+  className="mt-1 h-8 min-w-0 text-[11px]"
+  options={[
+    ...(Object.entries(QUALITY_LABELS).map(([value, label]) => ({ value: value, label: label })))
+  ]}
+/>
             </label>
           )}
           <div className="flex flex-wrap gap-1.5">
-            <Button type="button" variant="secondary" className={smallButton} onClick={() => create()} disabled={!createTargets.length} aria-label={t("Create proxies")}>
+            <Button htmlType="button" type="default" className={smallButton} onClick={() => create()} disabled={!createTargets.length} aria-label={t("Create proxies")}>
               {targets.length ? t("Create for selected") : t("Create proxies")}
             </Button>
             {desktop && (
-              <Button type="button" variant="secondary" className={smallButton} onClick={() => setDialogOpen(true)} disabled={!createTargets.length} aria-label={t("Create proxies with a preset")}>
+              <Button htmlType="button" type="default" className={smallButton} onClick={() => setDialogOpen(true)} disabled={!createTargets.length} aria-label={t("Create proxies with a preset")}>
                 {t("Preset…")}
               </Button>
             )}
-            <Button type="button" variant="secondary" className={smallButton} onClick={() => void retryFailed()} disabled={!counts.failed} aria-label={t("Retry failed proxies")}>
+            <Button htmlType="button" type="default" className={smallButton} onClick={() => void retryFailed()} disabled={!counts.failed} aria-label={t("Retry failed proxies")}>
               {t("Retry failed")}{counts.failed ? ` (${counts.failed})` : ""}
             </Button>
-            <Button type="button" variant="secondary" className={smallButton} onClick={() => void onAttach()} aria-label={t("Attach proxies")}>
+            <Button htmlType="button" type="default" className={smallButton} onClick={() => void onAttach()} aria-label={t("Attach proxies")}>
               {t("Attach proxies…")}
             </Button>
             {desktop && (
-              <Button type="button" variant="secondary" className={smallButton} onClick={attachRelink} aria-label={t("Search a folder for proxies")}>
+              <Button htmlType="button" type="default" className={smallButton} onClick={attachRelink} aria-label={t("Search a folder for proxies")}>
                 {t("Find proxies…")}
               </Button>
             )}
-            <Button type="button" variant="secondary" aria-pressed={proxiesOn} className={`${smallButton} ${proxiesOn ? "border-accent text-accent" : ""}`} onClick={() => setProxiesOn(!proxiesOn)} aria-label={t("Use proxies in preview")}>
+            <Button htmlType="button" type="default" aria-pressed={proxiesOn} className={`${smallButton} ${proxiesOn ? "border-accent text-accent" : ""}`} onClick={() => setProxiesOn(!proxiesOn)} aria-label={t("Use proxies in preview")}>
               {t("Proxies")} {proxiesOn ? t("on") : t("off")}
             </Button>
           </div>
@@ -422,11 +426,11 @@ export const ProxyIngestPanel: React.FC = () => {
                       <span className="min-w-0 flex-1 truncate text-fg-2" title={name}>{t("Copy:")} {name}</span>
                       <span className="shrink-0 text-fg-muted">{job.status === "running" ? `${Math.round(job.progress * 100)}%` : job.status === "failed" ? t("Failed") : t("Waiting")}</span>
                     </div>
-                    {job.status === "running" && <Progress aria-label={t("Copy progress for {name}", { name })} value={job.progress * 100} className="mt-1 h-1.5" />}
+                    {job.status === "running" && <Progress aria-label={t("Copy progress for {name}", { name })} percent={job.progress * 100} className="mt-1 h-1.5" />}
                     {job.error && <p className="mt-1 break-words text-status-warning">{job.error}</p>}
                     <div className="mt-1 flex gap-1">
-                      {job.status === "failed" && <Button type="button" variant="secondary" className={smallButton} onClick={() => void retryFailedDesktopProxies()}>{t("Retry")}</Button>}
-                      <Button type="button" variant="secondary" className={smallButton} onClick={() => cancelDesktopCopy(job.mediaId)} aria-label={t("Cancel copy of {name}", { name })}>{t("Cancel")}</Button>
+                      {job.status === "failed" && <Button htmlType="button" type="default" className={smallButton} onClick={() => void retryFailedDesktopProxies()}>{t("Retry")}</Button>}
+                      <Button htmlType="button" type="default" className={smallButton} onClick={() => cancelDesktopCopy(job.mediaId)} aria-label={t("Cancel copy of {name}", { name })}>{t("Cancel")}</Button>
                     </div>
                   </li>
                 );
@@ -445,7 +449,7 @@ export const ProxyIngestPanel: React.FC = () => {
               <span className="min-w-0 flex-1 text-yellow-500">{offlineCount === 1
                 ? t("1 media file is offline")
                 : t("{count} media files are offline", { count: offlineCount })}</span>
-              <Button type="button" variant="secondary" className={smallButton} onClick={() => void relinkFromFolder("full")} aria-label={t("Reconnect full resolution from a folder")}>{t("Reconnect full resolution…")}</Button>
+              <Button htmlType="button" type="default" className={smallButton} onClick={() => void relinkFromFolder("full")} aria-label={t("Reconnect full resolution from a folder")}>{t("Reconnect full resolution…")}</Button>
             </div>
           )}
           <p className="leading-snug text-fg-muted">
@@ -461,22 +465,22 @@ export const ProxyIngestPanel: React.FC = () => {
                   </div>
                   {state === "building" && (
                     <div className="mt-1 flex items-center gap-1.5">
-                      <Progress aria-label={t("Proxy progress for {name}", { name: item.name })} value={progress * 100} className="h-1.5 min-w-0 flex-1" />
-                      <Button type="button" variant="secondary" className={smallButton} onClick={() => cancelJob(item.id)} aria-label={t("Cancel proxy for {name}", { name: item.name })}>{t("Cancel")}</Button>
+                      <Progress aria-label={t("Proxy progress for {name}", { name: item.name })} percent={progress * 100} className="h-1.5 min-w-0 flex-1" />
+                      <Button htmlType="button" type="default" className={smallButton} onClick={() => cancelJob(item.id)} aria-label={t("Cancel proxy for {name}", { name: item.name })}>{t("Cancel")}</Button>
                     </div>
                   )}
                   {external && state === "ready" && <p className="mt-1 break-words text-fg-muted">{t("The proxy file is on disk for other editing tools. This player cannot decode ProRes, so preview uses the original.")}</p>}
                   {error && state !== "building" && <p className="mt-1 break-words text-status-warning">{error}</p>}
                   {(state === "failed" || state === "missing-proxy") && (
                     <div className="mt-1 flex flex-wrap gap-1">
-                      <Button type="button" variant="secondary" className={smallButton} onClick={() => queueProxies([item.id], quality, true)}>{t("Rebuild")}</Button>
-                      <Button type="button" variant="secondary" className={smallButton} onClick={() => void pickRelink(item.id, "proxy")}>{t("Relink proxy…")}</Button>
-                      {item.proxy && <Button type="button" variant="secondary" className={smallButton} onClick={() => void detachProxies([item.id])}>{t("Remove link")}</Button>}
+                      <Button htmlType="button" type="default" className={smallButton} onClick={() => queueProxies([item.id], quality, true)}>{t("Rebuild")}</Button>
+                      <Button htmlType="button" type="default" className={smallButton} onClick={() => void pickRelink(item.id, "proxy")}>{t("Relink proxy…")}</Button>
+                      {item.proxy && <Button htmlType="button" type="default" className={smallButton} onClick={() => void detachProxies([item.id])}>{t("Remove link")}</Button>}
                     </div>
                   )}
                   {state === "missing-full" && (
                     <div className="mt-1 flex flex-wrap gap-1">
-                      <Button type="button" variant="secondary" className={smallButton} onClick={() => void pickRelink(item.id, "full")}>{t("Reconnect full resolution…")}</Button>
+                      <Button htmlType="button" type="default" className={smallButton} onClick={() => void pickRelink(item.id, "full")}>{t("Reconnect full resolution…")}</Button>
                     </div>
                   )}
                 </li>
@@ -484,8 +488,25 @@ export const ProxyIngestPanel: React.FC = () => {
             </ul>
           )}
         </div>
-      </PopoverContent>
-      </Popover>
+      </div>}
+>
+  <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        title={t("Proxy and ingest settings")}
+        className={`flex w-full min-w-0 items-center gap-1.5 px-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${quiet ? "h-5 text-fg-muted hover:text-fg-2" : "h-7 text-fg-2"}`}
+        data-quiet={quiet || undefined}
+      >
+        <ChevronRight size={12} aria-hidden />
+        <span className="font-semibold">{t("Proxies")}</span>
+        <span className="min-w-0 flex-1 truncate text-fg-muted" data-testid="proxy-summary">{summary}</span>
+        {attention.length > 0 && <span className="shrink-0 rounded bg-yellow-500/20 px-1 text-[10px] text-yellow-500" data-testid="proxy-attention">{attention.length} {t("need attention")}</span>}
+        {offlineCount > 0 && <span className="shrink-0 rounded bg-yellow-500/20 px-1 text-[10px] text-yellow-500" data-testid="offline-count">{offlineCount} {t("offline")}</span>}
+        {mode === "proxies" && <span className="shrink-0 rounded bg-accent-soft px-1 text-[10px] text-accent">{t("Ingest on")}</span>}
+        {(mode === "copy" || mode === "copy-proxies") && desktop && <span className="shrink-0 rounded bg-accent-soft px-1 text-[10px] text-accent">{mode === "copy" ? t("Copy on") : t("Copy + proxies")}</span>}
+      </button>
+</Popover>
       {desktop && (
         <CreateProxiesDialog
           open={dialogOpen}

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useMemo, useRef, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input } from "@openreel/ui";
+import { Button, Input, Modal } from "antd";
+
 import { getMediaItemCapabilities } from "@openreel/core";
 import { useProjectStore } from "../../../stores/project-store";
 import { useUIStore } from "../../../stores/ui-store";
@@ -161,13 +162,18 @@ export function MobileEditorTools({ onPanel }: { onPanel: (panel: CompactPanel) 
     <MobileToolDock selectionTitle={dismissedSelection === selection ? undefined : selectionTitle} onTool={onTool} unavailable={unavailable}
       onBack={() => { setDismissedSelection(selection); onPanel("timeline"); }} onDone={() => { useUIStore.getState().clearSelection(); onPanel("timeline"); }}/>
     <MobileToolsSheet open={toolsOpen} onOpenChange={setToolsOpen} onTool={onTool} unavailable={unavailable} recent={recent}/>
-    <Dialog open={replacement !== null} onOpenChange={open => { if (!open && !busyRef.current) setReplacement(null); }}>
-      <DialogContent>
-        <DialogTitle>{t("Replace source media")}</DialogTitle>
-        <DialogDescription>{t("Every clip that uses")} {replacement?.name} {t("will use the new file (")}{replacement?.uses} {replacement?.uses === 1 ? t("clip") : t("clips")}).</DialogDescription>
+    <Modal
+  open={replacement !== null}
+  onCancel={() => (open => { if (!open && !busyRef.current) setReplacement(null); })(false)}
+  footer={null}
+  title={null}
+  width={640}
+  destroyOnHidden
+>
+        <h3 className="m-0 text-lg font-semibold">{t("Replace source media")}</h3>
+        <p className="m-0 text-sm text-fg-2">{t("Every clip that uses")} {replacement?.name} {t("will use the new file (")}{replacement?.uses} {replacement?.uses === 1 ? t("clip") : t("clips")}).</p>
         <Input ref={replacementInput} aria-label={t("Replacement media file")} type="file" accept={replacement?.accept} className="hidden" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; void replaceSource(file); }}/>
-        <Button disabled={busy} onClick={() => replacementInput.current?.click()}>{busy ? t("Replacing…") : t("Choose replacement")}</Button>
-      </DialogContent>
-    </Dialog>
+        <Button type="primary" disabled={busy} onClick={() => replacementInput.current?.click()}>{busy ? t("Replacing…") : t("Choose replacement")}</Button>
+      </Modal>
   </>;
 }

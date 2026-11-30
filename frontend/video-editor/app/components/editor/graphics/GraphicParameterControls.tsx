@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useRef, useState } from "react";
-import { ColorPicker, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Slider, Switch } from "@openreel/ui";
+import { Input, Slider, Switch, Select, ColorPicker } from "antd";
+
 import { Diamond } from "lucide-react";
 import {
   groupParameters,
@@ -93,18 +94,12 @@ const ColorControl: React.FC<{ label: string; value: string; onCommit: (value: s
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <ColorPicker
-      label={label}
-      value={draft}
-      showAlpha
-      showValue
-      onChange={(next) => {
+    <ColorPicker aria-label={label} value={(draft) === "transparent" ? undefined : (draft)} showText={true} onChange={(color, css) => ((next) => {
         latest.current = { ...latest.current, draft: next };
         setDraft(next);
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(flush, 450);
-      }}
-    />
+      })((color ? (css || color.toHexString()) : "transparent"))} disabledAlpha={false} />
   );
 };
 
@@ -121,9 +116,9 @@ const SliderControl: React.FC<{ parameter: GraphicParameter; value: number; onCo
         min={min}
         max={max}
         step={parameter.step ?? 1}
-        value={[live]}
-        onValueChange={(next) => setLive(next[0] ?? live)}
-        onValueCommit={(next) => onCommit(next[0] ?? live)}
+        value={live}
+        onChange={(next) => setLive(next ?? live)}
+        onChangeComplete={(next) => onCommit(next ?? live)}
         className="flex-1 min-w-0"
       />
       <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-fg-muted">
@@ -206,26 +201,22 @@ const GraphicControl: React.FC<ControlProps> = ({ instance, parameter, value }) 
       const fonts = [...new Set([String(value), ...(parameter.options ?? []), ...builtInFonts, ...customFonts])];
       return (
         <Select
-          value={String(value)}
-          onValueChange={(font) => {
+  value={String(value)}
+  onChange={(font) => {
             void ensureFontFamily(font, 700).finally(() => set(font));
           }}
-        >
-          <SelectTrigger aria-label={t(parameter.label)} className="h-7 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {fonts.map((font) => (
-              <SelectItem key={font} value={font}>
-                {font}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+  aria-label={t(parameter.label)}
+  className="h-7 text-xs"
+  options={[
+    ...(fonts.map((font) => (
+              ({ value: font, label: font })
+            )))
+  ]}
+/>
       );
     }
     case "checkbox":
-      return <Switch aria-label={t(parameter.label)} checked={value === true} onCheckedChange={set} />;
+      return <Switch aria-label={t(parameter.label)} checked={value === true} onChange={set} />;
     case "number":
       return <CommitNumber label={parameter.label} value={Number(value)} step={parameter.step} onCommit={set} />;
     case "slider":

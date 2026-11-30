@@ -1,15 +1,8 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from "@openreel/ui";
+import { Button, Dropdown } from "antd";
+
 import { X, Plus } from "lucide-react";
 import { useEditorWorkspaceStore } from "../../../stores/editor-workspace-store";
 import type { TransitionType } from "@openreel/core";
@@ -238,8 +231,8 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = React.memo(func
   };
   const button = (
     <Button
-      type="button"
-      variant="ghost"
+      htmlType="button"
+      type="text"
       title={label}
       aria-label={ariaLabel}
       aria-pressed={isSelected}
@@ -299,40 +292,18 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = React.memo(func
     >
       {transition?.type === "morphCut" && <MorphCutAnalysingBadge transitionId={transition.id} />}
       {!armed ? button : (
-      <DropdownMenu
-        open={open}
-        onOpenChange={(next) => {
+      <Dropdown
+  trigger={["click"]}
+  open={open}
+  onOpenChange={(next) => {
           if (!next || !transition) setOpen(next);
         }}
-      >
-        <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
-        <DropdownMenuContent
-          className="w-52 max-h-72 overflow-y-auto"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <DropdownMenuLabel>{t("Transition")}</DropdownMenuLabel>
-          {transition && (
-            <>
-              <DropdownMenuItem
-                className="text-red-400"
-                onSelect={() => void handleRemove()}
-              >
-                {t("Remove transition")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-            </>
-          )}
-          {types.map((type) => (
-            <DropdownMenuItem
-              key={type.type}
-              className={transition?.type === type.type ? "text-accent" : ""}
-              onSelect={() => void applyType(type.type)}
-            >
-              {t(type.name)}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+  menu={{ items: [{ key: "k0", label: (<>{t("Transition")}</>), disabled: true }, ...((transition ? [[({ label: (<>{t("Remove transition")}</>), onClick: () => (() => void handleRemove())({ preventDefault() {}, stopPropagation() {} } as any) })], [{ type: "divider" }]] : [])), ...(types.map((type) => (
+            ({ key: type.type, label: (<>{t(type.name)}</>), onClick: () => (() => void applyType(type.type))({ preventDefault() {}, stopPropagation() {} } as any) })
+          )))], className: "w-52 max-h-72 overflow-y-auto" }}
+>
+  {button}
+</Dropdown>
       )}
     </div>
   );

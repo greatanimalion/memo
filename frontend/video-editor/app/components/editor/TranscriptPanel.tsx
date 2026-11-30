@@ -23,18 +23,8 @@ import {
   type CaptionFormatIssue,
   type TranscriptWord,
 } from "@openreel/core";
-import {
-  Button,
-  Checkbox,
-  Input,
-  ScrollArea,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-} from "@openreel/ui";
+import { Button, Checkbox, Input, Switch, Select } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore } from "../../stores/timeline-store";
 import { toast } from "../../stores/notification-store";
@@ -53,6 +43,7 @@ import { CaptionTranslateSection } from "./CaptionTranslateSection";
 import { formatFrameTimecode } from "../../utils/frame-timecode";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 /** Programme start timecode written into / read out of broadcast caption files. */
 const PROGRAMME_STARTS = [
@@ -599,8 +590,8 @@ export function TranscriptPanel() {
                 {matches.length ? `${Math.min(matchCursor + 1, matches.length)}/${matches.length}` : "0"}
               </span>
               <Button
-                type="button"
-                variant="ghost"
+                htmlType="button"
+                type="text"
                 aria-label={t("Next match")}
                 disabled={!matches.length}
                 onClick={() => jumpToMatch(matchCursor + 1)}
@@ -613,8 +604,8 @@ export function TranscriptPanel() {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             className={toolbarButton}
             aria-pressed={tool === "fillers"}
             disabled={!words.length}
@@ -623,8 +614,8 @@ export function TranscriptPanel() {
             {t("Remove filler words")}
           </Button>
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             className={toolbarButton}
             aria-pressed={tool === "pauses"}
             disabled={!words.length}
@@ -634,8 +625,8 @@ export function TranscriptPanel() {
           </Button>
           {detect ? (
             <Button
-              type="button"
-              variant="ghost"
+              htmlType="button"
+              type="text"
               className={toolbarButton}
               onClick={() => detectAbort.current?.abort()}
               aria-label={t("Cancel speaker detection")}
@@ -645,8 +636,8 @@ export function TranscriptPanel() {
           ) : (
             <>
               <Button
-                type="button"
-                variant="ghost"
+                htmlType="button"
+                type="text"
                 className={toolbarButton}
                 disabled={!words.length}
                 onClick={() => void detectSpeakers()}
@@ -671,8 +662,8 @@ export function TranscriptPanel() {
             </>
           )}
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             className={toolbarButton}
             aria-pressed={tool === "translate"}
             disabled={!subtitles.length}
@@ -681,8 +672,8 @@ export function TranscriptPanel() {
             {t("Translate")}
           </Button>
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             className={toolbarButton}
             aria-label={t("Delete selected transcript text")}
             disabled={!selectedRange}
@@ -724,14 +715,12 @@ export function TranscriptPanel() {
                       aria-label={t("Remove \"{text}\" at {seconds}", { text: f.text, seconds: seconds(f.start) })}
                       className="size-3.5"
                       checked={!skipped.has(f.wordStart)}
-                      onCheckedChange={(on) =>
-                        setSkipped((prev) => {
+                      onChange={(event) => setSkipped((prev) => {
                           const next = new Set(prev);
-                          if (on === true) next.delete(f.wordStart);
+                          if (event.target.checked === true) next.delete(f.wordStart);
                           else next.add(f.wordStart);
                           return next;
-                        })
-                      }
+                        })}
                     />
                     <button
                       type="button"
@@ -747,8 +736,8 @@ export function TranscriptPanel() {
             ) : (
               <p className="text-[11px] text-fg-3">{t("No filler words found.")}</p>
             )}
-            <Button
-              type="button"
+            <Button type="primary"
+              htmlType="button"
               className="h-7 w-full text-[11px]"
               disabled={!chosenFillers.length}
               onClick={applyFillers}
@@ -779,14 +768,14 @@ export function TranscriptPanel() {
                 ? t("{length} pause{value}, {value2} would be removed (0.20s of breathing room is kept).", { length: String(pauses.length), value: String(pauses.length === 1 ? "" : "s"), value2: String(seconds(pauseTotal)) })
                 : t("No pauses that long.")}
             </p>
-            <Button type="button" className="h-7 w-full text-[11px]" disabled={!pauses.length} onClick={applyPauses}>
+            <Button type="primary" htmlType="button" className="h-7 w-full text-[11px]" disabled={!pauses.length} onClick={applyPauses}>
               {t("Remove")} {pauses.length} {t("pause")}{pauses.length === 1 ? "" : "s"}
             </Button>
           </section>
         )}
       </div>
 
-      <ScrollArea className="min-h-0 flex-1">
+      <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
         <div
           className="space-y-2.5 px-2.5 py-2.5 text-[12px] leading-[1.75] text-fg"
           onPointerDown={onWordPointerDown}
@@ -835,7 +824,7 @@ export function TranscriptPanel() {
             );
           })}
         </div>
-      </ScrollArea>
+      </div>
 
       <div className="shrink-0 space-y-1.5 border-t border-border px-2.5 py-2">
         {profiles.length > 0 && (
@@ -891,7 +880,7 @@ export function TranscriptPanel() {
             <Switch
               aria-label={t("Show this caption track in the picture")}
               checked={!trackHidden}
-              onCheckedChange={(visible) => {
+              onChange={(visible) => {
                 void setCaptionTrackInPicture(activeTrack, visible).then((o) => {
                   if (!o.success) toast.error(t("Could not change the picture"), o.message);
                 });
@@ -900,18 +889,17 @@ export function TranscriptPanel() {
           </label>
         )}
         {tracks.length > 1 && (
-          <Select value={activeTrack || DEFAULT_TRACK_VALUE} onValueChange={(v) => setTrackId(v === DEFAULT_TRACK_VALUE ? "" : v)}>
-            <SelectTrigger aria-label={t("Caption track")} className="h-7 text-[11px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {tracks.map((track) => (
-                <SelectItem key={track.id || "default"} value={track.id || DEFAULT_TRACK_VALUE}>
-                  {track.id ? `${track.id}${track.language ? ` (${track.language})` : ""}` : t("Default captions")} · {track.cueCount}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+  value={activeTrack || DEFAULT_TRACK_VALUE}
+  onChange={(v) => setTrackId(v === DEFAULT_TRACK_VALUE ? "" : v)}
+  aria-label={t("Caption track")}
+  className="h-7 text-[11px]"
+  options={[
+    ...(tracks.map((track) => (
+                ({ value: track.id || DEFAULT_TRACK_VALUE, label: <>{track.id ? `${track.id}${track.language ? ` (${track.language})` : ""}` : t("Default captions")}· {track.cueCount}</> })
+              )))
+  ]}
+/>
         )}
         <div className="flex items-center gap-1.5">
           <Input
@@ -934,55 +922,53 @@ export function TranscriptPanel() {
               if (file) void importFile(file);
             }}
           />
-          <Select value={ccChannel} onValueChange={(v) => setCcChannel(v as "1" | "2" | "3" | "4")}>
-            <SelectTrigger aria-label={t("CEA-608 caption channel for SCC and MCC import")} title={t("Which CEA-608 caption channel an SCC or MCC import reads")} className="h-7 w-[58px] shrink-0 text-[11px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(["1", "2", "3", "4"] as const).map((c) => (
-                <SelectItem key={c} value={c}>
-                  CC{c}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button type="button" variant="ghost" className={toolbarButton} onClick={() => fileRef.current?.click()}>
+          <Select
+  value={ccChannel}
+  onChange={(v) => setCcChannel(v as "1" | "2" | "3" | "4")}
+  aria-label={t("CEA-608 caption channel for SCC and MCC import")}
+  title={t("Which CEA-608 caption channel an SCC or MCC import reads")}
+  className="h-7 w-[58px] shrink-0 text-[11px]"
+  options={[
+    ...((["1", "2", "3", "4"] as const).map((c) => (
+                ({ value: c, label: <>CC{c}</> })
+              )))
+  ]}
+/>
+          <Button htmlType="button" type="text" className={toolbarButton} onClick={() => fileRef.current?.click()}>
             {t("Import")}
           </Button>
         </div>
         {broadcast && (
           <div className="flex items-center gap-1.5 text-[10px] text-fg-3">
             <span className="shrink-0">{t("Programme start")}</span>
-            <Select value={programmeStart} onValueChange={setProgrammeStart}>
-              <SelectTrigger aria-label={t("Programme start timecode")} className="h-7 min-w-0 flex-1 text-[11px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PROGRAMME_STARTS.map((p) => (
-                  <SelectItem key={p.value} value={p.value}>
-                    {t(p.label)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Select
+  value={programmeStart}
+  onChange={setProgrammeStart}
+  aria-label={t("Programme start timecode")}
+  className="h-7 min-w-0 flex-1 text-[11px]"
+  options={[
+    ...(PROGRAMME_STARTS.map((p) => (
+                  ({ value: p.value, label: t(p.label) })
+                )))
+  ]}
+/>
           </div>
         )}
         <div className="flex items-center gap-1.5">
-          <Select value={exportFormat} onValueChange={(v) => setExportFormat(v as CaptionExportFormat)}>
-            <SelectTrigger aria-label={t("Caption export format")} className="h-7 min-w-0 flex-1 text-[11px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {CAPTION_EXPORT_FORMATS.map((f) => (
-                <SelectItem key={f} value={f}>
-                  {CAPTION_FORMAT_INFO[f].label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+  value={exportFormat}
+  onChange={(v) => setExportFormat(v as CaptionExportFormat)}
+  aria-label={t("Caption export format")}
+  className="h-7 min-w-0 flex-1 text-[11px]"
+  options={[
+    ...(CAPTION_EXPORT_FORMATS.map((f) => (
+                ({ value: f, label: (CAPTION_FORMAT_INFO[f].label) })
+              )))
+  ]}
+/>
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             className={toolbarButton}
             aria-label={t("Export captions")}
             disabled={!subtitles.length}

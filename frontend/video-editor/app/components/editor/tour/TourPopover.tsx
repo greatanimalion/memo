@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { Button as ShadcnButton } from "@openreel/ui";
+import { Button as ShadcnButton } from "antd";
+
 import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "@video-app/icons/lucide-compat";
@@ -153,7 +154,7 @@ export const TourPopover: React.FC<TourPopoverProps> = ({
           />
         )}
 
-        <ShadcnButton variant="ghost" size="icon-sm" onClick={onSkip} type="button" aria-label={t("Skip tour")} title={t("Skip tour")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent absolute top-3 right-3 p-1 rounded hover:bg-background-tertiary text-text-muted hover:text-text-primary transition-colors">
+        <ShadcnButton type="text" size="small" onClick={onSkip} htmlType="button" aria-label={t("Skip tour")} title={t("Skip tour")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent absolute top-3 right-3 p-1 rounded hover:bg-background-tertiary text-text-muted hover:text-text-primary transition-colors">
           {<X size={14} />}
         </ShadcnButton>
 
@@ -202,9 +203,9 @@ export const TourPopover: React.FC<TourPopoverProps> = ({
 
           <div className="flex items-center justify-center gap-1.5 mb-4">
             {Array.from({ length: totalSteps }).map((_, index) => (
-              <ShadcnButton variant="ghost" size="sm"
+              <ShadcnButton type="text" size="small"
                 key={index}
-                type="button"
+                htmlType="button"
                 aria-label={t("Go to step {value}", { value: index + 1 })}
                 onClick={() => onGoToStep(index)}
                 className={`w-2 h-2 rounded-full p-0 transition-all ${
@@ -218,8 +219,8 @@ export const TourPopover: React.FC<TourPopoverProps> = ({
         </div>
 
         <div className="grid grid-cols-[88px_1fr_108px] items-center gap-3 px-4 py-3 border-t border-border bg-background-tertiary rounded-b-xl">
-          <ShadcnButton variant="ghost" size="sm"
-            type="button"
+          <ShadcnButton type="text" size="small"
+            htmlType="button"
             aria-label={t("Back")}
             onClick={onPrev}
             disabled={isFirstStep}
@@ -229,8 +230,8 @@ export const TourPopover: React.FC<TourPopoverProps> = ({
             <span>{t("Back")}</span>
           </ShadcnButton>
 
-          <ShadcnButton variant="ghost" size="sm"
-            type="button"
+          <ShadcnButton type="text" size="small"
+            htmlType="button"
             aria-label={t("Skip tour")}
             onClick={onSkip}
             className="mx-auto inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg px-3 text-xs font-medium text-text-muted transition-colors hover:bg-background-secondary hover:text-text-secondary"
@@ -238,8 +239,8 @@ export const TourPopover: React.FC<TourPopoverProps> = ({
             {t("Skip Tour")}
           </ShadcnButton>
 
-          <ShadcnButton variant="ghost" size="sm"
-            type="button"
+          <ShadcnButton type="text" size="small"
+            htmlType="button"
             aria-label={isLastStep ? t("Get Started") : t("Next")}
             onClick={onNext}
             className="inline-flex h-9 min-w-[108px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg [&_svg]:size-3.5 bg-primary px-4 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

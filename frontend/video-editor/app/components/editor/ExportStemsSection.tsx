@@ -2,7 +2,8 @@
 import React, { useMemo, useState } from "react";
 import { planStems, STEM_MODE_LABELS, type StemMode } from "@openreel/core";
 import { Layers } from "@video-app/icons/lucide-compat";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import { addDialogStemsToQueue } from "../../stores/export-queue-store";
 import { useT } from "@openreel/i18n/react";
@@ -49,9 +50,9 @@ export const ExportStemsSection: React.FC<{ onQueued?: () => void }> = ({ onQueu
         {MODES.map((entry) => (
           <Button
             key={entry}
-            type="button"
-            size="sm"
-            variant={mode === entry ? "secondary" : "ghost"}
+            htmlType="button"
+            size="small"
+            type={mode === entry ? "primary" : "text"}
             className="h-6 px-2 text-[11px]"
             aria-pressed={mode === entry}
             data-testid={`export-stems-mode-${entry}`}
@@ -99,9 +100,9 @@ export const ExportStemsSection: React.FC<{ onQueued?: () => void }> = ({ onQueu
           {[16, 24].map((depth) => (
             <Button
               key={depth}
-              type="button"
-              size="sm"
-              variant={bitDepth === depth ? "secondary" : "ghost"}
+              htmlType="button"
+              size="small"
+              type={bitDepth === depth ? "primary" : "text"}
               className="h-5 px-1.5 text-[10px]"
               aria-pressed={bitDepth === depth}
               onClick={() => setBitDepth(depth as 16 | 24)}
@@ -111,9 +112,9 @@ export const ExportStemsSection: React.FC<{ onQueued?: () => void }> = ({ onQueu
           ))}
         </div>
         <Button
-          type="button"
-          size="sm"
-          variant="secondary"
+          htmlType="button"
+          size="small"
+          type="default"
           className="h-7 text-[11px]"
           disabled={chosen.length === 0}
           data-testid="export-stems-add"

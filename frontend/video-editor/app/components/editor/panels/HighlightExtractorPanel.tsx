@@ -1,9 +1,6 @@
-// @ts-nocheck
-import {
-  Input as ShadcnNumericInput,
-  cn as numericCn,
-  Button,
-} from "@openreel/ui";
+﻿
+import { Input as ShadcnNumericInput, Button } from "antd";
+
 import { useNumericDraft } from "../inspector/shell/useNumericDraft";
 import React, { useState, useCallback } from "react";
 
@@ -21,6 +18,7 @@ import {
 } from "../../../services/highlight-service";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface HighlightExtractorPanelProps {
   clipId: string;
@@ -139,7 +137,7 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
             step={1}
             disabled={false}
             style={{ width: 48 }}
-            className={numericCn(
+            className={cn(
               "h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 font-mono text-[13px] font-medium tabular-nums text-fg-2 md:text-[13px]",
               "h-7 text-[12px] md:text-[12px]",
               "w-12 px-1 py-0.5 text-[10px] bg-background-secondary border border-border rounded text-text-primary md:text-[10px]",
@@ -156,7 +154,7 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
             step={1}
             disabled={false}
             style={{ width: 48 }}
-            className={numericCn(
+            className={cn(
               "h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 font-mono text-[13px] font-medium tabular-nums text-fg-2 md:text-[13px]",
               "h-7 text-[12px] md:text-[12px]",
               "w-12 px-1 py-0.5 text-[10px] bg-background-secondary border border-border rounded text-text-primary md:text-[10px]",
@@ -165,7 +163,7 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
           <span className="text-[10px] text-text-muted">s</span>
         </div>
 
-        <Button onClick={handleAnalyze} type="button" aria-label={(isProcessing ? `${phase} (${progress}%)` : "Find Highlights").trim() || undefined} disabled={(isProcessing)} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-8 w-full flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded text-[11px] font-medium transition-colors disabled:opacity-50">
+        <Button type="primary" onClick={handleAnalyze} htmlType="button" aria-label={(isProcessing ? `${phase} (${progress}%)` : "Find Highlights").trim() || undefined} disabled={(isProcessing)} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-8 w-full flex items-center justify-center gap-2 px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded text-[11px] font-medium transition-colors disabled:opacity-50">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{isProcessing ? (
               <Loader2 size={14} className="animate-spin" aria-hidden />
             ) : (
@@ -209,10 +207,10 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="icon-sm" onClick={(e) => {
+                  <Button type="text" size="small" onClick={(e) => {
                       e.stopPropagation();
                       handlePreview(highlight);
-                    }} type="button" aria-label={t("Preview highlight")} title={t("Preview highlight")} className="inline-flex shrink-0 items-center justify-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:text-fg p-1 hover:bg-background-secondary rounded">
+                    }} htmlType="button" aria-label={t("Preview highlight")} title={t("Preview highlight")} className="inline-flex shrink-0 items-center justify-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:text-fg p-1 hover:bg-background-secondary rounded">
                     {<Play size={10} className="text-text-muted" aria-hidden />}
                   </Button>
                   {selected.has(index) && (
@@ -231,13 +229,13 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
             </div>
           ))}
 
-          <Button onClick={async () => {
+          <Button type="primary" onClick={async () => {
               const selectedHighlights = highlights.filter((_, i) => selected.has(i));
               await applyHighlightRanges(
                 clipId,
                 selectedHighlights.map((h) => ({ start: h.start, end: h.end })),
               );
-            }} type="button" aria-label={(`Apply ${selected.size} Highlight${selected.size !== 1 ? "s" : ""}`).trim() || undefined} disabled={(selected.size === 0)} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-8 w-full flex items-center justify-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-[11px] font-medium transition-colors disabled:opacity-50">
+            }} htmlType="button" aria-label={(`Apply ${selected.size} Highlight${selected.size !== 1 ? "s" : ""}`).trim() || undefined} disabled={(selected.size === 0)} className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-8 w-full flex items-center justify-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-[11px] font-medium transition-colors disabled:opacity-50">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Check size={14} aria-hidden />}</span>
             <span className="truncate">{selected.size !== 1 ? t("Apply {size} Highlights", { size: selected.size }) : t("Apply {size} Highlight", { size: selected.size })}</span>
           </Button>

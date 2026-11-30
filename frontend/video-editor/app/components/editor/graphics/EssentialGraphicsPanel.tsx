@@ -1,14 +1,7 @@
 // @ts-nocheck
 import React, { useMemo, useRef, useState } from "react";
-import {
-  Button,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -178,8 +171,8 @@ const BrowseTab: React.FC = () => {
         {[{ id: "all", name: "All" }, ...GRAPHIC_TEMPLATE_CATEGORIES].map((item) => (
           <Button
             key={item.id}
-            variant="ghost"
-            size="sm"
+            type="text"
+            size="small"
             aria-pressed={category === item.id}
             className={`h-6 px-2 text-[11px] ${category === item.id ? "bg-bg-3 text-fg" : "text-fg-muted"}`}
             onClick={() => setCategory(item.id)}
@@ -209,8 +202,8 @@ const BrowseTab: React.FC = () => {
               {isUser && (
                 <div className="absolute right-1.5 top-1.5 hidden gap-1 group-hover:flex group-focus-within:flex">
                   <Button
-                    size="icon"
-                    variant="secondary"
+                    
+                    type="default"
                     className="h-5 w-5"
                     aria-label={t("Export {name}", { name: template.name })}
                     onClick={() => downloadGraphicTemplate(template)}
@@ -218,8 +211,8 @@ const BrowseTab: React.FC = () => {
                     <Upload size={11} aria-hidden />
                   </Button>
                   <Button
-                    size="icon"
-                    variant="secondary"
+                    
+                    type="default"
                     className="h-5 w-5"
                     aria-label={t("Delete {name}", { name: template.name })}
                     onClick={() => removeUserTemplate(template.id)}
@@ -235,8 +228,8 @@ const BrowseTab: React.FC = () => {
       {shown.length === 0 && <p className="text-xs text-fg-muted">{t("No templates in this category yet.")}</p>}
       <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
         <Button
-          variant="outline"
-          size="sm"
+          type="default"
+          size="small"
           className="justify-start gap-1.5"
           disabled={!hasProject || groupable === 0}
           title={t("Select text, shape or SVG clips on the timeline, then group them into one graphic with controls")}
@@ -255,7 +248,7 @@ const BrowseTab: React.FC = () => {
             event.target.value = "";
           }}
         />
-        <Button variant="outline" size="sm" className="justify-start gap-1.5" onClick={() => fileInput.current?.click()}>
+        <Button type="default" size="small" className="justify-start gap-1.5" onClick={() => fileInput.current?.click()}>
           <Upload size={13} aria-hidden /> {t("Import template…")}
         </Button>
         <p className="text-[10px] text-fg-muted">{t("OpenReel templates (.openreel-template) and Premiere Motion Graphics Templates (.mogrt).")}</p>
@@ -376,8 +369,8 @@ export const GraphicTemplateEditor: React.FC<{
                 className={`flex items-center gap-1 rounded-[3px] border px-1 py-0.5 ${isSelected ? "border-accent bg-bg-3" : "border-transparent hover:bg-bg-2"}`}
               >
                 <Button
-                  size="icon"
-                  variant="ghost"
+                  
+                  type="text"
                   className="h-5 w-5 shrink-0"
                   aria-label={`${item.visible ? "Hide" : "Show"} ${item.name}`}
                   onClick={() => edit(`${item.visible ? "Hide" : "Show"} layer`, (t) => updateLayer(t, item.id, { visible: !item.visible }))}
@@ -393,8 +386,8 @@ export const GraphicTemplateEditor: React.FC<{
                   {item.name} <span className="text-[10px] text-fg-muted">{item.kind}</span>
                 </button>
                 <Button
-                  size="icon"
-                  variant="ghost"
+                  
+                  type="text"
                   className="h-5 w-5 shrink-0"
                   aria-label={t("Move {name} up", { name: item.name })}
                   disabled={index === template.layers.length - 1}
@@ -403,8 +396,8 @@ export const GraphicTemplateEditor: React.FC<{
                   <ArrowUp size={12} aria-hidden />
                 </Button>
                 <Button
-                  size="icon"
-                  variant="ghost"
+                  
+                  type="text"
                   className="h-5 w-5 shrink-0"
                   aria-label={t("Move {name} down", { name: item.name })}
                   disabled={index === 0}
@@ -419,13 +412,13 @@ export const GraphicTemplateEditor: React.FC<{
       </section>
 
       <section aria-label={t("Add layer")} className="flex flex-wrap items-center gap-1">
-        <Button size="sm" variant="outline" className="h-6 gap-1 px-1.5 text-[11px]" onClick={() => edit("Add text layer", (t) => addLayer(t, newLayer(t, "text")))}>
+        <Button size="small" type="default" className="h-6 gap-1 px-1.5 text-[11px]" onClick={() => edit("Add text layer", (t) => addLayer(t, newLayer(t, "text")))}>
           <TypeIcon size={11} aria-hidden /> {t("Text")}
         </Button>
-        <Button size="sm" variant="outline" className="h-6 gap-1 px-1.5 text-[11px]" onClick={() => edit("Add shape layer", (t) => addLayer(t, newLayer(t, "shape")))}>
+        <Button size="small" type="default" className="h-6 gap-1 px-1.5 text-[11px]" onClick={() => edit("Add shape layer", (t) => addLayer(t, newLayer(t, "shape")))}>
           <Shapes size={11} aria-hidden /> {t("Shape")}
         </Button>
-        <Button size="sm" variant="outline" className="h-6 gap-1 px-1.5 text-[11px]" onClick={() => imageInput.current?.click()}>
+        <Button size="small" type="default" className="h-6 gap-1 px-1.5 text-[11px]" onClick={() => imageInput.current?.click()}>
           <ImageIcon size={11} aria-hidden /> {t("Image…")}
         </Button>
         <input
@@ -447,8 +440,8 @@ export const GraphicTemplateEditor: React.FC<{
           {ALIGN_ACTIONS.map((action) => (
             <Button
               key={action.mode}
-              size="icon"
-              variant="outline"
+              
+              type="default"
               className="h-6 w-6"
               aria-label={t(action.label)}
               title={`${action.label} (${valid.length > 1 ? "to selection" : "to frame"})`}
@@ -459,8 +452,8 @@ export const GraphicTemplateEditor: React.FC<{
             </Button>
           ))}
           <Button
-            size="icon"
-            variant="outline"
+            
+            type="default"
             className="h-6 w-6"
             aria-label={t("Distribute horizontally")}
             disabled={valid.length < 3}
@@ -469,8 +462,8 @@ export const GraphicTemplateEditor: React.FC<{
             <AlignHorizontalSpaceBetween size={13} />
           </Button>
           <Button
-            size="icon"
-            variant="outline"
+            
+            type="default"
             className="h-6 w-6"
             aria-label={t("Distribute vertically")}
             disabled={valid.length < 3}
@@ -511,37 +504,33 @@ export const GraphicTemplateEditor: React.FC<{
                 <div key={axis} className="flex flex-wrap items-center gap-1.5">
                   <span className="w-[4.25rem] text-[11px] text-fg-muted">{t("Pin")} {axis === "horizontal" ? t("horizontal") : t("vertical")}</span>
                   <Select
-                    value={edge}
-                    onValueChange={(next) => {
+  value={edge}
+  onChange={(next) => {
                       if (next === "none") edit("Unpin layer", (t) => setLayerPin(t, layer.id, axis, null));
                       else edit("Pin layer", (t) => pinToFrameEdge(t, layer.id, axis, next as "start" | "center" | "end"));
                     }}
-                  >
-                    <SelectTrigger aria-label={t("Pin {axis}", { axis })} className="h-6 w-[6.5rem] text-[11px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PIN_EDGES.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>{t(option.label)}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+  aria-label={t("Pin {axis}", { axis })}
+  className="h-6 w-[6.5rem] text-[11px]"
+  options={[
+    ...(PIN_EDGES.map((option) => (
+                        ({ value: option.value, label: t(option.label) })
+                      )))
+  ]}
+/>
                   {pin && (
                     <>
                       <Select
-                        value={pinTarget(axis)}
-                        onValueChange={(to) => edit("Pin layer", (t) => setLayerPin(t, layer.id, axis, { ...pin, to }))}
-                      >
-                        <SelectTrigger aria-label={t("Pin {axis} to", { axis })} className="h-6 w-[6.5rem] text-[11px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="frame">{t("Video frame")}</SelectItem>
-                          {targetsForPin.map((other) => (
-                            <SelectItem key={other.id} value={other.id}>{other.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+  value={pinTarget(axis)}
+  onChange={(to) => edit("Pin layer", (t) => setLayerPin(t, layer.id, axis, { ...pin, to }))}
+  aria-label={t("Pin {axis} to", { axis })}
+  className="h-6 w-[6.5rem] text-[11px]"
+  options={[
+    ({ value: "frame", label: t("Video frame") }),
+    ...(targetsForPin.map((other) => (
+                            ({ value: other.id, label: other.name })
+                          )))
+  ]}
+/>
                       <NumberField
                         label={t("Offset")}
                         value={pin.offset}
@@ -567,8 +556,8 @@ export const GraphicTemplateEditor: React.FC<{
               {[...KIND_PROPERTIES[layer.kind], ...COMMON_PROPERTIES].map(({ property, label }) => (
                 <Button
                   key={property}
-                  size="sm"
-                  variant="outline"
+                  size="small"
+                  type="default"
                   className="h-6 gap-1 px-1.5 text-[11px]"
                   aria-label={t("Expose {label}", { label })}
                   onClick={() => {
@@ -615,8 +604,8 @@ export const GraphicTemplateEditor: React.FC<{
               className="h-6 w-20 text-[11px]"
             />
             <Button
-              size="icon"
-              variant="ghost"
+              
+              type="text"
               className="h-5 w-5 shrink-0"
               aria-label={t("Remove control {label}", { label: parameter.label })}
               onClick={() => edit("Remove control", (t) => removeParameter(t, parameter.id))}

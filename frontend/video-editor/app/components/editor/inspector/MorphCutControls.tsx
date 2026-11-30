@@ -1,9 +1,9 @@
 // @ts-nocheck
 import React, { useSyncExternalStore } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
 import { getMorphCutRegistry } from "@openreel/core/video/morph-cut/registry";
 import { MORPH_CUT_QUALITIES, morphCutQualityOf, type MorphCutQuality } from "@openreel/core/video/morph-cut/types";
 import { useT } from "@openreel/i18n/react";
+import { Select } from "antd";
 
 const QUALITY_LABEL: Record<MorphCutQuality, string> = { low: "Low (fast)", medium: "Medium", high: "High (detailed)" };
 
@@ -46,18 +46,17 @@ export const MorphCutControls: React.FC<{
     <div className="space-y-2" data-testid="morph-cut-controls">
       <div className="space-y-1">
         <span className="text-fg-2 font-normal text-[10px]">{t("Analysis detail")}</span>
-        <Select value={quality} onValueChange={(value) => onChange("quality", value)}>
-          <SelectTrigger aria-label={t("Morph Cut analysis detail")} icon={<span aria-hidden="true">▾</span>}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {MORPH_CUT_QUALITIES.map((value) => (
-              <SelectItem key={value} value={value}>
-                {QUALITY_LABEL[value]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select
+  value={quality}
+  onChange={(value) => onChange("quality", value)}
+  aria-label={t("Morph Cut analysis detail")}
+  icon={<span aria-hidden="true">▾</span>}
+  options={[
+    ...(MORPH_CUT_QUALITIES.map((value) => (
+              ({ value: value, label: (QUALITY_LABEL[value]) })
+            )))
+  ]}
+/>
       </div>
       <p className="text-fg-2 text-[10px] leading-snug" role="status" aria-live="polite" data-testid="morph-cut-status" data-status={state.status}>
         {transitionId ? morphCutStatusLine(state) : t("Add the transition, then it analyses in the background.")}

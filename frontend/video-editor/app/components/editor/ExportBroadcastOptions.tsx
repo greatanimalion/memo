@@ -6,7 +6,8 @@ import {
   type BroadcastDeliverySettings,
   type VideoExportSettings,
 } from "@openreel/core";
-import { Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+import { Input, Select } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 
 interface ExportBroadcastOptionsProps {
@@ -56,37 +57,35 @@ export function ExportBroadcastOptions({ settings, onChange, isDesktop, sequence
 
       {broadcastCodec && (
         <div className="space-y-1.5">
-          <Label htmlFor="export-scan" className="text-[11px] text-fg-2">{t("Scan")}</Label>
+          <label htmlFor="export-scan" className="text-[11px] text-fg-2">{t("Scan")}</label>
           <Select
-            value={broadcast.scan ?? "progressive"}
-            onValueChange={(value) => onChange(withBroadcast(settings, { scan: value === "interlaced-tff" ? "interlaced-tff" : undefined }))}
-          >
-            <SelectTrigger id="export-scan" aria-label={t("Scan")} className="h-8 w-full text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="progressive" className="text-xs">{t("Progressive")}</SelectItem>
-              <SelectItem value="interlaced-tff" disabled={settings.height !== 1080} className="text-xs">{t("Interlaced, top field first (1080i)")}</SelectItem>
-            </SelectContent>
-          </Select>
+  value={broadcast.scan ?? "progressive"}
+  onChange={(value) => onChange(withBroadcast(settings, { scan: value === "interlaced-tff" ? "interlaced-tff" : undefined }))}
+  id="export-scan"
+  aria-label={t("Scan")}
+  className="h-8 w-full text-xs"
+  options={[
+    ({ value: "progressive", className: "text-xs", label: t("Progressive") }),
+    ({ value: "interlaced-tff", disabled: settings.height !== 1080, className: "text-xs", label: t("Interlaced, top field first (1080i)") })
+  ]}
+/>
         </div>
       )}
 
       {settings.format === "mxf" && (
         <div className="space-y-1.5">
-          <Label htmlFor="export-mxf-pattern" className="text-[11px] text-fg-2">{t("MXF wrapper")}</Label>
+          <label htmlFor="export-mxf-pattern" className="text-[11px] text-fg-2">{t("MXF wrapper")}</label>
           <Select
-            value={broadcast.mxfPattern ?? "op1a"}
-            onValueChange={(value) => onChange(withBroadcast(settings, { mxfPattern: value === "opatom" ? "opatom" : undefined }))}
-          >
-            <SelectTrigger id="export-mxf-pattern" aria-label={t("MXF wrapper")} className="h-8 w-full text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="op1a" className="text-xs">{t("OP1a (one file)")}</SelectItem>
-              <SelectItem value="opatom" className="text-xs">{t("OP-Atom (one file per track)")}</SelectItem>
-            </SelectContent>
-          </Select>
+  value={broadcast.mxfPattern ?? "op1a"}
+  onChange={(value) => onChange(withBroadcast(settings, { mxfPattern: value === "opatom" ? "opatom" : undefined }))}
+  id="export-mxf-pattern"
+  aria-label={t("MXF wrapper")}
+  className="h-8 w-full text-xs"
+  options={[
+    ({ value: "op1a", className: "text-xs", label: t("OP1a (one file)") }),
+    ({ value: "opatom", className: "text-xs", label: t("OP-Atom (one file per track)") })
+  ]}
+/>
           {broadcast.mxfPattern === "opatom" && (
             <p className="text-[10px] leading-snug text-fg-3" data-testid="export-opatom-note">
               {t("Writes name_V01.mxf for the picture and name_A01.mxf, name_A02.mxf... for each mono audio track beside the chosen file name.")}
@@ -96,38 +95,36 @@ export function ExportBroadcastOptions({ settings, onChange, isDesktop, sequence
       )}
 
       <div className="space-y-1.5">
-        <Label htmlFor="export-audio-tracks" className="text-[11px] text-fg-2">{t("Audio tracks")}</Label>
+        <label htmlFor="export-audio-tracks" className="text-[11px] text-fg-2">{t("Audio tracks")}</label>
         <Select
-          value={tracks === undefined ? "stereo" : String(tracks)}
-          onValueChange={(value) => onChange(withBroadcast(settings, { audioTracks: value === "stereo" ? undefined : Number(value) }))}
-        >
-          <SelectTrigger id="export-audio-tracks" aria-label={t("Audio tracks")} className="h-8 w-full text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="stereo" className="text-xs">{t("Stereo mix (one 2-channel track)")}</SelectItem>
-            {BROADCAST_AUDIO_TRACK_OPTIONS.map((count) => (
-              <SelectItem key={count} value={String(count)} className="text-xs">{count} {t("mono tracks")}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+  value={tracks === undefined ? "stereo" : String(tracks)}
+  onChange={(value) => onChange(withBroadcast(settings, { audioTracks: value === "stereo" ? undefined : Number(value) }))}
+  id="export-audio-tracks"
+  aria-label={t("Audio tracks")}
+  className="h-8 w-full text-xs"
+  options={[
+    ({ value: "stereo", className: "text-xs", label: t("Stereo mix (one 2-channel track)") }),
+    ...(BROADCAST_AUDIO_TRACK_OPTIONS.map((count) => (
+              ({ value: String(count), className: "text-xs", label: <>{count}{t("mono tracks")}</> })
+            )))
+  ]}
+/>
       </div>
 
       {tracks !== undefined && tracks > 2 && (
         <div className="space-y-1.5">
-          <Label htmlFor="export-extra-tracks" className="text-[11px] text-fg-2">{t("Tracks 3-")}{tracks}</Label>
+          <label htmlFor="export-extra-tracks" className="text-[11px] text-fg-2">{t("Tracks 3-")}{tracks}</label>
           <Select
-            value={broadcast.extraTracks ?? "silence"}
-            onValueChange={(value) => onChange(withBroadcast(settings, { extraTracks: value === "stems" ? "stems" : undefined }))}
-          >
-            <SelectTrigger id="export-extra-tracks" aria-label={t("Extra audio tracks")} className="h-8 w-full text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="silence" className="text-xs">{t("Silence")}</SelectItem>
-              <SelectItem value="stems" className="text-xs">{t("Stems (Dialogue, Music, FX, Ambience)")}</SelectItem>
-            </SelectContent>
-          </Select>
+  value={broadcast.extraTracks ?? "silence"}
+  onChange={(value) => onChange(withBroadcast(settings, { extraTracks: value === "stems" ? "stems" : undefined }))}
+  id="export-extra-tracks"
+  aria-label={t("Extra audio tracks")}
+  className="h-8 w-full text-xs"
+  options={[
+    ({ value: "silence", className: "text-xs", label: t("Silence") }),
+    ({ value: "stems", className: "text-xs", label: t("Stems (Dialogue, Music, FX, Ambience)") })
+  ]}
+/>
         </div>
       )}
       {tracks !== undefined && (
@@ -138,7 +135,7 @@ export function ExportBroadcastOptions({ settings, onChange, isDesktop, sequence
       )}
 
       <div className="space-y-1.5">
-        <Label htmlFor="export-start-timecode" className="text-[11px] text-fg-2">{t("Start timecode")}</Label>
+        <label htmlFor="export-start-timecode" className="text-[11px] text-fg-2">{t("Start timecode")}</label>
         <Input
           id="export-start-timecode"
           aria-label={t("Start timecode")}

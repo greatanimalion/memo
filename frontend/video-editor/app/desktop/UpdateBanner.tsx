@@ -1,7 +1,8 @@
 // @ts-nocheck
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import type { OpenReelUpdaterStatus } from "../types/global";
 import { useT } from "@openreel/i18n/react";
@@ -47,10 +48,10 @@ export function UpdateBanner(): JSX.Element | null {
             {t("A new version of OpenReel is ready to download.")}
           </span>
           <div className="mt-3 flex gap-2">
-            <Button onClick={() => void window.openreel?.updater.download()} type="button" aria-label={t("Download")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+            <Button type="primary" onClick={() => void window.openreel?.updater.download()} htmlType="button" aria-label={t("Download")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
               <span className="truncate">{t("Download")}</span>
             </Button>
-            <Button onClick={() => setDismissed(true)} type="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg">
+            <Button type="primary" onClick={() => setDismissed(true)} htmlType="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg">
               <span className="truncate">{t("Later")}</span>
             </Button>
           </div>
@@ -83,10 +84,10 @@ export function UpdateBanner(): JSX.Element | null {
             {t("Restart to install — you’ll be asked to save any unsaved changes first.")}
           </span>
           <div className="mt-3 flex gap-2">
-            <Button onClick={() => void window.openreel?.updater.install()} type="button" aria-label={t("Restart & Install")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+            <Button type="primary" onClick={() => void window.openreel?.updater.install()} htmlType="button" aria-label={t("Restart & Install")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
               <span className="truncate">{t("Restart & Install")}</span>
             </Button>
-            <Button onClick={() => setDismissed(true)} type="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg">
+            <Button type="primary" onClick={() => setDismissed(true)} htmlType="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg">
               <span className="truncate">{t("Later")}</span>
             </Button>
           </div>

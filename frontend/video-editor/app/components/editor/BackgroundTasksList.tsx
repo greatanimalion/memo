@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useSyncExternalStore } from "react";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { AlertTriangle, Check, RotateCcw, Trash2, X } from "@video-app/icons/lucide-compat";
 import {
   backgroundTasks,
@@ -11,6 +12,7 @@ import {
   type BackgroundTaskView,
 } from "@openreel/core/tasks/task-registry";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const KIND_LABEL: Record<BackgroundTaskKind, string> = {
   export: "Export",
@@ -39,14 +41,14 @@ function TaskRow({ task }: { task: BackgroundTaskView }) {
         {task.status === "completed" && <Check size={13} className="shrink-0 text-status-success" aria-label={t("Completed")} />}
         {task.status === "failed" && <AlertTriangle size={13} className="shrink-0 text-status-error" aria-label={t("Failed")} />}
         {task.can.cancel && (
-          <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label={t("Cancel {title}", { title: task.title })} onClick={() => backgroundTasks.cancel(task.id)}>
+          <Button htmlType="button" type="text"  className="h-6 w-6" aria-label={t("Cancel {title}", { title: task.title })} onClick={() => backgroundTasks.cancel(task.id)}>
             <X size={13} />
           </Button>
         )}
-        {task.can.pause && <Button type="button" variant="ghost" size="sm" className="h-6 px-1.5 text-xs" onClick={() => backgroundTasks.pause(task.id)}>{t("Pause")}</Button>}
-        {task.can.resume && <Button type="button" variant="ghost" size="sm" className="h-6 px-1.5 text-xs" onClick={() => backgroundTasks.resume(task.id)}>{t("Resume")}</Button>}
+        {task.can.pause && <Button htmlType="button" type="text" size="small" className="h-6 px-1.5 text-xs" onClick={() => backgroundTasks.pause(task.id)}>{t("Pause")}</Button>}
+        {task.can.resume && <Button htmlType="button" type="text" size="small" className="h-6 px-1.5 text-xs" onClick={() => backgroundTasks.resume(task.id)}>{t("Resume")}</Button>}
         {task.can.retry && (
-          <Button type="button" variant="ghost" size="sm" className="h-6 gap-1 px-1.5 text-xs" aria-label={t("Retry {title}", { title: task.title })} onClick={() => backgroundTasks.retry(task.id)}>
+          <Button htmlType="button" type="text" size="small" className="h-6 gap-1 px-1.5 text-xs" aria-label={t("Retry {title}", { title: task.title })} onClick={() => backgroundTasks.retry(task.id)}>
             <RotateCcw size={11} aria-hidden /> {t("Retry")}
           </Button>
         )}
@@ -96,7 +98,7 @@ const BackgroundTasksList: React.FC = () => {
           <h2 className="text-xs font-semibold leading-tight text-fg-1">{t("Background tasks")}</h2>
           <p className="truncate text-xs leading-tight text-fg-muted" data-testid="background-tasks-summary" role="status" aria-live="polite">{t(summary.label)}</p>
         </div>
-        <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label={t("Clear finished tasks")} disabled={!hasFinished} onClick={() => backgroundTasks.clearFinished()}>
+        <Button htmlType="button" type="text"  className="h-6 w-6" aria-label={t("Clear finished tasks")} disabled={!hasFinished} onClick={() => backgroundTasks.clearFinished()}>
           <Trash2 size={13} />
         </Button>
       </header>

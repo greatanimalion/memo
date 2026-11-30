@@ -10,22 +10,8 @@ import React, {
 } from "react";
 import { AudioLines, Volume2, Loader2 } from "lucide-react";
 import { wavPreviewEnvelope } from "../../../services/wav-preview-peaks";
-import {
-  Button,
-  Input,
-  ScrollArea,
-  ContextMenu,
-  ContextMenuTrigger,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSub,
-  ContextMenuSubTrigger,
-  ContextMenuSubContent,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuCheckboxItem,
-  ContextMenuSeparator,
-} from "@openreel/ui";
+import { Button, Input, Dropdown } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 import { useEngineStore } from "../../../stores/engine-store";
 import { useProjectStore } from "../../../stores/project-store";
@@ -43,6 +29,7 @@ import { WorkspaceTabs, workspaceTabPanel } from "../WorkspacePrimitives";
 import { AudioLibraryIcon } from "@video-app/icons/audio-library";
 import { formatSoundDuration } from "./sound-library-format";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 type TabType = "music" | "sfx";
 type PreviewStatus = "loading" | "playing" | "paused" | "resuming";
@@ -126,9 +113,11 @@ function SoundCard({
     SFX_CATEGORIES.find((g) => g.id === sound.subcategory)?.name ??
     sound.subcategory.replaceAll("-", " ");
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
+    <Dropdown
+  trigger={["contextMenu"]}
+  menu={{ items: [({ key: "k0", label: (<>{t("Stop preview")}</>), onClick: () => (onStop)({ preventDefault() {}, stopPropagation() {} } as any), disabled: !isPlaying && !isPaused && !isLoading })] }}
+>
+  <div
           role="group"
           aria-label={t("{name} audio", { name: sound.name })}
           onKeyDown={(event) => {
@@ -146,8 +135,8 @@ function SoundCard({
         >
           <Button
             ref={playButton}
-            variant="ghost"
-            size="icon"
+            type="text"
+            
             className="workspace-sound-play"
             aria-label={`${isLoading ? "Cancel preview of" : isPlaying ? "Pause" : isPaused ? "Resume" : "Preview"} ${sound.name}`}
             title={
@@ -199,8 +188,8 @@ function SoundCard({
             )}
           </div>
           <Button
-            variant="ghost"
-            size="icon-sm"
+            type="text"
+            size="small"
             className="workspace-sound-add"
             disabled={isAdding}
             aria-label={t("Add {name} to timeline", { name: sound.name })}
@@ -212,22 +201,7 @@ function SoundCard({
             />
           </Button>
         </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent
-        onEscapeKeyDown={(event) => event.stopPropagation()}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          playButton.current?.focus();
-        }}
-      >
-        <ContextMenuItem
-          disabled={!isPlaying && !isPaused && !isLoading}
-          onSelect={onStop}
-        >
-          {t("Stop preview")}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+</Dropdown>
   );
 }
 
@@ -623,11 +597,19 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <ContextMenu>
-            <ContextMenuTrigger asChild
-              onPointerDown={() => { keyboardFilters.current = false; }}
-              onKeyDown={event => { if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) keyboardFilters.current = true; }}>
-              <div
+          <Dropdown
+  trigger={["contextMenu"]}
+  menu={{ items: [...((activeTab === "music" ? [({ label: (<>{t("All music genres")}</>), children: [({ label: (<>{t("All genres")}</>) }), ...(presentMusicGenres.map((genre) => (
+                        ({ key: genre.id, label: (<>{t(genre.name)}</>) })
+                      )))] })] : [])), ({ key: "k1", label: (<>{t("Filter by mood")}</>), children: [...(presentMoods.map((mood) => (
+                    ({ key: mood.id, label: (<>{selectedMoods.includes(mood.id) ? "✓ " : ""}{t(mood.name)}</>), onClick: () => { (() => toggleMood(mood.id))(!(selectedMoods.includes(mood.id))); ((event) => event.preventDefault())({ preventDefault() {}, stopPropagation() {} } as any); } })
+                  )))] }), ({ key: "k2", label: (<>{t("Clear filters")}</>), onClick: () => (() => {
+                  setSelectedGenre("all");
+                  setSelectedSfxCategory("all");
+                  setSelectedMoods([]);
+                })({ preventDefault() {}, stopPropagation() {} } as any) })] }}
+>
+  <div
                 className="workspace-chips"
                 role="group"
                 aria-label={t("Sound filters")}
@@ -635,7 +617,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
               >
                 <Button
                   ref={allFiltersButton}
-                  variant="ghost"
+                  type="text"
                   aria-description={t("Right-click or press Shift+F10 for all genres and mood filters.")}
                   aria-pressed={
                     (activeTab === "music"
@@ -656,7 +638,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
                     {presentMusicGenres.slice(0, 4).map((genre) => (
                       <Button
                         key={genre.id}
-                        variant="ghost"
+                        type="text"
                         aria-pressed={selectedGenre === genre.id}
                         onClick={() => setSelectedGenre(genre.id)}
                       >
@@ -665,7 +647,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
                     ))}
                     {hasCalmMusic && (
                       <Button
-                        variant="ghost"
+                        type="text"
                         aria-pressed={selectedMoods.includes("calm")}
                         onClick={() => toggleMood("calm")}
                       >
@@ -677,7 +659,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
                         .slice(0, 4)
                         .some((genre) => genre.id === selectedGenre) && (
                       <Button
-                        variant="ghost"
+                        type="text"
                         aria-pressed
                         onClick={() => setSelectedGenre("all")}
                       >
@@ -693,7 +675,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
                   presentSfxCategories.map((category) => (
                     <Button
                       key={category.id}
-                      variant="ghost"
+                      type="text"
                       aria-pressed={selectedSfxCategory === category.id}
                       onClick={() => setSelectedSfxCategory(category.id)}
                     >
@@ -706,7 +688,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
                   .map((mood) => (
                     <Button
                       key={mood}
-                      variant="ghost"
+                      type="text"
                       aria-pressed
                       onClick={() => toggleMood(mood)}
                       aria-label={t("Remove {name} mood filter", { name: MOOD_TAGS.find((item) => item.id === mood)?.name ?? mood ?? "" })}
@@ -715,64 +697,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
                     </Button>
                   ))}
               </div>
-            </ContextMenuTrigger>
-            <ContextMenuContent aria-label={t("Audio filters")}
-              onPointerDownOutside={() => { keyboardFilters.current = false; }}
-              onCloseAutoFocus={event => {
-                if (keyboardFilters.current) { event.preventDefault(); allFiltersButton.current?.focus(); }
-                keyboardFilters.current = false;
-              }}>
-              {activeTab === "music" && (
-                <ContextMenuSub>
-                  <ContextMenuSubTrigger>
-                    {t("All music genres")}
-                  </ContextMenuSubTrigger>
-                  <ContextMenuSubContent>
-                    <ContextMenuRadioGroup
-                      value={selectedGenre}
-                      onValueChange={(value) =>
-                        setSelectedGenre(value as MusicGenre | "all")
-                      }
-                    >
-                      <ContextMenuRadioItem value="all">
-                        {t("All genres")}
-                      </ContextMenuRadioItem>
-                      {presentMusicGenres.map((genre) => (
-                        <ContextMenuRadioItem key={genre.id} value={genre.id}>
-                          {t(genre.name)}
-                        </ContextMenuRadioItem>
-                      ))}
-                    </ContextMenuRadioGroup>
-                  </ContextMenuSubContent>
-                </ContextMenuSub>
-              )}
-              <ContextMenuSub>
-                <ContextMenuSubTrigger>{t("Filter by mood")}</ContextMenuSubTrigger>
-                <ContextMenuSubContent>
-                  {presentMoods.map((mood) => (
-                    <ContextMenuCheckboxItem
-                      key={mood.id}
-                      checked={selectedMoods.includes(mood.id)}
-                      onCheckedChange={() => toggleMood(mood.id)}
-                      onSelect={(event) => event.preventDefault()}
-                    >
-                      {t(mood.name)}
-                    </ContextMenuCheckboxItem>
-                  ))}
-                </ContextMenuSubContent>
-              </ContextMenuSub>
-              <ContextMenuSeparator />
-              <ContextMenuItem
-                onSelect={() => {
-                  setSelectedGenre("all");
-                  setSelectedSfxCategory("all");
-                  setSelectedMoods([]);
-                }}
-              >
-                {t("Clear filters")}
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
+</Dropdown>
         </div>
         <p className="workspace-sound-note">
           {activeTab === "music"
@@ -796,7 +721,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
             <i style={{ width: `${(100 * loadProgress[activeTab].done) / loadProgress[activeTab].total}%` }} />
           </div>
         )}
-        <ScrollArea className="workspace-sound-list flex-1 min-h-0">
+        <div className={cn("relative overflow-auto", "workspace-sound-list flex-1 min-h-0")}>
           {libraryStatus === "loading" && sounds.length === 0 ? (
             <div role="status" aria-label={t("Loading sounds")} className="workspace-sound-skeletons">
               {Array.from({ length: 6 }, (_, i) => (
@@ -852,14 +777,14 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
           )}
           {sounds.length > visibleCount && (
             <Button
-              variant="ghost"
+              type="text"
               className="w-full h-8 text-xs"
               onClick={() => setVisibleCount((n) => n + 20)}
             >
               {t("Load more sounds")}
             </Button>
           )}
-        </ScrollArea>
+        </div>
       </div>
     </div>
   );

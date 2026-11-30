@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { Pen } from "@video-app/icons/lucide-compat";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useMaskPenStore } from "../../../stores/mask-pen-store";
 import { useObjectMaskStore } from "../../../stores/object-mask-store";
 import { useProjectStore } from "../../../stores/project-store";
@@ -45,7 +46,7 @@ export function MaskPenButton() {
   const active = useMaskPenStore((s) => s.active);
   return (
     <Button
-      variant={active ? "secondary" : "ghost"}
+      type={active ? "primary" : "text"}
       aria-label={t("Mask pen tool")}
       aria-pressed={active}
       title={t("Mask pen tool: draw and edit Bezier masks on the Program monitor (Esc to leave)")}

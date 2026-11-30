@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useT } from "@openreel/i18n/react";
 import React from "react";
-import { Button, ColorPicker } from "@openreel/ui";
+import { Button, ColorPicker } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import { useColorMonitorStore } from "../../../stores/color-monitor-store";
 import { InspectorToggle } from "./shell/InspectorControls";
@@ -26,7 +27,7 @@ export function GreenScreenSection({ clipId, effectId }: { clipId: string; effec
 
   if (!clip) return null;
   if (!effect) return (
-    <Button size="sm" onClick={() => {
+    <Button type="primary" size="small" onClick={() => {
       const settings = clip.chromaKey;
       const initial = settings ? { keyColor: settings.keyColor, tolerance: settings.tolerance,
         edgeSoftness: settings.edgeSoftness, spillSuppression: settings.spillSuppression } : undefined;
@@ -49,12 +50,12 @@ export function GreenScreenSection({ clipId, effectId }: { clipId: string; effec
           onChange={enabled => { void useProjectStore.getState().toggleVideoEffect(clipId, effect.id, enabled); }} />
       </div>
       {effect.enabled !== false && <>
-        <ColorPicker label={t("Key color")} value={hex} onChange={value => {
+        <ColorPicker aria-label={t("Key color")} value={(hex) === "transparent" ? undefined : (hex)} onChange={(color, css) => (value => {
           if (!/^#[a-f\d]{6}$/i.test(value)) return;
           const channels = [1, 3, 5].map(offset => parseInt(value.slice(offset, offset + 2), 16) / 255);
           update({ keyColor: { r: channels[0], g: channels[1], b: channels[2] } });
-        }} />
-        <Button variant="outline" size="sm" aria-pressed={picking} onClick={() =>
+        })((color ? color.toHexString() : "transparent"))} />
+        <Button type="default" size="small" aria-pressed={picking} onClick={() =>
           useColorMonitorStore.getState().setKeyPicker(picking ? null : { clipId, effectId: effect.id })
         }>{picking ? t("Cancel color pick") : t("Pick color from preview")}</Button>
         {sliders.map(([key, label, fallback]) => <PropertySlider key={key} label={t(label)}

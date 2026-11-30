@@ -1,6 +1,7 @@
 // @ts-nocheck
 import type { JSX } from "react";
-import { Button, Collapsible, CollapsibleTrigger, CollapsibleContent } from "@openreel/ui";
+import { Button, Collapse } from "antd";
+
 import { ChevronRight } from "lucide-react";
 import { CircleAlert, X } from "@video-app/icons/lucide-compat";
 import { useT } from "@openreel/i18n/react";
@@ -173,32 +174,33 @@ export function ChatErrorCard({
           </div>
         </div>
         <Button
-          type="button"
+          htmlType="button"
           aria-label={t("Dismiss error")}
           title={t("Dismiss error")}
-          size="icon-sm"
-          variant="ghost"
+          size="small"
+          type="text"
           onClick={onDismiss}
           className="-mr-1 -mt-1 h-7 w-7 shrink-0 p-0 text-fg-muted transition-colors hover:text-fg"
         ><X size={13} aria-hidden /></Button>
       </div>
 
       {presentation.details && (
-        <Collapsible className="mt-2 rounded-lg bg-bg-2/70 px-2.5 py-2">
-          <CollapsibleTrigger asChild><Button type="button" variant="ghost" size="sm" className="group flex h-auto w-full select-none items-center justify-between gap-2 whitespace-normal p-0 text-left text-[10px] font-medium leading-[inherit] text-fg-muted hover:bg-transparent hover:text-fg-2 [&_svg]:size-3">
+        <Collapse
+  ghost
+  className="mt-2 rounded-lg bg-bg-2/70 px-2.5 py-2"
+  items={[{ key: "item", label: (<Button htmlType="button" type="text" size="small" className="group flex h-auto w-full select-none items-center justify-between gap-2 whitespace-normal p-0 text-left text-[10px] font-medium leading-[inherit] text-fg-muted hover:bg-transparent hover:text-fg-2 [&_svg]:size-3">
             <span className="min-w-0">{t("Technical details")}</span><ChevronRight size={12} aria-hidden className="shrink-0 transition-transform group-data-[state=open]:rotate-90" />
-          </Button></CollapsibleTrigger>
-          <CollapsibleContent><pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-fg-muted">
+          </Button>), children: (<><pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-fg-muted">
             {presentation.details}
-          </pre></CollapsibleContent>
-        </Collapsible>
+          </pre></>), showArrow: false }]}
+/>
       )}
 
       {presentation.action && (
         <Button
-          type="button"
-          variant="secondary"
-          size="sm"
+          htmlType="button"
+          type="default"
+          size="small"
           onClick={() => {
             const action = presentation.action;
             if (action === "new-chat") onNewChat();

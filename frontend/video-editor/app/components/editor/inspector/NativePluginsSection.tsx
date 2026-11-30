@@ -2,7 +2,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Diamond } from "@video-app/icons/lucide-compat";
 import { getNativePluginEffects, nativePluginKeyframeProperty, readNativePluginParams, type Effect, type NativePluginDescriptor, type NativePluginParameter } from "@openreel/core";
-import { Button, Progress, cn } from "@openreel/ui";
+import { Button, Progress } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import {
   addNativePluginToClip,
@@ -21,6 +22,7 @@ import {
 } from "../../../services/native-plugin-host";
 import { PropertySlider } from "./shell/PropertySlider";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface NativePluginsSectionProps {
   clipId: string;
@@ -59,9 +61,9 @@ const ParameterRow: React.FC<{ clipId: string; effect: Effect; parameter: Native
         />
       </div>
       <Button
-        variant="ghost"
-        size="icon-sm"
-        type="button"
+        type="text"
+        size="small"
+        htmlType="button"
         disabled={disabled}
         aria-label={t("Keyframe {name}", { name: parameter.name })}
         aria-pressed={animated}
@@ -136,8 +138,8 @@ const PluginCard: React.FC<{ clipId: string; effect: Effect; locked: boolean; pl
         <>
           <div className="flex flex-wrap gap-1.5">
             <Button
-              size="sm"
-              variant="outline"
+              size="small"
+              type="default"
               className="h-6 text-[11px]"
               data-testid="native-plugin-open-window"
               disabled={locked}
@@ -149,8 +151,8 @@ const PluginCard: React.FC<{ clipId: string; effect: Effect; locked: boolean; pl
               {t("Open plugin window")}
             </Button>
             <Button
-              size="sm"
-              variant={bypassed ? "default" : "outline"}
+              size="small"
+              type={bypassed ? "primary" : "primary"}
               className="h-6 text-[11px]"
               data-testid="native-plugin-hear-dry"
               aria-pressed={bypassed}
@@ -163,13 +165,13 @@ const PluginCard: React.FC<{ clipId: string; effect: Effect; locked: boolean; pl
             <ParameterRow key={parameter.key} clipId={clipId} effect={effect} parameter={parameter} disabled={locked || !effect.enabled} />
           ))}
           {parameters && parameters.length > MAX_SHOWN_PARAMS && (
-            <Button size="sm" variant="ghost" className="h-6 text-[11px]" onClick={() => setShowAll((value) => !value)}>
+            <Button size="small" type="text" className="h-6 text-[11px]" onClick={() => setShowAll((value) => !value)}>
               {showAll ? t("Show fewer parameters") : t("Show all {length} parameters", { length: String(parameters.length) })}
             </Button>
           )}
         </>
       )}
-      <Button size="sm" variant="outline" className="w-full text-[11px]" data-testid="native-plugin-remove" disabled={locked} onClick={() => void removeNativePluginFromClip(clipId, effect.id)}>
+      <Button size="small" type="default" className="w-full text-[11px]" data-testid="native-plugin-remove" disabled={locked} onClick={() => void removeNativePluginFromClip(clipId, effect.id)}>
         {t("Remove plugin")}
       </Button>
     </div>
@@ -236,10 +238,10 @@ export const NativePluginsSection: React.FC<NativePluginsSectionProps> = ({ clip
                 <option key={plugin.id} value={plugin.id}>{plugin.name}{plugin.vendor ? ` (${plugin.vendor})` : ""}</option>
               ))}
             </select>
-            <Button size="sm" className="h-7 text-[11px]" data-testid="native-plugin-add" disabled={locked || !choice} onClick={() => void add()}>{t("Add")}</Button>
-            <Button size="sm" variant="outline" className="h-7 text-[11px]" data-testid="native-plugin-rescan" disabled={host.scanning} onClick={() => void scanNativePlugins(true)}>{t("Rescan")}</Button>
+            <Button type="primary" size="small" className="h-7 text-[11px]" data-testid="native-plugin-add" disabled={locked || !choice} onClick={() => void add()}>{t("Add")}</Button>
+            <Button size="small" type="default" className="h-7 text-[11px]" data-testid="native-plugin-rescan" disabled={host.scanning} onClick={() => void scanNativePlugins(true)}>{t("Rescan")}</Button>
           </div>
-          {host.scanning && host.scanProgress && <Progress value={Math.round((host.scanProgress.done / Math.max(1, host.scanProgress.total)) * 100)} className="h-1.5" />}
+          {host.scanning && host.scanProgress && <Progress percent={Math.round((host.scanProgress.done / Math.max(1, host.scanProgress.total)) * 100)} className="h-1.5" />}
           {host.helperError && <p className="text-[11px] text-destructive" role="alert" data-testid="native-plugin-helper-error">{host.helperError}</p>}
           {host.scanned && !host.scanning && (
             <p className="text-[10px] text-fg-3" data-testid="native-plugin-scan-summary">
@@ -249,7 +251,7 @@ export const NativePluginsSection: React.FC<NativePluginsSectionProps> = ({ clip
           {blocked.map((plugin) => (
             <div key={plugin.id} className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1 text-[10px]" data-testid="native-plugin-blocked">
               <span className="min-w-0 truncate" title={plugin.statusReason}>{plugin.name}: {plugin.statusReason}</span>
-              <Button size="sm" variant="ghost" className="h-5 px-1.5 text-[10px]" onClick={() => void unblockNativePlugin(plugin.id)}>{t("Unblock")}</Button>
+              <Button size="small" type="text" className="h-5 px-1.5 text-[10px]" onClick={() => void unblockNativePlugin(plugin.id)}>{t("Unblock")}</Button>
             </div>
           ))}
         </>
@@ -257,7 +259,7 @@ export const NativePluginsSection: React.FC<NativePluginsSectionProps> = ({ clip
       {rendering && (
         <div className="space-y-1 rounded-[7px] border border-border bg-bg-1 p-2" role="status" aria-live="polite" data-testid="native-plugin-progress">
           <p className="text-[11px]">{t("Rendering plugins…")} {Math.round(host.render.fraction * 100)}%</p>
-          <Progress value={Math.round(host.render.fraction * 100)} className="h-1.5" />
+          <Progress percent={Math.round(host.render.fraction * 100)} className="h-1.5" />
         </div>
       )}
       {host.render.state === "failed" && (

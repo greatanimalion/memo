@@ -1,21 +1,6 @@
 // @ts-nocheck
 import React from "react";
-import {
-  ContextMenu,
-  ContextMenuTrigger,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubTrigger,
-  ContextMenuSubContent,
-  ContextMenuCheckboxItem,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-} from "@openreel/ui";
+import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@openreel/ui";
 import {
   MEDIA_LABELS,
   binPath,
@@ -42,6 +27,7 @@ import {
 import { toast } from "../../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { Dropdown } from "antd";
 
 /** Small label colour square used in bins, lists and menus. */
 export const LabelChip: React.FC<{ label?: MediaLabelId | null; className?: string }> = ({ label, className }) => {
@@ -232,22 +218,15 @@ export const MediaItemContextMenu: React.FC<{
 }> = ({ item, children, onOpenInSource, onAddToTimeline, onDelete }) => {
   const t = useT();
   return (
-    <ContextMenu
-      onOpenChange={(open) => {
+    <Dropdown
+  trigger={["contextMenu"]}
+  onOpenChange={(open) => {
         // Right-clicking an unselected item selects it first, like a file browser.
         if (open && !useUIStore.getState().isSelected(item.id)) useUIStore.getState().select({ type: "clip", id: item.id });
       }}
-    >
-      <ContextMenuTrigger asChild><div className="contents">{children}</div></ContextMenuTrigger>
-      <ContextMenuContent className="w-[230px] [&_[role=menuitem]]:text-xs" data-testid="media-context-menu">
-        <ContextMenuItem onSelect={onOpenInSource}>{t("Open in Source monitor")}</ContextMenuItem>
-        <ContextMenuItem onSelect={onAddToTimeline}>{t("Add to timeline")}</ContextMenuItem>
-        {item.type !== "image" && <ContextMenuItem data-testid="media-audio-channels" onSelect={() => { openSourceChannelsFor(selectedAudioMediaIds().includes(item.id) ? selectedAudioMediaIds() : [item.id]); }}>{t("Audio channels…")}</ContextMenuItem>}
-        <MergeClipsItems />
-        <MediaOrganizeItems item={item} kind="context" />
-        <ContextMenuSeparator />
-        <ContextMenuItem onSelect={onDelete}>{t("Delete")}</ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+  menu={{ items: [({ key: "k0", label: (<>{t("Open in Source monitor")}</>), onClick: () => (onOpenInSource)({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k1", label: (<>{t("Add to timeline")}</>), onClick: () => (onAddToTimeline)({ preventDefault() {}, stopPropagation() {} } as any) }), ...((item.type !== "image" ? [({ label: (<>{t("Audio channels…")}</>), onClick: () => (() => { openSourceChannelsFor(selectedAudioMediaIds().includes(item.id) ? selectedAudioMediaIds() : [item.id]); })({ preventDefault() {}, stopPropagation() {} } as any) })] : [])), ({ key: "k2", label: (<>{t("Delete")}</>), onClick: () => (onDelete)({ preventDefault() {}, stopPropagation() {} } as any) })], className: "w-[230px] [&_[role=menuitem]]:text-xs" }}
+>
+  <div className="contents">{children}</div>
+</Dropdown>
   );
 };

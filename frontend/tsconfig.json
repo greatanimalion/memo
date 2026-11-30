@@ -29,6 +29,7 @@
       "@video-app/*": ["./video-editor/app/*"],
       "@openreel/core": ["./video-editor/packages/core/src/index.ts"],
       "@openreel/i18n/translate": ["./video-editor/packages/i18n/src/translate.ts"],
+      "@openreel/i18n/react": ["./video-editor/packages/i18n/src/react.ts"],
       "@openreel/i18n": ["./video-editor/packages/i18n/src"]
     }
   },

@@ -12,24 +12,8 @@ import {
   type AutomationPoint,
   type RoutingPlan,
 } from "@openreel/core";
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Slider,
-  cn,
-} from "@openreel/ui";
+import { Button, Dropdown, Input, Popover, Select, Slider } from "antd";
+
 import { Plus, X } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore } from "../../stores/timeline-store";
@@ -37,6 +21,7 @@ import { toast } from "../../stores/notification-store";
 import { volumeToDb, formatDb } from "./types";
 import type { SignalLevel, StereoSignalLevels } from "../../services/audio-mixer-meter";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const MASTER = "master";
 
@@ -71,29 +56,25 @@ export const OutputSelect = memo(function OutputSelect({
 }) {
   const t = useT();
   const current = value && buses.some((b) => b.id === value) ? value : MASTER;
+  const options = [
+    { value: MASTER, label: t("Master") },
+    ...buses
+      .filter((b) => b.id !== busId)
+      .map((b) => {
+        const problem = busId ? busOutputProblem(buses, busId, b.id) : null;
+        return { value: b.id, label: b.name, disabled: !!problem, title: problem ?? undefined };
+      }),
+  ];
   return (
-    <Select value={current} onValueChange={(next) => onChange(next === MASTER ? undefined : next)}>
-      <SelectTrigger
-        aria-label={t("{label} output", { label })}
-        data-testid={testId}
-        className={cn("h-6 w-full gap-1 px-1.5 text-[11px]", className)}
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={MASTER}>{t("Master")}</SelectItem>
-        {buses
-          .filter((b) => b.id !== busId)
-          .map((b) => {
-            const problem = busId ? busOutputProblem(buses, busId, b.id) : null;
-            return (
-              <SelectItem key={b.id} value={b.id} disabled={!!problem} title={problem ?? undefined}>
-                {b.name}
-              </SelectItem>
-            );
-          })}
-      </SelectContent>
-    </Select>
+    <Select
+      value={current}
+      onChange={(next) => onChange(next === MASTER ? undefined : next)}
+      size="small"
+      className={cn("w-full text-[11px]", className)}
+      aria-label={t("{label} output", { label })}
+      data-testid={testId}
+      options={options}
+    />
   );
 });
 
@@ -175,10 +156,10 @@ function LevelSlider({
       min={0}
       max={4}
       step={0.01}
-      value={[draft]}
+      value={draft}
       disabled={disabled}
-      onValueChange={([next]) => setDraft(next)}
-      onValueCommit={([next]) => onCommit(next)}
+      onChange={(next) => setDraft(next)}
+      onChangeComplete={(next) => onCommit(next)}
       className="h-3 min-w-0 flex-1 cursor-pointer [&_[data-slot=slider-track]]:h-1.5 [&_[role=slider]]:size-2.5"
     />
   );
@@ -239,9 +220,9 @@ export function AutomationPointsEditor({
           />
           <span className="w-12 truncate font-mono text-[10px] text-fg-muted">{toDbText(point.value)}</span>
           <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+            htmlType="button"
+            type="text"
+            size="small"
             className="size-5 text-fg-muted hover:text-status-error"
             aria-label={t("Remove {title} point {value}", { title, value: index + 1 })}
             onClick={() => commit(list.filter((_, i) => i !== index))}
@@ -252,9 +233,9 @@ export function AutomationPointsEditor({
       ))}
       <div className="flex gap-1">
         <Button
-          type="button"
-          size="sm"
-          variant="outline"
+          htmlType="button"
+          size="small"
+          type="default"
           className="h-6 flex-1 px-1 text-[11px]"
           data-testid={`${testId}-add`}
           onClick={() => commit([...list, { time: Number(playhead.toFixed(3)), value: list.length ? list[list.length - 1].value : baseLevel }])}
@@ -262,7 +243,7 @@ export function AutomationPointsEditor({
           {t("Add point at playhead")}
         </Button>
         {list.length > 0 && (
-          <Button type="button" size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={() => onCommit(null)}>
+          <Button htmlType="button" size="small" type="text" className="h-6 px-2 text-[11px]" onClick={() => onCommit(null)}>
             {t("Clear")}
           </Button>
         )}
@@ -305,8 +286,8 @@ export const SendsSection = memo(function SendsSection({
                 {name}
               </span>
               <Button
-                type="button"
-                variant="ghost"
+                htmlType="button"
+                type="text"
                 className={cn("h-4 px-1 text-[9px] font-bold", send.preFader ? "text-status-warning" : "text-fg-muted")}
                 aria-pressed={send.preFader}
                 aria-label={send.preFader ? t("Pre-fader send from {trackName} to {name}; click to switch", { trackName, name }) : t("Post-fader send from {trackName} to {name}; click to switch", { trackName, name })}
@@ -315,40 +296,36 @@ export const SendsSection = memo(function SendsSection({
               >
                 {send.preFader ? t("PRE") : t("POST")}
               </Button>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className={cn("h-4 px-1 text-[9px] font-bold", send.automation?.length ? "text-accent" : "text-fg-muted")}
-                    aria-label={t("Automate send from {trackName} to {name}", { trackName, name })}
-                    data-testid={`send-auto-${trackId}-${send.id}`}
-                  >
-                    A
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-            side="right"
-            align="start"
-            className="w-72"
-            // Committing a point re-renders the strip and the mixer dialog's focus scope grabs focus back;
-            // that must not dismiss the editor mid-edit (outside clicks and Escape still do).
-            onFocusOutside={(event) => event.preventDefault()}
-          >
-                  <AutomationPointsEditor
-                    title={t("{trackName} → {name} send level", { trackName, name })}
-                    points={send.automation}
-                    baseLevel={send.level}
-                    max={4}
-                    testId={`send-auto-editor-${send.id}`}
-                    onCommit={(points) => void commitRoutingPlan(planSetSend(timeline(), trackId, send.id, { automation: points }))}
-                  />
-                </PopoverContent>
+              <Popover
+                trigger="click"
+                placement="rightTop"
+                content={
+                  <div className="w-72">
+                    <AutomationPointsEditor
+                      title={t("{trackName} → {name} send level", { trackName, name })}
+                      points={send.automation}
+                      baseLevel={send.level}
+                      max={4}
+                      testId={`send-auto-editor-${send.id}`}
+                      onCommit={(points) => void commitRoutingPlan(planSetSend(timeline(), trackId, send.id, { automation: points }))}
+                    />
+                  </div>
+                }
+              >
+                <Button
+                  htmlType="button"
+                  type="text"
+                  className={cn("h-4 px-1 text-[9px] font-bold", send.automation?.length ? "text-accent" : "text-fg-muted")}
+                  aria-label={t("Automate send from {trackName} to {name}", { trackName, name })}
+                  data-testid={`send-auto-${trackId}-${send.id}`}
+                >
+                  A
+                </Button>
               </Popover>
               <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
+                htmlType="button"
+                type="text"
+                size="small"
                 className="size-4 text-fg-muted hover:text-status-error"
                 aria-label={t("Remove send from {trackName} to {name}", { trackName, name })}
                 onClick={() => void commitRoutingPlan(planRemoveSend(timeline(), trackId, send.id))}
@@ -367,34 +344,32 @@ export const SendsSection = memo(function SendsSection({
           </div>
         );
       })}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-6 w-full gap-1 px-1 text-[11px]"
-            disabled={free.length === 0}
-            aria-label={t("Add send to {trackName}", { trackName })}
-            title={buses.length === 0 ? t("Add a bus first") : free.length === 0 ? t("Already sending to every bus") : undefined}
-            data-testid={`add-send-${trackId}`}
-          >
-            <Plus size={11} aria-hidden />
-            {t("Add send")}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          {free.map((bus) => (
-            <DropdownMenuItem
-              key={bus.id}
-              data-testid={`add-send-${trackId}-${bus.id}`}
-              onSelect={() => void commitRoutingPlan(planAddSend(timeline(), trackId, bus.id))}
-            >
-              {bus.name}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <Dropdown
+        trigger={["click"]}
+        placement="bottomLeft"
+        menu={{
+          items: free.map((bus) => ({
+            key: bus.id,
+            label: bus.name,
+            "data-testid": `add-send-${trackId}-${bus.id}`,
+            onClick: () => void commitRoutingPlan(planAddSend(timeline(), trackId, bus.id)),
+          })),
+        }}
+      >
+        <Button
+          htmlType="button"
+          type="default"
+          size="small"
+          className="h-6 w-full gap-1 px-1 text-[11px]"
+          disabled={free.length === 0}
+          aria-label={t("Add send to {trackName}", { trackName })}
+          title={buses.length === 0 ? t("Add a bus first") : free.length === 0 ? t("Already sending to every bus") : undefined}
+          data-testid={`add-send-${trackId}`}
+        >
+          <Plus size={11} aria-hidden />
+          {t("Add send")}
+        </Button>
+      </Dropdown>
     </div>
   );
 });

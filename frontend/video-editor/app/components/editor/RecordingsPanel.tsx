@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { Circle, Film, Mic, Plus } from "lucide-react";
 import { isVoiceOverMediaName } from "../../services/voiceover/voiceover-logic";
 import type { MediaItem } from "@openreel/core";
@@ -49,10 +50,10 @@ export function RecordingsPanel({
   return (
     <div className="workspace-recordings" data-testid="recordings-panel">
       <div className="grid gap-1.5 p-2.5">
-        <Button variant="secondary" className="h-[30px] w-full gap-1.5 text-[13px]" onClick={onVoiceOver}>
+        <Button type="default" className="h-[30px] w-full gap-1.5 text-[13px]" onClick={onVoiceOver}>
           <Mic size={14} aria-hidden /> {t("Record voice-over")}
         </Button>
-        <Button variant="secondary" className="h-[30px] w-full gap-1.5 text-[13px]" onClick={onRecord}>
+        <Button type="default" className="h-[30px] w-full gap-1.5 text-[13px]" onClick={onRecord}>
           <Circle size={12} className="fill-red-500 text-red-500" aria-hidden />
           {t("Record screen or camera")}
         </Button>
@@ -76,8 +77,8 @@ export function RecordingsPanel({
                 </small>
               </div>
               <Button
-                variant="secondary"
-                size="icon-sm"
+                type="default"
+                size="small"
                 aria-label={t("Add {takeLabel} to timeline", { takeLabel: takeLabel(item.name) })}
                 title={t("Add to timeline")}
                 onClick={() => onAddToTimeline(item)}

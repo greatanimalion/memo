@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useEffect, useId, useMemo, useState } from "react";
-import { Button, ScrollArea } from "@openreel/ui";
+import { Button } from "antd";
+
 import { getTimelineItems } from "@openreel/core";
 import { Check, Eye, Sparkles } from "lucide-react";
 import { editingToolReadOnly } from "../../../services/agent/editing-tools";
@@ -17,6 +18,7 @@ import { useAIUndoAvailability } from "./useAIUndoAvailability";
 import { observeAIHistory } from "../../../services/agent/observe-ai-history";
 import { ChangeAge, useChangeClock, validChangeTimestamp } from "./ChangeAge";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 function RevertIcon() {
   return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13" /></svg>;
@@ -61,7 +63,7 @@ export function ChangesPanel() {
         <strong>{t("Changes")} <span>{count}</span></strong>
         <small>{t("Click to jump · ⌘Z undoes one")}</small>
       </header>
-      <ScrollArea className="flex-1 min-h-0">
+      <div className={cn("relative overflow-auto", "flex-1 min-h-0")}>
         <div className="workspace-changes-list">
           {turns.length ? turns.map(({ message: turn, request, calls }) => (
             <section key={turn.id}>
@@ -78,13 +80,13 @@ export function ChangesPanel() {
                 const isUndone = Boolean(turn.editSummary?.undone);
                 return (
                   <div key={call.id} className={`workspace-change ${call.status === "running" ? "is-running" : ""}`}>
-                    <Button variant="ghost" className="workspace-change-jump" disabled={isUndone || exporting || locked || !target}
+                    <Button type="text" className="workspace-change-jump" disabled={isUndone || exporting || locked || !target}
                       onClick={() => jumpToAIEdit(call)} title={target ? t("Go to this edit") : t("No timeline position for this edit")}>
                       <span className={`workspace-change-dot ${isUndone ? "undone" : call.status}`}
                         data-kind={target?.kind} data-media-type={item?.kind === "media" ? item.mediaItem?.type : undefined} data-track-badge={badge} />
                       <span><strong>{summary}</strong><small>{detail}</small></span>
                     </Button>
-                    <Button variant="ghost" size="icon" className="workspace-change-undo"
+                    <Button type="text"  className="workspace-change-undo"
                       disabled={turn.id !== latest || !undoAvailable || isUndone}
                       aria-label={t("Undo all edits from this AI turn")} aria-describedby={undoHintId}
                       title={t("Undo every edit in this AI turn")} onClick={() => void undo()}><RevertIcon /></Button>
@@ -97,17 +99,17 @@ export function ChangesPanel() {
               <p>{t("Changes made by the assistant appear here. Select an edit to jump to its clip.")}</p></div>
           )}
         </div>
-      </ScrollArea>
+      </div>
       <footer>
         <strong>{t("The assistant can")}</strong>
         <p><Check size={14} aria-hidden="true" />{dryRun ? t("Preview timeline edits") : t("Edit the timeline")}</p>
         <p><Check size={14} aria-hidden="true" />{t("Use your imported media")}</p>
         <p><Eye size={14} className="is-review" aria-hidden="true" />{t("Open export for your review")}</p>
         <div className="workspace-changes-actions flex gap-2">
-          <Button variant="secondary" className="flex-1" disabled={!undoAvailable || count === 0}
+          <Button type="default" className="flex-1" disabled={!undoAvailable || count === 0}
             aria-label={t("Undo all edits in the last AI turn")} aria-describedby={undoHintId}
             title={t("Undo every edit in the last AI turn")} onClick={() => void undo()}>{t("Undo all")}</Button>
-          <Button className="flex-1" disabled={!committed || count === 0 || busy || keptTurn === latest}
+          <Button type="primary" className="flex-1" disabled={!committed || count === 0 || busy || keptTurn === latest}
             onClick={() => setKeptTurn(latest ?? null)}>{keptTurn === latest && latest ? t("Kept") : t("Keep all")}</Button>
         </div>
         <span id={undoHintId} className="sr-only">{t("Each AI turn is one undoable edit.")}</span>

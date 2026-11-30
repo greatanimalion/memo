@@ -1,13 +1,7 @@
 // @ts-nocheck
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Alert,
-  AlertDescription,
-  Button,
-  Input,
-  Progress,
-  Slider,
-} from "@openreel/ui";
+import { Button, Input, Progress, Slider, Alert } from "antd";
+
 import { Search, Play, Pause, Volume2, VolumeX, X, ExternalLink, Copy } from "lucide-react";
 import { useProjectStore } from "../../stores/project-store";
 import { useUIStore } from "../../stores/ui-store";
@@ -80,12 +74,7 @@ function FootagePreview({
         }
       />
       <div className="flex items-center gap-2 px-2 py-1.5">
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={playing ? t("Pause footage preview {title}", { title: item.title }) : t("Play footage preview {title}", { title: item.title })}
-          disabled={Boolean(error)}
-          onClick={() => {
+        <Button type="text" size="small" aria-label={playing ? t("Pause footage preview {title}", { title: item.title }) : t("Play footage preview {title}", { title: item.title })} disabled={Boolean(error)} onClick={() => {
             const element = video.current;
             if (!element) return;
             if (playing) element.pause();
@@ -95,8 +84,7 @@ function FootagePreview({
                 .catch(() =>
                   setError(t("Preview could not play. Close it and try again.")),
                 );
-          }}
-        >
+          }}>
           {playing ? <Pause /> : <Play />}
         </Button>
         <Slider
@@ -105,45 +93,32 @@ function FootagePreview({
           min={0}
           max={duration || 1}
           step={0.1}
-          value={[Math.min(position, duration || 1)]}
+          value={Math.min(position, duration || 1)}
           disabled={!duration || Boolean(error)}
-          onValueChange={(values) => {
+          onChange={(values) => {
             if (video.current) {
-              video.current.currentTime = values[0];
-              setPosition(values[0]);
+              video.current.currentTime = values;
+              setPosition(values);
             }
           }}
         />
         <span className="text-[10px] tabular-nums text-fg-muted">
           {time(position)} / {time(duration)}
         </span>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t("Mute footage preview {title}", { title: item.title })}
-          aria-pressed={muted}
-          onClick={() => {
+        <Button type="text" size="small" aria-label={t("Mute footage preview {title}", { title: item.title })} aria-pressed={muted} onClick={() => {
             if (video.current) {
               video.current.muted = !muted;
               setMuted(!muted);
             }
-          }}
-        >
+          }}>
           {muted ? <VolumeX /> : <Volume2 />}
         </Button>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t("Close footage preview {title}", { title: item.title })}
-          onClick={onClose}
-        >
+        <Button type="text" size="small" aria-label={t("Close footage preview {title}", { title: item.title })} onClick={onClose}>
           <X />
         </Button>
       </div>
       {error && (
-        <Alert variant="destructive" className="m-2 w-auto p-2">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
+        <Alert type="info" className="m-2 w-auto p-2" showIcon description={<>{error}</>} />
       )}
     </div>
   );
@@ -363,16 +338,9 @@ export function StockFootagePanel() {
         {t("Free clips from Wikimedia Commons. Check each clip’s licence and credits.")}
       </p>
       {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void runSearch(searchedQuery.current)}
-          >
+        <Alert type="info" showIcon description={<>{error}<Button type="text" size="small" onClick={() => void runSearch(searchedQuery.current)}>
             {t("Retry search")}
-          </Button>
-        </Alert>
+          </Button></>} />
       )}
       {status && (
         <p role="status" className="text-[11px] text-fg-2">
@@ -384,11 +352,11 @@ export function StockFootagePanel() {
           {progress !== undefined && (
             <Progress
               aria-label={t("Footage download")}
-              value={progress}
+              percent={progress}
               className="h-1 flex-1"
             />
           )}
-          <Button size="sm" variant="secondary" onClick={() => cancelImport()}>
+          <Button type="default" size="small" onClick={() => cancelImport()}>
             {t("Cancel import")}
           </Button>
         </div>
@@ -411,16 +379,7 @@ export function StockFootagePanel() {
               {preview === item.id ? (
                 <FootagePreview item={item} onClose={() => setPreview(null)} />
               ) : (
-                <Button
-                  variant="ghost"
-                  className="workspace-footage-poster"
-                  aria-label={t("Preview {title}", { title: item.title })}
-                  onClick={() => setPreview(item.id)}
-                  onMouseEnter={() => setHovered(item.id)}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(item.id)}
-                  onBlur={() => setHovered(null)}
-                >
+                <Button type="text" size="middle" className="workspace-footage-poster" aria-label={t("Preview {title}", { title: item.title })} onClick={() => setPreview(item.id)} onMouseEnter={() => setHovered(item.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(item.id)} onBlur={() => setHovered(null)}>
                   {item.thumbnailUrl ? (
                     <img
                       crossOrigin="anonymous"
@@ -456,43 +415,26 @@ export function StockFootagePanel() {
                 </small>
               </div>
               <div className="workspace-footage-actions">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={
+                <Button type="default" size="small" disabled={
                     Boolean(importing) || exporting || Boolean(lockedReason)
-                  }
-                  title={
+                  } title={
                     exporting
                       ? t("Wait for export to finish")
                       : lockedReason || undefined
-                  }
-                  onClick={() => void importFootage(item)}
-                  aria-label={t("Add footage {title}", { title: item.title })}
-                >
+                  } onClick={() => void importFootage(item)} aria-label={t("Add footage {title}", { title: item.title })}>
                   {importing === item.id ? t("Adding…") : t("Add")}
                 </Button>
-                <Button
-                  size="icon-sm"
-                  variant="secondary"
-                  asChild
+                <a
+                  href={item.credit.pageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   title={t("Source & licence")}
+                  aria-label={t("Source & licence for {title}", { title: item.title })}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-[7px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3"
                 >
-                  <a
-                    href={item.credit.pageUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t("Source & licence for {title}", { title: item.title })}
-                  >
-                    <ExternalLink size={13} />
-                  </a>
-                </Button>
-                <Button
-                  size="icon-sm"
-                  variant="secondary"
-                  title={t("Copy credits")}
-                  aria-label={t("Copy credits for {title}", { title: item.title })}
-                  onClick={() => {
+                  <ExternalLink size={13} />
+                </a>
+                <Button type="default" size="small" title={t("Copy credits")} aria-label={t("Copy credits for {title}", { title: item.title })} onClick={() => {
                     void navigator.clipboard
                       .writeText(stockCreditText(item.credit))
                       .then(
@@ -501,8 +443,7 @@ export function StockFootagePanel() {
                           setError(t("Could not copy credits. Open Source & licence to view them."),
                           ),
                       );
-                  }}
-                >
+                  }}>
                   <Copy size={13} />
                 </Button>
               </div>
@@ -521,14 +462,9 @@ export function StockFootagePanel() {
         </p>
       )}
       {nextOffset !== undefined && (
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={loading}
-          onClick={() =>
+        <Button type="default" size="small" disabled={loading} onClick={() =>
             void runSearch(searchedQuery.current, nextOffset, true)
-          }
-        >
+          }>
           {t("Load more footage")}
         </Button>
       )}

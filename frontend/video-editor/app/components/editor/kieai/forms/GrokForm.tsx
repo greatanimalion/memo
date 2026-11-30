@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { useId } from "react";
-import { Button, Card, Label, Textarea } from "@openreel/ui";
+import { Button, Input } from "antd";
+const Textarea = Input.TextArea;
+
 import type { GrokInput } from "../../../../services/kieai/image-generation";
 import { useT } from "@openreel/i18n/react";
 
@@ -16,19 +18,19 @@ export function GrokForm({ value, onChange, onSubmit, isLoading }: Props) {
   const id = useId();
   return (
     <fieldset disabled={isLoading} className="min-w-0 space-y-4 border-0 p-0">
-      <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
+      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
         <span className="font-normal text-[12px] leading-5 text-fg-2">
           {t("Grok Imagine uses the source image as a reference for style and composition. An optional prompt can guide the transformation.")}
         </span>
-      </Card>
+      </div>
 
       <div className="space-y-1.5">
-        <Label
+        <label
           htmlFor={`${id}-prompt`}
           className="text-[12px] font-medium text-fg-2"
         >
           {t("Prompt (optional)")}
-        </Label>
+        </label>
         <Textarea
           id={`${id}-prompt`}
           value={value.prompt ?? ""}
@@ -43,9 +45,9 @@ export function GrokForm({ value, onChange, onSubmit, isLoading }: Props) {
         />
       </div>
 
-      <Button
+      <Button type="primary"
         onClick={onSubmit}
-        type="button"
+        htmlType="button"
         aria-label={
           (isLoading ? "Generating..." : "Generate with Grok Imagine").trim() ||
           undefined

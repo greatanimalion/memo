@@ -8,8 +8,8 @@ import {
   Diamond,
   DiamondIcon,
 } from "@video-app/icons/lucide-compat";
-import { Button, Input, Popover, PopoverContent, PopoverTrigger, cn } from "@openreel/ui";
-import { Card } from "@openreel/ui";
+import { Button, Input, Popover } from "antd";
+
 
 
 import { useNumericDraft } from "./shell/useNumericDraft";
@@ -37,6 +37,7 @@ import {
   parseEffectInstanceKeyframeProperty,
 } from "@openreel/core/video/effect-instance-keyframes";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const keyframeEngine = new KeyframeEngine();
 const EMPTY_KEYFRAMES: Keyframe[] = [];
@@ -238,18 +239,12 @@ const PropertySelector: React.FC<{
     : "Select Property";
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-      <Button type="button" aria-label={(selectedLabel).trim() || undefined} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full justify-between">
-        {(selectedLabel) ? <span className="truncate">{selectedLabel}</span> : null}
-        <span className="flex shrink-0 items-center justify-center">{<ChevronDown
-            size={12}
-            className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
-            aria-hidden
-          />}</span>
-      </Button>
-      </PopoverTrigger>
-      <PopoverContent side="bottom" align="start" aria-label={t("Animate property")} className="w-[min(260px,calc(100vw-32px))] p-0">
+    <Popover
+  open={isOpen}
+  onOpenChange={setIsOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"w-[min(260px,calc(100vw-32px))] p-0"} aria-label={t("Animate property")}>
         <div className="max-h-64 overflow-y-auto p-1.5">
           {categories.map((category) => (
             <div key={category} className="space-y-1">
@@ -263,10 +258,10 @@ const PropertySelector: React.FC<{
               ).map((prop) => {
                 const hasKeyframes = existingProperties.includes(prop.id);
                 return (
-                  <Button variant="ghost" key={prop.id} onClick={() => {
+                  <Button type="text" key={prop.id} onClick={() => {
                       onSelect(prop.id);
                       setIsOpen(false);
-                    }} type="button" aria-pressed={selectedProperty === prop.id} aria-label={t("Select {label}", { label: prop.label })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (selectedProperty === prop.id ? "" : "border-transparent bg-transparent hover:bg-bg-2"), "p-2", "w-full")}>
+                    }} htmlType="button" aria-pressed={selectedProperty === prop.id} aria-label={t("Select {label}", { label: prop.label })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (selectedProperty === prop.id ? "" : "border-transparent bg-transparent hover:bg-bg-2"), "p-2", "w-full")}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[12px] leading-5 text-fg font-normal">
                         {t(prop.label)}
@@ -294,8 +289,17 @@ const PropertySelector: React.FC<{
             </p>
           )}
         </div>
-      </PopoverContent>
-    </Popover>
+      </div>}
+>
+  <Button type="primary" htmlType="button" aria-label={(selectedLabel).trim() || undefined} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full justify-between">
+        {(selectedLabel) ? <span className="truncate">{selectedLabel}</span> : null}
+        <span className="flex shrink-0 items-center justify-center">{<ChevronDown
+            size={12}
+            className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
+            aria-hidden
+          />}</span>
+      </Button>
+</Popover>
   );
 };
 
@@ -351,15 +355,12 @@ const EasingSelector: React.FC<{
   const currentLabel = formatEasingLabel(value);
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-      <Button type="button" aria-label={(currentLabel).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
-        <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<EasingCurvePreview easing={value} size={14} />}</span>
-        {(currentLabel) ? <span className="truncate">{currentLabel}</span> : null}
-        <span className="flex shrink-0 items-center justify-center">{<ChevronDown size={10} aria-hidden />}</span>
-      </Button>
-      </PopoverTrigger>
-      <PopoverContent side="bottom" align="end" aria-label={t("Easing choices")} className="w-52 p-0">
+    <Popover
+  open={isOpen}
+  onOpenChange={setIsOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"w-52 p-0"} aria-label={t("Easing choices")}>
         <div className="max-h-64 overflow-y-auto p-1.5">
           {EASING_CATEGORIES.map((category) => (
             <div key={category.name} className="space-y-1">
@@ -369,10 +370,10 @@ const EasingSelector: React.FC<{
                 </span>
               </div>
               {category.easings.map((easing) => (
-                <Button variant="ghost" key={easing} onClick={() => {
+                <Button type="text" key={easing} onClick={() => {
                     onChange(easing);
                     setIsOpen(false);
-                  }} type="button" aria-pressed={value === easing} aria-label={t("Use {easingLabel} easing", { easingLabel: formatEasingLabel(easing) })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (value === easing ? "" : "border-transparent bg-transparent hover:bg-bg-2"), "p-2")}>
+                  }} htmlType="button" aria-pressed={value === easing} aria-label={t("Use {easingLabel} easing", { easingLabel: formatEasingLabel(easing) })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (value === easing ? "" : "border-transparent bg-transparent hover:bg-bg-2"), "p-2")}>
                   <div className="flex items-center gap-2">
                     <EasingCurvePreview easing={easing} size={14} />
                     <span className="text-[12px] leading-5 text-fg font-normal">
@@ -384,8 +385,14 @@ const EasingSelector: React.FC<{
             </div>
           ))}
         </div>
-      </PopoverContent>
-    </Popover>
+      </div>}
+>
+  <Button type="primary" htmlType="button" aria-label={(currentLabel).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<EasingCurvePreview easing={value} size={14} />}</span>
+        {(currentLabel) ? <span className="truncate">{currentLabel}</span> : null}
+        <span className="flex shrink-0 items-center justify-center">{<ChevronDown size={10} aria-hidden />}</span>
+      </Button>
+</Popover>
   );
 };
 
@@ -407,7 +414,7 @@ const KeyframeItem: React.FC<{
 }> = ({ keyframe, onUpdate, onDelete, onEasingChange, property }) => {
   const t = useT();
   return (
-    <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-2 flex items-center gap-2 border border-border"
+    <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-2 flex items-center gap-2 border border-border"
     >
       <DiamondIcon
         size={12}
@@ -432,10 +439,10 @@ const KeyframeItem: React.FC<{
         </div>
       </div>
       <EasingSelector value={keyframe.easing} onChange={onEasingChange} />
-      <Button variant="ghost" size="icon-sm" onClick={onDelete} type="button" aria-label={t("Delete keyframe")} title={t("Delete keyframe")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+      <Button type="text" size="small" onClick={onDelete} htmlType="button" aria-label={t("Delete keyframe")} title={t("Delete keyframe")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
         {<Trash2 size={12} aria-hidden />}
       </Button>
-    </Card>
+    </div>
   );
 };
 
@@ -648,7 +655,7 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
       </div>
 
       {selectedProperty && (
-        <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-2 flex items-center justify-between gap-3 border border-border"
+        <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-2 flex items-center justify-between gap-3 border border-border"
         >
           <span className="text-[12px] leading-5 text-fg-2 font-normal">
             {t("Clip time")} {localTime.toFixed(2)}s
@@ -658,11 +665,11 @@ export const KeyframesSection: React.FC<KeyframesSectionProps> = ({
               ? currentValue.toFixed(2)
               : String(currentValue)}
           </span>
-        </Card>
+        </div>
       )}
 
       {selectedProperty && (
-        <Button onClick={handleAddKeyframe} type="button" aria-label={(hasKeyframeAtPlayhead
+        <Button type="primary" onClick={handleAddKeyframe} htmlType="button" aria-label={(hasKeyframeAtPlayhead
               ? `Keyframe exists at ${localTime.toFixed(2)}s`
               : `Add Keyframe at ${localTime.toFixed(2)}s`).trim() || undefined} disabled={hasKeyframeAtPlayhead || !insideClip} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (hasKeyframeAtPlayhead ? "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg" : "bg-accent text-accent-fg hover:bg-accent/90"), "w-full")}>
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{hasKeyframeAtPlayhead ? (

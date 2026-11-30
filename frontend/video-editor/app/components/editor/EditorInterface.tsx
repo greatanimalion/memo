@@ -4,7 +4,8 @@ import { InterchangeExportReportDialog } from "./InterchangeExportReportDialog";
 import { InterchangeExportDialog } from "./InterchangeExportDialog";
 import "./reference-workspace.css";
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { Button, Button as ShadcnButton, Dialog, DialogContent, DialogTitle, ScrollArea } from "@openreel/ui";
+import { Button, Button as ShadcnButton, Modal } from "antd";
+
 
 import { BackgroundTasksIndicator } from "./BackgroundTasksPanel";
 import { Toolbar } from "./Toolbar";
@@ -47,6 +48,7 @@ import { startAudioOutputService } from "../../services/audio-output-service";
 import { startLinkedCompHost } from "../../services/linked-comp-host";
 import "./editor-responsive.css";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 // Spotlight tours: loaded on the web build (first-run auto-start) or when a tour is requested; never on the desktop first-paint path.
 const TourHost = React.lazy(() => import("./tour/TourHost"));
@@ -519,7 +521,7 @@ export const EditorInterface: React.FC = () => {
             <div role="alert" className="max-w-md space-y-4 px-6">
               <span className="text-[13px] leading-5 text-fg-2 font-bold">{t("The editor couldn't start")}</span>
               <span className="font-normal text-status-error text-xs">{initError}</span>
-              <Button onClick={retry} type="button" aria-label={t("Try again")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
+              <Button type="primary" onClick={retry} htmlType="button" aria-label={t("Try again")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
                 <span className="truncate">{t("Try again")}</span>
               </Button>
             </div>
@@ -570,7 +572,7 @@ export const EditorInterface: React.FC = () => {
       <MissingFontsBanner />
 
       {phone && compactPanel !== "timeline" && <div className="mobile-panel-heading">
-        <ShadcnButton variant="ghost" onClick={() => openCompactPanel("timeline")}>{t("Back to timeline")}</ShadcnButton>
+        <ShadcnButton type="text" onClick={() => openCompactPanel("timeline")}>{t("Back to timeline")}</ShadcnButton>
         <span>{compactPanel === "media" ? t("Library") : compactPanel === "chat" ? t("AI assist") : t("Clip controls")}</span>
       </div>}
 
@@ -698,7 +700,7 @@ export const EditorInterface: React.FC = () => {
           style={{ gridArea: "timeline" }}
         >
           {compact && !phone && hasSelection && (
-            <ShadcnButton variant="ghost" size="sm" type="button" onClick={() => openCompactPanel("inspector")} className="h-auto shrink-0 whitespace-normal rounded-none p-0 text-xs font-normal leading-[1.4] text-accent bg-accent/10">
+            <ShadcnButton type="text" size="small" htmlType="button" onClick={() => openCompactPanel("inspector")} className="h-auto shrink-0 whitespace-normal rounded-none p-0 text-xs font-normal leading-[1.4] text-accent bg-accent/10">
               {t("Edit selected clip · trim, captions, audio & effects")}
             </ShadcnButton>
           )}
@@ -751,7 +753,7 @@ export const EditorInterface: React.FC = () => {
           {([
             ["timeline", "Timeline"], ["media", "Media"], ["inspector", "Edit"], ["chat", "AI"],
           ] as const).map(([panel, label]) => (
-            <ShadcnButton variant="ghost" size="sm" key={panel} type="button" aria-controls={`editor-panel-${panel}`} aria-pressed={compactPanel === panel}
+            <ShadcnButton type="text" size="small" key={panel} htmlType="button" aria-controls={`editor-panel-${panel}`} aria-pressed={compactPanel === panel}
               onClick={() => openCompactPanel(panel)} className={compactPanel === panel ? "text-accent bg-accent/10" : "text-fg-muted"}>
               {label}
             </ShadcnButton>
@@ -794,18 +796,25 @@ export const EditorInterface: React.FC = () => {
       <TimelineImportDialog />
       <InterchangeExportReportDialog />
       <InterchangeExportDialog />
-      <Dialog open={panels.audioMixer?.visible ?? false} onOpenChange={(open) => setPanelVisible("audioMixer", open)}>
-        <DialogContent hideCloseButton aria-describedby={undefined} className="w-[calc(100vw-32px)] max-w-3xl gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg">
-          <DialogTitle className="sr-only">{t("Audio Mixer")}</DialogTitle>
-          <ScrollArea className="h-[min(760px,calc(100dvh-32px))]">
+      <Modal
+  open={panels.audioMixer?.visible ?? false}
+  onCancel={() => ((open) => setPanelVisible("audioMixer", open))(false)}
+  footer={null}
+  title={null}
+  width={768}
+  closable={false}
+  destroyOnHidden
+  className="w-[calc(100vw-32px)] max-w-3xl gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg"
+>
+          <h3 className={cn("m-0 text-lg font-semibold", "sr-only")}>{t("Audio Mixer")}</h3>
+          <div className={cn("relative overflow-auto", "h-[min(760px,calc(100dvh-32px))]")}>
             <PanelErrorBoundary name="Audio Mixer">
               <React.Suspense fallback={<div className="grid h-40 place-items-center text-xs text-fg-muted" role="status">{t("Loading mixer…")}</div>}>
                 <AudioMixer visible onClose={() => setPanelVisible("audioMixer", false)} />
               </React.Suspense>
             </PanelErrorBoundary>
-          </ScrollArea>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </Modal>
 
       <WorkspaceSaveDialog />
       <ClipSpeedDialog />

@@ -1,7 +1,8 @@
 // @ts-nocheck
 import React from "react";
 import { Loader2, CheckCircle, XCircle, Clock } from "@video-app/icons/lucide-compat";
-import { Card, Progress, cn } from "@openreel/ui";
+import { Progress } from "antd";
+
 
 import {
   useProcessingStore,
@@ -9,6 +10,7 @@ import {
   type ProcessingTask,
 } from "../../services/processing-manager";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const TaskItem = React.memo(function TaskItem({
   task,
@@ -49,7 +51,7 @@ const TaskItem = React.memo(function TaskItem({
   };
 
   return (
-    <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent text-fg p-2 flex items-center gap-3 bg-black/20">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent text-fg p-2 flex items-center gap-3 bg-black/20">
       {getIcon()}
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">
@@ -78,8 +80,8 @@ const TaskItem = React.memo(function TaskItem({
           <div className="mt-1">
             <Progress
               aria-label={t("{value} progress", { value: PROCESSING_TYPE_LABELS[task.type] })}
-              value={task.progress}
-              max={100}
+              percent={(task.progress) / (100) * 100}
+              
               className="h-1.5 bg-bg-3 [&>div]:rounded-full [&>div]:bg-accent"
             />
             <span
@@ -107,7 +109,7 @@ const TaskItem = React.memo(function TaskItem({
           </span>
         )}
       </div>
-    </Card>
+    </div>
   );
 });
 
@@ -136,7 +138,7 @@ export const ProcessingOverlay: React.FC = () => {
       aria-busy
       className="absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50"
     >
-      <Card className="min-w-0 rounded-[7px] text-fg p-6 max-w-sm w-full mx-4 bg-background-secondary/95 shadow-2xl border border-border">
+      <div className="min-w-0 rounded-[7px] text-fg p-6 max-w-sm w-full mx-4 bg-background-secondary/95 shadow-2xl border border-border">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
             <Loader2
@@ -166,8 +168,8 @@ export const ProcessingOverlay: React.FC = () => {
           </div>
           <Progress
             aria-label={t("Overall progress")}
-            value={progress}
-            max={100}
+            percent={(progress) / (100) * 100}
+            
             className="h-1.5 bg-bg-3 [&>div]:rounded-full [&>div]:bg-accent"
           />
         </div>
@@ -183,7 +185,7 @@ export const ProcessingOverlay: React.FC = () => {
         <span className="text-fg-2 font-normal block text-center mt-4 text-[10px]">
           {t("Please wait while effects are being applied...")}
         </span>
-      </Card>
+      </div>
     </div>
   );
 };

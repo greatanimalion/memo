@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { Slider } from "@openreel/ui";
+import { Slider } from "antd";
+
 import { formatFrameTimecode } from "../../utils/frame-timecode";
 import { useT } from "@openreel/i18n/react";
 
@@ -25,9 +26,9 @@ export function PreviewScrubber({
       min={0}
       max={Math.max(1 / frameRate, duration)}
       step={1 / frameRate}
-      value={[Math.max(0, Math.min(duration, position))]}
+      value={Math.max(0, Math.min(duration, position))}
       disabled={disabled || duration <= 0}
-      onValueChange={([seconds]) => onSeek(seconds)}
+      onChange={(seconds) => onSeek(seconds)}
     />
   );
 }

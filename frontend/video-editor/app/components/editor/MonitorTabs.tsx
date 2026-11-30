@@ -1,8 +1,8 @@
-// @ts-nocheck
-import { cn } from "@openreel/ui";
+
 import { useProjectStore } from "../../stores/project-store";
 import { useSourceMonitorStore, type MonitorTab } from "../../stores/source-monitor-store";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 /** Program / Source switch shown in both monitors' headers. */
 export function MonitorTabs({ active }: { active: MonitorTab }) {

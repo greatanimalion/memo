@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import { useT } from "@openreel/i18n/react";
 
@@ -15,8 +16,8 @@ export const VrFillSequenceButton: React.FC<{ effectId: string; onChange: (param
   const updateClipTransform = useProjectStore((s) => s.updateClipTransform);
   return (
     <Button
-      type="button"
-      variant="outline"
+      htmlType="button"
+      type="default"
       disabled={disabled}
       data-testid="vr-fill-sequence"
       className="h-[26px] w-full text-[10px]"

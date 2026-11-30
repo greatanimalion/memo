@@ -1,14 +1,7 @@
 // @ts-nocheck
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  cn,
-} from "@openreel/ui";
+import { Button, Select } from "antd";
+
 import { getMulticamSources, listMulticamClips, multicamClipAtTime, multicamCommonRange, type MulticamAngle, type MulticamSource } from "@openreel/core";
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore } from "../../stores/timeline-store";
@@ -32,6 +25,7 @@ import { PreviewTimecode } from "./PreviewTimecode";
 import { PreviewTransportControls } from "./PreviewTransportControls";
 import { MonitorTabs } from "./MonitorTabs";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 function useBlobUrl(blob: Blob | null | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null);
@@ -226,51 +220,49 @@ export function MulticamMonitor() {
         <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border px-3 py-1.5" data-testid="multicam-toolbar">
             {sources.length > 1 && (
-              <Select value={source.id} onValueChange={(id) => setSourceId(id)}>
-                <SelectTrigger aria-label={t("Multi-camera source")} className="h-7 w-[150px] px-2 text-[11px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {sources.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Select
+  value={source.id}
+  onChange={(id) => setSourceId(id)}
+  aria-label={t("Multi-camera source")}
+  className="h-7 w-[150px] px-2 text-[11px]"
+  options={[
+    ...(sources.map((s) => (
+                    ({ value: s.id, label: s.name })
+                  )))
+  ]}
+/>
             )}
-            <Select value={grid} onValueChange={(next) => setGrid(next as MulticamGrid)}>
-              <SelectTrigger aria-label={t("Angle grid")} data-testid="multicam-grid" className="h-7 w-[96px] px-2 text-[11px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="auto">{t("Grid: Auto")}</SelectItem>
-                <SelectItem value="2x2">{t("Grid: 2 × 2")}</SelectItem>
-                <SelectItem value="3x3">{t("Grid: 3 × 3")}</SelectItem>
-              </SelectContent>
-            </Select>
             <Select
-              value={audioValue}
-              disabled={recording || disabled}
-              onValueChange={(next) => void setAudioModeCommand(source.id, next === FOLLOW ? { mode: "follow" } : { mode: "fixed", angleId: next })}
-            >
-              <SelectTrigger aria-label={t("Multicam audio")} data-testid="multicam-audio" className="h-7 w-[170px] px-2 text-[11px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={FOLLOW}>{t("Audio follows video")}</SelectItem>
-                {source.angles.map((angle, index) => (
-                  <SelectItem key={angle.id} value={angle.id}>
-                    {t("Fixed audio:")} {index + 1} {angle.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+  value={grid}
+  onChange={(next) => setGrid(next as MulticamGrid)}
+  aria-label={t("Angle grid")}
+  data-testid="multicam-grid"
+  className="h-7 w-[96px] px-2 text-[11px]"
+  options={[
+    ({ value: "auto", label: t("Grid: Auto") }),
+    ({ value: "2x2", label: t("Grid: 2 × 2") }),
+    ({ value: "3x3", label: t("Grid: 3 × 3") })
+  ]}
+/>
+            <Select
+  value={audioValue}
+  disabled={recording || disabled}
+  onChange={(next) => void setAudioModeCommand(source.id, next === FOLLOW ? { mode: "follow" } : { mode: "fixed", angleId: next })}
+  aria-label={t("Multicam audio")}
+  data-testid="multicam-audio"
+  className="h-7 w-[170px] px-2 text-[11px]"
+  options={[
+    ({ value: FOLLOW, label: t("Audio follows video") }),
+    ...(source.angles.map((angle, index) => (
+                  ({ value: angle.id, label: <>{t("Fixed audio:")}{index + 1}{angle.name}</> })
+                )))
+  ]}
+/>
             <div className="ml-auto flex items-center gap-1.5">
               <Button
-                type="button"
-                size="sm"
-                variant="secondary"
+                htmlType="button"
+                size="small"
+                type="default"
                 data-testid="multicam-place"
                 disabled={disabled || recording}
                 title={t("Place this source on the timeline at the playhead")}
@@ -279,9 +271,9 @@ export function MulticamMonitor() {
                 {t("Place on timeline")}
               </Button>
               <Button
-                type="button"
-                size="sm"
-                variant={recording ? "destructive" : "secondary"}
+                htmlType="button"
+                size="small"
+                type={recording ? "primary" : "primary"}
                 data-testid="multicam-record"
                 aria-pressed={recording}
                 disabled={disabled || (!recording && clipsOfSource.length === 0)}
@@ -291,9 +283,9 @@ export function MulticamMonitor() {
                 {recording ? t("Stop recording") : t("Record")}
               </Button>
               <Button
-                type="button"
-                size="sm"
-                variant="secondary"
+                htmlType="button"
+                size="small"
+                type="default"
                 data-testid="multicam-flatten"
                 disabled={disabled || !canFlatten}
                 title={t("Turn every multicam clip of this source into plain clips of its active angle")}
@@ -332,7 +324,7 @@ export function MulticamMonitor() {
         <div className="grid flex-1 place-items-center p-6 text-center">
           <div className="max-w-sm space-y-3">
             <p className="text-sm text-fg-2">{t("No multi-camera source yet. Sync two to nine camera clips to cut between them.")}</p>
-            <Button type="button" size="sm" onClick={() => useEditorWorkspaceStore.getState().setMulticamSourceOpen(true)}>
+            <Button type="primary" htmlType="button" size="small" onClick={() => useEditorWorkspaceStore.getState().setMulticamSourceOpen(true)}>
               {t("Create multi-camera source…")}
             </Button>
           </div>

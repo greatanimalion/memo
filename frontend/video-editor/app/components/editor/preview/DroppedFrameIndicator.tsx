@@ -1,16 +1,9 @@
 // @ts-nocheck
 import React, { useEffect, useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@openreel/ui";
 import { useT } from "@openreel/i18n/react";
 import { useEngineStore } from "../../../stores/engine-store";
 import { indicatorView, useDroppedFrameIndicatorPrefs, type IndicatorTone } from "./dropped-frame-indicator-state";
+import { Dropdown } from "antd";
 
 /** The part of PlaybackController the indicator reads; lets tests and other sources plug in. */
 export interface DroppedFrameSource {
@@ -54,9 +47,12 @@ export const DroppedFrameIndicator: React.FC<{ source?: DroppedFrameSource | nul
 
   return (
     <div className="absolute right-2 top-2 z-10" data-testid="dropped-frame-indicator" data-tone={view.tone}>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
+      <Dropdown
+  trigger={["click"]}
+  menu={{ items: [({ key: "k0", label: (<>{enabled ? "✓ " : ""}{t("Show dropped frame indicator")}</>), onClick: () => { (setEnabled)(!(enabled)); } }), ({ key: "k1", label: (<>{t("Reset count")}</>), onClick: () => (() => effective?.resetDroppedFrames())({ preventDefault() {}, stopPropagation() {} } as any), disabled: !effective || count === 0 })] }}
+  placement="bottomRight"
+>
+  <button
             type="button"
             aria-label={t(view.label)}
             title={t(view.label)}
@@ -65,17 +61,7 @@ export const DroppedFrameIndicator: React.FC<{ source?: DroppedFrameSource | nul
             <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full ${TONE_CLASS[view.tone]}`} />
             {view.text ? <span data-testid="dropped-frame-count">{view.text}</span> : null}
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuCheckboxItem checked={enabled} onCheckedChange={setEnabled}>
-            {t("Show dropped frame indicator")}
-          </DropdownMenuCheckboxItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem disabled={!effective || count === 0} onSelect={() => effective?.resetDroppedFrames()}>
-            {t("Reset count")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+</Dropdown>
     </div>
   );
 };

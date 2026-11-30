@@ -1,26 +1,9 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-  Button,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  Input,
-} from "@openreel/ui";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@openreel/ui";
+import { Button, Input, Modal, Dropdown } from "antd";
+
 import { Copy, Edit3, Layers, Plus, Trash2, X } from "@video-app/icons/lucide-compat";
 import { ensureSequences, type Sequence } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
@@ -125,12 +108,19 @@ export const NewSequenceDialog: React.FC<{ open: boolean; onOpenChange: (open: b
     if (result.ok) onOpenChange(false);
   };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[380px]" data-testid="new-sequence-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("New sequence")}</DialogTitle>
-          <DialogDescription>{t("Opens in its own tab. It starts empty with a video and an audio track.")}</DialogDescription>
-        </DialogHeader>
+    <Modal
+  open={open}
+  onCancel={() => onOpenChange(false)}
+  footer={null}
+  title={null}
+  width={380}
+  destroyOnHidden
+  className="max-w-[380px]"
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("New sequence")}</h3>
+          <p className="m-0 text-sm text-fg-2">{t("Opens in its own tab. It starts empty with a video and an audio track.")}</p>
+        </div>
         <div className="flex flex-col gap-2.5 text-xs">
           <label className="flex flex-col gap-1">
             {t("Name")}
@@ -155,12 +145,11 @@ export const NewSequenceDialog: React.FC<{ open: boolean; onOpenChange: (open: b
             <Input data-testid="new-sequence-fps" inputMode="decimal" value={fps} onChange={(event) => setFps(event.target.value)} />
           </label>
         </div>
-        <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>{t("Cancel")}</Button>
-          <Button data-testid="new-sequence-create" onClick={() => void submit()}>{t("Create")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="default" onClick={() => onOpenChange(false)}>{t("Cancel")}</Button>
+          <Button type="primary" data-testid="new-sequence-create" onClick={() => void submit()}>{t("Create")}</Button>
+        </div>
+      </Modal>
   );
 };
 
@@ -265,9 +254,12 @@ export const SequenceTabs: React.FC = React.memo(function SequenceTabs() {
           </ContextMenu>
         );
       })}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
+      <Dropdown
+  trigger={["click"]}
+  menu={{ items: [({ key: "k0", label: (<>{t("New sequence")}</>), onClick: () => (() => void newSequence())({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k1", label: (<>{t("New sequence with settings…")}</>), onClick: () => (() => setDialogOpen(true))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k2", label: (<>{t("New sequence from selected media")}</>), onClick: () => (() => selectedMediaId && void newSequenceFromMedia(selectedMediaId))({ preventDefault() {}, stopPropagation() {} } as any), disabled: !selectedMediaId }), ({ key: "k3", label: (<>{t("Nest selected clips")}</>), onClick: () => (() => void nestSelectedClips())({ preventDefault() {}, stopPropagation() {} } as any), disabled: !hasSelectedClips }), ({ key: "k4", label: (<>{t("Make subsequence from In/Out or selection")}</>), onClick: () => (() => void makeSubsequenceCommand())({ preventDefault() {}, stopPropagation() {} } as any) })], className: "w-[230px] [&_[role=menuitem]]:text-xs" }}
+  placement="bottomLeft"
+>
+  <button
             type="button"
             aria-label={t("New sequence")}
             data-testid="sequence-tab-new"
@@ -275,18 +267,7 @@ export const SequenceTabs: React.FC = React.memo(function SequenceTabs() {
           >
             <Plus size={12} aria-hidden />
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-[230px] [&_[role=menuitem]]:text-xs" data-testid="sequence-new-menu">
-          <DropdownMenuItem onSelect={() => void newSequence()}>{t("New sequence")}</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setDialogOpen(true)}>{t("New sequence with settings…")}</DropdownMenuItem>
-          <DropdownMenuItem disabled={!selectedMediaId} onSelect={() => selectedMediaId && void newSequenceFromMedia(selectedMediaId)}>
-            {t("New sequence from selected media")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem disabled={!hasSelectedClips} onSelect={() => void nestSelectedClips()}>{t("Nest selected clips")}</DropdownMenuItem>
-          <DropdownMenuItem data-testid="make-subsequence" onSelect={() => void makeSubsequenceCommand()}>{t("Make subsequence from In/Out or selection")}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+</Dropdown>
       <NewSequenceDialog open={dialogOpen} onOpenChange={setDialogOpen} />
     </div>
   );

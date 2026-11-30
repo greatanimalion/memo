@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useSyncExternalStore } from "react";
-import { Button, Card, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+import { Button, Select } from "antd";
+
 import { Video, X } from "@video-app/icons/lucide-compat";
 import {
   DEFAULT_WARP_SETTINGS,
@@ -44,15 +45,19 @@ function Choice<T extends string>({ label, value, values, labels, onChange, disa
   disabled?: boolean;
 }) {
   return (
-    <Label className="block space-y-1.5 text-xs font-normal text-fg-2">
+    <label className="block space-y-1.5 text-xs font-normal text-fg-2">
       <span>{label}</span>
-      <Select value={value} disabled={disabled} onValueChange={(next) => onChange(next as T)}>
-        <SelectTrigger aria-label={label} className="h-[30px] text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          {values.map((option) => <SelectItem key={option} value={option}>{labels[option]}</SelectItem>)}
-        </SelectContent>
-      </Select>
-    </Label>
+      <Select
+  value={value}
+  disabled={disabled}
+  onChange={(next) => onChange(next as T)}
+  aria-label={label}
+  className="h-[30px] text-xs"
+  options={[
+    ...(values.map((option) => ({ value: option, label: (labels[option]) })))
+  ]}
+/>
+    </label>
   );
 }
 
@@ -84,7 +89,7 @@ export const StabilizationSection: React.FC<StabilizationSectionProps> = ({ clip
       </div>
 
       {busy && (
-        <Card
+        <div
           role="status"
           aria-label={t("Stabilizer status")}
           className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 space-y-1"
@@ -93,8 +98,8 @@ export const StabilizationSection: React.FC<StabilizationSectionProps> = ({ clip
             <span className="text-fg-2 font-normal text-xs">
               {job.status === "analysing" ? t("Analysing in background (step 1 of 2) {percent}%", { percent: String(percent) }) : t("Stabilizing (step 2 of 2)")}
             </span>
-            <Button
-              type="button"
+            <Button type="primary"
+              htmlType="button"
               aria-label={t("Cancel stabilizer analysis")}
               className="inline-flex h-6 items-center gap-1 rounded-[6px] border border-border bg-bg-2 px-2 text-[11px] text-fg-2 hover:bg-bg-3 hover:text-fg"
               onClick={() => cancelWarpAnalysis(clip.id)}
@@ -106,27 +111,27 @@ export const StabilizationSection: React.FC<StabilizationSectionProps> = ({ clip
           <div className="h-1.5 w-full rounded-full bg-muted">
             <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
           </div>
-        </Card>
+        </div>
       )}
 
       {job.status === "failed" && !busy && (
-        <Card className="min-w-0 rounded-[7px] shadow-none text-fg p-2 border border-destructive/50 bg-destructive/10">
+        <div className="min-w-0 rounded-[7px] shadow-none text-fg p-2 border border-destructive/50 bg-destructive/10">
           <span className="font-normal text-[11px] text-destructive">{job.message}</span>
-        </Card>
+        </div>
       )}
 
       {stale && !busy && (
-        <Card className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-center justify-between gap-2 border border-border/60 bg-muted/40">
+        <div className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-center justify-between gap-2 border border-border/60 bg-muted/40">
           <span className="text-fg-2 font-normal text-[11px]">{t("The trim changed since the analysis.")}</span>
-          <Button
-            type="button"
+          <Button type="primary"
+            htmlType="button"
             aria-label={t("Analyse again")}
             className="h-6 rounded-[6px] border border-border bg-bg-2 px-2 text-[11px] text-fg-2 hover:bg-bg-3 hover:text-fg"
             onClick={() => void startWarpStabilizer(clip.id)}
           >
             {t("Analyse again")}
           </Button>
-        </Card>
+        </div>
       )}
 
       {enabled && (

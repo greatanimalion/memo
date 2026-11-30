@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useEffect, useMemo, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ToggleGroup, ToggleGroupItem, cn } from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import {
   CHANNEL_PRESETS,
   CHANNEL_PRESET_LABELS,
@@ -27,6 +28,7 @@ import { canSplitToMono, setClipChannelMap, splitClipToMono } from "../../servic
 import { toast } from "../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const SOURCE_NAMES: Record<ClipChannelFormat, readonly string[]> = FORMAT_CHANNEL_NAMES;
 
@@ -134,30 +136,37 @@ export function AudioChannelsDialog() {
   ];
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
-      <DialogContent className="w-[calc(100vw-32px)] max-w-lg gap-4" data-testid="audio-channels-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("Modify clip: Audio channels")}</DialogTitle>
-          <DialogDescription className="truncate">{title}{targets.length === 1 ? t(" · {sourceChannels}-channel source", { sourceChannels: String(sourceChannels) }) : t(" · up to {sourceChannels} source channels", { sourceChannels: String(sourceChannels) })}</DialogDescription>
-        </DialogHeader>
+    <Modal
+  open={open}
+  onCancel={() => ((next) => { if (!next) close(); })(false)}
+  footer={null}
+  title={null}
+  width={512}
+  destroyOnHidden
+  className="w-[calc(100vw-32px)] max-w-lg gap-4"
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Modify clip: Audio channels")}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{title}{targets.length === 1 ? t(" · {sourceChannels}-channel source", { sourceChannels: String(sourceChannels) }) : t(" · up to {sourceChannels} source channels", { sourceChannels: String(sourceChannels) })}</p>
+        </div>
 
         <div className="space-y-1.5">
           <div className="text-xs font-medium text-fg-2" id="audio-channels-preset-label">{t("Preset")}</div>
-          <ToggleGroup type="single" value={preset ?? ""} onValueChange={(value) => { if (value) applyPreset(value as ChannelPreset); }} aria-labelledby="audio-channels-preset-label" className="justify-start">
+          <div aria-labelledby="audio-channels-preset-label" className="justify-start">
             {CHANNEL_PRESETS.map((name) => (
-              <ToggleGroupItem key={name} value={name} data-testid={`audio-channels-preset-${name}`} className="h-8 px-3 text-xs">{CHANNEL_PRESET_LABELS[name]}</ToggleGroupItem>
+              <Button key={name} value={name} data-testid={`audio-channels-preset-${name}`} className="h-8 px-3 text-xs" type={(name) === (preset ?? "") ? "primary" : "default"} onClick={() => ((value) => { if (value) applyPreset(value as ChannelPreset); })(name)}>{CHANNEL_PRESET_LABELS[name]}</Button>
             ))}
-          </ToggleGroup>
+          </div>
           {preset === null && <p className="text-[11px] text-fg-muted" data-testid="audio-channels-custom">{t("Custom mapping")}</p>}
         </div>
 
         <div className="space-y-1.5">
           <div className="text-xs font-medium text-fg-2" id="audio-channels-format-label">{t("Clip channel format")}</div>
-          <ToggleGroup type="single" value={draft.format} onValueChange={(value) => { if (value) setDraft((map) => withFormat(map, value as ClipChannelFormat, sourceChannels)); }} aria-labelledby="audio-channels-format-label" className="justify-start">
+          <div aria-labelledby="audio-channels-format-label" className="justify-start">
             {CLIP_CHANNEL_FORMATS.map((format) => (
-              <ToggleGroupItem key={format} value={format} data-testid={`audio-channels-format-${format}`} className="h-8 px-3 text-xs">{format === "mono" ? t("Mono") : format === "stereo" ? t("Stereo") : "5.1"}</ToggleGroupItem>
+              <Button key={format} value={format} data-testid={`audio-channels-format-${format}`} className="h-8 px-3 text-xs" type={(format) === (draft.format) ? "primary" : "default"} onClick={() => ((value) => { if (value) setDraft((map) => withFormat(map, value as ClipChannelFormat, sourceChannels)); })(format)}>{format === "mono" ? t("Mono") : format === "stereo" ? t("Stereo") : "5.1"}</Button>
             ))}
-          </ToggleGroup>
+          </div>
         </div>
 
         <div className="space-y-1.5">
@@ -165,9 +174,9 @@ export function AudioChannelsDialog() {
             <div className="text-xs font-medium text-fg-2">{t("Source channel for each clip channel")}</div>
             {sourceChannels >= 2 && draft.format !== "5.1" && (
               <div className="flex gap-1">
-                <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-[11px]" data-testid="audio-channels-left-only" onClick={() => setDraft({ format: "mono", sources: [0] })}>{t("Left only")}</Button>
-                <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-[11px]" data-testid="audio-channels-right-only" onClick={() => setDraft({ format: "mono", sources: [1] })}>{t("Right only")}</Button>
-                <Button type="button" variant="outline" size="sm" className="h-7 px-2 text-[11px]" data-testid="audio-channels-swap" onClick={() => setDraft({ format: "stereo", sources: [1, 0] })}>{t("Swap L/R")}</Button>
+                <Button htmlType="button" type="default" size="small" className="h-7 px-2 text-[11px]" data-testid="audio-channels-left-only" onClick={() => setDraft({ format: "mono", sources: [0] })}>{t("Left only")}</Button>
+                <Button htmlType="button" type="default" size="small" className="h-7 px-2 text-[11px]" data-testid="audio-channels-right-only" onClick={() => setDraft({ format: "mono", sources: [1] })}>{t("Right only")}</Button>
+                <Button htmlType="button" type="default" size="small" className="h-7 px-2 text-[11px]" data-testid="audio-channels-swap" onClick={() => setDraft({ format: "stereo", sources: [1, 0] })}>{t("Swap L/R")}</Button>
               </div>
             )}
           </div>
@@ -204,14 +213,13 @@ export function AudioChannelsDialog() {
           {draft.format === "5.1" && sourceChannels < 6 && <p className="text-[11px] text-fg-muted">{t("This source has")} {sourceChannels} {t("channel")}{sourceChannels === 1 ? "" : "s"}{t("; the other 5.1 channels stay silent.")}</p>}
         </div>
 
-        <DialogFooter className="flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          {canSplit ? <Button type="button" variant="outline" size="sm" disabled={busy} data-testid="audio-channels-split" onClick={() => { void split(); }}>{t("Split to mono clips")}</Button> : <span />}
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "flex-col gap-2 sm:flex-row sm:items-center sm:justify-between")}>
+          {canSplit ? <Button htmlType="button" type="default" size="small" disabled={busy} data-testid="audio-channels-split" onClick={() => { void split(); }}>{t("Split to mono clips")}</Button> : <span />}
           <div className="flex gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={close}>{t("Cancel")}</Button>
-            <Button type="button" size="sm" disabled={busy || !changed || targets.length === 0} data-testid="audio-channels-apply" onClick={() => { void apply(); }}>{t("Apply")}</Button>
+            <Button htmlType="button" type="text" size="small" onClick={close}>{t("Cancel")}</Button>
+            <Button type="primary" htmlType="button" size="small" disabled={busy || !changed || targets.length === 0} data-testid="audio-channels-apply" onClick={() => { void apply(); }}>{t("Apply")}</Button>
           </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 }

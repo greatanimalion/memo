@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useState } from "react";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { Search } from "lucide-react";
 import { useUIStore } from "../../stores/ui-store";
 import { useTimelineStore } from "../../stores/timeline-store";
@@ -74,7 +75,7 @@ export function WorkspaceStockPanel({
                     {group.map((p) => (
                       <Button
                         key={p.id}
-                        variant="ghost"
+                        type="text"
                         disabled={
                           generatingBackground !== null ||
                           exporting ||

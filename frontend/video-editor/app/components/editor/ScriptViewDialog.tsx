@@ -1,19 +1,6 @@
-// @ts-nocheck
-import {
-  Label as RadioLabel,
-  Dialog as ShadcnDialog,
-  DialogContent as ShadcnDialogContent,
-  DialogHeader as ShadcnDialogHeader,
-  DialogTitle as ShadcnDialogTitle,
-  DialogDescription as ShadcnDialogDescription,
-  DialogClose as ShadcnDialogClose,
-  RadioGroup as ShadcnRadioGroup,
-  RadioGroupItem as ShadcnRadioGroupItem,
-  Input as ShadcnInput,
-  cn as uiCn,
-  Button,
-  Card,
-} from "@openreel/ui";
+
+import { Input as ShadcnInput, Button, Modal, Radio } from "antd";
+
 
 import {
   X as DialogCloseIcon,
@@ -47,6 +34,7 @@ import type { ValidationResult } from "@openreel/core/storage/schema-types";
 import { saveCurrentProjectForReplacement } from "../../services/project-replacement";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 SyntaxHighlighter.registerLanguage("json", json);
 
@@ -261,39 +249,39 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
   if (!isOpen) return null;
 
   return (
-    <ShadcnDialog open={true} onOpenChange={(open) => !open && onClose()}>
-      <ShadcnDialogContent
-        hideCloseButton
-        className="!p-0 gap-0 overflow-hidden border-border bg-bg-1 text-fg shadow-xl"
-        style={{ maxWidth: 896, width: "calc(100vw - 32px)" }}
-      >
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={640}
+  closable={false}
+  destroyOnHidden
+  className="!p-0 gap-0 overflow-hidden border-border bg-bg-1 text-fg shadow-xl"
+>
         <div className="flex max-h-[90vh] min-h-0 flex-col">
-          {
-            <ShadcnDialogHeader className="flex-row items-start gap-3 space-y-0 border-b border-border bg-bg-1 px-5 py-4">
+          {<div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "flex-row items-start gap-3 space-y-0 border-b border-border bg-bg-1 px-5 py-4")}>
               <span className="mt-0.5 flex shrink-0 items-center justify-center">
                 {<FileCode size={20} className="text-primary" aria-hidden />}
               </span>
               <div className="min-w-0 flex-1">
-                <ShadcnDialogTitle className="truncate text-[15px] font-semibold leading-5 text-fg">
+                <h3 className={cn("m-0 text-lg font-semibold", "truncate text-[15px] font-semibold leading-5 text-fg")}>
                   {t("Project JSON")}
-                </ShadcnDialogTitle>
-                <ShadcnDialogDescription className="mt-1 text-[12px] leading-4 text-fg-muted">
+                </h3>
+                <p className={cn("m-0 text-sm text-fg-2", "mt-1 text-[12px] leading-4 text-fg-muted")}>
                   {t("Export or import project as JSON")}
-                </ShadcnDialogDescription>
+                </p>
               </div>
-              <ShadcnDialogClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  type="button"
+              <Button
+                  type="text"
+                  size="small"
+                  htmlType="button"
                   aria-label={t("Close dialog")}
                   className="size-7 shrink-0 rounded-[7px] p-0 text-fg-muted hover:bg-bg-2 hover:text-fg"
-                >
+                 onClick={() => ((open) => !open && onClose())(false)}>
                   <DialogCloseIcon size={15} aria-hidden />
                 </Button>
-              </ShadcnDialogClose>
-            </ShadcnDialogHeader>
-          }
+            </div>}
           {
             <div
               className={uiCn(
@@ -303,13 +291,13 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
               )}
             >
               <div className="border-b border-border p-2">
-                <ShadcnRadioGroup
+                <Radio.Group
                   aria-label={t("Project JSON mode")}
                   value={activeTab}
-                  onValueChange={(next) => {
+                  onChange={(e) => ((next) => {
                     if (next)
                       setActiveTab(next as Parameters<typeof setActiveTab>[0]);
-                  }}
+                  })(e.target.value)}
                   className="grid min-h-8 min-w-0 gap-0 rounded-[7px] border border-border bg-bg-1 p-0.5"
                   style={{
                     gridTemplateColumns: `repeat(${
@@ -324,7 +312,7 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                     { value: "export", label: "Export JSON" },
                     { value: "import", label: "Import" },
                   ].map((option) => (
-                    <RadioLabel
+                    <label
                       key={option.value}
                       className="flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold text-fg-muted focus-within:ring-2 focus-within:ring-ring has-[[data-state=checked]]:bg-bg-3 has-[[data-state=checked]]:text-fg"
                     >
@@ -335,9 +323,9 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                         className="sr-only"
                       />
                       {t(option.label)}
-                    </RadioLabel>
+                    </label>
                   ))}
-                </ShadcnRadioGroup>
+                </Radio.Group>
               </div>
 
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -346,9 +334,9 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                     {exportedJson ? (
                       <>
                         <div className="flex gap-2 p-3 border-b border-border">
-                          <Button
+                          <Button type="primary"
                             onClick={handleCopy}
-                            type="button"
+                            htmlType="button"
                             aria-label={
                               (copySuccess ? "Copied!" : "Copy").trim() ||
                               undefined
@@ -370,9 +358,9 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                               {copySuccess ? t("Copied!") : t("Copy")}
                             </span>
                           </Button>
-                          <Button
+                          <Button type="primary"
                             onClick={handleDownload}
-                            type="button"
+                            htmlType="button"
                             aria-label={t("Download JSON")}
                             className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"
                           >
@@ -434,9 +422,9 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                         }}
                       />
                       <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
+                        htmlType="button"
+                        type="text"
+                        size="small"
                         aria-label={t("Project JSON file")}
                         disabled={false}
                         onClick={() => shadcnFileInput0.current?.click()}
@@ -485,27 +473,27 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
 
                     {/* Show loaded file info */}
                     {importJson && (
-                      <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+                      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
                         <div className="flex items-center gap-2">
                           <FileCode size={16} className="text-text-secondary" />
                           <span className="text-fg-2 font-normal flex-1 text-sm">
                             {importJson.length.toLocaleString()} {t("characters loaded")}
                           </span>
-                          <Button
+                          <Button type="primary"
                             onClick={() => {
                               cancelImport();
                               setImportJson("");
                               setValidation(null);
                             }}
-                            type="button"
+                            htmlType="button"
                             aria-label={t("Clear")}
                             className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"
                           >
                             <span className="truncate">{t("Clear")}</span>
                           </Button>
-                          <Button
+                          <Button type="primary"
                             onClick={handleValidate}
-                            type="button"
+                            htmlType="button"
                             aria-label={
                               (isValidating
                                 ? "Validating..."
@@ -520,23 +508,23 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                             </span>
                           </Button>
                         </div>
-                      </Card>
+                      </div>
                     )}
 
                     {/* Validation results */}
                     {validation && (
                       <div className="space-y-2">
                         {validation.valid && (
-                          <Card className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-3 flex items-center gap-2 border border-primary/30">
+                          <div className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-3 flex items-center gap-2 border border-primary/30">
                             <CheckCircle2 size={16} className="text-primary" />
                             <span className="text-[13px] leading-5 font-normal text-primary">
                               {t("Valid project JSON — ready to import")}
                             </span>
-                          </Card>
+                          </div>
                         )}
 
                         {validation.errors.length > 0 && (
-                          <Card className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-1 border border-error/30 bg-error/10">
+                          <div className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-1 border border-error/30 bg-error/10">
                             <div className="flex items-center gap-2 text-error font-medium text-sm">
                               <AlertCircle size={16} />
                               {t("Errors")}
@@ -546,11 +534,11 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                                 <li key={i}>{err}</li>
                               ))}
                             </ul>
-                          </Card>
+                          </div>
                         )}
 
                         {validation.warnings.length > 0 && (
-                          <Card className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-1 border border-warning/30 bg-warning/10">
+                          <div className="min-w-0 rounded-[7px] shadow-none text-fg p-3 space-y-1 border border-warning/30 bg-warning/10">
                             <div className="flex items-center gap-2 text-warning font-medium text-sm">
                               <AlertTriangle size={16} />
                               {t("Warnings")}
@@ -560,12 +548,12 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                                 <li key={i}>{warning}</li>
                               ))}
                             </ul>
-                          </Card>
+                          </div>
                         )}
 
                         {validation.missingAssets &&
                           validation.missingAssets.length > 0 && (
-                            <Card className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 space-y-1 border border-border">
+                            <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 space-y-1 border border-border">
                               <span className="text-fg-2 font-bold block text-sm">
                                 {t("Missing Assets (")}
                                 {validation.missingAssets.length})
@@ -573,16 +561,16 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                               <span className="text-[12px] leading-5 text-fg-2 font-normal block">
                                 {t("These assets will be imported as placeholders and can be replaced later.")}
                               </span>
-                            </Card>
+                            </div>
                           )}
                       </div>
                     )}
 
                     {/* Import button */}
                     {importJson && (
-                      <Button
+                      <Button type="primary"
                         onClick={handleImport}
-                        type="button"
+                        htmlType="button"
                         aria-label={t("Import Project")}
                         disabled={
                           !validation?.valid || isImporting || isImporting
@@ -608,7 +596,6 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
             </div>
           }
         </div>
-      </ShadcnDialogContent>
-    </ShadcnDialog>
+      </Modal>
   );
 };

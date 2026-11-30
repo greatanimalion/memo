@@ -1,6 +1,7 @@
 // @ts-nocheck
 import type { JSX } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { AlertTriangle } from "@video-app/icons/lucide-compat";
 import type { ToolCall } from "@openreel/agent";
 import { useChatStore } from "../../../stores/chat-store";
@@ -27,23 +28,23 @@ export function InlineConfirmCard({ call }: { call: ToolCall }): JSX.Element {
         </pre>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button
-          type="button"
-          size="sm"
+        <Button type="primary"
+          htmlType="button"
+          size="small"
           onClick={() => resolveConfirm("approve")}
           className="h-7 rounded-md bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-fg hover:bg-accent/90"
         >{t("Approve")}</Button>
         <Button
-          type="button"
-          variant="secondary"
-          size="sm"
+          htmlType="button"
+          type="default"
+          size="small"
           onClick={() => resolveConfirm("approve_for_turn")}
           className="h-7 rounded-md border border-border bg-bg-2 px-2.5 py-1 text-[11px] font-medium text-fg-2 hover:bg-hover"
         >{t("Approve all this turn")}</Button>
         <Button
-          type="button"
-          variant="ghost"
-          size="sm"
+          htmlType="button"
+          type="text"
+          size="small"
           onClick={() => resolveConfirm("reject")}
           className="h-7 rounded-md px-2.5 py-1 text-[11px] font-medium text-status-error hover:bg-status-error/10 hover:text-status-error"
         >{t("Reject")}</Button>

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import {
   VR_LAYOUTS,
   describeVrProperties,
@@ -11,6 +12,7 @@ import {
   type VrProjection,
 } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 /**
  * VR Properties (Premiere: Sequence Settings > VR Properties, Interpret Footage > VR Properties): the projection of
@@ -64,12 +66,20 @@ export const VrPropertiesDialog: React.FC<{
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[440px] border-border bg-bg-1 text-fg" data-testid="vr-properties-dialog">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="truncate">{subtitle ?? t("Immersive video (360 / VR) properties")}</DialogDescription>
-        </DialogHeader>
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={440}
+  destroyOnHidden
+  className="max-w-[440px] border-border bg-bg-1 text-fg"
+  open
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{title}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{subtitle ?? t("Immersive video (360 / VR) properties")}</p>
+        </div>
         {detected ? (
           <p className="text-xs text-fg-3" data-testid="vr-detected">
             {detected.source === "metadata" ? t("Detected from the file's spherical metadata") : t("This picture is 2:1, which is typical of equirectangular 360 video")}:{" "}
@@ -106,11 +116,10 @@ export const VrPropertiesDialog: React.FC<{
         <p className="text-[11px] text-fg-3">
           {t("A VR sequence exports with spherical metadata (MP4 / MOV, V2 and V1) so YouTube and 360 players recognise it; the initial view is where a player first looks. The VR view in the Program and Source monitors never changes the export.")}
         </p>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>{t("Cancel")}</Button>
-          <Button onClick={apply} disabled={Boolean(error)} data-testid="vr-apply">{t("Apply")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="text" onClick={onClose}>{t("Cancel")}</Button>
+          <Button type="primary" onClick={apply} disabled={Boolean(error)} data-testid="vr-apply">{t("Apply")}</Button>
+        </div>
+      </Modal>
   );
 };

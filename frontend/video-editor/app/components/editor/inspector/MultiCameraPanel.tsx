@@ -16,22 +16,8 @@ import {
   Link,
   Sparkles,
 } from "@video-app/icons/lucide-compat";
-import {
-  Button,
-  Card,
-  Checkbox,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  cn,
-} from "@openreel/ui";
+import { Button, Checkbox, Input, Select, Collapse } from "antd";
+
 import { useNumericDraft } from "./shell/useNumericDraft";
 
 import { useProjectStore } from "../../../stores/project-store";
@@ -80,6 +66,7 @@ import {
 } from "./multicam-workflow";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface MultiCameraPanelProps {
   onClose?: () => void;
@@ -113,9 +100,9 @@ function CameraNumber({
   });
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id} className="text-[12px] text-fg-2">
+      <label htmlFor={id} className="text-[12px] text-fg-2">
         {label}
-      </Label>
+      </label>
       <div className="flex min-w-0 items-center gap-2">
         <Input
           id={id}
@@ -144,24 +131,20 @@ function CameraSelect<T extends string>({
   const id = React.useId();
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-[12px] text-fg-2">
+      <label htmlFor={id} className="text-[12px] text-fg-2">
         {label}
-      </Label>
-      <Select value={value} onValueChange={(next) => onChange(next as T)}>
-        <SelectTrigger
-          id={id}
-          className="h-8 min-w-0 border-border bg-bg-1 text-[12px]"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {t(option.label)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      </label>
+      <Select
+  value={value}
+  onChange={(next) => onChange(next as T)}
+  id={id}
+  className="h-8 min-w-0 border-border bg-bg-1 text-[12px]"
+  options={[
+    ...(options.map((option) => (
+            ({ value: option.value, label: t(option.label) })
+          )))
+  ]}
+/>
     </div>
   );
 }
@@ -190,7 +173,7 @@ const AngleCard: React.FC<{
     if (name && name !== angle.name) onRename(name);
   };
   return (
-    <Card
+    <div
       className={cn(
         "min-w-0 space-y-3 rounded-[7px] border-border bg-bg-2 p-3 text-fg shadow-none",
         isActive && "border-accent bg-selected",
@@ -226,8 +209,8 @@ const AngleCard: React.FC<{
           />
         ) : (
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             aria-label={t("Rename {name}", { name: angle.name })}
             onClick={beginRename}
             onDoubleClick={beginRename}
@@ -237,9 +220,9 @@ const AngleCard: React.FC<{
           </Button>
         )}
         <Button
-          type="button"
-          variant="ghost"
-          size="icon"
+          htmlType="button"
+          type="text"
+          
           onClick={onSelect}
           aria-label={t("Cut to {name} at playhead", { name: angle.name })}
           title={t("Cut to {name} at playhead", { name: angle.name })}
@@ -252,9 +235,9 @@ const AngleCard: React.FC<{
           <Camera size={14} aria-hidden />
         </Button>
         <Button
-          type="button"
-          variant="ghost"
-          size="icon"
+          htmlType="button"
+          type="text"
+          
           onClick={onRemove}
           aria-label={t("Remove {name}", { name: angle.name })}
           className="h-7 w-7 shrink-0 text-fg-3 hover:text-status-error"
@@ -267,7 +250,7 @@ const AngleCard: React.FC<{
         value={angle.offset}
         onChange={onOffsetChange}
       />
-    </Card>
+    </div>
   );
 };
 
@@ -327,15 +310,14 @@ const GroupSection: React.FC<{
     return active;
   });
   return (
-    <Collapsible
-      open={isExpanded}
-      onOpenChange={onToggle}
-      className="overflow-hidden rounded-[7px] border border-border"
-    >
-      <CollapsibleTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
+    <Collapse
+  ghost
+  className="overflow-hidden rounded-[7px] border border-border"
+  activeKey={isExpanded ? ["item"] : []}
+  onChange={(keys) => { const next = Array.isArray(keys) ? keys.length > 0 : !!keys; onToggle(next); }}
+  items={[{ key: "item", label: (<Button
+          htmlType="button"
+          type="text"
           aria-label={group.name}
           className="h-10 w-full justify-start gap-2 rounded-none bg-bg-2 px-3 text-[12px] text-fg"
         >
@@ -351,9 +333,7 @@ const GroupSection: React.FC<{
           <span className="text-[11px] font-normal text-fg-3">
             {group.angles.length} {t("angles")}
           </span>
-        </Button>
-      </CollapsibleTrigger>
-      <CollapsibleContent>
+        </Button>), children: (<>
         <div className="space-y-3 p-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {group.angles.map((angle) => (
@@ -370,9 +350,9 @@ const GroupSection: React.FC<{
           </div>
           <div className="flex flex-wrap gap-2 border-t border-border pt-3">
             <Button
-              type="button"
-              variant="outline"
-              size="sm"
+              htmlType="button"
+              type="default"
+              size="small"
               disabled={isProcessing}
               onClick={onSync}
               className="flex-1 gap-1.5 border-border text-[12px]"
@@ -380,9 +360,9 @@ const GroupSection: React.FC<{
               <Link size={13} aria-hidden />
               {t("Sync Audio")}
             </Button>
-            <Button
-              type="button"
-              size="sm"
+            <Button type="primary"
+              htmlType="button"
+              size="small"
               disabled={group.angles.length < 2 || isProcessing}
               onClick={onAutoEdit}
               className="flex-1 gap-1.5 bg-accent text-[12px] text-accent-fg hover:bg-accent/90"
@@ -391,9 +371,9 @@ const GroupSection: React.FC<{
               {t("Auto Edit")}
             </Button>
             <Button
-              type="button"
-              variant="ghost"
-              size="icon"
+              htmlType="button"
+              type="text"
+              
               onClick={onDelete}
               aria-label={t("Delete camera group")}
               className="h-8 w-8 text-fg-3 hover:text-status-error"
@@ -416,9 +396,9 @@ const GroupSection: React.FC<{
               }}
             />
             <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+              htmlType="button"
+              type="text"
+              size="small"
               onClick={() => input.current?.click()}
               className="text-[12px] text-fg-2"
             >
@@ -426,9 +406,9 @@ const GroupSection: React.FC<{
             </Button>
             {group.manifest && (
               <Button
-                type="button"
-                variant="ghost"
-                size="sm"
+                htmlType="button"
+                type="text"
+                size="small"
                 onClick={onExportManifest}
                 className="text-[12px] text-fg-2"
               >
@@ -442,7 +422,7 @@ const GroupSection: React.FC<{
             </p>
           )}
           {(group.switches?.length ?? 0) > 0 && (
-            <Card className="space-y-2 rounded-[7px] border-border bg-bg-1 p-3 text-fg shadow-none">
+            <div className="space-y-2 rounded-[7px] border-border bg-bg-1 p-3 text-fg shadow-none">
               <div className="flex items-center justify-between text-[12px]">
                 <span className="font-medium">{t("Cut review")}</span>
                 <span className="text-fg-3">
@@ -478,36 +458,36 @@ const GroupSection: React.FC<{
                       {index > 0 && (
                         <div className="flex flex-wrap justify-end gap-1">
                           <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
+                            htmlType="button"
+                            type="text"
+                            size="small"
                             onClick={() => onNudgeCut(cut.id, -0.1)}
                             className="h-7 px-2 text-[11px]"
                           >
                             {t("−100 ms")}
                           </Button>
                           <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
+                            htmlType="button"
+                            type="text"
+                            size="small"
                             onClick={() => onNudgeCut(cut.id, 0.1)}
                             className="h-7 px-2 text-[11px]"
                           >
                             {t("+100 ms")}
                           </Button>
                           <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
+                            htmlType="button"
+                            type="text"
+                            size="small"
                             onClick={() => onRejectCut(cut.id)}
                             className="h-7 px-2 text-[11px] text-status-error"
                           >
                             {t("Reject")}
                           </Button>
                           <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
+                            htmlType="button"
+                            type="text"
+                            size="small"
                             disabled={cut.reviewStatus === "accepted"}
                             onClick={() => onAcceptCut(cut.id)}
                             className="h-7 px-2 text-[11px] text-accent"
@@ -525,32 +505,32 @@ const GroupSection: React.FC<{
               <p className="text-[11px] text-fg-3">
                 {t("The generated output track remains fully editable on the timeline.")}
               </p>
-            </Card>
+            </div>
           )}
           {group.manifest && group.shotPlan && (
             <div className="flex flex-wrap gap-2 border-t border-border pt-3">
               <Button
-                type="button"
-                variant="ghost"
-                size="sm"
+                htmlType="button"
+                type="text"
+                size="small"
                 onClick={onExportOtio}
                 className="text-[12px] text-fg-2"
               >
                 {t("Export OTIO")}
               </Button>
               <Button
-                type="button"
-                variant="ghost"
-                size="sm"
+                htmlType="button"
+                type="text"
+                size="small"
                 onClick={onExportOrma}
                 className="text-[12px] text-fg-2"
               >
                 {t("Export .orma")}
               </Button>
               <Button
-                type="button"
-                variant="ghost"
-                size="sm"
+                htmlType="button"
+                type="text"
+                size="small"
                 onClick={onFindSocialClips}
                 className="text-[12px] text-fg-2"
               >
@@ -559,8 +539,8 @@ const GroupSection: React.FC<{
             </div>
           )}
         </div>
-      </CollapsibleContent>
-    </Collapsible>
+      </>), showArrow: false }]}
+/>
   );
 };
 
@@ -1727,7 +1707,7 @@ const MultiCameraSession: React.FC = () => {
           <>
             <div className="max-h-32 overflow-y-auto space-y-1">
               {availableClips.map((clip) => (
-                <Label
+                <label
                   key={clip.id}
                   className={cn(
                     "flex min-w-0 cursor-pointer items-center gap-2 rounded-[7px] border border-border bg-bg-2 p-3 text-[12px] font-normal has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
@@ -1738,7 +1718,7 @@ const MultiCameraSession: React.FC = () => {
                   <Checkbox
                     aria-label={`${clip.name} ${clip.trackName}`}
                     checked={selectedClips.includes(clip.id)}
-                    onCheckedChange={() => toggleClipSelection(clip.id)}
+                    onChange={() => toggleClipSelection(clip.id)}
                   />
                   <span className="min-w-0 flex-1 truncate text-fg">
                     {clip.name}
@@ -1746,13 +1726,13 @@ const MultiCameraSession: React.FC = () => {
                   <span className="shrink-0 text-[11px] text-fg-3">
                     {clip.trackName}
                   </span>
-                </Label>
+                </label>
               ))}
             </div>
 
-            <Button
-              type="button"
-              size="sm"
+            <Button type="primary"
+              htmlType="button"
+              size="small"
               onClick={() => {
                 void handleCreateGroup();
               }}
@@ -1770,30 +1750,27 @@ const MultiCameraSession: React.FC = () => {
         )}
       </div>
 
-      <Collapsible className="rounded-[7px] border border-border bg-bg-2">
-        <CollapsibleTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
+      <Collapse
+  ghost
+  className="rounded-[7px] border border-border bg-bg-2"
+  items={[{ key: "item", label: (<Button
+            htmlType="button"
+            type="text"
             className="h-10 w-full justify-between px-3 text-[12px] text-fg"
           >
             {t("Automatic edit settings")}
             <ChevronDown size={14} aria-hidden />
-          </Button>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
+          </Button>), children: (<>
           <div className="space-y-4 p-3 pt-0">
-            <Label className="flex items-center gap-2 text-[12px] text-fg-2">
+            <label className="flex items-center gap-2 text-[12px] text-fg-2">
               <Checkbox
                 aria-label={t("Sync cameras before Auto Edit")}
                 className="size-3.5 [&_svg]:size-3"
                 checked={syncBeforeAutoEdit}
-                onCheckedChange={(checked) =>
-                  setSyncBeforeAutoEdit(checked === true)
-                }
+                onChange={(event) => setSyncBeforeAutoEdit(event.target.checked === true)}
               />
               {t("Sync cameras before Auto Edit (turn off to use manual offsets)")}
-            </Label>
+            </label>
             <span className="text-[12px] font-medium text-fg-2">
               {t("Automatic edit policy")}
             </span>
@@ -1871,31 +1848,27 @@ const MultiCameraSession: React.FC = () => {
             <span className="font-normal block text-[12px] text-fg-3">
               {t("Maximum shot length triggers a listener reaction or wide reset.")}
             </span>
-            <Label className="flex items-center gap-2 text-[12px] text-fg-2">
+            <label className="flex items-center gap-2 text-[12px] text-fg-2">
               <Checkbox
                 aria-label={t("Add per-channel local Whisper transcripts")}
                 className="size-3.5 [&_svg]:size-3"
                 checked={includeTranscripts}
-                onCheckedChange={(checked) =>
-                  setIncludeTranscripts(checked === true)
-                }
+                onChange={(event) => setIncludeTranscripts(event.target.checked === true)}
               />
               {t("Add per-channel local Whisper transcripts to the .orma artifact")}
-            </Label>
-            <Label className="flex items-center gap-2 text-[12px] text-fg-2">
+            </label>
+            <label className="flex items-center gap-2 text-[12px] text-fg-2">
               <Checkbox
                 aria-label={t("Add local MediaPipe face/reaction cues")}
                 className="size-3.5 [&_svg]:size-3"
                 checked={includeVisualReactions}
-                onCheckedChange={(checked) =>
-                  setIncludeVisualReactions(checked === true)
-                }
+                onChange={(event) => setIncludeVisualReactions(event.target.checked === true)}
               />
               {t("Add local MediaPipe face/reaction cues (slower)")}
-            </Label>
+            </label>
           </div>
-        </CollapsibleContent>
-      </Collapsible>
+        </>), showArrow: false }]}
+/>
       <span className="font-normal text-[12px] leading-5 text-fg-3 text-center">
         {t("Automatic edits create an editable timeline track and undo in one step")}
       </span>

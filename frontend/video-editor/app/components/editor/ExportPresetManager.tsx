@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useRef, useState } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import {
   exportPresetsManager,
   isValidVideoExportSettings,
@@ -147,9 +148,9 @@ export function ExportPresetManager({
           className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-1 px-2 text-[12px] text-fg"
         />
         <Button
-          size="sm"
+          size="small"
           className="h-7 px-2.5 text-[12px]"
-          variant="secondary"
+          type="default"
           disabled={!name.trim() || !settingsValid}
           onClick={save}
         >
@@ -166,9 +167,9 @@ export function ExportPresetManager({
         {selectedCustom && !renaming && !confirmingDelete && (
           <>
             <Button
-              size="sm"
+              size="small"
           className="h-7 px-2.5 text-[12px]"
-              variant="ghost"
+              type="text"
               onClick={() => {
                 setRenameDraft(selectedCustom.name);
                 setRenaming(true);
@@ -177,9 +178,9 @@ export function ExportPresetManager({
               {t("Rename")}
             </Button>
             <Button
-              size="sm"
+              size="small"
           className="h-7 px-2.5 text-[12px]"
-              variant="ghost"
+              type="text"
               onClick={() => setConfirmingDelete(true)}
             >
               {t("Delete")}
@@ -189,14 +190,14 @@ export function ExportPresetManager({
         {selectedCustom && confirmingDelete && (
           <>
             <span>{t("Delete \"")}{selectedCustom.name}{t("\"? This cannot be undone.")}</span>
-            <Button size="sm"
-          className="h-7 px-2.5 text-[12px]" variant="secondary" onClick={remove}>
+            <Button size="small"
+          className="h-7 px-2.5 text-[12px]" type="default" onClick={remove}>
               {t("Confirm delete")}
             </Button>
             <Button
-              size="sm"
+              size="small"
           className="h-7 px-2.5 text-[12px]"
-              variant="ghost"
+              type="text"
               onClick={() => setConfirmingDelete(false)}
             >
               {t("Keep preset")}
@@ -214,18 +215,18 @@ export function ExportPresetManager({
               className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-1 px-2 text-[12px] text-fg"
             />
             <Button
-              size="sm"
+              size="small"
           className="h-7 px-2.5 text-[12px]"
-              variant="secondary"
+              type="default"
               disabled={!renameDraft.trim()}
               onClick={commitRename}
             >
               {t("Apply name")}
             </Button>
             <Button
-              size="sm"
+              size="small"
           className="h-7 px-2.5 text-[12px]"
-              variant="ghost"
+              type="text"
               onClick={() => setRenaming(false)}
             >
               {t("Cancel")}
@@ -234,15 +235,15 @@ export function ExportPresetManager({
         )}
         <span className="flex-1" />
         <Button
-          size="sm"
+          size="small"
           className="h-7 px-2.5 text-[12px]"
-          variant="ghost"
+          type="text"
           onClick={() => fileInput.current?.click()}
         >
           {t("Import presets")}
         </Button>
-        <Button size="sm"
-          className="h-7 px-2.5 text-[12px]" variant="ghost" onClick={exportAll}>
+        <Button size="small"
+          className="h-7 px-2.5 text-[12px]" type="text" onClick={exportAll}>
           {t("Export presets")}
         </Button>
         <input

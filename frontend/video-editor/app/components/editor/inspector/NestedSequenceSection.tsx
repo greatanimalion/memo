@@ -6,15 +6,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  Badge,
-  Button,
-  Card,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-  Input,
-} from "@openreel/ui";
+import { Button, Input, Tag } from "antd";
+
 import {
   Layers,
   FolderOpen,
@@ -205,7 +198,7 @@ function NestedControls({
       .padStart(2, "0")}`;
   return (
     <div className="space-y-3" aria-busy={busy}>
-      <Card className="flex items-center gap-2 rounded-[7px] border-primary/30 bg-primary/10 p-2 shadow-none">
+      <div className="flex items-center gap-2 rounded-[7px] border-primary/30 bg-primary/10 p-2 shadow-none">
         <Layers size={16} aria-hidden className="text-primary" />
         <div>
           <span className="block text-[11px] font-medium text-fg">
@@ -215,9 +208,9 @@ function NestedControls({
             {t("Create compound clips from selections")}
           </span>
         </div>
-      </Card>
+      </div>
       {compound && (
-        <Card className="space-y-2 rounded-[7px] border-primary/20 bg-primary/10 p-3 shadow-none">
+        <div className="space-y-2 rounded-[7px] border-primary/20 bg-primary/10 p-3 shadow-none">
           <div className="flex items-center gap-2">
             <FolderOpen size={14} aria-hidden className="text-primary" />
             <span className="text-[11px] font-medium text-fg">
@@ -230,9 +223,9 @@ function NestedControls({
           </p>
           <div className="flex gap-2">
             <Button
-              type="button"
-              variant="outline"
-              size="sm"
+              htmlType="button"
+              type="default"
+              size="small"
               className="flex-1"
               disabled={
                 unavailable || (!!current && lockedTracks.has(current.trackId))
@@ -276,9 +269,9 @@ function NestedControls({
               {t("Flatten")}
             </Button>
             <Button
-              type="button"
-              variant="outline"
-              size="sm"
+              htmlType="button"
+              type="default"
+              size="small"
               className="flex-1"
               aria-label={t("Duplicate current compound")}
               disabled={unavailable}
@@ -288,20 +281,20 @@ function NestedControls({
               {t("Duplicate")}
             </Button>
           </div>
-        </Card>
+        </div>
       )}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-medium text-fg-2">
             {t("Create Compound Clip")}
           </span>
-          <Badge variant="secondary" className="text-[9px] font-normal">
+          <Tag bordered color="default" className="m-0 rounded-full text-[9px] font-normal">
             {selectedClipIds.length} {t("clips selected")}
-          </Badge>
+          </Tag>
         </div>
-        <Button
-          type="button"
-          size="sm"
+        <Button type="primary"
+          htmlType="button"
+          size="small"
           className="w-full"
           disabled={
             unavailable || selectionLocked || selectedClipIds.length < 2
@@ -328,17 +321,12 @@ function NestedControls({
                 open = expanded === item.id,
                 editing = renaming === item.id;
               return (
-                <Collapsible
-                  key={item.id}
-                  open={open}
-                  onOpenChange={(value) => setExpanded(value ? item.id : null)}
-                >
-                  <Card className="overflow-hidden rounded-[7px] border-transparent bg-bg-2 p-0 shadow-none">
+                <div key={item.id}>
+                  <div className="overflow-hidden rounded-[7px] border-transparent bg-bg-2 p-0 shadow-none">
                     <div className="flex items-center gap-2 p-2">
-                      <CollapsibleTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
+                      <Button
+                          htmlType="button"
+                          type="text"
                           size={editing ? "icon-sm" : "sm"}
                           aria-label={`${open ? "Collapse" : "Expand"} ${item.name}`}
                           className={
@@ -346,7 +334,7 @@ function NestedControls({
                               ? "shrink-0"
                               : "h-auto min-w-0 flex-1 justify-start gap-2 p-0 text-[10px] font-normal"
                           }
-                        >
+                         onClick={() => ((value) => setExpanded(value ? item.id : null))(!(open))}>
                           <ChevronRight
                             size={12}
                             aria-hidden
@@ -363,7 +351,6 @@ function NestedControls({
                             </>
                           )}
                         </Button>
-                      </CollapsibleTrigger>
                       {editing && (
                         <Input
                           autoFocus
@@ -389,7 +376,7 @@ function NestedControls({
                         {count} {t("instance")}{count !== 1 ? "s" : ""}
                       </span>
                     </div>
-                    <CollapsibleContent className="space-y-2 px-2 pb-2">
+                    {open ? <>
                       <p className="pl-5 text-[9px] text-fg-3">
                         {item.content.clips.length} {t("clips ·")}{" "}
                         {duration(item.content.duration)} ·{" "}
@@ -399,9 +386,9 @@ function NestedControls({
                         {editing ? (
                           <>
                             <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
+                              htmlType="button"
+                              type="text"
+                              size="small"
                               aria-label={t("Confirm rename")}
                               disabled={unavailable || !name.trim()}
                               onClick={confirm}
@@ -409,9 +396,9 @@ function NestedControls({
                               <Check size={10} aria-hidden />
                             </Button>
                             <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
+                              htmlType="button"
+                              type="text"
+                              size="small"
                               aria-label={t("Cancel rename")}
                               disabled={busy}
                               onClick={() => {
@@ -425,9 +412,9 @@ function NestedControls({
                         ) : (
                           <>
                             <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
+                              htmlType="button"
+                              type="text"
+                              size="small"
                               aria-label={t("Rename {name}", { name: item.name })}
                               disabled={unavailable}
                               onClick={() => {
@@ -438,9 +425,9 @@ function NestedControls({
                               <Edit3 size={10} aria-hidden />
                             </Button>
                             <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
+                              htmlType="button"
+                              type="text"
+                              size="small"
                               aria-label={t("Duplicate {name}", { name: item.name })}
                               disabled={unavailable}
                               onClick={() => duplicate(item.id)}
@@ -448,9 +435,9 @@ function NestedControls({
                               <Copy size={10} aria-hidden />
                             </Button>
                             <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
+                              htmlType="button"
+                              type="text"
+                              size="small"
                               aria-label={
                                 count > 0
                                   ? t("Cannot delete - has instances")
@@ -474,9 +461,9 @@ function NestedControls({
                           </>
                         )}
                       </div>
-                    </CollapsibleContent>
-                  </Card>
-                </Collapsible>
+                    </> : null}
+                  </div>
+                </div>
               );
             })}
           </div>

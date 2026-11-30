@@ -1,10 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useId, useMemo } from "react";
-import {
-  Button, Input, Label,
-  Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectLabel, SelectItem,
-  cn,
-} from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+
 import {
   applyRunStyle,
   baseFill,
@@ -29,6 +26,7 @@ import { FONT_CATEGORIES } from "./font-options";
 import { useNumericDraft } from "./shell/useNumericDraft";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const controlClass = "flex h-7 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2 py-1 text-[12px] font-medium text-fg-2 outline-none transition-colors focus:border-accent";
 const iconButtonClass = "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
@@ -52,7 +50,7 @@ const Num: React.FC<{
   const input = useNumericDraft({ value, onChange, min, max, step, ...(mixed ? { displayValue: "" } : {}) });
   return (
     <div className="min-w-0 space-y-1 w-full">
-      <Label htmlFor={id} className="block truncate text-[11px] font-medium leading-[1.4] text-text-secondary">{label}</Label>
+      <label htmlFor={id} className="block truncate text-[11px] font-medium leading-[1.4] text-text-secondary">{label}</label>
       <div className="relative min-w-0">
         <Input {...input} id={id} type="number" inputMode="decimal" min={min} max={max} step={step}
           placeholder={mixed ? t("Mixed") : undefined}
@@ -64,7 +62,7 @@ const Num: React.FC<{
 };
 
 const Toggle: React.FC<{ label: string; pressed: boolean; onClick: () => void; children: React.ReactNode; word?: boolean }> = ({ label, pressed, onClick, children, word }) => (
-  <Button type="button" aria-label={label} title={label} aria-pressed={pressed} size="icon-sm" variant="ghost"
+  <Button htmlType="button" aria-label={label} title={label} aria-pressed={pressed} size="small" type="text"
     className={cn(word ? wordButtonClass : iconButtonClass, pressed ? activeClass : inactiveClass)} onClick={onClick}>
     {children}
   </Button>
@@ -99,14 +97,17 @@ const FillEditor: React.FC<{ fill: TextFill; onChange: (fill: TextFill) => void;
   return (
     <div className="space-y-2" data-testid="rich-text-fill">
       <Field label={label}>
-        <Select value={fill.type} onValueChange={setType}>
-          <SelectTrigger aria-label={t("{label} type", { label })} className={cn(controlClass, "w-[120px]")}><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="solid">{t("Solid")}</SelectItem>
-            <SelectItem value="linear">{t("Linear gradient")}</SelectItem>
-            <SelectItem value="radial">{t("Radial gradient")}</SelectItem>
-          </SelectContent>
-        </Select>
+        <Select
+  value={fill.type}
+  onChange={setType}
+  aria-label={t("{label} type", { label })}
+  className={cn(controlClass, "w-[120px]")}
+  options={[
+    ({ value: "solid", label: t("Solid") }),
+    ({ value: "linear", label: t("Linear gradient") }),
+    ({ value: "radial", label: t("Radial gradient") })
+  ]}
+/>
       </Field>
       {fill.type === "solid" && <Color label={t("Fill color")} value={fill.color} onChange={(color) => onChange({ type: "solid", color })} />}
       {fill.type === "linear" && <Num label={t("Gradient angle")} value={fill.angle} min={-360} max={360} unit="deg" onChange={(angle) => onChange({ ...fill, angle })} />}
@@ -118,13 +119,13 @@ const FillEditor: React.FC<{ fill: TextFill; onChange: (fill: TextFill) => void;
                 onChange={(color) => setStops(stops.map((s, i) => (i === index ? { ...s, color } : s)))} />
               <Num label={t("Stop {value}", { value: index + 1 })} value={Math.round(stop.offset * 100)} min={0} max={100} unit="%"
                 onChange={(percent) => setStops(stops.map((s, i) => (i === index ? { ...s, offset: percent / 100 } : s)))} />
-              <Button type="button" size="sm" variant="ghost" className={cn(wordButtonClass, inactiveClass)} disabled={stops.length <= 2}
+              <Button htmlType="button" size="small" type="text" className={cn(wordButtonClass, inactiveClass)} disabled={stops.length <= 2}
                 aria-label={t("Remove stop {value}", { value: index + 1 })} onClick={() => setStops(stops.filter((_, i) => i !== index))}>
                 {t("Remove")}
               </Button>
             </div>
           ))}
-          <Button type="button" size="sm" variant="ghost" className={cn(wordButtonClass, inactiveClass)} disabled={stops.length >= 8}
+          <Button htmlType="button" size="small" type="text" className={cn(wordButtonClass, inactiveClass)} disabled={stops.length >= 8}
             onClick={() => setStops([...stops, { offset: 1, color: stops[stops.length - 1]?.color ?? "#ffffff" }])}>
             {t("Add stop")}
           </Button>
@@ -214,20 +215,19 @@ const RichTextSection: React.FC<RichTextSectionProps> = ({ clipId, clip }) => {
           <Toggle word label={t("Tabular figures")} pressed={tabularNow} onClick={() => apply({ tabularFigures: tabularNow ? undefined : true })}>1 0 1</Toggle>
         </div>
         <Field label={t("Font")}>
-          <Select value={family === "mixed" ? "" : (family ?? INHERIT)} onValueChange={(next) => void setFamily(next)}>
-            <SelectTrigger aria-label={t("Selection font")} className={cn(controlClass, "w-[160px]")}>
-              <SelectValue placeholder={isMixed("fontFamily") ? t("Mixed") : undefined} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={INHERIT}>{t("Clip font (")}{style.fontFamily})</SelectItem>
-              {FONT_NAMES.map(([category, fonts]) => (
-                <SelectGroup key={category}>
-                  <SelectLabel>{category}</SelectLabel>
-                  {fonts.map((font) => <SelectItem key={font} value={font}>{font}</SelectItem>)}
-                </SelectGroup>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+  value={family === "mixed" ? "" : (family ?? INHERIT)}
+  onChange={(next) => void setFamily(next)}
+  aria-label={t("Selection font")}
+  className={cn(controlClass, "w-[160px]")}
+  placeholder={isMixed("fontFamily") ? t("Mixed") : undefined}
+  options={[
+    ({ value: INHERIT, label: <>{t("Clip font (")}{style.fontFamily})</> }),
+    ...(FONT_NAMES.map(([category, fonts]) => (
+                ({ label: category, options: [...(fonts.map((font) => ({ value: font, label: font })))] })
+              )))
+  ]}
+/>
         </Field>
         <div className="grid grid-cols-3 gap-2">
           <Num label={t("Character size")} unit="px" min={1} max={1000} mixed={isMixed("fontSize")}
@@ -243,11 +243,11 @@ const RichTextSection: React.FC<RichTextSectionProps> = ({ clipId, clip }) => {
           <FillEditor label={t("Selection fill")} fill={runFill} onChange={(next) => apply({ fill: next })} />
         )}
         <div className="flex gap-1">
-          <Button type="button" size="sm" variant="ghost" className={cn(wordButtonClass, inactiveClass)}
+          <Button htmlType="button" size="small" type="text" className={cn(wordButtonClass, inactiveClass)}
             onClick={() => apply({ fill: { type: "linear", angle: 90, stops: [...DEFAULT_STOPS] } })}>
             {t("Gradient on selection")}
           </Button>
-          <Button type="button" size="sm" variant="ghost" className={cn(wordButtonClass, inactiveClass)}
+          <Button htmlType="button" size="small" type="text" className={cn(wordButtonClass, inactiveClass)}
             disabled={!hasRunOverrides(clip.runs)} onClick={() => updateTextRuns(clipId, undefined)}>
             {t("Clear character styles")}
           </Button>
@@ -262,7 +262,7 @@ const RichTextSection: React.FC<RichTextSectionProps> = ({ clipId, clip }) => {
       <div className="space-y-2 rounded-[7px] bg-bg-2 p-3">
         <div className="flex items-center justify-between">
           <span className="text-[12px] leading-5 text-fg font-medium">{t("Strokes")}</span>
-          <Button type="button" size="sm" variant="ghost" className={cn(wordButtonClass, inactiveClass)}
+          <Button htmlType="button" size="small" type="text" className={cn(wordButtonClass, inactiveClass)}
             onClick={() => setStrokes([...strokes, { color: strokes.length ? "#ffd166" : "#000000", width: strokes.length ? 10 : 4 }])}>
             {t("Add stroke")}
           </Button>
@@ -276,7 +276,7 @@ const RichTextSection: React.FC<RichTextSectionProps> = ({ clipId, clip }) => {
                 onChange={(width) => setStrokes(strokes.map((s, i) => (i === index ? { ...s, width } : s)))} />
               <Toggle word label={t("Stroke {value} over fill", { value: index + 1 })} pressed={stroke.position === "over"}
                 onClick={() => setStrokes(strokes.map((s, i) => (i === index ? { ...s, position: s.position === "over" ? undefined : "over" } : s)))}>{t("Over")}</Toggle>
-              <Button type="button" size="sm" variant="ghost" className={cn(wordButtonClass, inactiveClass)} aria-label={t("Remove stroke {value}", { value: index + 1 })}
+              <Button htmlType="button" size="small" type="text" className={cn(wordButtonClass, inactiveClass)} aria-label={t("Remove stroke {value}", { value: index + 1 })}
                 onClick={() => setStrokes(strokes.filter((_, i) => i !== index))}>{t("Remove")}</Button>
             </div>
           </div>

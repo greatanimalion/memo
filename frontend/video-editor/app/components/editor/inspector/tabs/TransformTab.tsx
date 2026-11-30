@@ -1,9 +1,10 @@
 // @ts-nocheck
-import { Button as ShadcnButton, Input } from "@openreel/ui";
+import { Button as ShadcnButton, Input } from "antd";
+
 import { PrimaryVideoProperties } from "../PrimaryVideoProperties";
 import React from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "@video-app/icons/lucide-compat";
-import { cn } from "@openreel/ui";
+
 
 import type { Clip, FitMode, Transform } from "@openreel/core";
 import {
@@ -18,6 +19,7 @@ import {
   NumberField,
 } from "../shell/InspectorControls";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface TransformTabClip {
   id: string;
@@ -144,9 +146,9 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                     ["Nudge down 1 pixel", ArrowDown, 0, 1],
                     ["Nudge right 1 pixel", ArrowRight, 1, 0],
                   ] as const).map(([label, Icon, x, y]) => (
-                    <ShadcnButton variant="ghost" size="sm"
+                    <ShadcnButton type="text" size="small"
                       key={label}
-                      type="button"
+                      htmlType="button"
                       aria-label={label}
                       title={label}
                       onClick={() => nudgePosition(x, y)}
@@ -199,8 +201,8 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                     className="h-auto w-full min-w-0 rounded-none border-0 bg-transparent px-0 py-0 text-[13px] font-medium leading-[inherit] text-fg-2 outline-none md:text-[13px]"
                   />
                   <div className="flex flex-none flex-col">
-                    <ShadcnButton variant="ghost" size="sm"
-                      type="button"
+                    <ShadcnButton type="text" size="small"
+                      htmlType="button"
                       aria-label={t("Increase rotation")}
                       className="h-auto w-auto rounded-none p-0 [&_svg]:size-[11px]"
                       onClick={() =>
@@ -221,8 +223,8 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                         <path d="M8 15l4-4 4 4" />
                       </svg>
                     </ShadcnButton>
-                    <ShadcnButton variant="ghost" size="sm"
-                      type="button"
+                    <ShadcnButton type="text" size="small"
+                      htmlType="button"
                       aria-label={t("Decrease rotation")}
                       className="h-auto w-auto rounded-none p-0 [&_svg]:size-[11px]"
                       onClick={() =>
@@ -329,9 +331,9 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                             ? "contain"
                             : transform.fitMode;
                         return (
-                          <ShadcnButton variant="ghost" key={mode} onClick={() =>
+                          <ShadcnButton type="text" key={mode} onClick={() =>
                               handleTransformChange({ fitMode: mode })
-                            } type="button" aria-label={t("Set fit mode to {mode}", { mode })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `py-2 rounded-lg text-[12px] font-medium text-center capitalize transition-colors ${
+                            } htmlType="button" aria-label={t("Set fit mode to {mode}", { mode })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `py-2 rounded-lg text-[12px] font-medium text-center capitalize transition-colors ${
                               activeMode === mode
                                 ? "bg-accent text-accent-fg"
                                 : "bg-bg-2 border border-border text-fg-3 hover:text-fg"

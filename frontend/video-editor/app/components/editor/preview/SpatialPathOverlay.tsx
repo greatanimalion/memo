@@ -9,11 +9,11 @@ import {
   setSpatialHandle,
   type Keyframe,
 } from "@openreel/core";
-import { ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuLabel, ContextMenuTrigger } from "@openreel/ui";
 import { useT } from "@openreel/i18n/react";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import { applySpatialInterpolationToClip, moveSpatialVertexOnClip, setSpatialHandleOnClip } from "../../../services/spatial-path-edit";
+import { Dropdown } from "antd";
 
 interface Bounds {
   /** Where position (0, 0) is on the monitor, in the overlay's own pixels. */
@@ -128,9 +128,13 @@ export const SpatialPathOverlay: React.FC<{ clipId: string | null; bounds: Bound
                 </g>
               );
             })}
-            <ContextMenu>
-              <ContextMenuTrigger asChild disabled={disabled}>
-                <circle
+            <Dropdown
+  trigger={["contextMenu"]}
+  menu={{ items: [{ key: "k0", label: (<>{t("Spatial Interpolation")}</>), disabled: true }, ...(SPATIAL_INTERPOLATION_OPS.map((op) => (
+                  ({ key: op, label: (<>{vertex.mode === op ? "✓ " : ""}{t(SPATIAL_INTERPOLATION_LABELS[op])}</>), onClick: () => { (() => clipId && applySpatialInterpolationToClip(clipId, [vertex.xKeyId], op))({ preventDefault() {}, stopPropagation() {} } as any); } })
+                )))] }}
+>
+  <circle
                   data-testid={`spatial-vertex-${vertex.index}`} data-spatial-mode={vertex.mode}
                   role="slider" tabIndex={0}
                   aria-label={t("Path point {value} ({value2}). Drag to move, right-click for the interpolation type.", { value: vertex.index + 1, value2: SPATIAL_INTERPOLATION_LABELS[vertex.mode] })}
@@ -140,16 +144,7 @@ export const SpatialPathOverlay: React.FC<{ clipId: string | null; bounds: Bound
                   onPointerDown={begin({ kind: "vertex", index: vertex.index, x: vertex.point.x, y: vertex.point.y })}
                   onPointerMove={move} onPointerUp={end} onPointerCancel={() => { drag.current = null; setLive(null); }}
                 />
-              </ContextMenuTrigger>
-              <ContextMenuContent aria-label={t("Spatial interpolation")}>
-                <ContextMenuLabel>{t("Spatial Interpolation")}</ContextMenuLabel>
-                {SPATIAL_INTERPOLATION_OPS.map((op) => (
-                  <ContextMenuCheckboxItem key={op} checked={vertex.mode === op} onSelect={() => clipId && applySpatialInterpolationToClip(clipId, [vertex.xKeyId], op)}>
-                    {t(SPATIAL_INTERPOLATION_LABELS[op])}
-                  </ContextMenuCheckboxItem>
-                ))}
-              </ContextMenuContent>
-            </ContextMenu>
+</Dropdown>
           </g>
         );
       })}

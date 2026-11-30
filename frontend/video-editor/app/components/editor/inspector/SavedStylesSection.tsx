@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
-import { Button, Input } from "@openreel/ui";
+import { Button, Input } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import { toast } from "../../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
@@ -55,7 +56,7 @@ export function SavedStylesSection({ kind, targetId }: { kind: "text" | "caption
           className="h-7 min-w-0 flex-1 rounded-[5px] bg-bg-2 px-2 py-1 text-xs"
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void save(); } }} />
-        <Button type="button" variant="outline" className="h-7 px-2 text-xs" disabled={!name.trim()} onClick={() => void save()}>{t("Save")}</Button>
+        <Button htmlType="button" type="default" className="h-7 px-2 text-xs" disabled={!name.trim()} onClick={() => void save()}>{t("Save")}</Button>
       </div>
       {list.length === 0 ? (
         <p className="text-[10px] text-fg-3">{t("No saved")} {kind} {t("styles yet.")}</p>
@@ -65,9 +66,9 @@ export function SavedStylesSection({ kind, targetId }: { kind: "text" | "caption
             <li key={entry.id} className="flex items-center justify-between gap-2">
               <span className="min-w-0 truncate text-xs text-fg">{entry.name}</span>
               <span className="flex shrink-0 gap-1">
-                <Button type="button" variant="outline" className="h-6 px-2 text-[10px]" aria-label={t("Apply style {name}", { name: entry.name })}
+                <Button htmlType="button" type="default" className="h-6 px-2 text-[10px]" aria-label={t("Apply style {name}", { name: entry.name })}
                   onClick={() => void apply(entry.id)}>{t("Apply")}</Button>
-                <Button type="button" variant="ghost" className="h-6 px-2 text-[10px]" aria-label={t("Delete style {name}", { name: entry.name })}
+                <Button htmlType="button" type="text" className="h-6 px-2 text-[10px]" aria-label={t("Delete style {name}", { name: entry.name })}
                   onClick={() => void run("style/delete", { kind, styleId: entry.id })}>{t("Delete")}</Button>
               </span>
             </li>

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useState } from "react";
-import { Button, Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@openreel/ui";
+import { Button, Select, Popover } from "antd";
+
 import { resolveTextAnimationPhase, TEXT_ANIMATION_PRESETS, type TextAnimation, type TextAnimationPreset } from "@openreel/core";
 import { useInspectorNavigationStore } from "../../../stores/inspector-navigation-store";
 import { setTextAnimationPhasePreset, updateTextAnimationPhase, type TextAnimationSide } from "../../../services/text-animation-phases";
@@ -22,18 +23,21 @@ export function TextAnimationPhaseControl({ clipId, side, animation }: {
   const preset = selected?.preset ?? "none";
   const duration = preset === "none" ? 0 : entry ? animation?.inDuration ?? 0 : animation?.outDuration ?? 0;
   const label = entry ? "Entry" : "Exit";
-  return <Popover open={open} onOpenChange={setOpen}>
-    <PopoverTrigger asChild>
-      <Button variant="outline">
-        {entry ? t("In") : t("Out")} · {presetName(preset)}<small>{Number(duration.toFixed(3))}s</small>
-      </Button>
-    </PopoverTrigger>
-    <PopoverContent align="end" className="workspace-text-animation-phase w-[260px] space-y-3">
+  return <Popover
+  open={open}
+  onOpenChange={setOpen}
+  trigger="click"
+  arrow={false}
+  content={<div className={"workspace-text-animation-phase w-[260px] space-y-3"}>
       <h3 className="text-sm font-medium">{label} {t("animation")}</h3>
-      <Select value={preset} onValueChange={value => setTextAnimationPhasePreset(clipId, side, value as TextAnimationPreset)}>
-        <SelectTrigger aria-label={t("{label} animation preset", { label })}><SelectValue /></SelectTrigger>
-        <SelectContent>{TEXT_ANIMATION_PRESETS.map(item => <SelectItem key={item.id} value={item.id}>{presetName(item.id)}</SelectItem>)}</SelectContent>
-      </Select>
+      <Select
+  value={preset}
+  onChange={value => setTextAnimationPhasePreset(clipId, side, value as TextAnimationPreset)}
+  aria-label={t("{label} animation preset", { label })}
+  options={[
+    ...(TEXT_ANIMATION_PRESETS.map(item => ({ value: item.id, label: presetName(item.id) })))
+  ]}
+/>
       {preset !== "none" && <div className="flex items-center justify-between gap-3 text-xs">
         <span>{t("Duration")}</span>
         <ValueField label={t("{label} animation duration", { label })} value={duration} min={0} max={5} step={0.1} unit="s"
@@ -41,10 +45,14 @@ export function TextAnimationPhaseControl({ clipId, side, animation }: {
             entry ? value : animation?.inDuration ?? 0,
             entry ? animation?.outDuration ?? 0 : value)} />
       </div>}
-      <Button variant="ghost" size="sm" className="w-full" onClick={() => {
+      <Button type="text" size="small" className="w-full" onClick={() => {
         setOpen(false);
         useInspectorNavigationStore.getState().requestSection("text-animation", clipId);
       }}>{t("Advanced animation controls")}</Button>
-    </PopoverContent>
-  </Popover>;
+    </div>}
+>
+  <Button type="default">
+        {entry ? t("In") : t("Out")} · {presetName(preset)}<small>{Number(duration.toFixed(3))}s</small>
+      </Button>
+</Popover>;
 }

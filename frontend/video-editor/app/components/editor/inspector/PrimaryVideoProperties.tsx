@@ -1,14 +1,8 @@
 // @ts-nocheck
-import { BlendModeSelectItems } from "./BlendModeSelectItems";
+import { blendModeOptions } from "./BlendModeSelectItems";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import {
-  Button,
-  Input,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-} from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+
 import {
   evaluateKeyframesAt,
   type Transform,
@@ -139,8 +133,8 @@ export function KeyframeButton({
   );
   return (
     <Button
-      variant="ghost"
-      size="icon-xs"
+      type="text"
+      size="small"
       className={`workspace-keyframe ${current.length ? "is-set" : ""}`}
       aria-label={current.length ? t("Remove {value} keyframe", { value: Object.keys(properties).join(" / ") }) : t("Add {value} keyframe", { value: Object.keys(properties).join(" / ") })}
       aria-pressed={current.length > 0}
@@ -414,17 +408,13 @@ export function PrimaryVideoProperties({
           <Row label={t("Blend")}>
             <Select
               value={clip?.blendMode ?? "normal"}
-              onValueChange={(v) => {
+              onChange={(v) => {
                 void store.updateClipBlendMode(clipId, v as BlendMode);
               }}
-            >
-              <SelectTrigger aria-label={t("Blend mode")} icon={<span aria-hidden="true">▾</span>}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <BlendModeSelectItems />
-              </SelectContent>
-            </Select>
+              aria-label={t("Blend mode")}
+              suffixIcon={<span aria-hidden="true">▾</span>}
+              options={blendModeOptions}
+            />
           </Row>
         </div>
       </InspectorSection>

@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useT } from "@openreel/i18n/react";
 import { useCallback, useEffect, useRef } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@openreel/ui";
+import { Tabs } from "antd";
 
 export function WorkspaceTabs<T extends string>({
   value,
@@ -44,27 +44,13 @@ export function WorkspaceTabs<T extends string>({
   return (
     <div ref={host} className="shrink-0 min-w-0">
     <Tabs
-      value={value}
-      onValueChange={(next) => onChange(next as T)}
-      className="min-w-0"
-    >
-      <TabsList
-        className="workspace-panel-tabs w-full justify-start rounded-none"
-        aria-label={t(label)}
-        layoutId={label}
-      >
-        {options.map((option) => (
-          <TabsTrigger
-            key={option.value}
-            value={option.value}
-            id={`${prefix}-tab-${option.value}`}
-            aria-controls={`${prefix}-panel`}
-          >
-            {typeof option.label === "string" ? t(option.label) : option.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+  activeKey={value}
+  onChange={(key) => ((next) => onChange(next as T))(key)}
+  className="min-w-0"
+  items={[
+    
+  ]}
+/>
     </div>
   );
 }

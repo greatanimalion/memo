@@ -1,13 +1,6 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from "@openreel/ui";
 import { ChevronRight, Copy, Edit3, Layers, Plus, Trash2 } from "@video-app/icons/lucide-compat";
 import {
   countSequenceInstances,
@@ -28,6 +21,7 @@ import {
 } from "../../../services/sequence-commands";
 import { SEQUENCE_IDS_MIME } from "./dnd";
 import type { ProjectPanelData } from "./useProjectPanelData";
+import { Dropdown } from "antd";
 
 const RowNameEditor: React.FC<{ sequence: Sequence; onDone: () => void }> = ({ sequence, onDone }) => {
   const t = useT();
@@ -135,9 +129,11 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
             const duration = sequenceContentDuration(sequence.id === project.activeSequenceId ? project.timeline : sequence.timeline);
             return (
               <li key={sequence.id}>
-                <ContextMenu>
-                  <ContextMenuTrigger asChild>
-                    <div
+                <Dropdown
+  trigger={["contextMenu"]}
+  menu={{ items: [({ key: "k0", label: (<><Layers size={13} aria-hidden />{t("Open in timeline")}</>), onClick: () => (() => void openSequence(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k1", label: (<><Edit3 size={13} aria-hidden />{t("Rename")}</>), onClick: () => (() => setRenamingId(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k2", label: (<><Copy size={13} aria-hidden />{t("Duplicate")}</>), onClick: () => (() => void duplicateSequenceCommand(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k3", label: (<><Trash2 size={13} aria-hidden />{t("Delete")}</>), onClick: () => (() => void deleteSequenceCommand(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any), disabled: (project.sequences?.length ?? 0) <= 1 })], className: "w-[200px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" }}
+>
+  <div
                       role="button"
                       tabIndex={0}
                       draggable={renamingId !== sequence.id}
@@ -178,15 +174,7 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
                         </span>
                       )}
                     </div>
-                  </ContextMenuTrigger>
-                  <ContextMenuContent className="w-[200px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" data-testid="sequence-row-menu">
-                    <ContextMenuItem onSelect={() => void openSequence(sequence.id)}><Layers size={13} aria-hidden />{t("Open in timeline")}</ContextMenuItem>
-                    <ContextMenuItem onSelect={() => setRenamingId(sequence.id)}><Edit3 size={13} aria-hidden />{t("Rename")}</ContextMenuItem>
-                    <ContextMenuItem onSelect={() => void duplicateSequenceCommand(sequence.id)}><Copy size={13} aria-hidden />{t("Duplicate")}</ContextMenuItem>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem disabled={(project.sequences?.length ?? 0) <= 1} onSelect={() => void deleteSequenceCommand(sequence.id)}><Trash2 size={13} aria-hidden />{t("Delete")}</ContextMenuItem>
-                  </ContextMenuContent>
-                </ContextMenu>
+</Dropdown>
               </li>
             );
           })}

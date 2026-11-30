@@ -1,17 +1,8 @@
 // @ts-nocheck
 import type { JSX } from "react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import {
-  Button as ShadcnButton,
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  ScrollArea,
-} from "@openreel/ui";
+import { Button as ShadcnButton, Dropdown } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 import {
   X,
@@ -42,6 +33,7 @@ import { useAIConnectionStore } from "../../../stores/ai-connection-store";
 import { aiModelLabel, aiProviderLabel, isConnectionReady } from "./ai-connection-labels";
 import { ConnectionStatus } from "../AIConnectionStatus";
 import { CHAT_STARTER_PROMPTS } from "../../onboarding/ai/starter-prompts";
+import { cn } from "@video-app/utils/cn";
 
 const MobileAISheet = lazy(() => import("../mobile/MobileAISheet").then(module => ({ default: module.MobileAISheet })));
 
@@ -78,9 +70,9 @@ function EmptyState({
       </p>
       {hasOpenProject && !ready && (
         <ShadcnButton
-          type="button"
-          variant="secondary"
-          size="sm"
+          htmlType="button"
+          type="default"
+          size="small"
           onClick={() =>
             useEditorWorkspaceStore.getState().setAIConnectionOpen(true)
           }
@@ -94,9 +86,9 @@ function EmptyState({
           {SUGGESTIONS.map((s) => (
             <ShadcnButton
               key={s}
-              type="button"
-              variant="ghost"
-              size="sm"
+              htmlType="button"
+              type="text"
+              size="small"
               onClick={() => void send(s)}
               className="h-7 w-full min-w-0 rounded-md border border-border bg-bg-1/60 px-2.5 py-1.5 text-left text-[11px] font-semibold text-fg-2 transition-colors hover:border-accent/50 hover:bg-hover hover:text-fg"
             >
@@ -167,68 +159,67 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
     setDraft(""); setKeptTurn(null);
   }, [projectId, setProjectContext]);
 
-  const actionMenu = (
-            <DropdownMenuContent align="end" className="w-64">
-              {phone && <DropdownMenuItem disabled={busy || !messages.length} onSelect={() => { newChat(); setDraft(""); setHistoryOpen(false); }}><Plus/>{t("New chat")}</DropdownMenuItem>}
-              <DropdownMenuItem
-                onSelect={() =>
-                  useEditorWorkspaceStore.getState().setAIConnectionOpen(true)
-                }
-              >
-                <Settings />
-                {t("AI connection settings")}
-              </DropdownMenuItem>
-              <DropdownMenuCheckboxItem
-                checked={historyOpen}
-                onCheckedChange={setHistoryOpen}
-                disabled={busy}
-              >
-                <History />
-                {t("Conversation history")}
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={sharingOpen}
-                onCheckedChange={setSharingOpen}
-              >
-                <Link2 />
-                {t("Edit sharing & collaboration")}
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onSelect={() => void undoLastTurn()}
-                disabled={!canUndoTurn}
-              >
-                <Undo2 />
-                {t("Undo last AI turn")}
-              </DropdownMenuItem>
-              {phone && <><DropdownMenuSeparator/><DropdownMenuLabel>{t("More edit ideas")}</DropdownMenuLabel>{SUGGESTIONS.map(text => <DropdownMenuItem key={text} disabled={busy || !hasOpenProject} onSelect={() => setDraft(text)}>{t(text)}</DropdownMenuItem>)}</>}
-              {totalTokens > 0 && (
-                <DropdownMenuLabel className="text-[11px] font-normal text-fg-muted">
-                  {t("{label} tokens · {input} in · {output} out", {
-                    label: tokenLabel,
-                    input: usage.inputTokens,
-                    output: usage.outputTokens,
-                  })}
-                </DropdownMenuLabel>
-              )}
-              {onClose && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={onClose}>
-                    <X />
-                    {t("Close assistant")}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-  );
+  const actionMenuItems = [
+              ...(phone ? [{ label: (<><Plus />{t("New chat")}</>), onClick: () => { newChat(); setDraft(""); setHistoryOpen(false); }, disabled: busy || !messages.length }] : []),
+              {
+                label: (<><Settings />{t("AI connection settings")}</>),
+                onClick: () => useEditorWorkspaceStore.getState().setAIConnectionOpen(true),
+              },
+              {
+                label: (<><History />{t("Conversation history")}</>),
+                onClick: () => setHistoryOpen(!historyOpen),
+                disabled: busy,
+              },
+              {
+                label: (<><Link2 />{t("Edit sharing & collaboration")}</>),
+                onClick: () => setSharingOpen(!sharingOpen),
+              },
+              { type: "divider" },
+              {
+                label: (<><Undo2 />{t("Undo last AI turn")}</>),
+                onClick: () => void undoLastTurn(),
+                disabled: !canUndoTurn,
+              },
+              ...(phone
+                ? [
+                    { type: "divider" },
+                    { key: "more", label: (<>{t("More edit ideas")}</>), disabled: true },
+                    ...SUGGESTIONS.map((text) => ({
+                      key: text,
+                      label: (<>{t(text)}</>),
+                      disabled: busy || !hasOpenProject,
+                      onClick: () => setDraft(text),
+                    })),
+                  ]
+                : []),
+              ...(totalTokens > 0
+                ? [{
+                    label: (
+                      <span className="text-[11px] font-normal text-fg-muted">
+                        {t("{label} tokens · {input} in · {output} out", {
+                          label: tokenLabel,
+                          input: usage.inputTokens,
+                          output: usage.outputTokens,
+                        })}
+                      </span>
+                    ),
+                    disabled: true,
+                  }]
+                : []),
+              ...(onClose
+                ? [
+                    { type: "divider" },
+                    { label: (<><X />{t("Close assistant")}</>), onClick: onClose },
+                  ]
+                : []),
+            ];
   const conversation = <>
     {messages.length === 0 ? <EmptyState hasOpenProject={hasOpenProject} compact={phone}/> : messages.map((message, index) =>
       phone && message.editSummary ? <MobileAIResultCard key={message.id} message={message}
         isLatest={index === messages.length - 1} kept={keptTurn === message.id} onKeep={() => setKeptTurn(message.id)}/>
       : <ChatMessage key={message.id} message={message} pending={busy && index === messages.length - 1 && message.role === "assistant"}/>
     )}
-    {keepGoing && <ShadcnButton type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void useChatStore.getState().send("Continue where you left off.")}
+    {keepGoing && <ShadcnButton htmlType="button" type="default" size="small" disabled={busy} onClick={() => void useChatStore.getState().send("Continue where you left off.")}
       className="mt-2 h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg">{t("Keep going")}</ShadcnButton>}
     {pendingConfirm && <InlineConfirmCard call={pendingConfirm.call}/>}
     {error && <ChatErrorCard error={error} onDismiss={clearError} onOpenSettings={openSettings} onNewChat={() => { newChat(); setDraft(""); setHistoryOpen(false); }}/>}
@@ -241,9 +232,9 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
   const providerName = aiProviderLabel(connection.provider, connection.baseUrl);
   if (phone) return <Suspense fallback={null}><MobileAISheet open={open && !connectionOpen} onOpenChange={next => { if (!next) { if (onClose) onClose(); else useUIStore.getState().setPanelVisible("agentChat", false); } }}
     draft={draft} onDraftChange={setDraft} activity={messages} error={error} pendingConfirm={pendingConfirm}
-    provider={<DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="ghost" className="mobile-ai-provider" aria-label={t("AI connection and conversation actions")}>
+    provider={<Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: actionMenuItems, className: "w-64" }}><ShadcnButton type="text" className="mobile-ai-provider" aria-label={t("AI connection and conversation actions")}>
       <span className={configured ? "is-configured" : ""} aria-hidden/><span>{configured ? `${providerName} · ${aiModelLabel(connection.provider, connection.model)}` : t("Connect a model")}</span>
-    </ShadcnButton></DropdownMenuTrigger>{actionMenu}</DropdownMenu>}
+    </ShadcnButton></Dropdown>}
     auxiliary={auxiliary}>{conversation}</MobileAISheet></Suspense>;
   return (
     <div className="workspace-chat relative flex h-full flex-col bg-bg-1" data-tour="ai-chat">
@@ -254,7 +245,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
         <ShadcnButton
           aria-label={configured ? `${connection.provider} · ${connection.model}` : t("No model connected")}
           title={configured ? `${providerName} · ${connection.model}` : t("No model connected. Open AI connection settings")}
-          variant="secondary"
+          type="default"
           className="workspace-provider-pill"
           onClick={() =>
             useEditorWorkspaceStore.getState().setAIConnectionOpen(true)
@@ -271,7 +262,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
           <ShadcnButton
             aria-label={t("New chat")}
             title={t("New chat")}
-            variant="ghost"
+            type="text"
             disabled={busy || messages.length === 0}
             onClick={() => {
               newChat(); setDraft(""); setKeptTurn(null);
@@ -280,32 +271,29 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           </ShadcnButton>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+          <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: actionMenuItems, className: "w-64" }}>
               <ShadcnButton
-                variant="ghost"
+                type="text"
                 data-tour="ai-actions"
                 aria-label={t("Assistant actions")}
                 title={t("Assistant actions")}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4" /></svg>
               </ShadcnButton>
-            </DropdownMenuTrigger>
-            {actionMenu}
-          </DropdownMenu>
+          </Dropdown>
         </div>
       </header>
       {auxiliary}
 
-      <ScrollArea
+      <div
         ref={scrollRef}
         role="log"
         aria-label={t("AI conversation and edit results")}
         aria-live="polite"
-        className="workspace-chat-log min-h-0 flex-1"
+        className={cn("relative overflow-auto", "workspace-chat-log min-h-0 flex-1")}
       >
         <div className="workspace-chat-log-content">{conversation}</div>
-      </ScrollArea>
+      </div>
 
       <ChatComposer text={draft} onTextChange={setDraft}/>
       <Suspense fallback={null}><CoachMarks/></Suspense>

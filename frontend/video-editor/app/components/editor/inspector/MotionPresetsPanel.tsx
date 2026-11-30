@@ -13,19 +13,8 @@ import {
   useLivePreviewActivity,
 } from "../panels/effect-previews/EffectLivePreview";
 import { motionPreviewDef, type MotionPreviewTarget } from "../panels/effect-previews/kind-defs";
-import {
-  Badge,
-  Button,
-  Card,
-  Input,
-  Label,
-  Slider,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  cn,
-} from "@openreel/ui";
+import { Button, Input, Slider, Tabs } from "antd";
+
 import {
   ArrowRight,
   ArrowLeft,
@@ -53,6 +42,7 @@ import {
 } from "../../../services/motion-preset-application";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const CATEGORY_CONFIG = [
   { id: "entrance", name: "In", icon: ArrowRight },
@@ -81,8 +71,8 @@ const PresetCard = memo(function PresetCard({
   const def = useMemo(() => motionPreviewDef(preset, duration, target), [preset, duration, target]);
   return (
     <Button
-      variant="ghost"
-      type="button"
+      type="text"
+      htmlType="button"
       disabled={disabled}
       aria-label={t("Apply {name}", { name: preset.name })}
       aria-pressed={isApplied}
@@ -377,7 +367,7 @@ function MotionPresetControls({
     <EffectPreviewProvider>
     <div className="space-y-4">
       {CATEGORY_CONFIG.some((item) => applied[item.id]) && (
-        <Card className="space-y-1 rounded-[7px] border-border bg-bg-2 p-2 shadow-none">
+        <div className="space-y-1 rounded-[7px] border-border bg-bg-2 p-2 shadow-none">
           <span className="text-[10px] font-medium text-fg-2">
             {t("Applied Animations")}
           </span>
@@ -385,9 +375,9 @@ function MotionPresetControls({
             {CATEGORY_CONFIG.filter((item) => applied[item.id]).map((item) => (
               <Button
                 key={item.id}
-                type="button"
-                variant="secondary"
-                size="sm"
+                htmlType="button"
+                type="default"
+                size="small"
                 disabled={disabled}
                 aria-label={t("Remove {id} presets", { id: item.id })}
                 onClick={() => remove(item.id)}
@@ -398,142 +388,20 @@ function MotionPresetControls({
               </Button>
             ))}
           </div>
-        </Card>
+        </div>
       )}
       <Tabs
-        value={category}
-        onValueChange={(value) => {
+  activeKey={category}
+  onChange={(key) => ((value) => {
           if (!CATEGORY_CONFIG.some((item) => item.id === value)) return;
           cancelPending();
           setEditing(false);
           setCategory(value as PresetCategory);
-        }}
-      >
-        <TabsList
-          aria-label={t("Motion preset categories")}
-          className="grid h-8 w-full grid-cols-4 gap-0 p-0.5"
-        >
-          {CATEGORY_CONFIG.map((item) => (
-            <TabsTrigger
-              key={item.id}
-              value={item.id}
-              className="relative min-w-0 gap-1 px-1 text-[10px]"
-            >
-              <item.icon size={11} aria-hidden />
-              <span>{item.name}</span>
-              {applied[item.id] && <span className="sr-only"> {t("applied")}</span>}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <Card className="mt-3 space-y-2 rounded-[7px] border-border bg-bg-2 p-2 shadow-none">
-          <div className="flex items-center justify-between gap-3">
-            <Label
-              htmlFor="motion-preset-duration"
-              className="text-[11px] font-medium text-text-secondary"
-            >
-              {t("Duration")}
-            </Label>
-            <span
-              className="inline-grid h-5 min-w-[4ch] place-items-center"
-              onDoubleClick={() => {
-                if (!disabled) {
-                  cancelPending();
-                  setEditing(false);
-                  changeDuration(defaultDuration, true);
-                }
-              }}
-            >
-              {editing ? (
-                <Input
-                  ref={inputRef}
-                  value={draft}
-                  disabled={disabled}
-                  aria-label={t("Motion preset duration value")}
-                  onChange={(event) => setDraft(event.target.value)}
-                  onBlur={commitDraft}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      commitDraft();
-                    } else if (event.key === "Escape") {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setEditing(false);
-                    } else if (
-                      event.key === "ArrowUp" ||
-                      event.key === "ArrowDown"
-                    ) {
-                      event.preventDefault();
-                      const value = Number.parseFloat(draft);
-                      setDraft(
-                        `${boundedMotionPresetDuration((Number.isFinite(value) ? value : duration) + (event.key === "ArrowUp" ? 0.05 : -0.05), defaultDuration, clip.duration).toFixed(2)}s`,
-                      );
-                    }
-                  }}
-                  className="h-5 w-14 min-w-0 px-1 py-0 text-right font-mono text-[11px] md:text-[11px]"
-                />
-              ) : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={disabled}
-                  aria-label={t("Edit Motion preset duration value")}
-                  title={t("Click to edit, double-click to reset")}
-                  onClick={() => {
-                    setDraft(`${Number(duration.toFixed(2))}s`);
-                    setEditing(true);
-                  }}
-                  className="h-5 min-w-[4ch] justify-end rounded px-1 py-0 font-mono text-[11px] font-normal text-text-muted"
-                >
-                  {Number(duration.toFixed(2))}s
-                </Button>
-              )}
-            </span>
-          </div>
-          <Slider
-            id="motion-preset-duration"
-            aria-label={t("Motion preset duration")}
-            aria-valuetext={t("{number} seconds", { number: Number(duration.toFixed(2)) })}
-            value={[duration]}
-            min={minimum}
-            max={maximum}
-            step={0.05}
-            disabled={disabled}
-            onValueChange={([value]) => changeDuration(value)}
-            onValueCommit={([value]) => changeDuration(value, true)}
-            className="h-2"
-          />
-          <span className="text-[9px] font-normal text-fg-2">
-            {t("Sets how long")} {category} {t("presets run. The last applied preset updates after you stop dragging.")}
-          </span>
-        </Card>
-        <TabsContent value={category} className="mt-3 space-y-3">
-          <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto">
-            {presets.map((preset) => (
-              <PresetCard
-                key={preset.id}
-                preset={preset}
-                duration={boundedMotionPresetDuration(
-                  durations[preset.category],
-                  preset.duration,
-                  clip.duration,
-                )}
-                target={previewTarget}
-                isApplied={
-                  applied[preset.category] &&
-                  lastApplied[preset.category] === preset.id
-                }
-                disabled={disabled}
-                onApply={apply}
-              />
-            ))}
-          </div>
-          <Badge variant="secondary" className="text-[9px] font-normal">
-            {presets.length} {t("presets in")} {category}
-          </Badge>
-        </TabsContent>
-      </Tabs>
+        })(key)}
+  items={[
+    
+  ]}
+/>
     </div>
     </EffectPreviewProvider>
   );

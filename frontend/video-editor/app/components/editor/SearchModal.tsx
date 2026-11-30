@@ -2,12 +2,14 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Search, X, Video, Music2, Type, Palette, Wand2, Layers, Zap, Square, Move, Focus, Clock, Eye, Sliders } from "@video-app/icons/lucide-compat";
-import { Button, Card, Input, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose, ToggleGroup, ToggleGroupItem, ScrollArea, cn } from "@openreel/ui";
+import { Button, Input, Modal } from "antd";
+
 import { useUIStore } from "../../stores/ui-store";
 import { useProjectStore } from "../../stores/project-store";
 import { useInspectorNavigationStore } from "../../stores/inspector-navigation-store";
 import type { InspectorClipType } from "./inspector/clip-tabs.config";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface SearchItem {
   id: string;
@@ -302,22 +304,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   const inputRef = useRef<HTMLInputElement>(null);
   const navigated = useRef(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  return <Dialog open={isOpen} onOpenChange={open => { if (!open) onClose(); }}>
-    <DialogContent hideCloseButton className="flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[672px] min-w-0 flex-col gap-0 overflow-hidden rounded-lg p-0 sm:max-w-[672px]"
-      onOpenAutoFocus={event => {
-        event.preventDefault();
-        returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        navigated.current = false;
-        inputRef.current?.focus();
-      }}
-      onCloseAutoFocus={event => {
-        event.preventDefault();
-        if (!navigated.current && returnFocusRef.current?.isConnected) returnFocusRef.current.focus({ preventScroll: true });
-      }}>
+  return <Modal
+  open={isOpen}
+  onCancel={() => (open => { if (!open) onClose(); })(false)}
+  footer={null}
+  title={null}
+  width={672}
+  closable={false}
+  destroyOnHidden
+  className="flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[672px] min-w-0 flex-col gap-0 overflow-hidden rounded-lg p-0 sm:max-w-[672px]"
+>
       <SearchEffectsContent query={query} setQuery={setQuery} category={category} setCategory={setCategory}
         inputRef={inputRef} onClose={onClose} onNavigate={() => { navigated.current = true; }} />
-    </DialogContent>
-  </Dialog>;
+    </Modal>;
 };
 
 function SearchEffectsContent({ query, setQuery, category, setCategory, inputRef, onClose, onNavigate }: {
@@ -377,7 +376,7 @@ function SearchEffectsContent({ query, setQuery, category, setCategory, inputRef
     <DialogHeader className="relative shrink-0 border-b border-border p-4 pr-14 text-left">
       <DialogTitle className="flex items-center gap-2 text-base"><Search size={18} className="text-primary" aria-hidden />{t("Search Effects")}</DialogTitle>
       <DialogDescription>{selectedClipType ? t("Find tools for the selected {selectedClipType} clip.", { selectedClipType: String(selectedClipType) }) : t("Find effects and tools across the inspector.")}</DialogDescription>
-      <DialogClose asChild><Button variant="ghost" size="icon-sm" aria-label={t("Close dialog")} className="absolute right-3 top-3"><X size={16} aria-hidden /></Button></DialogClose>
+      <DialogClose asChild><Button type="text" size="small" aria-label={t("Close dialog")} className="absolute right-3 top-3"><X size={16} aria-hidden /></Button></DialogClose>
     </DialogHeader>
     <div className="min-w-0 shrink-0 space-y-3 p-4 pb-3">
       <div className="flex min-w-0 items-center gap-2">
@@ -394,31 +393,31 @@ function SearchEffectsContent({ query, setQuery, category, setCategory, inputRef
               }
             }} />
         </div>
-        {query && <Button variant="ghost" size="icon-sm" onClick={() => setQuery("")} aria-label={t("Clear search")}><X size={14} aria-hidden /></Button>}
+        {query && <Button type="text" size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}><X size={14} aria-hidden /></Button>}
         <kbd className="rounded border border-border bg-bg-2 px-1.5 font-mono text-[10px] text-fg-2">{t("Esc")}</kbd>
       </div>
       <div className="min-w-0 overflow-x-auto pb-1">
-        <ToggleGroup type="single" value={category} aria-label={t("Effect category")} className="min-w-max justify-start gap-1" onValueChange={value => { if (value) setCategory(value); }}>
-          {CATEGORIES.map(cat => { const Icon = cat.icon; return <ToggleGroupItem key={cat.id} value={cat.id} className="h-8 gap-1.5 px-2 text-xs">{Icon && <Icon size={14} aria-hidden />}{cat.name}</ToggleGroupItem>; })}
-        </ToggleGroup>
+        <div aria-label={t("Effect category")} className="min-w-max justify-start gap-1">
+          {CATEGORIES.map(cat => { const Icon = cat.icon; return <Button key={cat.id} value={cat.id} className="h-8 gap-1.5 px-2 text-xs" type={(cat.id) === (category) ? "primary" : "default"} onClick={() => (value => { if (value) setCategory(value); })(cat.id)}>{Icon && <Icon size={14} aria-hidden />}{cat.name}</Button>; })}
+        </div>
       </div>
     </div>
-    <ScrollArea className="min-h-0 flex-1 px-4" style={{ height: "min(380px, 50dvh)" }}>
+    <div className={cn("relative overflow-auto", "min-h-0 flex-1 px-4")} style={{ height: "min(380px, 50dvh)" }}>
       <div ref={listRef} id={listId} role="list" aria-label={t("Search results")} className="space-y-2 pb-3">
         {filteredEffects.length === 0 ? <div role="status" className="space-y-2 py-10 text-center"><Search size={32} className="mx-auto text-fg-muted opacity-50" aria-hidden /><p className="text-sm font-semibold">{t("No effects found")}</p><p className="text-xs text-fg-2">{t("Try a different search term or category.")}</p></div>
           : filteredEffects.map((effect, index) => { const Icon = effect.icon; const highlighted = activeIndex === index; return <div key={effect.id} role="listitem">
-            <Button variant="ghost" onClick={() => handleSelect(effect)} onFocus={() => setSelectedIndex(index)} type="button" data-search-result={index}
+            <Button type="text" onClick={() => handleSelect(effect)} onFocus={() => setSelectedIndex(index)} htmlType="button" data-search-result={index}
               aria-label={t("Open {name}", { name: effect.name })} aria-current={highlighted ? "true" : undefined}
               className={cn("h-auto w-full min-w-0 justify-start whitespace-normal rounded-[7px] border p-3 text-left", highlighted ? "border-primary bg-bg-2" : "border-border bg-bg-1 hover:bg-bg-2")}>
               <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", highlighted ? "bg-primary text-primary-foreground" : "bg-bg-2 text-fg-2")}><Icon size={16} aria-hidden /></span>
               <span className="min-w-0 flex-1"><span className="flex min-w-0 items-center gap-2"><span className={cn("truncate text-xs font-bold", highlighted ? "text-accent" : "text-fg")}>{effect.name}</span>
-                <Card className="shrink-0 rounded border-0 bg-bg-2 px-1 py-0 text-[10px] font-normal text-fg-2 shadow-none">{effect.category}</Card></span>
+                <div className="shrink-0 rounded border-0 bg-bg-2 px-1 py-0 text-[10px] font-normal text-fg-2 shadow-none">{effect.category}</div></span>
                 <span className="mt-0.5 block truncate text-xs font-normal text-fg-2">{t(effect.description)}</span></span>
               <kbd className="shrink-0 rounded border border-border bg-bg-2 px-1 font-mono text-[10px] text-fg-2">{t("Enter")}</kbd>
             </Button>
           </div>; })}
       </div>
-    </ScrollArea>
+    </div>
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-[10px] text-fg-2">
       <span>{filteredEffects.length} {t("effect")}{filteredEffects.length !== 1 ? "s" : ""} {t("available")}</span>
       <span><kbd>↑</kbd> <kbd>↓</kbd> {t("Navigate ·")} <kbd>{t("Enter")}</kbd> {t("Select")}</span>

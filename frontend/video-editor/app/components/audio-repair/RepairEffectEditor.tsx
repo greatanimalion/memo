@@ -6,7 +6,8 @@ import {
   sanitizeRepairParams,
   type RepairEffectType,
 } from "@openreel/core";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Slider, Switch } from "@openreel/ui";
+import { Select, Slider, Switch } from "antd";
+
 import { useT } from "@openreel/i18n/react";
 
 const formatValue = (value: number, step: number, unit: string) => {
@@ -41,11 +42,11 @@ export const GainReductionMeter = memo(function GainReductionMeter({ effectId, a
   const width = Math.min(100, (reduction / 24) * 100);
   return (
     <div className="flex items-center gap-2 text-[10px] text-fg-muted" data-testid={`gr-meter-${effectId}`}>
-      <span className="w-[46px] shrink-0">{t("Reduction")}</span>
+      <span className="w-11.5 shrink-0">{t("Reduction")}</span>
       <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded bg-bg-3">
         <div className="h-full rounded bg-accent transition-[width] duration-75" style={{ width: `${width}%` }} />
       </div>
-      <span className="w-[42px] shrink-0 text-right font-mono" data-testid={`gr-value-${effectId}`}>
+      <span className="w-10.5 shrink-0 text-right font-mono" data-testid={`gr-value-${effectId}`}>
         -{reduction.toFixed(1)} dB
       </span>
     </div>
@@ -92,8 +93,8 @@ export const RepairEffectEditor = memo(function RepairEffectEditor({
       <div className="flex min-w-0 items-center gap-2">
         <span className="shrink-0 text-xs font-semibold text-fg">{t(definition.label)}</span>
         <Select
-          value=""
-          onValueChange={(id) => {
+          value={undefined}
+          onChange={(id) => {
             const preset = definition.presets.find((entry) => entry.id === id);
             if (preset) {
               const next = sanitizeRepairParams(type, { ...draft, ...preset.params });
@@ -101,18 +102,13 @@ export const RepairEffectEditor = memo(function RepairEffectEditor({
               onCommit(next);
             }
           }}
-        >
-          <SelectTrigger className="h-6 min-w-0 flex-1 text-[11px]" aria-label={t("{label} presets", { label: definition.label })} data-testid={`repair-presets-${effectId}`}>
-            <SelectValue placeholder={t("Presets")} />
-          </SelectTrigger>
-          <SelectContent>
-            {definition.presets.map((preset) => (
-              <SelectItem key={preset.id} value={preset.id}>
-                {t(preset.label)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          size="small"
+          className="min-w-0 flex-1 text-[11px]"
+          placeholder={t("Presets")}
+          aria-label={t("{label} presets", { label: definition.label })}
+          data-testid={`repair-presets-${effectId}`}
+          options={definition.presets.map((preset) => ({ value: preset.id, label: t(preset.label) }))}
+        />
       </div>
       {definition.caveat && <p className="text-[10px] leading-snug text-fg-muted">{definition.caveat}</p>}
       {definition.params.map((spec) => {
@@ -123,7 +119,7 @@ export const RepairEffectEditor = memo(function RepairEffectEditor({
               <span>{t(spec.label)}</span>
               <Switch
                 checked={value >= 0.5}
-                onCheckedChange={(on) => set(spec.key, on ? 1 : 0, true)}
+                onChange={(on) => set(spec.key, on ? 1 : 0, true)}
                 aria-label={`${definition.label} ${spec.label}`}
               />
             </div>
@@ -141,9 +137,9 @@ export const RepairEffectEditor = memo(function RepairEffectEditor({
               min={spec.min}
               max={spec.max}
               step={spec.step}
-              value={[value]}
-              onValueChange={([next]) => set(spec.key, next, false)}
-              onValueCommit={([next]) => set(spec.key, next, true)}
+              value={value}
+              onChange={(next) => set(spec.key, next, false)}
+              onChangeComplete={(next) => set(spec.key, next, true)}
               className="cursor-pointer"
             />
           </div>

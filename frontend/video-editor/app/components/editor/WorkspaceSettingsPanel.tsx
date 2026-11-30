@@ -2,17 +2,8 @@
 import { EditorLanguageSelect } from "./settings/LanguageSection";
 import { keyboardShortcuts } from "../../services/keyboard-shortcuts";
 import { useEffect, useState } from "react";
-import {
-  Button,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Switch,
-  Progress,
-  ScrollArea,
-} from "@openreel/ui";
+import { Button, Switch, Progress, Select } from "antd";
+
 import { useProjectStore } from "../../stores/project-store";
 import { useThemeStore } from "../../stores/theme-store";
 import { useSettingsStore } from "../../stores/settings-store";
@@ -24,6 +15,7 @@ import {
 } from "../../stores/preview-proxy-store";
 import { WorkspaceTabs, workspaceTabPanel } from "./WorkspacePrimitives";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 function SettingSelect({
   label,
@@ -42,21 +34,19 @@ function SettingSelect({
   return (
     <label className="workspace-setting-row">
       <span>{label}</span>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={label}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map(([value, label]) => (
-            <SelectItem key={value} value={value}>
-              <span className="workspace-setting-option">
+      <Select
+  value={value}
+  onChange={onChange}
+  aria-label={label}
+  options={[
+    ...(options.map(([value, label]) => (
+            ({ value: value, label: <span className="workspace-setting-option">
                 {swatch && <span className="workspace-setting-swatch" style={{ backgroundColor: value }} aria-hidden="true" />}
                 {t(label)}
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+              </span> })
+          )))
+  ]}
+/>
     </label>
   );
 }
@@ -98,9 +88,9 @@ export function WorkspaceSettingsPanel() {
           { value: "account", label: "Account" },
         ]}
       />
-      <ScrollArea
+      <div
         {...workspaceTabPanel("Settings sections", tab)}
-        className="flex-1 min-h-0"
+        className={cn("relative overflow-auto", "flex-1 min-h-0")}
       >
         <div className="workspace-settings-content">
           {tab === "project" ? (
@@ -216,7 +206,7 @@ export function WorkspaceSettingsPanel() {
                   ).map(([v, label]) => (
                     <Button
                       key={v}
-                      variant="ghost"
+                      type="text"
                       aria-pressed={theme.mode === v}
                       onClick={() => theme.setMode(v)}
                     >
@@ -229,7 +219,7 @@ export function WorkspaceSettingsPanel() {
                 <span>{t("Auto-save every")} {autoSaveInterval === 1 ? t("minute") : t("{count} minutes", { count: autoSaveInterval })}</span>
                 <Switch
                   checked={autoSave}
-                  onCheckedChange={(v) => {
+                  onChange={(v) => {
                     useSettingsStore.getState().setAutoSave(v);
                   }}
                 />
@@ -239,7 +229,7 @@ export function WorkspaceSettingsPanel() {
                 <Switch
                   aria-label={t("Use proxy media for 4K")}
                   checked={autoProxy4k}
-                  onCheckedChange={useUIStore.getState().setAutoProxy4k}
+                  onChange={useUIStore.getState().setAutoProxy4k}
                 />
               </label>
               <label
@@ -250,7 +240,7 @@ export function WorkspaceSettingsPanel() {
                 <Switch
                   aria-label={t("Hardware acceleration")}
                   checked={hardwareAcceleration}
-                  onCheckedChange={(enabled) => {
+                  onChange={(enabled) => {
                     useTimelineStore.getState().pause();
                     useUIStore.getState().setHardwareAcceleration(enabled);
                   }}
@@ -260,7 +250,7 @@ export function WorkspaceSettingsPanel() {
                 <span>{t("Show waveforms on video clips")}</span>
                 <Switch
                   checked={waveforms}
-                  onCheckedChange={useUIStore.getState().setShowWaveforms}
+                  onChange={useUIStore.getState().setShowWaveforms}
                 />
               </label>
               <div className="workspace-storage-card">
@@ -273,16 +263,14 @@ export function WorkspaceSettingsPanel() {
                   </span>
                 </div>
                 <Progress
-                  value={
-                    storage.quota
+                  percent={storage.quota
                       ? ((storage.usage ?? 0) / storage.quota) * 100
-                      : undefined
-                  }
+                      : undefined}
                 />
                 <p>
                   {t("Preview proxies ·")} {(proxyBytes / 1e6).toFixed(1)} MB ·{" "}
                   <Button
-                    variant="link"
+                    type="link"
                     aria-label={t("Clear preview cache")}
                     className="workspace-clear-preview-cache"
                     disabled={!Object.keys(proxies).length}
@@ -310,7 +298,7 @@ export function WorkspaceSettingsPanel() {
                   : t("Manage your AI providers, models and API keys.")}
               </p>
               <Button
-                variant="secondary"
+                type="default"
                 onClick={() =>
                   tab === "shortcuts"
                     ? keyboardShortcuts.runCommand("view.showShortcuts")
@@ -321,7 +309,7 @@ export function WorkspaceSettingsPanel() {
               </Button>
               {tab === "account" && (
                 <Button
-                  variant="ghost"
+                  type="text"
                   className="mt-2 text-xs"
                   onClick={() => useSettingsStore.getState().openSettings()}
                 >
@@ -331,7 +319,7 @@ export function WorkspaceSettingsPanel() {
             </>
           )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 }

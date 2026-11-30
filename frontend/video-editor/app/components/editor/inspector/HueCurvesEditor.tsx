@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { RotateCcw } from "@video-app/icons/lucide-compat";
 import {
   hueCurvePointProperty,
@@ -180,8 +181,8 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
         >
           {t("Hue curves are part of the Premiere-order color pipeline. This clip still uses the classic order, so its current look is unchanged and the curves are off.")}
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             onClick={onEnable}
             aria-label={t("Switch this clip to the Premiere-order pipeline")}
             className="mt-2 h-7 w-full rounded-[7px] border border-border bg-bg-2 text-[10px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg"
@@ -195,9 +196,9 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
         {HUE_CURVE_KINDS.map((candidate) => (
           <Button
             key={candidate}
-            type="button"
+            htmlType="button"
             role="tab"
-            variant="ghost"
+            type="text"
             aria-selected={candidate === kind}
             aria-label={HUE_CURVE_INFO[candidate].label}
             onClick={() => {
@@ -291,8 +292,8 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
         <span>{t("Click to add a point. Double-click or Delete removes it.")}</span>
         <div className="flex shrink-0 items-center gap-1">
           <Button
-            type="button"
-            variant="ghost"
+            htmlType="button"
+            type="text"
             onClick={resetCurrent}
             disabled={!enabled}
             aria-label={t("Reset {label} curve", { label: info.label })}
@@ -301,9 +302,9 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
             {t("Reset curve")}
           </Button>
           <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+            htmlType="button"
+            type="text"
+            size="small"
             onClick={onReset}
             disabled={!enabled}
             aria-label={t("Reset all hue curves")}

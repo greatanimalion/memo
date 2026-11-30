@@ -8,7 +8,8 @@ import {
   type AudioType,
   type EssentialSoundOptions,
 } from "@openreel/core";
-import { Button, cn } from "@openreel/ui";
+import { Button } from "antd";
+
 import { ChevronDown, Loader2, Mic, Music, Waves, Zap } from "@video-app/icons/lucide-compat";
 import { useProjectStore } from "../../../stores/project-store";
 import { buildClipIndex } from "../../../utils/clip-index";
@@ -24,6 +25,7 @@ import {
 import { InspectorToggle } from "./shell/InspectorControls";
 import { PropertySlider } from "./shell/PropertySlider";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 interface EssentialSoundSectionProps {
   /** One clip, or every selected clip: the type and presets apply to all of them. */
@@ -204,9 +206,9 @@ export const EssentialSoundSection: React.FC<EssentialSoundSectionProps> = ({ cl
         {AUDIO_TYPES.map((type) => {
           const selected = audioType === type;
           return (
-            <Button
+            <Button type="primary"
               key={type}
-              type="button"
+              htmlType="button"
               role="radio"
               aria-checked={selected}
               aria-label={AUDIO_TYPE_LABELS[type]}
@@ -242,9 +244,9 @@ export const EssentialSoundSection: React.FC<EssentialSoundSectionProps> = ({ cl
             {TYPE_HINTS[audioType]}
           </p>
 
-          <Button
-            type="button"
-            size="sm"
+          <Button type="primary"
+            htmlType="button"
+            size="small"
             data-testid="essential-apply-all"
             disabled={disabled}
             onClick={() =>
@@ -261,9 +263,9 @@ export const EssentialSoundSection: React.FC<EssentialSoundSectionProps> = ({ cl
 
           <Group title={t("Loudness")} testId="essential-group-loudness">
             <Row label={t("Target {lufs} LUFS", { lufs: lufs(target) })}>
-              <Button
-                type="button"
-                size="sm"
+              <Button type="primary"
+                htmlType="button"
+                size="small"
                 data-testid="essential-auto-match"
                 disabled={disabled}
                 onClick={() => apply(audioType, { loudness: true }, true)}
@@ -278,9 +280,9 @@ export const EssentialSoundSection: React.FC<EssentialSoundSectionProps> = ({ cl
                   {lufs(matched.beforeLufs)} → {lufs(matched.afterLufs)} LUFS
                 </p>
                 <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
+                  htmlType="button"
+                  type="text"
+                  size="small"
                   data-testid="essential-reset-match"
                   disabled={disabled}
                   onClick={() => apply(audioType, { loudness: false })}
@@ -410,9 +412,9 @@ export const EssentialSoundSection: React.FC<EssentialSoundSectionProps> = ({ cl
 
       {status.state || lead?.audioType ? (
         <Button
-          type="button"
-          variant="ghost"
-          size="sm"
+          htmlType="button"
+          type="text"
+          size="small"
           data-testid="essential-clear"
           disabled={disabled}
           onClick={() => run(() => clearEssentialSound(clipIds))}

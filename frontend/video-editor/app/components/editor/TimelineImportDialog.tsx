@@ -1,19 +1,13 @@
 // @ts-nocheck
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import type { TimelineImportMode } from "@openreel/core/interchange/index";
 import { toast } from "../../stores/notification-store";
 import { commitTimelineImport, useTimelineImportStore } from "../../services/timeline-interchange";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const FORMAT_NAMES: Record<string, string> = {
   xmeml: "Final Cut Pro XML",
@@ -57,17 +51,22 @@ export function TimelineImportDialog() {
     }
   };
   return (
-    <Dialog open onOpenChange={(open) => !open && close()}>
-      <DialogContent
-        aria-describedby="timeline-import-desc"
-        className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[520px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg"
-      >
-        <DialogHeader className="border-b border-border px-5 py-4 text-left">
-          <DialogTitle className="text-[15px] font-semibold text-fg">{t("Import timeline")}</DialogTitle>
-          <DialogDescription id="timeline-import-desc" className="text-[12px] text-fg-muted">
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && close())(false)}
+  footer={null}
+  title={null}
+  width={520}
+  destroyOnHidden
+  className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[520px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg"
+  open
+>
+        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "border-b border-border px-5 py-4 text-left")}>
+          <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold text-fg")}>{t("Import timeline")}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "text-[12px] text-fg-muted")} id="timeline-import-desc">
             {preview.filename} · {FORMAT_NAMES[result.format]} · {result.sequenceName}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="min-h-0 space-y-4 overflow-y-auto p-5 text-[13px]" data-testid="timeline-import-report">
           <p>
             <span data-testid="import-clip-count">{result.clipCount}</span> {t("clips on")}{" "}
@@ -156,15 +155,14 @@ export function TimelineImportDialog() {
             ))}
           </fieldset>
         </div>
-        <DialogFooter className="border-t border-border px-5 py-3">
-          <Button variant="ghost" onClick={close} disabled={busy}>
+        <div className={cn("mt-4 flex flex-row justify-end gap-2", "border-t border-border px-5 py-3")}>
+          <Button type="text" onClick={close} disabled={busy}>
             {t("Cancel")}
           </Button>
-          <Button onClick={() => void apply()} disabled={busy || result.clipCount === 0}>
+          <Button type="primary" onClick={() => void apply()} disabled={busy || result.clipCount === 0}>
             {t("Import")}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
   );
 }

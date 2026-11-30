@@ -1,10 +1,8 @@
 // @ts-nocheck
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import {
-  Button, Dialog, DialogContent, DialogTitle, Popover, PopoverContent, PopoverTrigger,
-  ScrollArea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-  Switch, ToggleGroup, ToggleGroupItem, Textarea,
-} from "@openreel/ui";
+import { Button, Switch, Input, Select, Modal, Popover } from "antd";
+const Textarea = Input.TextArea;
+
 import { SUBTITLE_STYLE_PRESETS } from "@openreel/core";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
@@ -15,6 +13,7 @@ import { MobileEditorIcon } from "./MobileEditorIcon";
 import "./mobile-tools.css";
 import "./mobile-captions.css";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 const styles = [
   { id: "default", label: "Classic", sample: "Aa" },
@@ -59,49 +58,88 @@ export function MobileCaptionSheet({ open, onOpenChange, controls: c, manualEdit
     } catch (error) { setManualError(error instanceof Error ? error.message : "Could not add the caption."); }
     finally { store.endHistoryGroup(); timeline.unlockPlayback(); manualBusy.current = false; setAddingManual(false); }
   };
-  return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent ref={contentRef} hideCloseButton aria-describedby={undefined}
-      className="mobile-editor-sheet mobile-caption-sheet" overlayClassName="mobile-caption-scrim"
-      data-platform={android ? "android" : "ios"}
-      style={{ "--mobile-sheet-top": `min(${sheetTop}px, calc(100dvh - 320px))` } as CSSProperties}
-      onOpenAutoFocus={event => { event.preventDefault(); contentRef.current?.focus({ preventScroll: true }); }}>
+  return <Modal
+  open={open}
+  onCancel={() => onOpenChange(false)}
+  footer={null}
+  title={null}
+  width={640}
+  closable={false}
+  destroyOnHidden
+  className="mobile-editor-sheet mobile-caption-sheet"
+>
       <div className="mobile-sheet-grabber" aria-hidden><span/></div>
-      <div className="mobile-sheet-heading"><DialogTitle>{t("Captions")}</DialogTitle><Button variant="ghost" onClick={() => onOpenChange(false)} aria-label={t("Close captions")}>{android ? <MobileEditorIcon name="close" size={20}/> : t("Done")}</Button></div>
-      <ScrollArea className="mobile-sheet-scroll">
+      <div className="mobile-sheet-heading"><h3 className="m-0 text-lg font-semibold">{t("Captions")}</h3><Button type="text" onClick={() => onOpenChange(false)} aria-label={t("Close captions")}>{android ? <MobileEditorIcon name="close" size={20}/> : t("Done")}</Button></div>
+      <div className={cn("relative overflow-auto", "mobile-sheet-scroll")}>
         <div className="mobile-caption-content">
-          <ToggleGroup type="single" value={mode} onValueChange={value => { if (value) setMode(value); }} className="mobile-caption-modes" aria-label={t("Caption mode")}>
-            <ToggleGroupItem value="auto">{t("Auto")}</ToggleGroupItem><ToggleGroupItem value="manual">{t("Manual")}</ToggleGroupItem>
-          </ToggleGroup>
+          <div className="mobile-caption-modes" aria-label={t("Caption mode")}>
+            <Button value="auto" type={("auto") === (mode) ? "primary" : "default"} onClick={() => (value => { if (value) setMode(value); })("auto")}>{t("Auto")}</Button><Button value="manual" type={("manual") === (mode) ? "primary" : "default"} onClick={() => (value => { if (value) setMode(value); })("manual")}>{t("Manual")}</Button>
+          </div>
           {mode === "auto" ? <>
-            <Popover><PopoverTrigger asChild><Button variant="secondary" className="mobile-caption-language" aria-label={t("Caption language and model options")}><span>{t("Spoken language")}</span><span>{language} ›</span></Button></PopoverTrigger>
-              <PopoverContent className="mobile-caption-options" align="center" collisionPadding={16}>
-                <label>{t("Spoken language")}<Select value={c.selectedLanguage} onValueChange={c.setSelectedLanguage} disabled={busy}><SelectTrigger aria-label={t("Caption language")}><SelectValue/></SelectTrigger><SelectContent>{WHISPER_LANGUAGES.map(item => <SelectItem key={item.code} value={item.code}>{item.name}</SelectItem>)}</SelectContent></Select></label>
-                <label>{t("Local caption model")}<Select value={c.selectedModel} onValueChange={c.handleModelChange} disabled={busy}><SelectTrigger aria-label={t("Local caption model")}><SelectValue/></SelectTrigger><SelectContent>{Object.entries(WHISPER_MODELS).map(([id, model]) => <SelectItem key={id} value={id}>{t(model.label)}</SelectItem>)}</SelectContent></Select></label>
+            <Popover
+  trigger="click"
+  arrow={false}
+  content={<div className={"mobile-caption-options"}>
+                <label>{t("Spoken language")}<Select
+  value={c.selectedLanguage}
+  onChange={c.setSelectedLanguage}
+  disabled={busy}
+  aria-label={t("Caption language")}
+  options={[
+    ...(WHISPER_LANGUAGES.map(item => ({ value: item.code, label: item.name })))
+  ]}
+/></label>
+                <label>{t("Local caption model")}<Select
+  value={c.selectedModel}
+  onChange={c.handleModelChange}
+  disabled={busy}
+  aria-label={t("Local caption model")}
+  options={[
+    ...(Object.entries(WHISPER_MODELS).map(([id, model]) => ({ value: id, label: t(model.label) })))
+  ]}
+/></label>
                 <p>{c.modelStatus}</p>
-                {c.workerState === "idle" && <Button variant="secondary" disabled={busy} onClick={() => void c.handlePrepareModel()}>{t("Download")} {WHISPER_MODELS[c.selectedModel].shortLabel}</Button>}
-                <label>{t("Maximum words per caption")}<Select value={String(words)} onValueChange={value => onWordsChange(Number(value))} disabled={busy}><SelectTrigger aria-label={t("Maximum words per caption")}><SelectValue/></SelectTrigger><SelectContent>{Array.from({ length: 10 }, (_, i) => <SelectItem key={i} value={String(i + 2)}>{i + 2}</SelectItem>)}</SelectContent></Select></label>
-                <label>{t("All caption styles")}<Select value={c.selectedStyle} onValueChange={c.setSelectedStyle} disabled={busy}><SelectTrigger aria-label={t("Caption style")}><SelectValue/></SelectTrigger><SelectContent>{CAPTION_STYLE_PRESETS.map(id => <SelectItem key={id} value={id}>{id === "pop-words" ? t("Pop") : id === "default" ? t("Classic") : id[0].toUpperCase() + id.slice(1)}</SelectItem>)}</SelectContent></Select></label>
+                {c.workerState === "idle" && <Button type="default" disabled={busy} onClick={() => void c.handlePrepareModel()}>{t("Download")} {WHISPER_MODELS[c.selectedModel].shortLabel}</Button>}
+                <label>{t("Maximum words per caption")}<Select
+  value={String(words)}
+  onChange={value => onWordsChange(Number(value))}
+  disabled={busy}
+  aria-label={t("Maximum words per caption")}
+  options={[
+    ...(Array.from({ length: 10 }, (_, i) => ({ value: String(i + 2), label: (i + 2) })))
+  ]}
+/></label>
+                <label>{t("All caption styles")}<Select
+  value={c.selectedStyle}
+  onChange={c.setSelectedStyle}
+  disabled={busy}
+  aria-label={t("Caption style")}
+  options={[
+    ...(CAPTION_STYLE_PRESETS.map(id => ({ value: id, label: (id === "pop-words" ? t("Pop") : id === "default" ? t("Classic") : id[0].toUpperCase() + id.slice(1)) })))
+  ]}
+/></label>
                 <p>{t("Models run locally. Downloads are cached in this browser. Filler cleanup changes caption text only.")}</p>
-              </PopoverContent>
-            </Popover>
-            <div className="mobile-caption-styles"><span>{t("Style")}</span><div>{styles.map(style => <Button variant="outline" key={style.id} className={`mobile-caption-style style-${style.id}`} aria-pressed={c.selectedStyle === style.id} disabled={busy} onClick={() => c.setSelectedStyle(style.id)}><span>{style.sample}</span><span>{t(style.label)}</span></Button>)}</div></div>
-            <label className="mobile-caption-toggle"><span>{t("Highlight each word as it’s spoken")}</span><Switch checked={c.highlightWords} onCheckedChange={c.setHighlightWords} disabled={busy} aria-label={t("Highlight each word as it’s spoken")}/></label>
-            <label className="mobile-caption-toggle" title={t("Remove um and uh from caption text; source audio stays unchanged")}><span>{t("Remove filler words (um, uh)")}</span><Switch checked={c.removeFillers} onCheckedChange={c.setRemoveFillers} disabled={busy} aria-describedby="caption-filler-help" aria-label={t("Remove filler words (um, uh)")}/></label>
+              </div>}
+>
+  <Button type="default" className="mobile-caption-language" aria-label={t("Caption language and model options")}><span>{t("Spoken language")}</span><span>{language} ›</span></Button>
+</Popover>
+            <div className="mobile-caption-styles"><span>{t("Style")}</span><div>{styles.map(style => <Button type="default" key={style.id} className={`mobile-caption-style style-${style.id}`} aria-pressed={c.selectedStyle === style.id} disabled={busy} onClick={() => c.setSelectedStyle(style.id)}><span>{style.sample}</span><span>{t(style.label)}</span></Button>)}</div></div>
+            <label className="mobile-caption-toggle"><span>{t("Highlight each word as it’s spoken")}</span><Switch checked={c.highlightWords} onChange={c.setHighlightWords} disabled={busy} aria-label={t("Highlight each word as it’s spoken")}/></label>
+            <label className="mobile-caption-toggle" title={t("Remove um and uh from caption text; source audio stays unchanged")}><span>{t("Remove filler words (um, uh)")}</span><Switch checked={c.removeFillers} onChange={c.setRemoveFillers} disabled={busy} aria-describedby="caption-filler-help" aria-label={t("Remove filler words (um, uh)")}/></label>
             <span id="caption-filler-help" className="sr-only">{t("Changes caption text only. Source audio and caption timing stay unchanged.")}</span>
             {c.error && <p role="alert" className="mobile-caption-error">{c.error}</p>}
             {c.segments.length > 0 && <div className="mobile-caption-review" aria-label={t("Generated caption review")}><p>{t("Review captions ·")} {c.sourceName}</p><div>{c.segments.map((segment, i) => <p key={`${segment.startTime}-${i}`}><span>{segment.startTime.toFixed(1)}s</span> {segment.text}</p>)}</div></div>}
-            <Button className="mobile-caption-primary" disabled={busy || c.mutationBlocked || (!c.segments.length && !c.canTranscribe)} onClick={() => void (c.segments.length ? c.handleAddToTimeline() : c.handleTranscribe())}>{c.isAdding ? t("Adding captions…") : c.isTranscribing || c.workerState === "loading" ? t("Generating captions…") : c.segments.length ? t("Add captions to timeline") : t("Generate captions")}</Button>
-            {(c.isTranscribing || c.workerState === "loading") && <Button variant="secondary" className="mobile-caption-secondary" onClick={c.cancel}>{t("Cancel")}</Button>}
+            <Button type="primary" className="mobile-caption-primary" disabled={busy || c.mutationBlocked || (!c.segments.length && !c.canTranscribe)} onClick={() => void (c.segments.length ? c.handleAddToTimeline() : c.handleTranscribe())}>{c.isAdding ? t("Adding captions…") : c.isTranscribing || c.workerState === "loading" ? t("Generating captions…") : c.segments.length ? t("Add captions to timeline") : t("Generate captions")}</Button>
+            {(c.isTranscribing || c.workerState === "loading") && <Button type="default" className="mobile-caption-secondary" onClick={c.cancel}>{t("Cancel")}</Button>}
             {c.progressMessage && <p role="status" className="mobile-caption-status">{c.progressMessage}</p>}
             {!c.canTranscribe && !c.segments.length && !busy && <p className="mobile-caption-status">{t("Select a connected video or audio clip to generate captions.")}</p>}
           </> : <div className="mobile-manual-captions">
             <label>{t("New caption")}<Textarea aria-label={t("Manual caption text")} placeholder={t("Type a caption…")} value={manualDraft} onChange={event => setManualDraft(event.currentTarget.value)} disabled={busy}/></label>
-            <Button className="mobile-caption-primary" disabled={!manualDraft.trim() || busy || c.mutationBlocked} onClick={() => void addManual()}>{addingManual ? t("Adding caption…") : t("Add caption at playhead")}</Button>
+            <Button type="primary" className="mobile-caption-primary" disabled={!manualDraft.trim() || busy || c.mutationBlocked} onClick={() => void addManual()}>{addingManual ? t("Adding caption…") : t("Add caption at playhead")}</Button>
             {manualError && <p role="alert" className="mobile-caption-error">{manualError}</p>}
             {manualEditor}
           </div>}
         </div>
-      </ScrollArea>
-    </DialogContent>
-  </Dialog>;
+      </div>
+    </Modal>;
 }

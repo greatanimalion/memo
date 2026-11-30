@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import { RawSourceSettingsDialog } from "../project-panel/RawSourceSettingsDialog";
 import { InspectorSection } from "./shell/InspectorSection";
@@ -39,7 +40,7 @@ export const RawSourceSection: React.FC<{ clipId: string }> = ({ clipId }) => {
         ) : (
           <p className="text-fg-3">{t("Developed when it was imported (")}{media.raw.format.toUpperCase()}).</p>
         )}
-        <Button variant="secondary" size="sm" onClick={() => setOpen(true)} data-testid="inspector-raw-open">
+        <Button type="default" size="small" onClick={() => setOpen(true)} data-testid="inspector-raw-open">
           {t("RAW Source Settings…")}
         </Button>
         {open && <RawSourceSettingsDialog media={media} onClose={() => setOpen(false)} />}

@@ -1,19 +1,8 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { translateNow } from "@openreel/i18n/translate";
-import {
-  Button,
-  Input,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-  Label,
-  RadioGroup,
-  RadioGroupItem,
-  Switch,
-} from "@openreel/ui";
+import { Button, Input, Switch, Select, Radio } from "antd";
+
 import { useProjectStore } from "../../../stores/project-store";
 import { formatFrameTimecode } from "../../../utils/frame-timecode";
 
@@ -114,7 +103,7 @@ const DirectionSelector: React.FC<{
       </span>
       <div className="workspace-transition-directions" style={{ gridTemplateColumns: `repeat(${choices.length}, minmax(0, 1fr))` }}>
         {choices.map((dir) => (
-          <Button variant="outline" size="icon-sm" key={dir} onClick={() => onChange(dir)} type="button" aria-pressed={value === dir} aria-label={dir.charAt(0).toUpperCase() + dir.slice(1)} title={dir.charAt(0).toUpperCase() + dir.slice(1)}>
+          <Button type="default" size="small" key={dir} onClick={() => onChange(dir)} htmlType="button" aria-pressed={value === dir} aria-label={dir.charAt(0).toUpperCase() + dir.slice(1)} title={dir.charAt(0).toUpperCase() + dir.slice(1)}>
             {directionIcons[dir] || dir}
           </Button>
         ))}
@@ -136,7 +125,7 @@ const CornerSelector: React.FC<{ value: string; onChange: (corner: string) => vo
     <span className="text-fg-2 font-normal text-[10px]">{translateNow("Corner")}</span>
     <div className="workspace-transition-directions" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
       {CORNERS.map((corner) => (
-        <Button variant="outline" size="icon-sm" key={corner.value} onClick={() => onChange(corner.value)} type="button" aria-pressed={value === corner.value} aria-label={translateNow(corner.label)} title={translateNow(corner.label)}>
+        <Button type="default" size="small" key={corner.value} onClick={() => onChange(corner.value)} htmlType="button" aria-pressed={value === corner.value} aria-label={translateNow(corner.label)} title={translateNow(corner.label)}>
           {corner.glyph}
         </Button>
       ))}
@@ -151,7 +140,7 @@ const Toggle: React.FC<{
 }> = ({ label, value, onChange }) => (
   <label className="workspace-transition-toggle">
     <span>{label}</span>
-    <Switch aria-label={label} checked={value} onCheckedChange={onChange} />
+    <Switch aria-label={label} checked={value} onChange={onChange} />
   </label>
 );
 
@@ -445,7 +434,7 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
           max={999}
           step={1}
         />
-        <Button variant="secondary" type="button" onClick={() => handleParamChange("seed", Math.floor(Math.random() * 1000))}>
+        <Button type="default" htmlType="button" onClick={() => handleParamChange("seed", Math.floor(Math.random() * 1000))}>
           {t("New pattern")}
         </Button>
       </div>
@@ -860,8 +849,8 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
         return (
           <>
             <Select
-              value={hasImage ? "custom" : ((params.gradient as string) ?? "linear")}
-              onValueChange={(value) => {
+  value={hasImage ? "custom" : ((params.gradient as string) ?? "linear")}
+  onChange={(value) => {
                 if (value === "custom") return;
                 if (!canEdit()) return;
                 const { lumaData: _d, lumaWidth: _w, lumaHeight: _h, ...rest } = params;
@@ -869,17 +858,15 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
                 setParams(next);
                 if (transition) onTransitionUpdate?.(transition.id, { params: next });
               }}
-            >
-              <SelectTrigger aria-label={t("Gradient")} icon={<span aria-hidden="true">▾</span>}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {["linear", "radial", "diagonal", "checker", "noise", "spiral"].map((value) => (
-                  <SelectItem key={value} value={value}>{value[0]!.toUpperCase() + value.slice(1)}</SelectItem>
-                ))}
-                {hasImage && <SelectItem value="custom">{t("Custom image")}</SelectItem>}
-              </SelectContent>
-            </Select>
+  aria-label={t("Gradient")}
+  icon={<span aria-hidden="true">▾</span>}
+  options={[
+    ...(["linear", "radial", "diagonal", "checker", "noise", "spiral"].map((value) => (
+                  ({ value: value, label: (value[0]!.toUpperCase() + value.slice(1)) })
+                ))),
+    ...(hasImage && ({ value: "custom", label: t("Custom image") }))
+  ]}
+/>
             <label className="workspace-transition-toggle">
               <span>{hasImage ? t("Replace gradient image") : t("Gradient image")}</span>
               <input
@@ -1162,24 +1149,17 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
             </p>
           </div>
           <Select
-            value={selectedType}
-            onValueChange={(value) => handleTypeChange(value as TransitionType)}
-          >
-            <SelectTrigger
-              aria-label={t("Replace transition")}
-              className="workspace-transition-replace"
-              icon={<span aria-hidden="true">▾</span>}
-            >
-              <span>{t("Replace")}</span>
-            </SelectTrigger>
-            <SelectContent>
-              {transitionTypes.map((info) => (
-                <SelectItem key={info.type} value={info.type}>
-                  {info.type === "crossfade" ? t("Cross dissolve") : info.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+  value={selectedType}
+  onChange={(value) => handleTypeChange(value as TransitionType)}
+  aria-label={t("Replace transition")}
+  className="workspace-transition-replace"
+  icon={<span aria-hidden="true">▾</span>}
+  options={[
+    ...(transitionTypes.map((info) => (
+                ({ value: info.type, label: (info.type === "crossfade" ? t("Cross dissolve") : info.name) })
+              )))
+  ]}
+/>
         </div>
       </div>
       <div className="workspace-transition-properties">
@@ -1193,12 +1173,12 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
         {!edge && (
           <div className="workspace-transition-property">
             <span>{t("Alignment")}</span>
-            <RadioGroup
+            <Radio.Group
               aria-label={t("Transition alignment")}
               className="workspace-transition-alignment"
               orientation="horizontal"
               value={alignment}
-              onValueChange={(value) => {
+              onChange={(e) => ((value) => {
                 if (!canEdit()) return;
                 const nextMax =
                   value === "start"
@@ -1218,33 +1198,31 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
                     duration: nextDuration,
                     params: nextParams,
                   });
-              }}
+              })(e.target.value)}
             >
               {["start", "center", "end"].map(value => <div key={value} className="workspace-transition-alignment-choice">
                 <RadioGroupItem id={`${alignmentId}-${value}`} value={value} aria-label={value[0].toUpperCase() + value.slice(1)} />
-                <Label htmlFor={`${alignmentId}-${value}`}>{value[0].toUpperCase() + value.slice(1)}</Label>
+                <label htmlFor={`${alignmentId}-${value}`}>{value[0].toUpperCase() + value.slice(1)}</label>
               </div>)}
-            </RadioGroup>
+            </Radio.Group>
           </div>
         )}
         <div className="workspace-transition-property is-easing">
           <span>{t("Easing")}</span>
           <div className="workspace-transition-easing">
             <Select
-              value={EASING_CURVES[curve] ? curve : "linear"}
-              onValueChange={(value) => handleParamChange("curve", value)}
-            >
-              <SelectTrigger aria-label={t("Transition easing")} icon={<span className="workspace-transition-caret" aria-hidden="true">▾</span>}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="linear">{t("Linear")}</SelectItem>
-                <SelectItem value="ease">{t("Ease in-out")}</SelectItem>
-                <SelectItem value="ease-in">{t("Ease in")}</SelectItem>
-                <SelectItem value="ease-out">{t("Ease out")}</SelectItem>
-                <SelectItem value="ease-in-out">{t("Quadratic in-out")}</SelectItem>
-              </SelectContent>
-            </Select>
+  value={EASING_CURVES[curve] ? curve : "linear"}
+  onChange={(value) => handleParamChange("curve", value)}
+  aria-label={t("Transition easing")}
+  icon={<span className="workspace-transition-caret" aria-hidden="true">▾</span>}
+  options={[
+    ({ value: "linear", label: t("Linear") }),
+    ({ value: "ease", label: t("Ease in-out") }),
+    ({ value: "ease-in", label: t("Ease in") }),
+    ({ value: "ease-out", label: t("Ease out") }),
+    ({ value: "ease-in-out", label: t("Quadratic in-out") })
+  ]}
+/>
           <div
             className="workspace-transition-curve"
             aria-label={t("{label} curve", { label: curvePreview.label })}
@@ -1362,14 +1340,14 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
                 if (event.key === "Escape") setPresetNaming(false);
               }}
             />
-            <Button variant="secondary" onClick={() => void savePreset()} title={t("Keep the preset in this project")}>{t("Save")}</Button>
-            <Button variant="secondary" onClick={() => void savePreset("library")} title={t("Keep the preset for every project in this app")}>{t("Save to library")}</Button>
+            <Button type="default" onClick={() => void savePreset()} title={t("Keep the preset in this project")}>{t("Save")}</Button>
+            <Button type="default" onClick={() => void savePreset("library")} title={t("Keep the preset for every project in this app")}>{t("Save to library")}</Button>
           </>
         ) : (
           <>
-            <Button variant="secondary" onClick={() => { setPresetName(""); setPresetNaming(true); }}>{t("Save as preset…")}</Button>
+            <Button type="default" onClick={() => { setPresetName(""); setPresetNaming(true); }}>{t("Save as preset…")}</Button>
             <Button
-              variant="secondary"
+              type="default"
               onClick={async () => {
                 const { setDefaultTransition } = await import("../../../services/transition-presets");
                 const outcome = await setDefaultTransition({ type: selectedType, duration, params, label: name });
@@ -1383,19 +1361,19 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
         )}
       </div>
       <div className="workspace-transition-actions">
-        <Button variant="secondary" disabled={applyingAll} onClick={() => void applyToAllCuts()}>
+        <Button type="default" disabled={applyingAll} onClick={() => void applyToAllCuts()}>
           {applyingAll ? t("Applying…") : t("Apply to all cuts")}
         </Button>
         {transition ? (
           <Button
-            variant="secondary"
+            type="default"
             className="text-red-400"
             onClick={handleRemove}
           >
             {t("Remove")}
           </Button>
         ) : (
-          <Button className="workspace-transition-create" disabled={!validation.valid} onClick={handleCreate}>
+          <Button type="primary" className="workspace-transition-create" disabled={!validation.valid} onClick={handleCreate}>
             {t("Apply transition")}
           </Button>
         )}

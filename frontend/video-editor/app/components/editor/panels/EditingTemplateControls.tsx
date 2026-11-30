@@ -1,15 +1,7 @@
 // @ts-nocheck
 import { PropertySlider } from "../inspector/shell/PropertySlider";
-import {
-  Select as ShadcnSelect,
-  SelectTrigger as ShadcnSelectTrigger,
-  SelectContent as ShadcnSelectContent,
-  SelectValue as ShadcnSelectValue,
-  SelectItem as ShadcnSelectItem,
-  Switch as ShadcnSwitch,
-  Input as ShadcnInput,
-  cn as uiCn,
-} from "@openreel/ui";
+import { Switch as ShadcnSwitch, Input as ShadcnInput, Select } from "antd";
+
 
 import React from "react";
 
@@ -19,6 +11,7 @@ import React from "react";
 
 import type { EditingTemplate, EditingTemplatePrimitive } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
+import { cn } from "@video-app/utils/cn";
 
 export const getEditingTemplateDefaultControlValues = (
   template: EditingTemplate,
@@ -110,7 +103,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
                 aria-label={t(control.label)}
                 checked={Boolean(value)}
                 disabled={disabled}
-                onCheckedChange={(nextValue) => onChange(control.id, nextValue)}
+                onChange={(nextValue) => onChange(control.id, nextValue)}
                 className="workspace-switch flex-none"
               />
             </div>
@@ -129,10 +122,10 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
               <span className="text-fg-2 font-bold block text-[11px]">
                 {t(control.label)}
               </span>
-              <ShadcnSelect
-                value={`${selectedIndex}` || "__openreel_empty_option__"}
-                disabled={disabled}
-                onValueChange={(selection) => {
+              <Select
+  value={`${selectedIndex}` || "__openreel_empty_option__"}
+  disabled={disabled}
+  onChange={(selection) => {
                   const nextValue =
                     selection === "__openreel_empty_option__" ? "" : selection;
                   const option = options[Number(nextValue)];
@@ -140,34 +133,24 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
                     onChange(control.id, option.value);
                   }
                 }}
-              >
-                <ShadcnSelectTrigger
-                  aria-label={t(control.label)}
-                  className={uiCn(
+  aria-label={t(control.label)}
+  className={uiCn(
                     "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                     "h-10 w-full rounded-xl border border-border bg-background-tertiary px-3 text-xs text-text-primary focus:border-primary/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
                     undefined,
                   )}
-                >
-                  <ShadcnSelectValue placeholder={undefined} />
-                </ShadcnSelectTrigger>
-                <ShadcnSelectContent>
-                  {options
+  placeholder={undefined}
+  options={[
+    ...(options
                     .map((option, index) => ({
                       value: `${index}`,
                       label: option.label,
                     }))
                     .map((option) => (
-                      <ShadcnSelectItem
-                        key={option.value}
-                        value={option.value || "__openreel_empty_option__"}
-                        disabled={"disabled" in option && option.disabled === true}
-                      >
-                        {t(option.label)}
-                      </ShadcnSelectItem>
-                    ))}
-                </ShadcnSelectContent>
-              </ShadcnSelect>
+                      ({ value: option.value || "__openreel_empty_option__", disabled: "disabled" in option && option.disabled === true, label: t(option.label) })
+                    )))
+  ]}
+/>
             </div>
           );
         }

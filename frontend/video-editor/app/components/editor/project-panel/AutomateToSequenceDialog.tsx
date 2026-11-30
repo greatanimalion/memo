@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@openreel/ui";
+import { Button, Modal } from "antd";
+
 import type { AssemblyMethod, AssemblyOrder } from "@openreel/core";
 import { toast } from "../../../stores/notification-store";
 import {
@@ -45,14 +46,22 @@ export const AutomateToSequenceDialog: React.FC<{ onClose: () => void }> = ({ on
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[420px] border-border bg-bg-1 text-fg" data-testid="automate-to-sequence-dialog">
-        <DialogHeader>
-          <DialogTitle>{t("Automate to Sequence")}</DialogTitle>
-          <DialogDescription>
+    <Modal
+  open={true}
+  onCancel={() => ((open) => !open && onClose())(false)}
+  footer={null}
+  title={null}
+  width={420}
+  destroyOnHidden
+  className="max-w-[420px] border-border bg-bg-1 text-fg"
+  open
+>
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Automate to Sequence")}</h3>
+          <p className="m-0 text-sm text-fg-2">
             {selected.length} {t("item")}{selected.length === 1 ? "" : "s"} {t("selected. Clips are placed one after another from the playhead.")}
-          </DialogDescription>
-        </DialogHeader>
+          </p>
+        </div>
         <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
           <label htmlFor="assembly-order" className="text-fg-3">{t("Ordering")}</label>
           <select id="assembly-order" data-testid="assembly-order" className={field} value={request.order} onChange={(event) => set("order", event.target.value as AssemblyOrder)}>
@@ -98,11 +107,10 @@ export const AutomateToSequenceDialog: React.FC<{ onClose: () => void }> = ({ on
             {preview.skipped.length > 0 && t(", {count} skipped", { count: preview.skipped.length })}
           </>)}
         </p>
-        <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
-          <Button data-testid="assembly-apply" disabled={Boolean(blocked)} onClick={apply}>OK</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="default" onClick={onClose}>{t("Cancel")}</Button>
+          <Button type="primary" data-testid="assembly-apply" disabled={Boolean(blocked)} onClick={apply}>OK</Button>
+        </div>
+      </Modal>
   );
 };

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useRef, useState } from "react";
-import { Button, Card, Input, Label, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, cn } from "@openreel/ui";
+import { Button, Input, Select } from "antd";
+
 import { RotateCcw, Sparkles } from "@video-app/icons/lucide-compat";
 import { SPEED_MIN, SPEED_MAX, TIME_INTERPOLATION_LABELS, TIME_INTERPOLATION_MODES, effectiveTimeInterpolation, isTimeInterpolation, type Clip } from "@openreel/core";
 import { useProjectStore } from "../../../stores/project-store";
@@ -14,6 +15,7 @@ import { trackEditorDraftWrite } from "../../../services/editor-field-drafts";
 import { toast } from "../../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 const SPEED_PRESETS = [
   { label: "0.25×", value: 0.25 },
@@ -74,7 +76,7 @@ function SpeedControls({ clip, projectId }: { clip: Clip; projectId: string }) {
     min: SPEED_MIN, max: SPEED_MAX, step: .1, live: false, format: formatSpeed });
   return <fieldset disabled={disabled} className="min-w-0 space-y-3 border-0 p-0">
     <div className="grid grid-cols-3 gap-2">
-      {SPEED_PRESETS.map(preset => <Button key={preset.value} type="button" variant="outline"
+      {SPEED_PRESETS.map(preset => <Button key={preset.value} htmlType="button" type="default"
         aria-label={t("Set speed to {label}", { label: preset.label })} aria-pressed={currentSpeed === preset.value}
         onClick={() => enqueue({ speed: preset.value })}
         className={cn("h-[30px] rounded-[6px] px-2 text-xs font-medium", currentSpeed === preset.value && "border-accent bg-accent text-accent-fg")}>
@@ -82,43 +84,55 @@ function SpeedControls({ clip, projectId }: { clip: Clip; projectId: string }) {
       </Button>)}
     </div>
     <div className="space-y-2">
-      <Label className="flex min-w-0 items-center justify-between gap-3 text-xs font-normal text-fg-2">
+      <label className="flex min-w-0 items-center justify-between gap-3 text-xs font-normal text-fg-2">
         <span>{t("Custom Speed")}</span>
         <span className="flex h-[30px] w-[120px] min-w-0 items-center gap-1 rounded-[6px] border border-border bg-bg-1 px-2 focus-within:border-accent">
           <Input {...custom} aria-label={t("Custom Speed")} type="text" inputMode="decimal"
             className="h-5 min-w-0 border-0 bg-transparent p-0 text-right font-mono text-[11px] shadow-none focus-visible:ring-0" />
           <span className="text-fg-3">×</span>
         </span>
-      </Label>
+      </label>
       <p className="text-[11px] text-fg-3">{t("Range:")} {SPEED_MIN}{t("× (slowest) to")} {SPEED_MAX}{t("× (fastest)")}</p>
     </div>
-    {hasAudio && <Card className="flex min-w-0 items-center justify-between rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
+    {hasAudio && <div className="flex min-w-0 items-center justify-between rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
       <span className="text-xs text-fg-2">{t("Apply speed to audio")}</span>
       <InspectorToggle checked={affectAudio} onChange={setAffectAudio} ariaLabel={t("Apply speed to audio")} isDisabled={disabled} />
-    </Card>}
-    <Button type="button" variant={isReversed ? "default" : "outline"} aria-label={isReversed ? t("Reversed") : t("Reverse Clip")}
+    </div>}
+    <Button htmlType="button" type={isReversed ? "primary" : "primary"} aria-label={isReversed ? t("Reversed") : t("Reverse Clip")}
       aria-pressed={isReversed} className="h-[30px] w-full rounded-[6px] text-xs"
       onClick={() => enqueue(current => ({ reversed: !current.reversed }))}><RotateCcw size={14} aria-hidden />{isReversed ? t("Reversed") : t("Reverse Clip")}</Button>
-    {isVideoClip && <Card className="min-w-0 space-y-2 rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
-      <Label className="block space-y-1.5 text-xs font-normal text-fg-2"><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden />{t("Time Interpolation")}</span>
-        <Select value={interpolation} disabled={disabled}
-          onValueChange={value => { if (isTimeInterpolation(value)) enqueue({ timeInterpolation: value }); }}>
-          <SelectTrigger aria-label={t("Time Interpolation")} className="h-[30px] text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>{TIME_INTERPOLATION_MODES.map(mode => <SelectItem key={mode} value={mode}>{TIME_INTERPOLATION_LABELS[mode]}</SelectItem>)}</SelectContent>
-        </Select>
-      </Label>
-      {interpolation === "opticalFlow" && <Label className="block space-y-1.5 text-xs font-normal text-fg-2"><span>{t("Quality")}</span>
-        <Select value={clip.interpolationQuality ?? "medium"} disabled={disabled}
-          onValueChange={value => { if (value === "low" || value === "medium" || value === "high") enqueue({ interpolationQuality: value }); }}>
-          <SelectTrigger aria-label={t("Quality")} className="h-[30px] text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="low">{t("Low (faster)")}</SelectItem><SelectItem value="medium">{t("Medium")}</SelectItem><SelectItem value="high">{t("High (slower)")}</SelectItem></SelectContent>
-        </Select>
-      </Label>}
+    {isVideoClip && <div className="min-w-0 space-y-2 rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
+      <label className="block space-y-1.5 text-xs font-normal text-fg-2"><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden />{t("Time Interpolation")}</span>
+        <Select
+  value={interpolation}
+  disabled={disabled}
+  onChange={value => { if (isTimeInterpolation(value)) enqueue({ timeInterpolation: value }); }}
+  aria-label={t("Time Interpolation")}
+  className="h-[30px] text-xs"
+  options={[
+    ...(TIME_INTERPOLATION_MODES.map(mode => ({ value: mode, label: (TIME_INTERPOLATION_LABELS[mode]) })))
+  ]}
+/>
+      </label>
+      {interpolation === "opticalFlow" && <label className="block space-y-1.5 text-xs font-normal text-fg-2"><span>{t("Quality")}</span>
+        <Select
+  value={clip.interpolationQuality ?? "medium"}
+  disabled={disabled}
+  onChange={value => { if (value === "low" || value === "medium" || value === "high") enqueue({ interpolationQuality: value }); }}
+  aria-label={t("Quality")}
+  className="h-[30px] text-xs"
+  options={[
+    ({ value: "low", label: t("Low (faster)") }),
+    ({ value: "medium", label: t("Medium") }),
+    ({ value: "high", label: t("High (slower)") })
+  ]}
+/>
+      </label>}
       <p className="text-[10px] text-fg-3">{interpolation === "frameSampling" ? t("Repeats the nearest source frame (default).") : interpolation === "frameBlending" ? t("Blends the two nearest source frames.") : t("Estimates motion to build smooth in-between frames. Heavy: render in to out for real-time playback.")}</p>
-    </Card>}
-    {(currentSpeed !== 1 || isReversed || interpolation !== "frameSampling") && <Card className="min-w-0 rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
+    </div>}
+    {(currentSpeed !== 1 || isReversed || interpolation !== "frameSampling") && <div className="min-w-0 rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
       <p className="mb-1 text-xs text-fg-2">{t("Current Settings")}</p>
       <p className="text-sm text-fg">{t("Speed:")} {formatSpeed(currentSpeed)}× {isReversed && t("• Reversed")}{interpolation !== "frameSampling" && ` • ${TIME_INTERPOLATION_LABELS[interpolation]}`}</p>
-    </Card>}
+    </div>}
   </fieldset>;
 }

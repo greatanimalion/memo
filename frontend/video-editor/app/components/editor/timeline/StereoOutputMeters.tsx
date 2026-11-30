@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useEffect, useState, type CSSProperties } from "react";
-import { Progress } from "@openreel/ui";
+import { Progress } from "antd";
+
 import { getRealtimeAudioGraph } from "@openreel/core";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import {
@@ -51,7 +52,7 @@ export function StereoOutputMeters() {
               aria-valuenow={db}
               aria-valuetext={label}
               className="workspace-output-meter"
-              value={percent}
+              percent={percent}
               style={{ "--output-level": `${percent}%` } as CSSProperties}
             />
             <span>{channel[0]}</span>

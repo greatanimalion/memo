@@ -1,14 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import {
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@openreel/ui";
+import { Input, Select } from "antd";
+
 import {
   DEFAULT_DIALNORM,
   DIALNORM_MAX,
@@ -43,26 +36,27 @@ export function ExportDolbyOptions({ audio, onChange, surround }: ExportDolbyOpt
   return (
     <>
       <div className="space-y-1.5" data-testid="export-dolby-bitrate">
-        <Label htmlFor="export-dolby-bitrate-select" className="text-[11px] text-fg-2">
+        <label htmlFor="export-dolby-bitrate-select" className="text-[11px] text-fg-2">
           {DOLBY_LABEL[codec]} {t("bitrate")}
-        </Label>
-        <Select value={bitrate} onValueChange={(value) => onChange({ ...audio, bitrate: Number(value) })}>
-          <SelectTrigger id="export-dolby-bitrate-select" className="h-8 w-full text-xs" data-testid="export-dolby-bitrate-select">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((kbps) => (
-              <SelectItem key={kbps} value={String(kbps)} className="text-xs">
-                {kbps} kbps
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        </label>
+        <Select
+  value={bitrate}
+  onChange={(value) => onChange({ ...audio, bitrate: Number(value) })}
+  id="export-dolby-bitrate-select"
+  className="h-8 w-full text-xs"
+  data-testid="export-dolby-bitrate-select"
+  options={[
+    ...(options.map((kbps) => (
+              ({ value: String(kbps), className: "text-xs", label: <>{kbps}kbps
+              </> })
+            )))
+  ]}
+/>
       </div>
       <div className="space-y-1.5" data-testid="export-dolby-dialnorm">
-        <Label htmlFor="export-dolby-dialnorm-input" className="text-[11px] text-fg-2">
+        <label htmlFor="export-dolby-dialnorm-input" className="text-[11px] text-fg-2">
           {t("Dialogue level (dialnorm, dB)")}
-        </Label>
+        </label>
         <Input
           id="export-dolby-dialnorm-input"
           data-testid="export-dolby-dialnorm-input"

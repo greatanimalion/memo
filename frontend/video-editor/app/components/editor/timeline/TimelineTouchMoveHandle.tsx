@@ -1,13 +1,14 @@
 // @ts-nocheck
 import type { PointerEvent } from "react";
-import { Button } from "@openreel/ui";
+import { Button } from "antd";
+
 import { GripHorizontal } from "@video-app/icons/lucide-compat";
 
 export function TimelineTouchMoveHandle({ label, onPointerDown }: {
   label: string;
   onPointerDown: (event: PointerEvent) => void;
 }) {
-  return <Button variant="ghost" size="sm" type="button" data-timeline-move className="editor-touch-move h-auto w-auto p-0 [&_svg]:size-5" aria-label={label}
+  return <Button type="text" size="small" htmlType="button" data-timeline-move className="editor-touch-move h-auto w-auto p-0 [&_svg]:size-5" aria-label={label}
     onPointerDown={onPointerDown} onClick={(event) => event.stopPropagation()}>
     <GripHorizontal size={20} aria-hidden />
   </Button>;

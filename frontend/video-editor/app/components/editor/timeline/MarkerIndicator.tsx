@@ -1,17 +1,7 @@
 // @ts-nocheck
 import React from "react";
-import {
-  Button,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
-  Input,
-} from "@openreel/ui";
+import { Dropdown, Button, Input } from "antd";
+
 import { Flag, X } from "@video-app/icons/lucide-compat";
 import type { Marker } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
@@ -167,54 +157,53 @@ export const MarkerIndicator: React.FC<MarkerIndicatorProps> = ({
     .filter(Boolean)
     .join(" ");
 
-  const menu = (
-    <ContextMenuContent className="min-w-[160px]" data-testid="marker-context-menu">
-      <ContextMenuItem onSelect={() => onEdit?.(marker.id)} disabled={!onEdit}>
-        {t("Edit marker")}
-      </ContextMenuItem>
-      {isComment && (
-        <ContextMenuItem
-          onSelect={() =>
-            onUpdate?.(marker.id, {
-              status: resolvedComment ? "open" : "resolved",
-              color: resolvedComment ? OPEN_COMMENT_COLOR : RESOLVED_COMMENT_COLOR,
-            })
-          }
-          disabled={!onUpdate}
-          data-testid="marker-toggle-resolved"
-        >
-          {t(resolvedComment ? "Reopen comment" : "Resolve comment")}
-        </ContextMenuItem>
-      )}
-      <ContextMenuSub>
-        <ContextMenuSubTrigger disabled={!onUpdate}>{t("Change colour")}</ContextMenuSubTrigger>
-        <ContextMenuSubContent>
-          {MARKER_COLORS.map((color) => (
-            <ContextMenuItem
-              key={color.value}
-              onSelect={() => onUpdate?.(marker.id, { color: color.value })}
-              className="gap-2"
-            >
-              <span className="h-3 w-3 rounded-full border border-border" style={{ backgroundColor: color.value }} />
-              {t(color.name)}
-            </ContextMenuItem>
-          ))}
-        </ContextMenuSubContent>
-      </ContextMenuSub>
-      <ContextMenuSeparator />
-      <ContextMenuItem onSelect={() => onRemove?.(marker.id)} disabled={!onRemove}>
-        {t("Delete marker")}
-      </ContextMenuItem>
-    </ContextMenuContent>
-  );
+  const menuItems = [
+    {
+      label: (<>{t("Edit marker")}</>),
+      onClick: () => onEdit?.(marker.id),
+      disabled: !onEdit,
+    },
+    ...(isComment
+      ? [
+          {
+            label: (<>{t(resolvedComment ? "Reopen comment" : "Resolve comment")}</>),
+            onClick: () =>
+              onUpdate?.(marker.id, {
+                status: resolvedComment ? "open" : "resolved",
+                color: resolvedComment ? OPEN_COMMENT_COLOR : RESOLVED_COMMENT_COLOR,
+              }),
+            disabled: !onUpdate,
+          },
+        ]
+      : []),
+    {
+      label: (<>{t("Change colour")}</>),
+      disabled: !onUpdate,
+      children: MARKER_COLORS.map((color) => ({
+        key: color.value,
+        label: (
+          <>
+            <span className="h-3 w-3 rounded-full border border-border" style={{ backgroundColor: color.value }} />
+            {t(color.name)}
+          </>
+        ),
+        onClick: () => onUpdate?.(marker.id, { color: color.value }),
+      })),
+    },
+    { type: "divider" },
+    {
+      label: (<>{t("Delete marker")}</>),
+      onClick: () => onRemove?.(marker.id),
+      disabled: !onRemove,
+    },
+  ];
 
   if (variant === "ruler") {
     const barWidth = isRange ? Math.max(width, 4) : 0;
     return (
-      <ContextMenu>
-        <ContextMenuTrigger asChild>
-          <div
-            data-testid={isRange ? "ruler-marker-range" : "ruler-marker"}
+      <Dropdown trigger={["contextMenu"]} menu={{ items: menuItems, className: "min-w-[160px]" }}>
+        <div
+          data-testid={isRange ? "ruler-marker-range" : "ruler-marker"}
             data-marker-id={marker.id}
             data-review-status={isComment ? (resolvedComment ? "resolved" : "open") : undefined}
             title={isComment ? tooltip : [marker.label, marker.comment].filter(Boolean).join(": ")}
@@ -259,18 +248,15 @@ export const MarkerIndicator: React.FC<MarkerIndicatorProps> = ({
                 }}
               />
             )}
-          </div>
-        </ContextMenuTrigger>
-        {menu}
-      </ContextMenu>
+        </div>
+      </Dropdown>
     );
   }
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          className="absolute top-0 bottom-0 flex flex-col items-center cursor-pointer z-20"
+    <Dropdown trigger={["contextMenu"]} menu={{ items: menuItems, className: "min-w-[160px]" }}>
+      <div
+        className="absolute top-0 bottom-0 flex flex-col items-center cursor-pointer z-20"
           style={{ left: `${x}px` }}
           data-marker-id={marker.id}
           data-selected={selected || undefined}
@@ -322,14 +308,12 @@ export const MarkerIndicator: React.FC<MarkerIndicatorProps> = ({
               <span>{marker.label}</span>
             )}
             {isHovered && onRemove && (
-              <Button variant="ghost" size="icon-sm" onClick={handleRemove} type="button" aria-label={t("Remove marker")} title={t("Remove marker")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg ml-1">
+              <Button type="text" size="small" onClick={handleRemove} htmlType="button" aria-label={t("Remove marker")} title={t("Remove marker")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg ml-1">
                 {<X size={10} aria-hidden />}
               </Button>
             )}
           </div>
         </div>
-      </ContextMenuTrigger>
-      {menu}
-    </ContextMenu>
+    </Dropdown>
   );
 };

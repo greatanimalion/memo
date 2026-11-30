@@ -20,9 +20,8 @@ import {
   type Project,
   type Track,
 } from "@openreel/core";
-import { Button } from "@openreel/ui";
-import { Card } from "@openreel/ui";
-import { cn } from "@openreel/ui";
+import { Button } from "antd";
+
 
 import { PropertySlider } from "./shell/PropertySlider";
 import { InspectorToggle } from "./shell/InspectorControls";
@@ -30,6 +29,7 @@ import { useProjectStore } from "../../../stores/project-store";
 import type { AudioDuckingSettings } from "../../../stores/project";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
+import { cn } from "@video-app/utils/cn";
 
 interface AudioDuckingSectionProps {
   clipId: string;
@@ -308,7 +308,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
 
   return (
     <div className="space-y-3">
-      <Card className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-2 flex items-center gap-2 border border-primary/30"
+      <div className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-2 flex items-center gap-2 border border-primary/30"
       >
         <VolumeX size={16} className="text-primary" aria-hidden />
         <div className="flex flex-1 flex-col gap-0.5">
@@ -319,9 +319,9 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
             {t("Auto-lower music when speech plays")}
           </span>
         </div>
-      </Card>
+      </div>
 
-      <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 flex items-center justify-between gap-3"
+      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 flex items-center justify-between gap-3"
       >
         <div className="flex items-center gap-2">
           <div
@@ -338,7 +338,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
           checked={settings.enabled}
           onChange={(checked) => updateSetting("enabled", checked)}
         />
-      </Card>
+      </div>
 
       {showControls && (
         <>
@@ -353,7 +353,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                 {availableSourceTracks
                   .filter((track) => track.id !== currentTrack?.id)
                   .map((track) => (
-                  <Button variant="ghost" key={track.id} onClick={() => updateSetting("sourceTrackId", track.id)} type="button" aria-label={t("Use {getTrackLabel} as ducking trigger", { getTrackLabel: getTrackLabel(track) })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (settings.sourceTrackId === track.id ? "" : "border-transparent bg-bg-2 hover:bg-bg-3"), "p-2", "w-full border border-transparent")}>
+                  <Button type="text" key={track.id} onClick={() => updateSetting("sourceTrackId", track.id)} htmlType="button" aria-label={t("Use {getTrackLabel} as ducking trigger", { getTrackLabel: getTrackLabel(track) })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (settings.sourceTrackId === track.id ? "" : "border-transparent bg-bg-2 hover:bg-bg-3"), "p-2", "w-full border border-transparent")}>
                     <div className="flex items-center gap-2">
                       <Volume2 size={12} className="text-fg-3" aria-hidden />
                       <span className="text-fg font-normal flex-1 text-[10px]"
@@ -368,7 +368,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                 ))}
               </div>
             ) : (
-              <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 text-center">
+              <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 text-center">
                 <Mic
                   size={16}
                   className="mx-auto mb-1 text-fg-3 opacity-50"
@@ -377,7 +377,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                 <span className="text-fg-2 font-normal text-[10px]">
                   {t("Add another audio or video track with speech to use as trigger")}
                 </span>
-              </Card>
+              </div>
             )}
           </div>
 
@@ -391,7 +391,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                 </span>
                 <div className="grid grid-cols-2 gap-1">
                   {PRESET_CONFIGS.map((preset) => (
-                    <Button key={preset.id} onClick={() => applyPreset(preset.id)} type="button" aria-label={(preset.name).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full text-[9px]">
+                    <Button type="primary" key={preset.id} onClick={() => applyPreset(preset.id)} htmlType="button" aria-label={(preset.name).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full text-[9px]">
                       {(preset.name) ? <span className="truncate">{preset.name}</span> : null}
                     </Button>
                   ))}
@@ -422,7 +422,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                 />
               </div>
 
-              <Button onClick={() => setShowAdvanced(!showAdvanced)} type="button" aria-label={t("Timing Controls")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg w-full justify-start">
+              <Button type="primary" onClick={() => setShowAdvanced(!showAdvanced)} htmlType="button" aria-label={t("Timing Controls")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg w-full justify-start">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{showAdvanced ? (
                     <ChevronDown size={12} aria-hidden />
                   ) : (
@@ -432,7 +432,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
               </Button>
 
               {showAdvanced && (
-                <Card className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 space-y-3">
+                <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 space-y-3">
                   <DuckingSlider
                     label={t("Attack")}
                     min={0.01}
@@ -465,11 +465,11 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                     formatValue={(value) => `${value.toFixed(2)}s`}
                     description={t("Minimum time to stay ducked between words")}
                   />
-                </Card>
+                </div>
               )}
 
               {!hasAppliedDucking ? (
-                <Button onClick={handleApplyDucking} type="button" aria-label={(isApplying ? "Analyzing..." : "Apply Ducking").trim() || undefined} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full">
+                <Button type="primary" onClick={handleApplyDucking} htmlType="button" aria-label={(isApplying ? "Analyzing..." : "Apply Ducking").trim() || undefined} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90 w-full">
                   {(isApplying) ? <span aria-hidden className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent opacity-80" /> : <span className="flex h-4 w-4 shrink-0 items-center justify-center">{isApplying ? (
                       <RefreshCw size={14} className="animate-spin" aria-hidden />
                     ) : (
@@ -479,15 +479,15 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                 </Button>
               ) : (
                 <div className="space-y-2">
-                  <Card className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-2 flex items-center gap-2 border border-green-500/20"
+                  <div className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-fg p-2 flex items-center gap-2 border border-green-500/20"
                   >
                     <Check size={12} className="text-green-400" aria-hidden />
                     <span className="font-normal text-[10px] text-green-400">
                       {t("Ducking Applied")}
                     </span>
-                  </Card>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <Button onClick={handleApplyDucking} type="button" aria-label={(isApplying ? "Updating..." : "Update").trim() || undefined} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+                    <Button type="primary" onClick={handleApplyDucking} htmlType="button" aria-label={(isApplying ? "Updating..." : "Update").trim() || undefined} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
                       {(isApplying) ? <span aria-hidden className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent opacity-80" /> : <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RefreshCw
                           size={10}
                           className={isApplying ? "animate-spin" : undefined}
@@ -495,7 +495,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                         />}</span>}
                       <span className="truncate">{isApplying ? t("Updating...") : t("Update")}</span>
                     </Button>
-                    <Button onClick={handleRemoveDucking} type="button" aria-label={t("Remove")} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 hover:bg-bg-3 hover:text-fg text-red-400">
+                    <Button type="primary" onClick={handleRemoveDucking} htmlType="button" aria-label={t("Remove")} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 hover:bg-bg-3 hover:text-fg text-red-400">
                       <span className="truncate">{t("Remove")}</span>
                     </Button>
                   </div>
@@ -507,13 +507,13 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
       )}
 
       {errorMessage && (
-        <Card className="min-w-0 rounded-[7px] shadow-none bg-status-error/10 text-fg p-2 flex items-center gap-2 border border-red-500/20"
+        <div className="min-w-0 rounded-[7px] shadow-none bg-status-error/10 text-fg p-2 flex items-center gap-2 border border-red-500/20"
         >
           <AlertCircle size={12} className="text-red-400" aria-hidden />
           <span className="font-normal text-[9px] text-red-400">
             {errorMessage}
           </span>
-        </Card>
+        </div>
       )}
 
       <div className="pt-2 border-t border-border">

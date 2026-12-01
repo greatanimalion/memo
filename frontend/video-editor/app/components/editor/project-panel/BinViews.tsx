@@ -7,7 +7,7 @@ import { useProjectPanelStore } from "../../../stores/project-panel-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { moveToBin, renameBin, runOrganize, setBinLabel, createBin } from "../../../services/project-panel-commands";
 import { moveSequencesToBinCommand } from "../../../services/sequence-commands";
-import { LabelChip, LabelPickerItems } from "./ProjectPanelMenus";
+import { LabelChip } from "./ProjectPanelMenus";
 import { hasPanelPayload, readPanelPayload, writeBinDrag } from "./dnd";
 import { Dropdown } from "antd";
 

@@ -106,212 +106,211 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
 
   return (
     <Modal
-  open={true}
-  onCancel={() => ((open) => !open && onClose())(false)}
-  footer={null}
-  title={null}
-  width={440}
-  destroyOnHidden
-  className="max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
-  open
->
-        <div className="mb-4 flex flex-col space-y-1.5 text-left">
-          <h3 className="m-0 text-lg font-semibold">{t("Interpret footage")}</h3>
-          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
-        </div>
-        <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs" data-testid="media-color-info">
-          <dt className="text-fg-3">{t("Tagged as")}</dt>
-          <dd data-testid="media-color-detected">{detected ? describeSourceColor(detected) : t("{value} - no colour tags", { value: String(describeSourceColor(DEFAULT_SOURCE_COLOR)) })}</dd>
-          <dt className="text-fg-3">{t("Treated as")}</dt>
-          <dd data-testid="media-color-effective">{describeSourceColor(effective)}</dd>
-          <dt className="text-fg-3">{t("Input transform")}</dt>
-          <dd data-testid="media-color-transform">
-            {ocioMode
-              ? t("OpenColorIO: the clip's OCIO input colour space (Color tab) or the project's default, then the config's looks and view; Interpret footage does not apply")
-              : acesMode
+      open={true}
+      onCancel={() => ((open) => !open && onClose())(false)}
+      footer={null}
+      title={null}
+      width={440}
+      destroyOnHidden
+      className="max-h-[calc(100vh-2rem)] max-w-110 overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
+    >
+      <div className="mb-4 flex flex-col space-y-1.5 text-left">
+        <h3 className="m-0 text-lg font-semibold">{t("Interpret footage")}</h3>
+        <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+      </div>
+      <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs" data-testid="media-color-info">
+        <dt className="text-fg-3">{t("Tagged as")}</dt>
+        <dd data-testid="media-color-detected">{detected ? describeSourceColor(detected) : t("{value} - no colour tags", { value: String(describeSourceColor(DEFAULT_SOURCE_COLOR)) })}</dd>
+        <dt className="text-fg-3">{t("Treated as")}</dt>
+        <dd data-testid="media-color-effective">{describeSourceColor(effective)}</dd>
+        <dt className="text-fg-3">{t("Input transform")}</dt>
+        <dd data-testid="media-color-transform">
+          {ocioMode
+            ? t("OpenColorIO: the clip's OCIO input colour space (Color tab) or the project's default, then the config's looks and view; Interpret footage does not apply")
+            : acesMode
               ? t("ACES input transform (IDT) to ACEScg, then the ACES output transform, identical in preview and export")
               : willTransform
-              ? hdr
-                ? t("HDR to SDR working image (tone-mapped), identical in preview and export")
-                : cameraLog
-                  ? t("Camera log to Rec.709 (built-in formula, highlights rolled off), identical in preview and export")
-                  : t("Gamut converted to Rec.709, identical in preview and export")
-              : t("None: pixels are used as decoded")}
-          </dd>
-        </dl>
-        <fieldset className="space-y-1" aria-label={t("Interpret footage as")}>
-          <label className="flex items-center gap-2 text-xs">
-            <input type="radio" name="interpret" checked={choice === "tagged"} onChange={() => setChoice("tagged")} data-testid="interpret-tagged" />
-            {t("As tagged")}{detected ? ` (${describeSourceColor(detected)})` : t(" (Rec.709)")}
+                ? hdr
+                  ? t("HDR to SDR working image (tone-mapped), identical in preview and export")
+                  : cameraLog
+                    ? t("Camera log to Rec.709 (built-in formula, highlights rolled off), identical in preview and export")
+                    : t("Gamut converted to Rec.709, identical in preview and export")
+                : t("None: pixels are used as decoded")}
+        </dd>
+      </dl>
+      <fieldset className="space-y-1" aria-label={t("Interpret footage as")}>
+        <label className="flex items-center gap-2 text-xs">
+          <input type="radio" name="interpret" checked={choice === "tagged"} onChange={() => setChoice("tagged")} data-testid="interpret-tagged" />
+          {t("As tagged")}{detected ? ` (${describeSourceColor(detected)})` : t(" (Rec.709)")}
+        </label>
+        {FOOTAGE_COLOR_PRESETS.filter((preset) => !preset.camera).map((preset) => (
+          <label key={preset.id} className="flex items-center gap-2 text-xs">
+            <input type="radio" name="interpret" checked={choice === preset.id} onChange={() => setChoice(preset.id)} data-testid={`interpret-${preset.id}`} />
+            {t(preset.label)}
           </label>
-          {FOOTAGE_COLOR_PRESETS.filter((preset) => !preset.camera).map((preset) => (
-            <label key={preset.id} className="flex items-center gap-2 text-xs">
-              <input type="radio" name="interpret" checked={choice === preset.id} onChange={() => setChoice(preset.id)} data-testid={`interpret-${preset.id}`} />
-              {t(preset.label)}
-            </label>
+        ))}
+      </fieldset>
+      <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 text-xs">
+        <label htmlFor="interpret-camera" className="text-fg-3">{t("Camera input (log)")}</label>
+        <select
+          id="interpret-camera"
+          value={cameraLog ? choice : ""}
+          onChange={(e) => e.target.value && setChoice(e.target.value as typeof choice)}
+          className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+          data-testid="interpret-camera-select"
+        >
+          <option value="" disabled>{t("None (use the option above)")}</option>
+          {Array.from(new Set(CAMERA_FOOTAGE_COLOR_PRESETS.map((preset) => preset.camera?.maker ?? ""))).map((maker) => (
+            <optgroup key={maker} label={maker}>
+              {CAMERA_FOOTAGE_COLOR_PRESETS.filter((preset) => (preset.camera?.maker ?? "") === maker).map((preset) => (
+                <option key={preset.id} value={preset.id}>{t(preset.label)}</option>
+              ))}
+            </optgroup>
           ))}
-        </fieldset>
-        <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 text-xs">
-          <label htmlFor="interpret-camera" className="text-fg-3">{t("Camera input (log)")}</label>
-          <select
-            id="interpret-camera"
-            value={cameraLog ? choice : ""}
-            onChange={(e) => e.target.value && setChoice(e.target.value as typeof choice)}
-            className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
-            data-testid="interpret-camera-select"
-          >
-            <option value="" disabled>{t("None (use the option above)")}</option>
-            {Array.from(new Set(CAMERA_FOOTAGE_COLOR_PRESETS.map((preset) => preset.camera?.maker ?? ""))).map((maker) => (
-              <optgroup key={maker} label={maker}>
-                {CAMERA_FOOTAGE_COLOR_PRESETS.filter((preset) => (preset.camera?.maker ?? "") === maker).map((preset) => (
-                  <option key={preset.id} value={preset.id}>{t(preset.label)}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+        </select>
+      </div>
+      <div className="space-y-1 text-xs" data-testid="interpret-ocio">
+        <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
+          <label htmlFor="interpret-ocio-file" className="text-fg-3">{t("OCIO config")}</label>
+          <input
+            id="interpret-ocio-file"
+            type="file"
+            accept=".ocio,.yaml,.yml,text/plain"
+            onChange={(e) => { void importOcio(e.target.files?.[0]); e.target.value = ""; }}
+            className="min-w-0 text-[11px]"
+            data-testid="interpret-ocio-file"
+          />
         </div>
-        <div className="space-y-1 text-xs" data-testid="interpret-ocio">
-          <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
-            <label htmlFor="interpret-ocio-file" className="text-fg-3">{t("OCIO config")}</label>
-            <input
-              id="interpret-ocio-file"
-              type="file"
-              accept=".ocio,.yaml,.yml,text/plain"
-              onChange={(e) => { void importOcio(e.target.files?.[0]); e.target.value = ""; }}
-              className="min-w-0 text-[11px]"
-              data-testid="interpret-ocio-file"
-            />
-          </div>
-          {ocioError && <p className="text-[10px] text-red-400" data-testid="interpret-ocio-error">{ocioError}</p>}
-          {ocio && (
-            <div className="space-y-1" data-testid="interpret-ocio-result">
-              <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
-                <label htmlFor="interpret-ocio-space" className="text-fg-3">{t("Colour space")}</label>
-                <select
-                  id="interpret-ocio-space"
-                  value=""
-                  onChange={(e) => e.target.value && setChoice(e.target.value as FootageColorPreset)}
-                  className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
-                  data-testid="interpret-ocio-select"
-                >
-                  <option value="" disabled>{ocio.mapping.supported.length} {t("supported of")} {ocio.mapping.supported.length + ocio.mapping.unsupported.length} {t("in")} {ocio.fileName}</option>
-                  {ocio.mapping.supported.map((space) => (
-                    <option key={space.name} value={space.preset}>
-                      {space.name} → {FOOTAGE_COLOR_PRESETS.find((p) => p.id === space.preset)?.label ?? space.preset}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {ocio.mapping.unsupported.length > 0 && (
-                <details className="text-[10px] leading-snug text-fg-3" data-testid="interpret-ocio-unsupported">
-                  <summary className="cursor-pointer">{ocio.mapping.unsupported.length} {t("colour spaces are not supported")}</summary>
-                  <ul className="mt-1 space-y-0.5">
-                    {ocio.mapping.unsupported.map((space) => (
-                      <li key={space.name}><span className="text-fg-2">{space.name}</span>: {space.reason}</li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </div>
-          )}
-          <p className="text-[10px] leading-snug text-fg-3">
-            {t("Reads the colour space list of an .ocio file and applies the matching built-in preset. The config's own transforms and LUTs are not run.")}
-          </p>
-        </div>
-        {isVideo && (
-          <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs" data-testid="interpret-timing">
-            <label htmlFor="interpret-fps" className="text-fg-3">{t("Frame rate")}</label>
-            <input
-              id="interpret-fps"
-              type="number"
-              min={1}
-              max={240}
-              step="any"
-              value={fps}
-              onChange={(e) => setFps(e.target.value)}
-              className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-2"
-              data-testid="interpret-fps"
-            />
-            {draftError && <p className="col-span-2 text-[10px] text-red-400" data-testid="interpret-error">{draftError}</p>}
-            <label htmlFor="interpret-par" className="text-fg-3">{t("Pixel aspect")}</label>
-            <div className="flex min-w-0 items-center gap-2">
+        {ocioError && <p className="text-[10px] text-red-400" data-testid="interpret-ocio-error">{ocioError}</p>}
+        {ocio && (
+          <div className="space-y-1" data-testid="interpret-ocio-result">
+            <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
+              <label htmlFor="interpret-ocio-space" className="text-fg-3">{t("Colour space")}</label>
               <select
-                aria-label={t("Pixel aspect preset")}
-                value={PIXEL_ASPECT_PRESETS.find((p) => Math.abs(p.value - Number(par)) < 1e-3)?.id ?? ""}
-                onChange={(e) => {
-                  const preset = PIXEL_ASPECT_PRESETS.find((p) => p.id === e.target.value);
-                  if (preset) {
-                    setPar(String(Number(preset.value.toFixed(4))));
-                    setParExact(preset.value);
-                  }
-                }}
+                id="interpret-ocio-space"
+                value=""
+                onChange={(e) => e.target.value && setChoice(e.target.value as FootageColorPreset)}
                 className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
-                data-testid="interpret-par-preset"
+                data-testid="interpret-ocio-select"
               >
-                <option value="">{t("Custom")}</option>
-                {PIXEL_ASPECT_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>{t(p.label)}</option>
+                <option value="" disabled>{ocio.mapping.supported.length} {t("supported of")} {ocio.mapping.supported.length + ocio.mapping.unsupported.length} {t("in")} {ocio.fileName}</option>
+                {ocio.mapping.supported.map((space) => (
+                  <option key={space.name} value={space.preset}>
+                    {space.name} → {FOOTAGE_COLOR_PRESETS.find((p) => p.id === space.preset)?.label ?? space.preset}
+                  </option>
                 ))}
               </select>
-              <input
-                id="interpret-par"
-                type="number"
-                min={0.25}
-                max={4}
-                step="any"
-                value={par}
-                onChange={(e) => { setPar(e.target.value); setParExact(null); }}
-                className="h-7 w-20 shrink-0 rounded border border-border bg-bg-2 px-2"
-                data-testid="interpret-par"
-              />
             </div>
-            {parError && <p className="col-span-2 text-[10px] text-red-400" data-testid="interpret-par-error">{parError}</p>}
-            <dt className="text-fg-3">{t("Display size")}</dt>
-            <dd data-testid="interpret-display-size">
-              {display.width} x {display.height}
-              {detectedPar !== undefined ? t(" (file reports pixel aspect {value})", { value: String(Number(detectedPar.toFixed(4))) }) : ""}
-            </dd>
-            <label htmlFor="interpret-field" className="text-fg-3">{t("Field order")}</label>
-            <select
-              id="interpret-field"
-              value={field}
-              onChange={(e) => setField(e.target.value as FieldOrder)}
-              className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
-              data-testid="interpret-field"
-            >
-              {FIELD_ORDERS.map((o) => (
-                <option key={o} value={o}>{o === "progressive" ? t("Progressive (none)") : o === "upper" ? t("Upper field first") : t("Lower field first")}</option>
-              ))}
-            </select>
-            <label htmlFor="interpret-deinterlace" className="text-fg-3">{t("Deinterlace")}</label>
-            <select
-              id="interpret-deinterlace"
-              value={deinterlace}
-              disabled={field === "progressive"}
-              onChange={(e) => setDeinterlace(e.target.value as DeinterlaceMode)}
-              className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
-              data-testid="interpret-deinterlace"
-            >
-              {DEINTERLACE_MODES.map((m) => (
-                <option key={m} value={m}>{m === "none" ? t("None") : m === "blend" ? t("Blend") : t("Bob")}</option>
-              ))}
-            </select>
-            <label className="col-span-2 flex items-center gap-2">
-              <input type="checkbox" checked={retime} onChange={(e) => setRetime(e.target.checked)} data-testid="interpret-retime" />
-              {t("Apply to clips already on the timeline")}
-            </label>
-            <p className="col-span-2 text-[10px] leading-snug text-fg-3">
-              {t("A frame rate override conforms the footage: it plays at the interpreted rate, so a 30 fps file read as 24 fps runs 25% longer. Clips of this footage are retimed and later clips on the same track move to follow. Pixel aspect ratio stretches the frame to its display shape; field order with Blend or Bob removes combing from interlaced footage. Both apply to preview, the Program monitor, scopes and export.")}
-            </p>
+            {ocio.mapping.unsupported.length > 0 && (
+              <details className="text-[10px] leading-snug text-fg-3" data-testid="interpret-ocio-unsupported">
+                <summary className="cursor-pointer">{ocio.mapping.unsupported.length} {t("colour spaces are not supported")}</summary>
+                <ul className="mt-1 space-y-0.5">
+                  {ocio.mapping.unsupported.map((space) => (
+                    <li key={space.name}><span className="text-fg-2">{space.name}</span>: {space.reason}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         )}
         <p className="text-[10px] leading-snug text-fg-3">
-          {t("Use an override when a file is untagged or tagged wrongly (a flat, washed-out clip). On the web build the browser converts tagged HDR and wide-gamut files itself, so only an override changes them there; the desktop app decodes them through ffmpeg and applies the file's own tags.")}
+          {t("Reads the colour space list of an .ocio file and applies the matching built-in preset. The config's own transforms and LUTs are not run.")}
         </p>
-        <div className={cn("mt-4 flex flex-row justify-end gap-2", "sticky bottom-0 -mb-6 bg-bg-1 pb-6 pt-2")}>
-          <Button type="default" onClick={onClose}>{t("Cancel")}</Button>
-          <Button type="primary" onClick={apply} disabled={!!draftError || !!parError} data-testid="interpret-apply">{t("Apply")}</Button>
+      </div>
+      {isVideo && (
+        <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs" data-testid="interpret-timing">
+          <label htmlFor="interpret-fps" className="text-fg-3">{t("Frame rate")}</label>
+          <input
+            id="interpret-fps"
+            type="number"
+            min={1}
+            max={240}
+            step="any"
+            value={fps}
+            onChange={(e) => setFps(e.target.value)}
+            className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-2"
+            data-testid="interpret-fps"
+          />
+          {draftError && <p className="col-span-2 text-[10px] text-red-400" data-testid="interpret-error">{draftError}</p>}
+          <label htmlFor="interpret-par" className="text-fg-3">{t("Pixel aspect")}</label>
+          <div className="flex min-w-0 items-center gap-2">
+            <select
+              aria-label={t("Pixel aspect preset")}
+              value={PIXEL_ASPECT_PRESETS.find((p) => Math.abs(p.value - Number(par)) < 1e-3)?.id ?? ""}
+              onChange={(e) => {
+                const preset = PIXEL_ASPECT_PRESETS.find((p) => p.id === e.target.value);
+                if (preset) {
+                  setPar(String(Number(preset.value.toFixed(4))));
+                  setParExact(preset.value);
+                }
+              }}
+              className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+              data-testid="interpret-par-preset"
+            >
+              <option value="">{t("Custom")}</option>
+              {PIXEL_ASPECT_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>{t(p.label)}</option>
+              ))}
+            </select>
+            <input
+              id="interpret-par"
+              type="number"
+              min={0.25}
+              max={4}
+              step="any"
+              value={par}
+              onChange={(e) => { setPar(e.target.value); setParExact(null); }}
+              className="h-7 w-20 shrink-0 rounded border border-border bg-bg-2 px-2"
+              data-testid="interpret-par"
+            />
+          </div>
+          {parError && <p className="col-span-2 text-[10px] text-red-400" data-testid="interpret-par-error">{parError}</p>}
+          <dt className="text-fg-3">{t("Display size")}</dt>
+          <dd data-testid="interpret-display-size">
+            {display.width} x {display.height}
+            {detectedPar !== undefined ? t(" (file reports pixel aspect {value})", { value: String(Number(detectedPar.toFixed(4))) }) : ""}
+          </dd>
+          <label htmlFor="interpret-field" className="text-fg-3">{t("Field order")}</label>
+          <select
+            id="interpret-field"
+            value={field}
+            onChange={(e) => setField(e.target.value as FieldOrder)}
+            className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+            data-testid="interpret-field"
+          >
+            {FIELD_ORDERS.map((o) => (
+              <option key={o} value={o}>{o === "progressive" ? t("Progressive (none)") : o === "upper" ? t("Upper field first") : t("Lower field first")}</option>
+            ))}
+          </select>
+          <label htmlFor="interpret-deinterlace" className="text-fg-3">{t("Deinterlace")}</label>
+          <select
+            id="interpret-deinterlace"
+            value={deinterlace}
+            disabled={field === "progressive"}
+            onChange={(e) => setDeinterlace(e.target.value as DeinterlaceMode)}
+            className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+            data-testid="interpret-deinterlace"
+          >
+            {DEINTERLACE_MODES.map((m) => (
+              <option key={m} value={m}>{m === "none" ? t("None") : m === "blend" ? t("Blend") : t("Bob")}</option>
+            ))}
+          </select>
+          <label className="col-span-2 flex items-center gap-2">
+            <input type="checkbox" checked={retime} onChange={(e) => setRetime(e.target.checked)} data-testid="interpret-retime" />
+            {t("Apply to clips already on the timeline")}
+          </label>
+          <p className="col-span-2 text-[10px] leading-snug text-fg-3">
+            {t("A frame rate override conforms the footage: it plays at the interpreted rate, so a 30 fps file read as 24 fps runs 25% longer. Clips of this footage are retimed and later clips on the same track move to follow. Pixel aspect ratio stretches the frame to its display shape; field order with Blend or Bob removes combing from interlaced footage. Both apply to preview, the Program monitor, scopes and export.")}
+          </p>
         </div>
-      </Modal>
+      )}
+      <p className="text-[10px] leading-snug text-fg-3">
+        {t("Use an override when a file is untagged or tagged wrongly (a flat, washed-out clip). On the web build the browser converts tagged HDR and wide-gamut files itself, so only an override changes them there; the desktop app decodes them through ffmpeg and applies the file's own tags.")}
+      </p>
+      <div className={cn("mt-4 flex flex-row justify-end gap-2", "sticky bottom-0 -mb-6 bg-bg-1 pb-6 pt-2")}>
+        <Button type="default" onClick={onClose}>{t("Cancel")}</Button>
+        <Button type="primary" onClick={apply} disabled={!!draftError || !!parError} data-testid="interpret-apply">{t("Apply")}</Button>
+      </div>
+    </Modal>
   );
 };

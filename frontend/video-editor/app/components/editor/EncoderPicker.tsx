@@ -101,7 +101,7 @@ export const EncoderPicker: React.FC<EncoderPickerProps> = ({ codec, width, heig
               value === option.choice && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]",
             )}
           >
-            <RadioGroupItem id={`export-encoder-${option.choice}`} value={option.choice} disabled={!option.available} aria-label={t(option.label)} className="sr-only" />
+            <Radio id={`export-encoder-${option.choice}`} value={option.choice} disabled={!option.available} aria-label={t(option.label)} className="sr-only" />
             <span className="block text-[11px] font-semibold">{t(option.label)}</span>
             <span className="mt-0.5 block text-[9px] leading-3 text-fg-muted">{option.detail}</span>
           </label>

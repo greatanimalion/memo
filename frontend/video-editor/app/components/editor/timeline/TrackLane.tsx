@@ -439,6 +439,10 @@ export const TrackLane: React.FC<TrackLaneProps> = React.memo(function TrackLane
 
   const selectedClipSet = useMemo(() => new Set(selectedClipIds), [selectedClipIds]);
 
+  // Lanes stack from the top of the scroll container; the desktop layout has no
+  // extra inset above them (this used to be a mobile-only prop).
+  const trackTopInset = 0;
+
   const toolGesture = useTimelineToolGesture(laneRef, pixelsPerSecond, onSelectClip);
 
   return (

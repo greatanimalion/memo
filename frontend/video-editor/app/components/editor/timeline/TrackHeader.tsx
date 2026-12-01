@@ -2,8 +2,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { MoreHorizontal, Trash2, Pencil, AlignLeft, Link2, Unlink, RefreshCw } from "@video-app/icons/lucide-compat";
-import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuLabel, ContextMenuSeparator } from "@openreel/ui";
 import { Button, Input, Dropdown } from "antd";
+import type { MenuProps } from "antd";
 
 import type { Track } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
@@ -191,43 +191,48 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
     }
   }, [isRenaming]);
 
-  const trackActions = (kind: "context" | "dropdown") => {
-    const Item = kind === "context" ? ContextMenuItem : DropdownMenuItem;
-    const Label = kind === "context" ? ContextMenuLabel : DropdownMenuLabel;
-    const Separator = kind === "context" ? ContextMenuSeparator : DropdownMenuSeparator;
-    return <>
-      {kind === "context" && isAudio && <>
-        <ContextMenuCheckboxItem checked={track.muted} onCheckedChange={checked => void muteTrack(track.id, checked === true)}>{t("Mute {name}", { name: track.name })}</ContextMenuCheckboxItem>
-        <ContextMenuCheckboxItem checked={track.solo} onCheckedChange={checked => void soloTrack(track.id, checked === true)}>{t("Solo {name}", { name: track.name })}</ContextMenuCheckboxItem>
-        <ContextMenuCheckboxItem checked={track.soloSafe === true} onCheckedChange={checked => void setTrackSoloSafe(track.id, checked === true)}>{t("Solo Safe {name}", { name: track.name })}</ContextMenuCheckboxItem>
-        <Separator />
-      </>}
-      <Item onSelect={startRename}><Pencil size={14} aria-hidden />{t("Rename Track")}</Item>
-      <Item disabled={!hasGaps} onSelect={() => void handleRemoveGaps()}><AlignLeft size={14} aria-hidden />{t("Remove Gaps")}</Item>
-      {track.groupId && <Item onSelect={() => void groupTracks(track.id)}><Unlink size={14} aria-hidden />{t("Ungroup Track")}</Item>}
-      {groupCandidates.length > 0 && <>
-        <Separator /><Label className="text-xs">{t("Move & trim together")}</Label>
-        {groupCandidates.map(candidate => <Item key={candidate.id} onSelect={() => void groupTracks(track.id, candidate.id)}><Link2 size={14} aria-hidden />{t("Group with {name}", { name: candidate.name })}</Item>)}
-      </>}
-      <Separator />
-      {kind === "context" && <>
-        {targetKind && <ContextMenuCheckboxItem checked={isTargeted} onCheckedChange={() => toggleTrackTargeted(track.id)}>{t("Track Target (Shift+T)")}</ContextMenuCheckboxItem>}
-        <ContextMenuCheckboxItem checked={syncLocked} onCheckedChange={toggleSyncLock}>{t("Sync Lock (Shift+Y)")}</ContextMenuCheckboxItem>
-        <Separator />
-      </>}
-      {isAudio && (kind === "context"
-        ? <ContextMenuCheckboxItem checked={showGainLine} onCheckedChange={() => setGainLineVisible(track.id, !showGainLine)}>{t("Show Clip Keyframes")}</ContextMenuCheckboxItem>
-        : <DropdownMenuItem onSelect={() => setGainLineVisible(track.id, !showGainLine)}>{t(showGainLine ? "Hide Clip Keyframes" : "Show Clip Keyframes")}</DropdownMenuItem>)}
-      {isAudio && (kind === "context"
-        ? <ContextMenuCheckboxItem checked={showAutomationLanes} onCheckedChange={() => setAutomationLanesVisible(track.id, !showAutomationLanes)}>{t("Show Volume and Pan Automation")}</ContextMenuCheckboxItem>
-        : <DropdownMenuItem onSelect={() => setAutomationLanesVisible(track.id, !showAutomationLanes)}>{t(showAutomationLanes ? "Hide Volume and Pan Automation" : "Show Volume and Pan Automation")}</DropdownMenuItem>)}
-      <Item onSelect={() => void handleRemoveTrack()}><Trash2 size={14} aria-hidden />{t("Delete Track")}</Item>
-    </>;
-  };
+  const trackMenuItems: MenuProps["items"] = [
+    ...(isAudio ? [
+      { key: "mute", label: `${track.muted ? "✓ " : ""}${t("Mute {name}", { name: track.name })}`, onClick: () => void muteTrack(track.id, !track.muted) },
+      { key: "solo", label: `${track.solo ? "✓ " : ""}${t("Solo {name}", { name: track.name })}`, onClick: () => void soloTrack(track.id, !track.solo) },
+      { key: "solo-safe", label: `${track.soloSafe === true ? "✓ " : ""}${t("Solo Safe {name}", { name: track.name })}`, onClick: () => void setTrackSoloSafe(track.id, track.soloSafe !== true) },
+      { type: "divider" as const },
+    ] : []),
+    { key: "rename", icon: <Pencil size={14} aria-hidden />, label: t("Rename Track"), onClick: startRename },
+    { key: "remove-gaps", icon: <AlignLeft size={14} aria-hidden />, label: t("Remove Gaps"), disabled: !hasGaps, onClick: () => void handleRemoveGaps() },
+    ...(track.groupId ? [
+      { key: "ungroup", icon: <Unlink size={14} aria-hidden />, label: t("Ungroup Track"), onClick: () => void groupTracks(track.id) },
+    ] : []),
+    ...(groupCandidates.length > 0 ? [
+      { type: "divider" as const },
+      { type: "group" as const, label: <span className="text-xs">{t("Move & trim together")}</span> },
+      ...groupCandidates.map(candidate => ({
+        key: `group-${candidate.id}`,
+        icon: <Link2 size={14} aria-hidden />,
+        label: t("Group with {name}", { name: candidate.name }),
+        onClick: () => void groupTracks(track.id, candidate.id),
+      })),
+    ] : []),
+    { type: "divider" as const },
+    ...(targetKind ? [
+      { key: "track-target", label: `${isTargeted ? "✓ " : ""}${t("Track Target (Shift+T)")}`, onClick: () => toggleTrackTargeted(track.id) },
+    ] : []),
+    { key: "sync-lock", label: `${syncLocked ? "✓ " : ""}${t("Sync Lock (Shift+Y)")}`, onClick: toggleSyncLock },
+    { type: "divider" as const },
+    ...(isAudio ? [
+      { key: "clip-keyframes", label: `${showGainLine ? "✓ " : ""}${t(showGainLine ? "Hide Clip Keyframes" : "Show Clip Keyframes")}`, onClick: () => setGainLineVisible(track.id, !showGainLine) },
+    ] : []),
+    ...(isAudio ? [
+      { key: "automation-lanes", label: `${showAutomationLanes ? "✓ " : ""}${t(showAutomationLanes ? "Hide Volume and Pan Automation" : "Show Volume and Pan Automation")}`, onClick: () => setAutomationLanesVisible(track.id, !showAutomationLanes) },
+    ] : []),
+    { key: "delete", icon: <Trash2 size={14} aria-hidden />, label: t("Delete Track"), onClick: () => void handleRemoveTrack() },
+  ];
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
+    <Dropdown
+      trigger={["contextMenu"]}
+      menu={{ items: trackMenuItems, className: "w-[220px] [&_[role=menuitem]]:text-xs" }}
+    >
       <div
         data-timeline-track-header
         role="group"
@@ -443,12 +448,6 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
             </Button>
           </div>
       </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent className="w-[220px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs"
-        onCloseAutoFocus={event => { if (renameSession.current) event.preventDefault(); }}
-        onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
-        {trackActions("context")}
-      </ContextMenuContent>
-    </ContextMenu>
+    </Dropdown>
   );
 });

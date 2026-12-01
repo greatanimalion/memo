@@ -44,8 +44,7 @@ import {
 } from "@video-app/icons/lucide-compat";
 import { isBroadcastCodec, isDolbyFormat, dolbyContainerProblem, defaultDolbyBitrate, DOLBY_LABEL, DOLBY_VIDEO_CONTAINERS, DOLBY_VIDEO_DESKTOP_ONLY_REASON, effectiveRateControl, twoPassAvailability, BURN_IN_POSITIONS, DEFAULT_TIMECODE_BURN_IN, type TimecodeBurnInSettings, type BurnInPosition } from "@openreel/core";
 import { EncoderPicker } from "./EncoderPicker";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@openreel/ui";
-import { Button, Input, Slider, Switch, Progress, Select, Modal, Radio, Alert } from "antd";
+import { Button, Input, Slider, Switch, Progress, Select, Modal, Radio, Alert, Tabs } from "antd";
 
 
 import {
@@ -1212,24 +1211,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               </Button>
           </div>
         </div>
-        <Tabs
-          value={activeTab}
-          onValueChange={(value) => setActiveTab(value as typeof activeTab)}
-          className="export-dialog-content flex min-h-0 flex-1 flex-col overflow-hidden bg-bg"
-        >
-          {phone && (
-            <Button
-              type="text"
-              size="small"
-              className="h-8 shrink-0 self-start m-2 text-xs text-fg-2"
-              onClick={() => setAdvanced(false)}
-              htmlType="button"
-              aria-label={t("Back to export summary")}
-            >
-              <span className="truncate">{t("Back to export summary")}</span>
-            </Button>
-          )}
-          <div className="shrink-0 space-y-3 border-b border-border bg-bg-1 px-5 py-4 [@media(max-height:760px)]:space-y-2 [@media(max-height:760px)]:py-2.5">
+        <div className="shrink-0 space-y-3 border-b border-border bg-bg-1 px-5 py-4 [@media(max-height:760px)]:space-y-2 [@media(max-height:760px)]:py-2.5">
             <fieldset className="space-y-2">
               <legend className="text-[12px] font-semibold text-fg">
                 {t("Export section")}
@@ -1244,7 +1226,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 className="flex flex-wrap items-center gap-5 text-[12px] text-fg"
               >
                 <label className="flex items-center gap-2 text-xs">
-                  <RadioGroupItem
+                  <Radio
                     value="all"
                     aria-label={t("Entire timeline")}
                     className="size-3.5 [&_svg]:size-2"
@@ -1254,7 +1236,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 <label
                   className={`flex items-center gap-2 text-xs ${!validMarkedRange ? "text-fg-muted" : ""}`}
                 >
-                  <RadioGroupItem
+                  <Radio
                     value="range"
                     aria-label={t("Marked In/Out")}
                     disabled={!validMarkedRange}
@@ -1272,23 +1254,6 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
             {activeTab !== "stills" && (
               <TimecodeBurnInControl value={timecodeBurnIn} onChange={setTimecodeBurnIn} />
             )}
-            <TabsList
-              aria-label={t("Export mode")}
-              className="h-8 w-full max-w-[440px] justify-start bg-bg-2 p-0.5"
-            >
-              <TabsTrigger value="presets" className="h-7 flex-1 text-xs">
-                {t("Presets")}
-              </TabsTrigger>
-              <TabsTrigger value="reduce" className="h-7 flex-1 text-xs">
-                {t("Smaller File")}
-              </TabsTrigger>
-              <TabsTrigger value="custom" className="h-7 flex-1 text-xs">
-                {t("Custom Settings")}
-              </TabsTrigger>
-              <TabsTrigger value="stills" className="h-7 flex-1 text-xs">
-                {t("Images & GIF")}
-              </TabsTrigger>
-            </TabsList>
 
             {sourceMatch && activeTab === "presets" && (
               <div
@@ -1344,13 +1309,23 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
             )}
           </div>
 
-          <TabsContent
-            value="presets"
-            className={cn(
-              "export-preset-browser flex min-h-0 flex-1 overflow-hidden",
-              "mt-0 data-[state=inactive]:hidden",
-            )}
-          >
+        <Tabs
+          activeKey={activeTab}
+          onChange={(key) => setActiveTab(key as typeof activeTab)}
+          className="export-dialog-content flex min-h-0 flex-1 flex-col overflow-hidden bg-bg"
+          items={[
+            {
+              key: "presets",
+              label: (
+                <span className="h-7 flex-1 text-xs">{t("Presets")}</span>
+              ),
+              children: (
+                <div
+                  className={cn(
+                    "export-preset-browser flex min-h-0 flex-1 overflow-hidden",
+                    "mt-0",
+                  )}
+                >
             <Radio.Group
               aria-label={t("Export platform")}
               value={selectedPlatform ?? "recommended"}
@@ -1376,7 +1351,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 )}
                 htmlFor={`export-platform-${"recommended"}`}
               >
-                <RadioGroupItem
+                <Radio
                   id={`export-platform-${"recommended"}`}
                   value={"recommended"}
                   aria-label={t("For Your Video")}
@@ -1411,7 +1386,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                     )}
                     htmlFor={`export-platform-${platform}`}
                   >
-                    <RadioGroupItem
+                    <Radio
                       id={`export-platform-${platform}`}
                       value={platform}
                       aria-label={platform}
@@ -1491,7 +1466,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       )}
                       htmlFor={`export-preset-${preset.id}`}
                     >
-                      <RadioGroupItem
+                      <Radio
                         id={`export-preset-${preset.id}`}
                         value={preset.id}
                         aria-label={preset.name}
@@ -1561,15 +1536,16 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 })}
               </Radio.Group>
             </main>
-          </TabsContent>
-
-          <TabsContent
-            value="reduce"
-            className={cn(
-              "flex-1 overflow-y-auto p-4",
-              "mt-0 data-[state=inactive]:hidden",
-            )}
-          >
+                </div>
+              ),
+            },
+            {
+              key: "reduce",
+              label: (
+                <span className="h-7 flex-1 text-xs">{t("Smaller File")}</span>
+              ),
+              children: (
+                <div className={cn("flex-1 overflow-y-auto p-4", "mt-0")}>
             <div className="max-w-xl mx-auto space-y-5">
               <div className="flex items-start gap-2.5 p-3 rounded-lg border border-border bg-background-tertiary/40">
                 <Minimize2 size={16} className="text-primary shrink-0 mt-0.5" />
@@ -1610,7 +1586,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                       )}
                       htmlFor={`export-reduce-${value}`}
                     >
-                      <RadioGroupItem
+                      <Radio
                         id={`export-reduce-${value}`}
                         value={value}
                         aria-label={label}
@@ -1658,7 +1634,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         )}
                         htmlFor={`export-compression-quality-${value}`}
                       >
-                        <RadioGroupItem
+                        <Radio
                           id={`export-compression-quality-${value}`}
                           value={value}
                           aria-label={label}
@@ -1709,7 +1685,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                         )}
                         htmlFor={`export-target-size-${preset.id}`}
                       >
-                        <RadioGroupItem
+                        <Radio
                           id={`export-target-size-${preset.id}`}
                           value={preset.id}
                           aria-label={t(preset.label)}
@@ -1754,15 +1730,16 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 </div>
               )}
             </div>
-          </TabsContent>
-
-          <TabsContent
-            value="custom"
-            className={cn(
-              "min-h-0 flex-1 overflow-y-auto p-5",
-              "mt-0 data-[state=inactive]:hidden",
-            )}
-          >
+                </div>
+              ),
+            },
+            {
+              key: "custom",
+              label: (
+                <span className="h-7 flex-1 text-xs">{t("Custom Settings")}</span>
+              ),
+              children: (
+                <div className={cn("min-h-0 flex-1 overflow-y-auto p-5", "mt-0")}>
             <div className="mx-auto max-w-[760px] space-y-4">
               <div>
                 <h3 className="text-[14px] font-semibold text-fg">
@@ -2310,7 +2287,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                             )}
                             htmlFor={`export-encoding-${value}`}
                           >
-                            <RadioGroupItem
+                            <Radio
                               id={`export-encoding-${value}`}
                               value={value}
                               aria-label={label}
@@ -2733,7 +2710,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                               )}
                               htmlFor={`export-upscaling-${mode}`}
                             >
-                              <RadioGroupItem
+                              <Radio
                                 id={`export-upscaling-${mode}`}
                                 value={mode}
                                 aria-label={mode}
@@ -2794,19 +2771,27 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
                 )}
               </section>
             </div>
-          </TabsContent>
-
-          <TabsContent
-            value="stills"
-            className="mt-0 min-h-0 flex-1 overflow-y-auto px-5 py-5 data-[state=inactive]:hidden"
-          >
+                </div>
+              ),
+            },
+            {
+              key: "stills",
+              label: (
+                <span className="h-7 flex-1 text-xs">{t("Images & GIF")}</span>
+              ),
+              children: (
+                <div className="mt-0 min-h-0 flex-1 overflow-y-auto px-5 py-5">
             <ExportStillPanel
               range={exportSection === "range" && validMarkedRange ? { startTime: validMarkedRange.startTime, endTime: validMarkedRange.endTime } : undefined}
               onDone={onClose}
             />
-          </TabsContent>
+                </div>
+              ),
+            },
+          ]}
+        />
 
-          {deviceProfile && (
+        {deviceProfile && (
             <div className="export-device-estimate shrink-0 border-t border-border bg-bg-1 px-5 py-2.5">
               <div className="export-device-estimate-row flex items-center justify-between gap-4">
                 <Button
@@ -2917,7 +2902,6 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
               </> : null}
             </div>
           )}
-        </Tabs>
         <div className={cn("mt-4 flex flex-row justify-end gap-2", "export-dialog-footer flex-col items-stretch gap-2 border-t border-border px-5 py-3 sm:flex-col sm:items-stretch sm:space-x-0")}>
           {!isDesktop && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

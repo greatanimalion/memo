@@ -142,7 +142,7 @@ export function SubtitleInspector({ subtitle }: { subtitle: Subtitle }) {
       onChange={(e) => (position => updateStyle({ position: position as SubtitleStyle["position"] }))(e.target.value)} className="grid grid-cols-3 gap-2">
       {(["top", "center", "bottom"] as const).map(position => <label key={position}
         className="relative cursor-pointer rounded-[7px] border border-transparent bg-bg-2 p-2 text-center text-xs font-normal capitalize text-fg has-[:checked]:border-accent has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-selected focus-within:ring-2 focus-within:ring-ring hover:bg-bg-3">
-        <RadioGroupItem aria-label={position} value={position} className="sr-only" />{position}
+        <Radio aria-label={position} value={position} className="sr-only" />{position}
       </label>)}
     </Radio.Group></Section>
     <Section title={t("Animation")}><div className="space-y-3">

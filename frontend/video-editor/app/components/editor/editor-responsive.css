@@ -90,3 +90,16 @@
   .workspace-text-animation-phase .workspace-inspector-value,
   .workspace-text-animation-phase .workspace-inspector-value input { min-height: 44px; height: 44px; }
 }
+
+/* antd 下拉菜单在视口内滚动：长菜单不再把页面撑出纵向滚动条。
+   子菜单弹层的锚点可能落在屏幕下方，因此额外留出 200px 余量，让弹层整体能被推到视口内。 */
+.ant-dropdown-menu:not(.ant-dropdown-menu-sub):not(.ant-dropdown-menu-submenu-popup) {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ant-dropdown-menu-sub {
+  max-height: calc(100dvh - 200px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

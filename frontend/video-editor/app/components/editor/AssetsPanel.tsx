@@ -62,7 +62,7 @@ import { useProjectPanelData } from "./project-panel/useProjectPanelData";
 import { MediaListView } from "./project-panel/MediaListView";
 import { SequencesSection } from "./project-panel/SequencesSection";
 import { MediaGridView } from "./project-panel/MediaGridView";
-import { LabelChip, MediaItemContextMenu, MediaOrganizeItems } from "./project-panel/ProjectPanelMenus";
+import { LabelChip, MediaItemContextMenu } from "./project-panel/ProjectPanelMenus";
 import { ProjectPanelBar, ProjectPanelDialogs, useMediaSelectionCount } from "./project-panel/ProjectPanelBar";
 import { writeMediaDrag } from "./project-panel/dnd";
 import { Scissors } from "@video-app/icons/lucide-compat";

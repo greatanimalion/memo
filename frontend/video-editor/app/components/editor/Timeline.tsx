@@ -1580,7 +1580,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
                       onDragEnd={stopTrackDrag}
                       keyframeCount={keyframeCount}
                     />
-                    {!phone && automationLaneTracks[track.id] ? <TrackAutomationHeaderRows track={track} /> : null}
+                    {automationLaneTracks[track.id] ? <TrackAutomationHeaderRows track={track} /> : null}
                   </div>
                 );
               })}
@@ -1609,7 +1609,6 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
             className="workspace-timeline-scroll flex-1 bg-background relative overflow-auto custom-scrollbar"
             onScroll={(e) => {
               setScrollX(e.currentTarget.scrollLeft);
-              onPhoneScroll(e.currentTarget.scrollLeft);
               const nextScrollTop = e.currentTarget.scrollTop;
               const headers = trackHeadersRef.current;
               if (headers && Math.abs(headers.scrollTop - nextScrollTop) > 0.5) {

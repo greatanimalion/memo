@@ -316,7 +316,7 @@ export const ScriptViewDialog: React.FC<ScriptViewDialogProps> = ({
                       key={option.value}
                       className="flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold text-fg-muted focus-within:ring-2 focus-within:ring-ring has-[[data-state=checked]]:bg-bg-3 has-[[data-state=checked]]:text-fg"
                     >
-                      <ShadcnRadioGroupItem
+                      <Radio
                         data-value={option.value}
                         value={option.value}
                         aria-label={t(option.label) ?? option.value}

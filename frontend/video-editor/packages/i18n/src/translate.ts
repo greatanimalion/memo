@@ -6,10 +6,6 @@ type Dictionary = Record<string, string>;
 const PLACEHOLDER = /\{(\w+)\}/g;
 const loaders: Record<Exclude<Locale, "en">, () => Promise<Dictionary>> = {
   "zh-CN": async () => (await import("./zh-CN")).zhCN,
-  cs: async () => (await import("./cs.json")).default,
-  fr: async () => (await import("./fr.json")).default,
-  tr: async () => (await import("./tr.json")).default,
-  vi: async () => (await import("./vi.json")).default,
 };
 const cached = new Map<Locale, Dictionary>();
 const pending = new Map<Locale, Promise<void>>();

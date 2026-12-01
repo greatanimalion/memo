@@ -43,7 +43,6 @@ import {
 } from "@video-app/icons/lucide-compat";
 
 import { useT } from "@openreel/i18n/react";
-import { SequenceColorSpaceMenu } from "./preview/SequenceColorSpaceMenu";
 import { useProjectStore } from "../../stores/project-store";
 import { currentBurnInSource } from "../../utils/burn-in-source";
 import { useEditPointStore } from "../../stores/edit-point-store";

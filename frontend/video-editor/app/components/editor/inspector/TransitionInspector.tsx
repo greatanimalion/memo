@@ -1201,7 +1201,7 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
               })(e.target.value)}
             >
               {["start", "center", "end"].map(value => <div key={value} className="workspace-transition-alignment-choice">
-                <RadioGroupItem id={`${alignmentId}-${value}`} value={value} aria-label={value[0].toUpperCase() + value.slice(1)} />
+                <Radio id={`${alignmentId}-${value}`} value={value} aria-label={value[0].toUpperCase() + value.slice(1)} />
                 <label htmlFor={`${alignmentId}-${value}`}>{value[0].toUpperCase() + value.slice(1)}</label>
               </div>)}
             </Radio.Group>

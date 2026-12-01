@@ -1,10 +1,10 @@
 // @ts-nocheck
-export const LOCALES = ["en", "zh-CN", "cs", "fr", "tr", "vi"] as const;
+export const LOCALES = ["en", "zh-CN"] as const;
 export type Locale = typeof LOCALES[number];
 export type LanguagePreference = "system" | Locale;
 
 export const LANGUAGE_NAMES: Record<Locale, string> = {
-  en: "English", "zh-CN": "简体中文", cs: "Čeština", fr: "Français", tr: "Türkçe", vi: "Tiếng Việt",
+  en: "English", "zh-CN": "简体中文"
 };
 
 export const LANGUAGE_STORAGE_KEY = "openreel.language";
@@ -50,7 +50,7 @@ export function resolveLocale(
   return "en";
 }
 
-let snapshot: LanguageSnapshot = { preference: "system", locale: "en" };
+let snapshot: LanguageSnapshot = { preference: "system", locale: "zh-CN" };
 let systemLanguages: readonly string[] = detectSystemLanguages();
 let storage: LanguageStorage | null = safeLocalStorage();
 const listeners = new Set<() => void>();

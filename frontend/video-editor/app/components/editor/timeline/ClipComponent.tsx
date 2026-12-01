@@ -9,7 +9,6 @@ import { pinTimelineClip } from "./visible-clips";
 import { moveLinkedCaptions } from "../../../utils/linked-caption-edit";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { flushSync } from "react-dom";
-import { ContextMenu, ContextMenuTrigger } from "@openreel/ui";
 import { Box, Group, Image, Layers } from "@video-app/icons/lucide-compat";
 import { getCompoundClipId, type Clip, type Track, type TransitionType } from "@openreel/core";
 import { computeLaneInfos, type ClipLaneInfo } from "./clip-lane-info";
@@ -268,7 +267,6 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
     window.addEventListener("pointercancel", release);
   }, [closeDragGroup]);
   const touchGesture = useTimelineTouchGesture();
-  const [contextMenuOpen, setContextMenuOpen] = useState(false);
   const moveCommitRafRef = useRef<number | null>(null);
   const pendingCommitRef = useRef<(() => void) | null>(null);
 
@@ -1026,10 +1024,9 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
   const hasConfiguredVideoEffects = clip.effects.length > 0 || !!(clip.colorGrading && Object.keys(clip.colorGrading).length);
 
   return (
-    <ContextMenu onOpenChange={setContextMenuOpen}>
-      <ContextMenuTrigger asChild>
-        <div
-          ref={clipRef}
+    <ClipContextMenu clip={clip} track={liveTrackFor(track)}>
+      <div
+        ref={clipRef}
           role="button"
           tabIndex={track.locked ? -1 : 0}
           aria-label={t("Select clip {clipName}", { clipName })}
@@ -1338,9 +1335,7 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
       )}
 
         </div>
-      </ContextMenuTrigger>
-      {contextMenuOpen && <ClipContextMenu clip={clip} track={liveTrackFor(track)} />}
-    </ContextMenu>
+    </ClipContextMenu>
   );
 };
 

@@ -326,7 +326,7 @@ export function SaveTemplateDialog({
                               : "border-border bg-bg-1 hover:bg-bg-2",
                           )}
                         >
-                          <RadioGroupItem
+                          <Radio
                             id={`${id}-${value}`}
                             value={value}
                             aria-label={title}

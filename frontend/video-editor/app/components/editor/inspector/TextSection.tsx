@@ -960,7 +960,7 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
             >
               {(["basic", "physical"] as const).map((material) => (
                 <div key={material} className="relative min-w-0">
-                  <RadioGroupItem
+                  <Radio
                     id={`${materialId}-${material}`} value={material} className="peer sr-only"
                     onKeyDown={(event) => {
                       if (event.altKey || event.ctrlKey || event.metaKey) return;

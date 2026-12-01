@@ -4,7 +4,6 @@ import { useTimelineTouchGesture, listenTimelineGesture } from "./touch-gestures
 import { TimelineTouchMoveHandle } from "./TimelineTouchMoveHandle";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { flushSync } from "react-dom";
-import { ContextMenu, ContextMenuTrigger } from "@openreel/ui";
 import { Shapes, FileCode, Smile } from "@video-app/icons/lucide-compat";
 import type { ShapeClip, SVGClip, StickerClip, Track } from "@openreel/core";
 import { GraphicsClipContextMenu } from "./GraphicsClipContextMenu";
@@ -261,13 +260,11 @@ const ShapeClipComponentImpl: React.FC<ShapeClipComponentProps> = ({
 
   const isInteracting = isDragging || isTrimming;
   const clipType = isShape ? "shape" : isSticker ? (shapeClip.type === "emoji" ? "emoji" : "sticker") : "svg";
-  const [contextMenuOpen, setContextMenuOpen] = useState(false);
 
   return (
-    <ContextMenu onOpenChange={setContextMenuOpen}>
-      <ContextMenuTrigger asChild>
-        <div
-          ref={clipRef}
+    <GraphicsClipContextMenu clip={shapeClip} clipType={clipType}>
+      <div
+        ref={clipRef}
           role="button"
           tabIndex={0}
           aria-label={t("Select {shapeLabel} clip", { shapeLabel })}
@@ -338,9 +335,7 @@ const ShapeClipComponentImpl: React.FC<ShapeClipComponentProps> = ({
             </span>
           </div>
         </div>
-      </ContextMenuTrigger>
-      {contextMenuOpen && <GraphicsClipContextMenu clip={shapeClip} clipType={clipType} />}
-    </ContextMenu>
+    </GraphicsClipContextMenu>
   );
 };
 

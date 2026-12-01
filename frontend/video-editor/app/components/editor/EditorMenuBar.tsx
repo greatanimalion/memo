@@ -3,7 +3,7 @@ import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } fro
 import { openEditorProject } from "../../services/project-replacement";
 import { openMediaImport } from "../../services/open-media-import";
 import { toast } from "../../stores/notification-store";
-import { ArrowLeft, ChevronRight, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button, Dropdown } from "antd";
 
 import { useProjectStore } from "../../stores/project-store";
@@ -66,14 +66,7 @@ export function EditorMenuBar({
   const { navigate } = useRouter();
   const t = useT();
   const includeMarkers = useInterchangeExportPickerStore((s) => s.includeMarkers);
-  const [compactPath, setCompactPath] = useState<string[]>([]);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const compactContent = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (compactContent.current?.dataset.state === "open") {
-      compactContent.current.querySelector<HTMLElement>('[role="menuitem"]:not([data-disabled])')?.focus();
-    }
-  }, [compactPath]);
   const canReset = useSyncExternalStore(subscribeResetInputs, readCanResetSelectedTransform);
   const exporting = useUIStore(state => state.exportState.isExporting);
   const applying = useUIStore(state => state.effectApplicationClipId !== null);
@@ -416,12 +409,7 @@ export function EditorMenuBar({
         return {
           key: entry.label,
           disabled: entry.disabled,
-          label: (
-            <span className="flex w-full items-center gap-2">
-              <span>{t(entry.label)}</span>
-              <ChevronRight className="ml-auto h-4 w-4" />
-            </span>
-          ),
+          label: t(entry.label),
           children: entry.heading
             ? [{
               type: "group",
@@ -447,11 +435,12 @@ export function EditorMenuBar({
         ),
       };
     });
-  const compactParent = compactPath.length > 1
-    ? menus[compactPath[0]]?.find(entry => entry?.label === compactPath[1])
-    : undefined;
-  const compactEntries = compactParent && "children" in compactParent
-    ? compactParent.children : menus[compactPath[0]] ?? [];
+  // 紧凑模式：二级/三级菜单交给 antd 原生子菜单（悬停展开），不再自己维护路径栈。
+  const compactItems = Object.entries(menus).map(([label, entries]) => ({
+    key: label,
+    label: t(label),
+    children: toMenuItems(entries),
+  }));
   return (
     <>
       <div aria-label={t("Application menu")} className="workspace-menu">
@@ -469,27 +458,19 @@ export function EditorMenuBar({
         ))}
       </div>
       <Dropdown
-  trigger={["click"]}
-  onOpenChange={open => { if (!open) setCompactPath([]); }}
-  menu={{ items: [...((compactPath.length === 0 ? Object.keys(menus).map(label => (
-            ({ key: label, label: (<>{t(label)}<ChevronRight className="ml-auto" /></>), onClick: () => (event => { event.preventDefault(); setCompactPath([label]); })({ preventDefault() {}, stopPropagation() {} } as any) })
-          )) : [[({ label: (<><ArrowLeft />{t("Back to {name}", { name: t(compactPath.length > 1 ? compactPath[0] : "application menu") })}</>), onClick: () => (event => { event.preventDefault(); setCompactPath(path => path.slice(0, -1)); })({ preventDefault() {}, stopPropagation() {} } as any) })], [{ type: "divider" }], [{ label: (<>{t(compactPath.at(-1) ?? "")}{compactPath.length > 1 ? ` · ${compactParent && "children" in compactParent && compactParent.heading ? compactParent.heading : t("Entire timeline")}` : ""}</>), disabled: true }], compactEntries.map((entry, index) => entry ? (
-              ({ key: entry.label, label: (<><span>{t(entry.label)}</span>{"children" in entry ? <ChevronRight className="ml-auto" /> : <>
-                  {t(entry.description ?? "") && <span className="text-xs text-fg-muted">{t(entry.description ?? "")}</span>}
-                  {entry.shortcut && <span className="ml-auto text-xs tracking-widest opacity-60">{entry.shortcut}</span>}
-                </>}</>), onClick: () => (event => { if ("children" in entry) { event.preventDefault(); setCompactPath(path => [...path, entry.label]); } else entry.action(); })({ preventDefault() {}, stopPropagation() {} } as any), disabled: entry.disabled })
-            ) : { type: "divider" })]))], className: "w-64 max-w-[calc(100vw-16px)] max-h-[75vh]" }}
-  placement="bottomLeft"
->
-  <Button
-            type="text"
-            size="small"
-            className="workspace-compact-menu"
-            aria-label={t("Application menu")}
-          >
-            <Menu size={17} />
-          </Button>
-</Dropdown>
+        trigger={["click"]}
+        placement="bottomLeft"
+        menu={{ items: compactItems, className: "min-w-56 max-w-[calc(100vw-16px)]" }}
+      >
+        <Button
+          type="text"
+          size="small"
+          className="workspace-compact-menu"
+          aria-label={t("Application menu")}
+        >
+          <Menu size={17} />
+        </Button>
+      </Dropdown>
       {aboutOpen && (
         <Suspense fallback={null}>
           <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />

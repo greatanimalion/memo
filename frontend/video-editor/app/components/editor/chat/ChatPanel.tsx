@@ -147,7 +147,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
   useEffect(() => {
     const el = scrollRef.current?.querySelector<HTMLDivElement>("[data-radix-scroll-area-viewport]");
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, pendingConfirm, error, phone]);
+  }, [messages, pendingConfirm, error]);
 
   useEffect(() => {
     setProjectContext(projectId);
@@ -155,7 +155,6 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
   }, [projectId, setProjectContext]);
 
   const actionMenuItems = [
-              ...(phone ? [{ label: (<><Plus />{t("New chat")}</>), onClick: () => { newChat(); setDraft(""); setHistoryOpen(false); }, disabled: busy || !messages.length }] : []),
               {
                 label: (<><Settings />{t("AI connection settings")}</>),
                 onClick: () => useEditorWorkspaceStore.getState().setAIConnectionOpen(true),
@@ -175,18 +174,6 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
                 onClick: () => void undoLastTurn(),
                 disabled: !canUndoTurn,
               },
-              ...(phone
-                ? [
-                    { type: "divider" },
-                    { key: "more", label: (<>{t("More edit ideas")}</>), disabled: true },
-                    ...SUGGESTIONS.map((text) => ({
-                      key: text,
-                      label: (<>{t(text)}</>),
-                      disabled: busy || !hasOpenProject,
-                      onClick: () => setDraft(text),
-                    })),
-                  ]
-                : []),
               ...(totalTokens > 0
                 ? [{
                     label: (

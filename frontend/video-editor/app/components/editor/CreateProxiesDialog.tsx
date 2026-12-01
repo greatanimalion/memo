@@ -81,7 +81,7 @@ export const CreateProxiesDialog: React.FC<CreateProxiesDialogProps> = ({ open, 
                 choice === preset.id && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]",
               )}
             >
-              <RadioGroupItem id={`proxy-preset-${preset.id}`} value={preset.id} aria-label={preset.name} className="sr-only" />
+              <Radio id={`proxy-preset-${preset.id}`} value={preset.id} aria-label={preset.name} className="sr-only" />
               <span className="block text-[12px] font-semibold text-fg">{preset.name}</span>
               <span className="mt-0.5 block text-[10px] leading-snug text-fg-muted">{describeDesktopProxyProfile(preset.profile)}</span>
             </label>

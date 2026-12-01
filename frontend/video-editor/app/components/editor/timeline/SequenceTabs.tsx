@@ -1,8 +1,7 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "@openreel/ui";
-import { Button, Input, Modal, Dropdown } from "antd";
+import { Button, Dropdown, Input, Modal } from "antd";
 
 import { Copy, Edit3, Layers, Plus, Trash2, X } from "@video-app/icons/lucide-compat";
 import { ensureSequences, type Sequence } from "@openreel/core";
@@ -180,8 +179,27 @@ export const SequenceTabs: React.FC = React.memo(function SequenceTabs() {
       {tabs.map((sequence, index) => {
         const active = sequence.id === activeId;
         return (
-          <ContextMenu key={sequence.id}>
-            <ContextMenuTrigger asChild>
+          <Dropdown
+            key={sequence.id}
+            trigger={["contextMenu"]}
+            menu={{
+              className: "w-[190px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs",
+              items: [
+                { key: "rename", icon: <Edit3 size={13} aria-hidden />, label: t("Rename") },
+                { key: "duplicate", icon: <Copy size={13} aria-hidden />, label: t("Duplicate") },
+                { key: "close", icon: <X size={13} aria-hidden />, label: t("Close tab"), disabled: tabs.length <= 1 },
+                { type: "divider" },
+                { key: "delete", icon: <Trash2 size={13} aria-hidden />, label: t("Delete sequence"), disabled: total <= 1, danger: true },
+              ],
+              onClick: ({ key, domEvent }) => {
+                domEvent.stopPropagation();
+                if (key === "rename") setRenamingId(sequence.id);
+                else if (key === "duplicate") void duplicateSequenceCommand(sequence.id);
+                else if (key === "close") void closeSequenceTabCommand(sequence.id);
+                else if (key === "delete") void deleteSequenceCommand(sequence.id);
+              },
+            }}
+          >
               <div
                 role="tab"
                 aria-selected={active}
@@ -243,15 +261,7 @@ export const SequenceTabs: React.FC = React.memo(function SequenceTabs() {
                   </button>
                 )}
               </div>
-            </ContextMenuTrigger>
-            <ContextMenuContent className="w-[190px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" data-testid="sequence-tab-menu">
-              <ContextMenuItem onSelect={() => setRenamingId(sequence.id)}><Edit3 size={13} aria-hidden />{t("Rename")}</ContextMenuItem>
-              <ContextMenuItem onSelect={() => void duplicateSequenceCommand(sequence.id)}><Copy size={13} aria-hidden />{t("Duplicate")}</ContextMenuItem>
-              <ContextMenuItem disabled={tabs.length <= 1} onSelect={() => void closeSequenceTabCommand(sequence.id)}><X size={13} aria-hidden />{t("Close tab")}</ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem disabled={total <= 1} onSelect={() => void deleteSequenceCommand(sequence.id)}><Trash2 size={13} aria-hidden />{t("Delete sequence")}</ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
+          </Dropdown>
         );
       })}
       <Dropdown

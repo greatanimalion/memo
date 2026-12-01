@@ -51,9 +51,8 @@ const Crumb: React.FC<{ label: string; binId: string | null; current: boolean }>
       aria-current={current ? "page" : undefined}
       onClick={() => useProjectPanelStore.getState().openBin(binId)}
       {...drop.handlers}
-      className={`max-w-[120px] truncate rounded-[4px] px-1.5 py-0.5 text-[11.5px] ${
-        drop.isOver ? "bg-accent-soft text-accent ring-1 ring-accent/60" : current ? "text-fg" : "text-fg-muted hover:bg-bg-2 hover:text-fg"
-      }`}
+      className={`max-w-[120px] truncate rounded-[4px] px-1.5 py-0.5 text-[11.5px] ${drop.isOver ? "bg-accent-soft text-accent ring-1 ring-accent/60" : current ? "text-fg" : "text-fg-muted hover:bg-bg-2 hover:text-fg"
+        }`}
     >
       {label}
     </button>
@@ -111,31 +110,34 @@ const SmartBinsMenu: React.FC<{ data: ProjectPanelData }> = ({ data }) => {
   const canSave = savable !== null;
   return (
     <Dropdown
-  trigger={["click"]}
-  menu={{ items: [{ key: "k0", label: (<>{t("Smart bins")}</>), disabled: true }, ...(data.smartBins.map((bin) => (
-          ({ key: bin.id, label: (<>{active?.id === bin.id ? "✓ " : ""}<span className="min-w-0 flex-1 truncate">{bin.name}</span><span className="ml-2 tabular-nums text-fg-muted" data-testid="smart-bin-count">{data.smartBinCounts.get(bin.id) ?? 0}</span></>), onClick: () => { (() => useProjectPanelStore.getState().openSmartBin(bin.id))({ preventDefault() {}, stopPropagation() {} } as any); } })
-        ))), ({ key: "k1", label: (<>{t("Save current search as smart bin")}</>), onClick: () => (() => {
+      trigger={["click"]}
+      menu={{
+        items: [{ key: "k0", label: (<>{t("Smart bins")}</>), disabled: true }, ...(data.smartBins.map((bin) => (
+          ({ key: bin.id, label: (<>{active?.id === bin.id ? "✓ " : ""}<span className="min-w-0 flex-1 truncate">{bin.name}</span><span className="ml-2 tabular-nums text-fg-muted" data-testid="smart-bin-count">{data.smartBinCounts.get(bin.id) ?? 0}</span></>), onClick: () => { (() => useProjectPanelStore.getState().openSmartBin(bin.id))({ preventDefault() { }, stopPropagation() { } } as any); } })
+        ))), ({
+          key: "k1", label: (<>{t("Save current search as smart bin")}</>), onClick: () => (() => {
             if (!savable) return;
             void createSmartBin({ name: query.trim().slice(0, 40), query: savable.query, column: savable.column }).then(({ outcome, smartBinId }) => {
               if (outcome.success && smartBinId) useProjectPanelStore.getState().openSmartBin(smartBinId);
             });
-          })({ preventDefault() {}, stopPropagation() {} } as any), disabled: !canSave }), ...(active ? [
-            { label: (<>{t('Rename "{name}"…', { name: active.name })}</>), onClick: () => (() => useProjectPanelStore.getState().openDialog({ kind: "rename-smart-bin", smartBinId: active.id }))({ preventDefault() {}, stopPropagation() {} } as any) },
-            { label: (<>{t('Delete "{name}"', { name: active.name })}</>), onClick: () => (() => void runOrganize("Delete smart bin", deleteSmartBin(active.id)))({ preventDefault() {}, stopPropagation() {} } as any) },
-          ] : [])], className: "max-h-[320px] w-[260px] overflow-auto text-xs" }}
-  placement="bottomRight"
->
-  <Button
-          htmlType="button"
-          type="text"
-          
-          className={`${iconButton} ${active ? "text-accent" : ""}`}
-          aria-label={t("Smart bins")}
-          title={t("Smart bins: saved searches that update live")}
-        >
-          <FolderSearch size={14} aria-hidden />
-        </Button>
-</Dropdown>
+          })({ preventDefault() { }, stopPropagation() { } } as any), disabled: !canSave
+        }), ...(active ? [
+          { label: (<>{t('Rename "{name}"…', { name: active.name })}</>), onClick: () => (() => useProjectPanelStore.getState().openDialog({ kind: "rename-smart-bin", smartBinId: active.id }))({ preventDefault() { }, stopPropagation() { } } as any) },
+          { label: (<>{t('Delete "{name}"', { name: active.name })}</>), onClick: () => (() => void runOrganize("Delete smart bin", deleteSmartBin(active.id)))({ preventDefault() { }, stopPropagation() { } } as any) },
+        ] : [])], className: "max-h-[320px] w-[260px] overflow-auto text-xs"
+      }}
+      placement="bottomRight"
+    >
+      <Button
+        htmlType="button"
+        type="text"
+        className={`${iconButton} ${active ? "text-accent" : ""}`}
+        aria-label={t("Smart bins")}
+        title={t("Smart bins: saved searches that update live")}
+      >
+        <FolderSearch size={14} aria-hidden />
+      </Button>
+    </Dropdown>
   );
 };
 
@@ -152,124 +154,129 @@ export const ProjectPanelBar: React.FC<{ data: ProjectPanelData; selectionCount:
 
   return (
     <>
-    <div className="flex items-center gap-1 px-[10px] pb-1.5" data-testid="project-panel-bar">
-      <nav aria-label={t("Bin path")} className="flex min-w-0 flex-1 items-center overflow-hidden">
-        {data.activeSmartBin ? (
-          <span className="flex min-w-0 items-center gap-1.5 px-1.5 text-[11.5px] text-fg" data-testid="smart-bin-crumb">
-            <FolderSearch size={12} className="shrink-0 text-accent" aria-hidden />
-            <span className="truncate" title={`${data.activeSmartBin.name}: ${data.activeSmartBin.query}`}>{data.activeSmartBin.name}</span>
-            <span className="shrink-0 tabular-nums text-fg-muted" data-testid="smart-bin-crumb-count">{data.items.length}</span>
-            <button
-              type="button"
-              aria-label={t("Back to the project")}
-              title={t("Back to the project")}
-              data-testid="smart-bin-exit"
-              onClick={() => useProjectPanelStore.getState().openSmartBin(null)}
-              className="shrink-0 rounded-[4px] px-1 text-fg-muted hover:bg-bg-2 hover:text-fg"
-            >
-              ×
-            </button>
-          </span>
-        ) : data.searching ? (
-          <span className="truncate px-1.5 text-[11.5px] text-fg-muted" data-testid="search-scope">
-            {data.items.length} {t("result")}{data.items.length === 1 ? "" : "s"} {t("for \"")}{query.trim()}{t("\" in")} {searchLabel}
-          </span>
-        ) : (
-          <>
-            <Crumb label={t("Project")} binId={null} current={data.path.length === 0} />
-            {data.path.map((bin, index) => (
-              <React.Fragment key={bin.id}>
-                <ChevronRight size={11} className="shrink-0 text-fg-muted" aria-hidden />
-                <Crumb label={bin.name} binId={bin.id} current={index === data.path.length - 1} />
-              </React.Fragment>
-            ))}
-          </>
-        )}
-      </nav>
-      <Button htmlType="button" type="text"  className={iconButton} aria-label={t("New bin")} title={t("New bin")} onClick={() => void createBinHere()}>
-        <FolderPlus size={14} aria-hidden />
-      </Button>
-      <Button
-        htmlType="button"
-        type="text"
-        
-        className={iconButton}
-        aria-label={t("New bin from selection")}
-        title={t("New bin from selection")}
-        disabled={selectionCount === 0}
-        onClick={() => void newBinFromSelection()}
-      >
-        <FolderInput size={14} aria-hidden />
-      </Button>
-      <Button
-        htmlType="button"
-        type="text"
-        
-        className={iconButton}
-        aria-label={t("Automate to Sequence")}
-        title={t("Automate to Sequence")}
-        data-testid="automate-to-sequence"
-        disabled={selectionCount === 0}
-        onClick={() => useProjectPanelStore.getState().openDialog({ kind: "automate-to-sequence" })}
-      >
-        <ListVideo size={14} aria-hidden />
-      </Button>
-      <SmartBinsMenu data={data} />
-      <Dropdown
-  trigger={["click"]}
-  menu={{ items: [{ key: "k2", label: (<>{t("Search in")}</>), disabled: true }, ...(([{ id: "all", title: "All columns" }, ...MEDIA_COLUMNS] as Array<{ id: MediaColumnId | "all"; title: string }>).map((c) => (
-            ({ key: c.id, label: (<>{searchColumn === c.id ? "✓ " : ""}{t(c.title)}</>), onClick: () => { (() => setSearchColumn(c.id))({ preventDefault() {}, stopPropagation() {} } as any); } })
-          )))], className: "max-h-[320px] w-[170px] overflow-auto text-xs" }}
-  placement="bottomRight"
->
-  <Button htmlType="button" type="text"  className={iconButton} aria-label={t("Search in column")} title={t("Search in: {searchLabel}", { searchLabel })}>
+      <div className="flex items-center gap-1 px-[10px] pb-1.5" data-testid="project-panel-bar">
+        <nav aria-label={t("Bin path")} className="flex min-w-0 flex-1 items-center overflow-hidden">
+          {data.activeSmartBin ? (
+            <span className="flex min-w-0 items-center gap-1.5 px-1.5 text-[11.5px] text-fg" data-testid="smart-bin-crumb">
+              <FolderSearch size={12} className="shrink-0 text-accent" aria-hidden />
+              <span className="truncate" title={`${data.activeSmartBin.name}: ${data.activeSmartBin.query}`}>{data.activeSmartBin.name}</span>
+              <span className="shrink-0 tabular-nums text-fg-muted" data-testid="smart-bin-crumb-count">{data.items.length}</span>
+              <button
+                type="button"
+                aria-label={t("Back to the project")}
+                title={t("Back to the project")}
+                data-testid="smart-bin-exit"
+                onClick={() => useProjectPanelStore.getState().openSmartBin(null)}
+                className="shrink-0 rounded-sm px-1 text-fg-muted hover:bg-bg-2 hover:text-fg"
+              >
+                ×
+              </button>
+            </span>
+          ) : data.searching ? (
+            <span className="truncate px-1.5 text-[11.5px] text-fg-muted" data-testid="search-scope">
+              {data.items.length} {t("result")}{data.items.length === 1 ? "" : "s"} {t("for \"")}{query.trim()}{t("\" in")} {searchLabel}
+            </span>
+          ) : (
+            <>
+              <Crumb label={t("Project")} binId={null} current={data.path.length === 0} />
+              {data.path.map((bin, index) => (
+                <React.Fragment key={bin.id}>
+                  <ChevronRight size={11} className="shrink-0 text-fg-muted" aria-hidden />
+                  <Crumb label={bin.name} binId={bin.id} current={index === data.path.length - 1} />
+                </React.Fragment>
+              ))}
+            </>
+          )}
+        </nav>
+        <Button htmlType="button" type="text" className={iconButton} aria-label={t("New bin")} title={t("New bin")} onClick={() => void createBinHere()}>
+          <FolderPlus size={14} aria-hidden />
+        </Button>
+        <Button
+          htmlType="button"
+          type="text"
+
+          className={iconButton}
+          aria-label={t("New bin from selection")}
+          title={t("New bin from selection")}
+          disabled={selectionCount === 0}
+          onClick={() => void newBinFromSelection()}
+        >
+          <FolderInput size={14} aria-hidden />
+        </Button>
+        <Button
+          htmlType="button"
+          type="text"
+          className={iconButton}
+          aria-label={t("Automate to Sequence")}
+          title={t("Automate to Sequence")}
+          data-testid="automate-to-sequence"
+          disabled={selectionCount === 0}
+          onClick={() => useProjectPanelStore.getState().openDialog({ kind: "automate-to-sequence" })}
+        >
+          <ListVideo size={14} aria-hidden />
+        </Button>
+        <SmartBinsMenu data={data} />
+        <Dropdown
+          trigger={["click"]}
+          menu={{
+            items: [{ key: "k2", label: (<>{t("Search in")}</>), disabled: true }, ...(([{ id: "all", title: "All columns" }, ...MEDIA_COLUMNS] as Array<{ id: MediaColumnId | "all"; title: string }>).map((c) => (
+              ({ key: c.id, label: (<>{searchColumn === c.id ? "✓ " : ""}{t(c.title)}</>), onClick: () => { (() => setSearchColumn(c.id))({ preventDefault() { }, stopPropagation() { } } as any); } })
+            )))], className: "max-h-[320px] w-[170px] overflow-auto text-xs"
+          }}
+          placement="bottomRight"
+        >
+          <Button htmlType="button" type="text" className={iconButton} aria-label={t("Search in column")} title={t("Search in: {searchLabel}", { searchLabel })}>
             <Search size={14} aria-hidden />
           </Button>
-</Dropdown>
-      {view === "list" && (
-        <Dropdown
-  trigger={["click"]}
-  menu={{ items: [{ key: "k3", label: (<>{t("Columns")}</>), disabled: true }, ...(MEDIA_COLUMNS.map((c) => (
-              ({ key: c.id, label: (<>{columns.includes(c.id) ? "✓ " : ""}{t(c.title)}</>), onClick: () => { ((event) => {
-                  event.preventDefault();
-                  toggleColumn(c.id);
-                })({ preventDefault() {}, stopPropagation() {} } as any); } })
-            )))], className: "max-h-[360px] w-[170px] overflow-auto text-xs" }}
-  placement="bottomRight"
->
-  <Button htmlType="button" type="text"  className={iconButton} aria-label={t("Columns")} title={t("Show or hide columns")}>
+        </Dropdown>
+        {view === "list" && (
+          <Dropdown
+            trigger={["click"]}
+            menu={{
+              items: [{ key: "k3", label: (<>{t("Columns")}</>), disabled: true }, ...(MEDIA_COLUMNS.map((c) => (
+                ({
+                  key: c.id, label: (<>{columns.includes(c.id) ? "✓ " : ""}{t(c.title)}</>), onClick: () => {
+                    ((event) => {
+                      event.preventDefault();
+                      toggleColumn(c.id);
+                    })({ preventDefault() { }, stopPropagation() { } } as any);
+                  }
+                })
+              )))], className: "max-h-[360px] w-[170px] overflow-auto text-xs"
+            }}
+            placement="bottomRight"
+          >
+            <Button htmlType="button" type="text" className={iconButton} aria-label={t("Columns")} title={t("Show or hide columns")}>
               <Columns3 size={14} aria-hidden />
             </Button>
-</Dropdown>
-      )}
-      <div role="group" aria-label={t("View")} className="flex shrink-0 overflow-hidden rounded-[6px] border border-bg-3">
-        <Button
-          htmlType="button"
-          type="text"
-          
-          aria-label={t("Grid view")}
-          aria-pressed={view === "grid"}
-          title={t("Grid view")}
-          className={`h-[24px] w-[26px] rounded-none ${view === "grid" ? "bg-[var(--chip-selected-bg)] text-fg" : "bg-[var(--text-button-bg)] text-fg-3"}`}
-          onClick={() => setView("grid")}
-        >
-          <LayoutGrid size={14} aria-hidden />
-        </Button>
-        <Button
-          htmlType="button"
-          type="text"
-          
-          aria-label={t("List view")}
-          aria-pressed={view === "list"}
-          title={t("List view")}
-          className={`h-[24px] w-[26px] rounded-none ${view === "list" ? "bg-[var(--chip-selected-bg)] text-fg" : "bg-[var(--text-button-bg)] text-fg-3"}`}
-          onClick={() => setView("list")}
-        >
-          <List size={14} aria-hidden />
-        </Button>
+          </Dropdown>
+        )}
+        <div role="group" aria-label={t("View")} className="flex shrink-0 overflow-hidden rounded-[6px] border border-bg-3">
+          <Button
+            htmlType="button"
+            type="text"
+            aria-label={t("Grid view")}
+            aria-pressed={view === "grid"}
+            title={t("Grid view")}
+            className={`h-[24px] w-[26px] rounded-none ${view === "grid" ? "bg-[var(--chip-selected-bg)] text-fg" : "bg-[var(--text-button-bg)] text-fg-3"}`}
+            onClick={() => setView("grid")}
+          >
+            <LayoutGrid size={14} aria-hidden />
+          </Button>
+          <Button
+            htmlType="button"
+            type="text"
+            aria-label={t("List view")}
+            aria-pressed={view === "list"}
+            title={t("List view")}
+            className={`h-[24px] w-[26px] rounded-none ${view === "list" ? "bg-[var(--chip-selected-bg)] text-fg" : "bg-[var(--text-button-bg)] text-fg-3"}`}
+            onClick={() => setView("list")}
+          >
+            <List size={14} aria-hidden />
+          </Button>
+        </div>
       </div>
-    </div>
-    <PendingBinRow placeholder={uniqueBinName(data.bins, data.currentBinId ?? undefined)} />
+      <PendingBinRow placeholder={uniqueBinName(data.bins, data.currentBinId ?? undefined)} />
     </>
   );
 };
@@ -304,25 +311,24 @@ export const ProjectPanelDialogs: React.FC = () => {
     };
     return (
       <Modal
-  open={true}
-  onCancel={() => ((open) => !open && close())(false)}
-  footer={null}
-  title={null}
-  width={400}
-  destroyOnHidden
-  className="max-w-[400px] border-border bg-bg-1 text-fg"
-  open
->
-          <div className="mb-4 flex flex-col space-y-1.5 text-left">
-            <h3 className="m-0 text-lg font-semibold">{t("Rename smart bin")}</h3>
-            <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{bin.query}</p>
-          </div>
-          <Input autoFocus aria-label={t("Smart bin name")} value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.key === "Enter" && submit()} />
-          <div className="mt-4 flex flex-row justify-end gap-2">
-            <Button type="default" onClick={close}>{t("Cancel")}</Button>
-            <Button type="primary" onClick={submit}>{t("Save")}</Button>
-          </div>
-        </Modal>
+        open={true}
+        onCancel={() => ((open) => !open && close())(false)}
+        footer={null}
+        title={null}
+        width={400}
+        destroyOnHidden
+        className="max-w-100 border-border bg-bg-1 text-fg"
+      >
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Rename smart bin")}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{bin.query}</p>
+        </div>
+        <Input autoFocus aria-label={t("Smart bin name")} value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.key === "Enter" && submit()} />
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="default" onClick={close}>{t("Cancel")}</Button>
+          <Button type="primary" onClick={submit}>{t("Save")}</Button>
+        </div>
+      </Modal>
     );
   }
 
@@ -331,46 +337,45 @@ export const ProjectPanelDialogs: React.FC = () => {
     const impact = bin ? binDeletionImpact(project, bin.id) : null;
     return (
       <Modal
-  open={true}
-  onCancel={() => ((open) => !open && close())(false)}
-  footer={null}
-  title={null}
-  width={420}
-  destroyOnHidden
-  className="max-w-[420px] border-border bg-bg-1 text-fg"
-  open
->
-          <div className="mb-4 flex flex-col space-y-1.5 text-left">
-            <h3 className="m-0 text-lg font-semibold">{t("Delete bin \"")}{bin?.name}"?</h3>
-            <p className="m-0 text-sm text-fg-2">
-              {impact && (impact.mediaIds.length > 0 || impact.binIds.length > 1) ? (
-                <>
-                  {impact.binIds.length > 1 && t("Nested bins to remove: {count}. ", { count: impact.binIds.length - 1 })}
-                  {impact.mediaIds.length === 1
-                    ? t("This also deletes 1 media item.")
-                    : t("This also deletes {count} media items.", { count: impact.mediaIds.length })}
-                  {" "}
-                  {impact.clipCount > 0 && t("Timeline clips affected: {count}. ", { count: impact.clipCount })}
-                  {t("You can undo this.")}
-                </>
-              ) : t("The bin is empty.")}
-            </p>
-          </div>
-          <div className="mt-4 flex flex-row justify-end gap-2">
-            <Button type="default" onClick={close}>{t("Cancel")}</Button>
-            <Button
-              data-testid="confirm-delete-bin"
-              type="primary" danger
-              onClick={() => {
-                const id = dialog.binId;
-                close();
-                void runOrganize("Delete bin", deleteBinWithContents(id));
-              }}
-            >
-              {t("Delete bin")}{impact && impact.mediaIds.length ? t(" and contents") : ""}
-            </Button>
-          </div>
-        </Modal>
+        open={true}
+        onCancel={() => ((open) => !open && close())(false)}
+        footer={null}
+        title={null}
+        width={420}
+        destroyOnHidden
+        className="max-w-105 border-border bg-bg-1 text-fg"
+      >
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{t("Delete bin \"")}{bin?.name}"?</h3>
+          <p className="m-0 text-sm text-fg-2">
+            {impact && (impact.mediaIds.length > 0 || impact.binIds.length > 1) ? (
+              <>
+                {impact.binIds.length > 1 && t("Nested bins to remove: {count}. ", { count: impact.binIds.length - 1 })}
+                {impact.mediaIds.length === 1
+                  ? t("This also deletes 1 media item.")
+                  : t("This also deletes {count} media items.", { count: impact.mediaIds.length })}
+                {" "}
+                {impact.clipCount > 0 && t("Timeline clips affected: {count}. ", { count: impact.clipCount })}
+                {t("You can undo this.")}
+              </>
+            ) : t("The bin is empty.")}
+          </p>
+        </div>
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="default" onClick={close}>{t("Cancel")}</Button>
+          <Button
+            data-testid="confirm-delete-bin"
+            type="primary" danger
+            onClick={() => {
+              const id = dialog.binId;
+              close();
+              void runOrganize("Delete bin", deleteBinWithContents(id));
+            }}
+          >
+            {t("Delete bin")}{impact && impact.mediaIds.length ? t(" and contents") : ""}
+          </Button>
+        </div>
+      </Modal>
     );
   }
 
@@ -419,31 +424,30 @@ export const ProjectPanelDialogs: React.FC = () => {
     };
     return (
       <Modal
-  open={true}
-  onCancel={() => ((open) => !open && close())(false)}
-  footer={null}
-  title={null}
-  width={400}
-  destroyOnHidden
-  className="max-w-[400px] border-border bg-bg-1 text-fg"
-  open
->
-          <div className="mb-4 flex flex-col space-y-1.5 text-left">
-            <h3 className="m-0 text-lg font-semibold">{title}</h3>
-            <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
-          </div>
-          <Input
-            autoFocus
-            aria-label={title}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => event.key === "Enter" && submit()}
-          />
-          <div className="mt-4 flex flex-row justify-end gap-2">
-            <Button type="default" onClick={close}>{t("Cancel")}</Button>
-            <Button type="primary" onClick={submit}>{t("Save")}</Button>
-          </div>
-        </Modal>
+        open={true}
+        onCancel={() => ((open) => !open && close())(false)}
+        footer={null}
+        title={null}
+        width={400}
+        destroyOnHidden
+        className="max-w-100 border-border bg-bg-1 text-fg"
+      >
+        <div className="mb-4 flex flex-col space-y-1.5 text-left">
+          <h3 className="m-0 text-lg font-semibold">{title}</h3>
+          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+        </div>
+        <Input
+          autoFocus
+          aria-label={title}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => event.key === "Enter" && submit()}
+        />
+        <div className="mt-4 flex flex-row justify-end gap-2">
+          <Button type="default" onClick={close}>{t("Cancel")}</Button>
+          <Button type="primary" onClick={submit}>{t("Save")}</Button>
+        </div>
+      </Modal>
     );
   }
   return null;

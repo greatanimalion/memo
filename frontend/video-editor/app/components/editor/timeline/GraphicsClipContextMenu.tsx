@@ -1,7 +1,6 @@
 // @ts-nocheck
-import { useRef } from "react";
-
-import { ContextMenuContent, ContextMenuLabel, ContextMenuItem, ContextMenuSeparator } from "@openreel/ui";
+import React, { useRef } from "react";
+import { Dropdown, type MenuProps } from "antd";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import { useEditorWorkspaceStore } from "../../../stores/editor-workspace-store";
 import { getEditableTimelineSelection, getLinkedTimelineSelection } from "../../../utils/linked-timeline-selection";
@@ -29,14 +28,17 @@ interface GraphicsClipContextMenuProps {
   onClose?: () => void;
   onDelete?: () => void;
   onDuplicate?: () => void;
+  children: React.ReactElement;
 }
 
+/** Right-click menu around graphics clips (text, shape, SVG, sticker, emoji). */
 export function GraphicsClipContextMenu({
   clip,
   clipType,
   onClose,
   onDelete,
   onDuplicate,
+  children,
 }: GraphicsClipContextMenuProps) {
   const t = useT();
   const selectMultiple = useUIStore((state) => state.selectMultiple);
@@ -118,29 +120,44 @@ export function GraphicsClipContextMenu({
     }
   };
 
+  const items: MenuProps["items"] = [
+    {
+      type: "group",
+      label: <span className="flex items-center gap-2 text-xs">{getClipTypeIcon()}{t(getClipTypeLabel())}</span>,
+    },
+    { type: "divider" },
+    { key: "copy", icon: <Copy size={14} aria-hidden />, label: t("Copy Clip"), onClick: handleCopy },
+    { key: "duplicate", icon: <Layers size={14} aria-hidden />, label: t("Duplicate"), disabled: editingDisabled, onClick: () => void handleDuplicate() },
+    { key: "select-track", icon: <ListChecks size={14} aria-hidden />, label: isCaption ? t("Select All Captions") : t("Select All Clips on Track"), onClick: handleSelectTrackClips },
+  ];
+
+  if ((clipType === "text" || clipType === "shape" || clipType === "svg") && !isCaption) {
+    items.push({
+      key: "replace-with-linked-composition",
+      icon: <Layers size={14} aria-hidden />,
+      label: <span data-testid="replace-with-linked-composition">{t("Replace with Linked Composition")}</span>,
+      disabled: editingDisabled,
+      onClick: () => {
+        if (!canAct(true)) return;
+        if (!useUIStore.getState().getSelectedClipIds().includes(clip.id)) useUIStore.getState().select({ type: "clip", id: clip.id });
+        void replaceSelectionWithLinkedComposition();
+        onClose?.();
+      },
+    });
+  }
+
+  items.push(
+    { type: "divider" },
+    { key: "delete", icon: <Trash2 size={14} aria-hidden />, label: t("Delete"), disabled: editingDisabled, onClick: () => void handleDelete() },
+  );
+
   return (
-    <ContextMenuContent className="w-[200px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs"
-      onPointerDown={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()}
-      onMouseUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
-      <ContextMenuLabel className="flex items-center gap-2 text-xs">{getClipTypeIcon()}{t(getClipTypeLabel())}</ContextMenuLabel>
-      <ContextMenuSeparator />
-      <ContextMenuItem onSelect={handleCopy}><Copy size={14} aria-hidden />{t("Copy Clip")}</ContextMenuItem>
-      <ContextMenuItem disabled={editingDisabled} onSelect={() => void handleDuplicate()}><Layers size={14} aria-hidden />{t("Duplicate")}</ContextMenuItem>
-      <ContextMenuItem onSelect={handleSelectTrackClips}><ListChecks size={14} aria-hidden />{isCaption ? t("Select All Captions") : t("Select All Clips on Track")}</ContextMenuItem>
-      {(clipType === "text" || clipType === "shape" || clipType === "svg") && !isCaption && (
-        <ContextMenuItem
-          data-testid="replace-with-linked-composition"
-          disabled={editingDisabled}
-          onSelect={() => {
-            if (!canAct(true)) return;
-            if (!useUIStore.getState().getSelectedClipIds().includes(clip.id)) useUIStore.getState().select({ type: "clip", id: clip.id });
-            void replaceSelectionWithLinkedComposition();
-            onClose?.();
-          }}
-        ><Layers size={14} aria-hidden />{t("Replace with Linked Composition")}</ContextMenuItem>
-      )}
-      <ContextMenuSeparator />
-      <ContextMenuItem disabled={editingDisabled} onSelect={() => void handleDelete()}><Trash2 size={14} aria-hidden />{t("Delete")}</ContextMenuItem>
-    </ContextMenuContent>
+    <Dropdown
+      trigger={["contextMenu"]}
+      onOpenChange={(open) => { if (!open) onClose?.(); }}
+      menu={{ items, className: "w-[200px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" }}
+    >
+      {children}
+    </Dropdown>
   );
 }

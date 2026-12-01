@@ -4,7 +4,6 @@ import { useTimelineTouchGesture, listenTimelineGesture } from "./touch-gestures
 import { TimelineTouchMoveHandle } from "./TimelineTouchMoveHandle";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { flushSync } from "react-dom";
-import { ContextMenu, ContextMenuTrigger } from "@openreel/ui";
 import type { TextClip, Track } from "@openreel/core";
 import { GraphicsClipContextMenu } from "./GraphicsClipContextMenu";
 import { calculateSnap } from "./utils";
@@ -245,13 +244,11 @@ const TextClipComponentImpl: React.FC<TextClipComponentProps> = ({
   }, [isTrimming, textClip.id, pixelsPerSecond, onTrim, endTimingGesture, touchGesture.pointerId]);
 
   const isInteracting = isDragging || isTrimming;
-  const [contextMenuOpen, setContextMenuOpen] = useState(false);
 
   return (
-    <ContextMenu onOpenChange={setContextMenuOpen}>
-      <ContextMenuTrigger asChild>
-        <div
-          ref={clipRef}
+    <GraphicsClipContextMenu clip={textClip} clipType="text">
+      <div
+        ref={clipRef}
           role="button"
           tabIndex={0}
           aria-label={t("Select text clip {value}", { value: textClip.text || "Text" })}
@@ -317,9 +314,7 @@ const TextClipComponentImpl: React.FC<TextClipComponentProps> = ({
             </span>
           </div>
         </div>
-      </ContextMenuTrigger>
-      {contextMenuOpen && <GraphicsClipContextMenu clip={textClip} clipType="text" />}
-    </ContextMenu>
+    </GraphicsClipContextMenu>
   );
 };
 

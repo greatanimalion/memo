@@ -27,7 +27,6 @@ interface TimeRulerProps {
   snapPoints?: number[];
   rangeDuration?: number;
   frameRate?: number;
-  phone?: boolean;
   markers?: readonly Marker[];
   selectedMarkerId?: string | null;
   /** Alt-drag on the ruler: a range from `start` to `end` seconds (a click without dragging gives start === end). */

@@ -443,7 +443,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
                   key={preset.id}
                   className="flex cursor-pointer items-start gap-2 rounded-[7px] border border-border bg-bg-1 p-2 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5 has-[:disabled]:cursor-default has-[:disabled]:opacity-50"
                 >
-                  <RadioGroupItem
+                  <Radio
                     value={preset.id}
                     aria-label={t("Use {label} noise reduction", { label: preset.label })}
                     className="mt-0.5 shrink-0"

@@ -1,17 +1,7 @@
 // @ts-nocheck
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-  ContextMenuContent,
-  ContextMenuLabel,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-} from "@openreel/ui";
+import { Dropdown, type MenuProps } from "antd";
 import {
   Copy,
   Layers,
@@ -32,7 +22,19 @@ import {
   Group,
   Ungroup,
 } from "@video-app/icons/lucide-compat";
-import { findLinkedPartners, effectiveTimeInterpolation, isTimeInterpolation, TIME_INTERPOLATION_LABELS, TIME_INTERPOLATION_MODES, type Clip, type Track } from "@openreel/core";
+import {
+  AUDIO_TYPES,
+  AUDIO_TYPE_LABELS,
+  LINKED_BAKE_CLIP_KEY,
+  TIME_INTERPOLATION_LABELS,
+  TIME_INTERPOLATION_MODES,
+  effectiveTimeInterpolation,
+  findLinkedPartners,
+  isTimeInterpolation,
+  resolveClipLabel,
+  type Clip,
+  type Track,
+} from "@openreel/core";
 import { setClipsTimeInterpolation, timeInterpolationTargets } from "../../../services/time-interpolation-edit";
 import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
@@ -45,12 +47,10 @@ import { toast } from "../../../stores/notification-store";
 import { useSceneDetectionDialogStore } from "../../../stores/scene-detection-dialog-store";
 import { isReversedClip } from "../../../services/scene-detection";
 import { addEditToAllTracks, matchFrame, runWithToast } from "../../../services/premiere-edit-commands";
-import { LINKED_BAKE_CLIP_KEY } from "@openreel/core";
 import { restoreUnrenderedCommand } from "../../../services/linked-comp-commands";
 import { extendSelectedEdit, makeSplitEdit } from "../../../services/split-edit-commands";
 import { makeSubclipFromClip, revealClipInProject, runOrganize, setClipLabel } from "../../../services/project-panel-commands";
-import { LabelPickerItems } from "../project-panel/ProjectPanelMenus";
-import { AUDIO_TYPES, AUDIO_TYPE_LABELS, resolveClipLabel } from "@openreel/core";
+import { labelPickerMenuItems } from "../project-panel/ProjectPanelMenus";
 import { clearEssentialSound, tagAudioType } from "../../../services/essential-sound";
 import { runEnhanceSpeechCommand } from "../../../services/enhance-speech";
 import { groupSelectedClips, makeSubsequenceCommand, nestSelectedClips, openNestClip, ungroupSelectedClips } from "../../../services/sequence-commands";
@@ -65,38 +65,23 @@ function clipLabelTargets(clipId: string): string[] {
   return selected.includes(clipId) ? selected : [clipId];
 }
 
-/** Synchronize submenu: needs two or more selected clips including this one. */
-function SynchronizeItems({ clipId, disabled, onClose }: { clipId: string; disabled: boolean; onClose?: () => void }) {
-  const t = useT();
-  const selected = useUIStore((state) => state.selectedItems);
-  const count = new Set([clipId, ...selected.map((s) => s.id)].filter((id) => useProjectStore.getState().getClip(id))).size;
-  const run = (mode: "audio" | "in-point" | "timecode") => {
-    const ids = useUIStore.getState().getSelectedClipIds();
-    void synchronizeSelectedClips(mode, ids.includes(clipId) ? [clipId, ...ids.filter((id) => id !== clipId)] : ids);
-    onClose?.();
-  };
-  return (
-    <ContextMenuSub>
-      <ContextMenuSubTrigger data-testid="clip-synchronize" disabled={disabled || count < 2}><Music size={14} aria-hidden />{t("Synchronize")}</ContextMenuSubTrigger>
-      <ContextMenuSubContent>
-        <ContextMenuItem data-testid="sync-by-audio" onSelect={() => run("audio")}>{t("By Audio")}</ContextMenuItem>
-        <ContextMenuItem data-testid="sync-by-in-point" onSelect={() => run("in-point")}>{t("By In Point")}</ContextMenuItem>
-        <ContextMenuItem data-testid="sync-by-timecode" onSelect={() => run("timecode")}>{t("By Timecode")}</ContextMenuItem>
-      </ContextMenuSubContent>
-    </ContextMenuSub>
-  );
-}
-
 interface ClipContextMenuProps {
   clip: Clip;
   track: Track;
   onClose?: () => void;
+  children: React.ReactElement;
 }
 
+/**
+ * Right-click menu around a timeline clip. Wraps the clip element in an antd
+ * `Dropdown` so the same `trigger={["contextMenu"]}` pattern as the rest of the
+ * editor applies.
+ */
 export function ClipContextMenu({
   clip,
   track,
   onClose,
+  children,
 }: ClipContextMenuProps) {
   const t = useT();
   const {
@@ -120,11 +105,18 @@ export function ClipContextMenu({
   })));
   const ownerProjectId = React.useRef(project.id);
   const selectMultiple = useUIStore((state) => state.selectMultiple);
-  const linkedSelection = useEditorWorkspaceStore((state) => state.linkedSelection);
-  const editable = getEditableTimelineSelection(project, [clip.id], linkedSelection);
+  const selectedItems = useUIStore((state) => state.selectedItems);
   const exporting = useUIStore(state => state.exportState.isExporting);
+  const linkedSelection = useEditorWorkspaceStore((state) => state.linkedSelection);
+  const splitEditFrames = useEditorWorkspaceStore((state) => state.splitEditFrames);
   const operationLocked = useTimelineStore(state => Boolean(state.playbackLockedReason));
+  const editable = getEditableTimelineSelection(project, [clip.id], linkedSelection);
   const editingDisabled = track.locked || editable.blocked || exporting || operationLocked;
+
+  // Read the playhead once per open instead of subscribing: the menu must not
+  // re-render every clip on every playback frame.
+  const [playheadOnClip, setPlayheadOnClip] = React.useState(false);
+
   const canAct = (edit = false) => {
     const state = useProjectStore.getState();
     if (state.project.id !== ownerProjectId.current || !state.getClip(clip.id)) return false;
@@ -132,11 +124,6 @@ export function ClipContextMenu({
       && !useTimelineStore.getState().playbackLockedReason
       && getEditableTimelineSelection(state.project, [clip.id], useEditorWorkspaceStore.getState().linkedSelection).ids.includes(clip.id));
   };
-
-  const isPlayheadOnClip = useTimelineStore((state) =>
-    state.playheadPosition > clip.startTime &&
-    state.playheadPosition < clip.startTime + clip.duration,
-  );
 
   const hasGapBeforeClip = React.useMemo(() => {
     const sorted = [...track.clips].sort((a, b) => a.startTime - b.startTime);
@@ -158,13 +145,15 @@ export function ClipContextMenu({
     mediaItem?.metadata?.channels &&
     mediaItem.metadata.channels > 0;
 
-  const splitEditFrames = useEditorWorkspaceStore((state) => state.splitEditFrames);
   const hasLinkedPartner = React.useMemo(
     () => findLinkedPartners(clip, project.timeline.tracks).length > 0,
     [clip, project.timeline.tracks],
   );
   const hasEffects = clip.effects && clip.effects.length > 0;
   const hasCopiedEffects = copiedEffects && copiedEffects.length > 0;
+  const syncCount = new Set(
+    [clip.id, ...selectedItems.map((s) => s.id)].filter((id) => useProjectStore.getState().getClip(id)),
+  ).size;
 
   const handleCopy = () => {
     if (!canAct()) return;
@@ -246,6 +235,12 @@ export function ClipContextMenu({
     useSceneDetectionDialogStore.getState().open(clip.id);
   };
 
+  const runSync = (mode: "audio" | "in-point" | "timecode") => {
+    const ids = useUIStore.getState().getSelectedClipIds();
+    void synchronizeSelectedClips(mode, ids.includes(clip.id) ? [clip.id, ...ids.filter((id) => id !== clip.id)] : ids);
+    onClose?.();
+  };
+
   const getClipTypeLabel = () => {
     if (isVideo) return "Video Clip";
     if (isAudio) return "Audio Clip";
@@ -260,152 +255,259 @@ export function ClipContextMenu({
     return null;
   };
 
-  return (
-    <ContextMenuContent className="w-[220px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs"
-      onPointerDown={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()}
-      onMouseUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
-      <ContextMenuLabel className="flex items-center gap-2 text-xs">{getClipTypeIcon()}{t(getClipTypeLabel())}</ContextMenuLabel>
-      <ContextMenuSeparator />
-      <ContextMenuItem onSelect={handleCopy}><Copy size={14} aria-hidden />{t("Copy Clip")}</ContextMenuItem>
-      <ContextMenuItem disabled={editingDisabled} onSelect={() => void handleDuplicate()}><Layers size={14} aria-hidden />{t("Duplicate")}</ContextMenuItem>
-      <ContextMenuItem onSelect={handleSelectTrackClips}><ListChecks size={14} aria-hidden />{t("Select All Clips on Track")}</ContextMenuItem>
-      <ContextMenuSeparator />
-      {(clip.metadata?.compoundClipId !== undefined || clip.mediaId.startsWith("compound:")) && (
-        <ContextMenuItem data-testid="open-nested-sequence" onSelect={() => { void openNestClip(clip.id); onClose?.(); }}><Layers size={14} aria-hidden />{t("Open Nested Sequence")}</ContextMenuItem>
-      )}
-      {typeof clip.metadata?.[LINKED_BAKE_CLIP_KEY] === "string" && (
-        <ContextMenuItem data-testid="restore-unrendered-menu" disabled={editingDisabled} onSelect={() => { void restoreUnrenderedCommand(String(clip.metadata?.[LINKED_BAKE_CLIP_KEY])); onClose?.(); }}><Layers size={14} aria-hidden />{t("Restore Unrendered")}</ContextMenuItem>
-      )}
-      <ContextMenuItem data-testid="nest-clips" disabled={editingDisabled} onSelect={() => {
+  const items: MenuProps["items"] = [
+    {
+      type: "group",
+      label: <span className="flex items-center gap-2 text-xs">{getClipTypeIcon()}{t(getClipTypeLabel())}</span>,
+    },
+    { type: "divider" },
+    { key: "copy", icon: <Copy size={14} aria-hidden />, label: t("Copy Clip"), onClick: handleCopy },
+    { key: "duplicate", icon: <Layers size={14} aria-hidden />, label: t("Duplicate"), disabled: editingDisabled, onClick: () => void handleDuplicate() },
+    { key: "select-track", icon: <ListChecks size={14} aria-hidden />, label: t("Select All Clips on Track"), onClick: handleSelectTrackClips },
+    { type: "divider" },
+  ];
+
+  if (clip.metadata?.compoundClipId !== undefined || clip.mediaId.startsWith("compound:")) {
+    items.push({
+      key: "open-nested",
+      icon: <Layers size={14} aria-hidden />,
+      label: <span data-testid="open-nested-sequence">{t("Open Nested Sequence")}</span>,
+      onClick: () => { void openNestClip(clip.id); onClose?.(); },
+    });
+  }
+  if (typeof clip.metadata?.[LINKED_BAKE_CLIP_KEY] === "string") {
+    items.push({
+      key: "restore-unrendered",
+      icon: <Layers size={14} aria-hidden />,
+      label: <span data-testid="restore-unrendered-menu">{t("Restore Unrendered")}</span>,
+      disabled: editingDisabled,
+      onClick: () => { void restoreUnrenderedCommand(String(clip.metadata?.[LINKED_BAKE_CLIP_KEY])); onClose?.(); },
+    });
+  }
+
+  items.push(
+    {
+      key: "nest",
+      icon: <Layers size={14} aria-hidden />,
+      label: <span data-testid="nest-clips">{t("Nest")}</span>,
+      disabled: editingDisabled,
+      onClick: () => {
         if (!useUIStore.getState().getSelectedClipIds().includes(clip.id)) useUIStore.getState().select({ type: "clip", id: clip.id });
         void nestSelectedClips();
         onClose?.();
-      }}><Layers size={14} aria-hidden />{t("Nest")}</ContextMenuItem>
-      <ContextMenuItem data-testid="make-subsequence-clips" disabled={editingDisabled} onSelect={() => {
+      },
+    },
+    {
+      key: "make-subsequence",
+      icon: <Layers size={14} aria-hidden />,
+      label: <span data-testid="make-subsequence-clips">{t("Make Subsequence")}</span>,
+      disabled: editingDisabled,
+      onClick: () => {
         if (!useUIStore.getState().getSelectedClipIds().includes(clip.id)) useUIStore.getState().select({ type: "clip", id: clip.id });
         void makeSubsequenceCommand();
         onClose?.();
-      }}><Layers size={14} aria-hidden />{t("Make Subsequence")}</ContextMenuItem>
-      <ContextMenuItem data-testid="group-clips" disabled={editingDisabled} onSelect={() => { void groupSelectedClips(); onClose?.(); }}><Group size={14} aria-hidden />{t("Group")}</ContextMenuItem>
-      <ContextMenuItem data-testid="ungroup-clips" disabled={editingDisabled || !clip.groupId} onSelect={() => { void ungroupSelectedClips(); onClose?.(); }}><Ungroup size={14} aria-hidden />{t("Ungroup")}</ContextMenuItem>
-      <SynchronizeItems clipId={clip.id} disabled={editingDisabled} onClose={onClose} />
-      <ContextMenuSeparator />
-      <ContextMenuItem disabled={editingDisabled || !isPlayheadOnClip} onSelect={() => void handleSplit()}><Scissors size={14} aria-hidden />{t("Split at Playhead")}</ContextMenuItem>
-      <ContextMenuItem disabled={editingDisabled || !hasGapBeforeClip} onSelect={() => void handleCloseGap()}><ArrowLeftToLine size={14} aria-hidden />{t("Close Gap to Previous")}</ContextMenuItem>
-      <ContextMenuItem disabled={editingDisabled || !isPlayheadOnClip} onSelect={() => { runWithToast("Add edit", addEditToAllTracks); onClose?.(); }}><SplitSquareVertical size={14} aria-hidden />{t("Add Edit to All Tracks")}</ContextMenuItem>
-      <ContextMenuItem disabled={!isPlayheadOnClip} onSelect={() => { runWithToast("Match frame", () => matchFrame(clip.id)); onClose?.(); }}><Crosshair size={14} aria-hidden />{t("Match Frame")}</ContextMenuItem>
-      {hasLinkedPartner && <>
-        <ContextMenuSeparator />
-        <ContextMenuLabel className="text-xs">{t("Split edit")}</ContextMenuLabel>
-        <ContextMenuItem disabled={editingDisabled} onSelect={() => { runWithToast("J-cut", () => makeSplitEdit("j", { clipId: clip.id })); onClose?.(); }}><ArrowLeftToLine size={14} aria-hidden />{t("J-cut: audio leads {frames}f", { frames: splitEditFrames })}</ContextMenuItem>
-        <ContextMenuItem disabled={editingDisabled} onSelect={() => { runWithToast("L-cut", () => makeSplitEdit("l", { clipId: clip.id })); onClose?.(); }}><ArrowRightToLine size={14} aria-hidden />{t("L-cut: audio trails {frames}f", { frames: splitEditFrames })}</ContextMenuItem>
-        <ContextMenuItem disabled={editingDisabled} onSelect={() => { useUIStore.getState().select({ type: "clip", id: clip.id }); runWithToast("Extend edit", () => extendSelectedEdit("both")); onClose?.(); }}><Crosshair size={14} aria-hidden />{t("Extend edit to playhead")}</ContextMenuItem>
-        <ContextMenuSub>
-          <ContextMenuSubTrigger><SplitSquareVertical size={14} aria-hidden />{t("Split edit length")}</ContextMenuSubTrigger>
-          <ContextMenuSubContent>
-            <ContextMenuRadioGroup value={String(splitEditFrames)} onValueChange={(value) => useEditorWorkspaceStore.getState().setSplitEditFrames(Number(value))}>
-              {[6, 12, 24, 48].map((frames) => <ContextMenuRadioItem key={frames} value={String(frames)}>{t("{frames} frames", { frames })}</ContextMenuRadioItem>)}
-            </ContextMenuRadioGroup>
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-      </>}
-      <ContextMenuItem data-testid="clip-reveal-in-project" onSelect={() => { runWithToast("Reveal in Project", () => revealClipInProject(clip.id)); onClose?.(); }}><FolderSearch size={14} aria-hidden />{t("Reveal in Project")}</ContextMenuItem>
-      <ContextMenuSub>
-        <ContextMenuSubTrigger data-testid="clip-label-menu"><Tag size={14} aria-hidden />{t("Label")}</ContextMenuSubTrigger>
-        <ContextMenuSubContent className="max-h-[320px] overflow-auto [&_[role=menuitem]]:text-xs">
-          <LabelPickerItems
-            kind="context"
-            current={resolveClipLabel(clip, mediaItem)}
-            onPick={(label) => { void runOrganize("Set clip label", setClipLabel(clipLabelTargets(clip.id), label)); onClose?.(); }}
-            onInherit={() => { void runOrganize("Set clip label", setClipLabel(clipLabelTargets(clip.id), "inherit")); onClose?.(); }}
-          />
-        </ContextMenuSubContent>
-      </ContextMenuSub>
-      {(isVideo || isAudio) && <ContextMenuItem data-testid="clip-make-subclip" onSelect={() => { void makeSubclipFromClip(clip.id).then((outcome) => { if (!outcome.success) toast.warning(t("Make Subclip"), outcome.message); else toast.info(t("Make Subclip"), outcome.message); }); onClose?.(); }}><Scissors size={14} aria-hidden />{t("Make Subclip")}</ContextMenuItem>}
-      {(isVideo || isImage || isAudio) && <>
-        <ContextMenuSeparator />
-        <ContextMenuLabel className="text-xs">{isAudio ? t("Audio") : t("Effects")}</ContextMenuLabel>
-        <ContextMenuItem disabled={!hasEffects} onSelect={handleCopyEffects}><Sparkles size={14} aria-hidden />{isAudio ? t("Copy Audio Effects") : t("Copy Effects")}</ContextMenuItem>
-        <ContextMenuItem disabled={editingDisabled || !hasCopiedEffects} onSelect={() => void handlePasteEffects()}><Sparkles size={14} aria-hidden />{isAudio ? t("Paste Audio Effects") : t("Paste Effects")}</ContextMenuItem>
-      </>}
-      {(isAudio || isVideoWithAudio) && (
-        <ContextMenuItem
-          data-testid="clip-enhance-speech"
-          disabled={editingDisabled}
-          onSelect={() => {
+      },
+    },
+    {
+      key: "group",
+      icon: <Group size={14} aria-hidden />,
+      label: <span data-testid="group-clips">{t("Group")}</span>,
+      disabled: editingDisabled,
+      onClick: () => { void groupSelectedClips(); onClose?.(); },
+    },
+    {
+      key: "ungroup",
+      icon: <Ungroup size={14} aria-hidden />,
+      label: <span data-testid="ungroup-clips">{t("Ungroup")}</span>,
+      disabled: editingDisabled || !clip.groupId,
+      onClick: () => { void ungroupSelectedClips(); onClose?.(); },
+    },
+    {
+      key: "synchronize",
+      icon: <Music size={14} aria-hidden />,
+      label: <span data-testid="clip-synchronize">{t("Synchronize")}</span>,
+      disabled: editingDisabled || syncCount < 2,
+      children: [
+        { key: "sync-audio", label: <span data-testid="sync-by-audio">{t("By Audio")}</span>, onClick: () => runSync("audio") },
+        { key: "sync-in-point", label: <span data-testid="sync-by-in-point">{t("By In Point")}</span>, onClick: () => runSync("in-point") },
+        { key: "sync-timecode", label: <span data-testid="sync-by-timecode">{t("By Timecode")}</span>, onClick: () => runSync("timecode") },
+      ],
+    },
+    { type: "divider" },
+    { key: "split", icon: <Scissors size={14} aria-hidden />, label: t("Split at Playhead"), disabled: editingDisabled || !playheadOnClip, onClick: () => void handleSplit() },
+    { key: "close-gap", icon: <ArrowLeftToLine size={14} aria-hidden />, label: t("Close Gap to Previous"), disabled: editingDisabled || !hasGapBeforeClip, onClick: () => void handleCloseGap() },
+    { key: "add-edit", icon: <SplitSquareVertical size={14} aria-hidden />, label: t("Add Edit to All Tracks"), disabled: editingDisabled || !playheadOnClip, onClick: () => { runWithToast("Add edit", addEditToAllTracks); onClose?.(); } },
+    { key: "match-frame", icon: <Crosshair size={14} aria-hidden />, label: t("Match Frame"), disabled: !playheadOnClip, onClick: () => { runWithToast("Match frame", () => matchFrame(clip.id)); onClose?.(); } },
+  );
+
+  if (hasLinkedPartner) {
+    items.push(
+      { type: "divider" },
+      { type: "group", label: <span className="text-xs">{t("Split edit")}</span> },
+      { key: "j-cut", icon: <ArrowLeftToLine size={14} aria-hidden />, label: t("J-cut: audio leads {frames}f", { frames: splitEditFrames }), disabled: editingDisabled, onClick: () => { runWithToast("J-cut", () => makeSplitEdit("j", { clipId: clip.id })); onClose?.(); } },
+      { key: "l-cut", icon: <ArrowRightToLine size={14} aria-hidden />, label: t("L-cut: audio trails {frames}f", { frames: splitEditFrames }), disabled: editingDisabled, onClick: () => { runWithToast("L-cut", () => makeSplitEdit("l", { clipId: clip.id })); onClose?.(); } },
+      { key: "extend-edit", icon: <Crosshair size={14} aria-hidden />, label: t("Extend edit to playhead"), disabled: editingDisabled, onClick: () => { useUIStore.getState().select({ type: "clip", id: clip.id }); runWithToast("Extend edit", () => extendSelectedEdit("both")); onClose?.(); } },
+      {
+        key: "split-edit-length",
+        icon: <SplitSquareVertical size={14} aria-hidden />,
+        label: t("Split edit length"),
+        children: [6, 12, 24, 48].map((frames) => ({
+          key: `split-edit-${frames}`,
+          label: `${splitEditFrames === frames ? "✓ " : ""}${t("{frames} frames", { frames })}`,
+          onClick: () => useEditorWorkspaceStore.getState().setSplitEditFrames(frames),
+        })),
+      },
+    );
+  }
+
+  items.push(
+    {
+      key: "reveal-in-project",
+      icon: <FolderSearch size={14} aria-hidden />,
+      label: <span data-testid="clip-reveal-in-project">{t("Reveal in Project")}</span>,
+      onClick: () => { runWithToast("Reveal in Project", () => revealClipInProject(clip.id)); onClose?.(); },
+    },
+    {
+      key: "label-menu",
+      icon: <Tag size={14} aria-hidden />,
+      label: <span data-testid="clip-label-menu">{t("Label")}</span>,
+      children: labelPickerMenuItems(t, {
+        current: resolveClipLabel(clip, mediaItem),
+        onPick: (label) => { void runOrganize("Set clip label", setClipLabel(clipLabelTargets(clip.id), label)); onClose?.(); },
+        onInherit: () => { void runOrganize("Set clip label", setClipLabel(clipLabelTargets(clip.id), "inherit")); onClose?.(); },
+      }),
+    },
+  );
+
+  if (isVideo || isAudio) {
+    items.push({
+      key: "make-subclip",
+      icon: <Scissors size={14} aria-hidden />,
+      label: <span data-testid="clip-make-subclip">{t("Make Subclip")}</span>,
+      onClick: () => {
+        void makeSubclipFromClip(clip.id).then((outcome) => {
+          if (!outcome.success) toast.warning(t("Make Subclip"), outcome.message);
+          else toast.info(t("Make Subclip"), outcome.message);
+        });
+        onClose?.();
+      },
+    });
+  }
+
+  if (isVideo || isImage || isAudio) {
+    items.push(
+      { type: "divider" },
+      { type: "group", label: <span className="text-xs">{isAudio ? t("Audio") : t("Effects")}</span> },
+      { key: "copy-effects", icon: <Sparkles size={14} aria-hidden />, label: isAudio ? t("Copy Audio Effects") : t("Copy Effects"), disabled: !hasEffects, onClick: handleCopyEffects },
+      { key: "paste-effects", icon: <Sparkles size={14} aria-hidden />, label: isAudio ? t("Paste Audio Effects") : t("Paste Effects"), disabled: editingDisabled || !hasCopiedEffects, onClick: () => void handlePasteEffects() },
+    );
+  }
+
+  if (isAudio || isVideoWithAudio) {
+    items.push({
+      key: "enhance-speech",
+      icon: <Volume2 size={14} aria-hidden />,
+      label: <span data-testid="clip-enhance-speech">{t("Enhance Speech")}</span>,
+      disabled: editingDisabled,
+      onClick: () => {
+        if (!canAct(true)) return;
+        const targets = clipLabelTargets(clip.id);
+        onClose?.();
+        void runEnhanceSpeechCommand(targets);
+      },
+    });
+    items.push({
+      key: "reduce-reverb",
+      icon: <Volume2 size={14} aria-hidden />,
+      label: <span data-testid="clip-reduce-reverb">{t("Reduce Reverb")}</span>,
+      disabled: editingDisabled,
+      onClick: () => {
+        if (!canAct(true)) return;
+        const targets = clipLabelTargets(clip.id);
+        onClose?.();
+        void import("../../../services/reduce-reverb").then((module) => module.runReduceReverbCommand(targets));
+      },
+    });
+    items.push({
+      key: "audio-type",
+      icon: <Volume2 size={14} aria-hidden />,
+      label: <span data-testid="clip-audio-type-menu">{t("Set Audio Type")}</span>,
+      disabled: editingDisabled,
+      children: [
+        ...AUDIO_TYPES.map((type) => ({
+          key: `audio-type-${type}`,
+          label: <span data-testid={`clip-audio-type-${type}`}>{t(AUDIO_TYPE_LABELS[type])}{clip.audioType === type ? " ✓" : ""}</span>,
+          onClick: () => {
             if (!canAct(true)) return;
             const targets = clipLabelTargets(clip.id);
             onClose?.();
-            void runEnhanceSpeechCommand(targets);
-          }}
-        >
-          <Volume2 size={14} aria-hidden />{t("Enhance Speech")}
-        </ContextMenuItem>
-      )}
-      {(isAudio || isVideoWithAudio) && (
-        <ContextMenuItem
-          data-testid="clip-reduce-reverb"
-          disabled={editingDisabled}
-          onSelect={() => {
+            tagAudioType(targets, type).catch((error: unknown) => toast.warning(t("Set Audio Type"), error instanceof Error ? error.message : t("The audio type could not be set.")));
+          },
+        })),
+        {
+          key: "audio-type-clear",
+          label: <span data-testid="clip-audio-type-clear">{t("Clear Audio Type")}</span>,
+          disabled: !clip.audioType,
+          onClick: () => {
             if (!canAct(true)) return;
             const targets = clipLabelTargets(clip.id);
             onClose?.();
-            void import("../../../services/reduce-reverb").then((module) => module.runReduceReverbCommand(targets));
-          }}
-        >
-          <Volume2 size={14} aria-hidden />{t("Reduce Reverb")}
-        </ContextMenuItem>
-      )}
-      {(isAudio || isVideoWithAudio) && (
-        <ContextMenuSub>
-          <ContextMenuSubTrigger data-testid="clip-audio-type-menu" disabled={editingDisabled}><Volume2 size={14} aria-hidden />{t("Set Audio Type")}</ContextMenuSubTrigger>
-          <ContextMenuSubContent className="[&_[role=menuitem]]:text-xs">
-            {AUDIO_TYPES.map((type) => (
-              <ContextMenuItem
-                key={type}
-                data-testid={`clip-audio-type-${type}`}
-                onSelect={() => {
-                  if (!canAct(true)) return;
-                  const targets = clipLabelTargets(clip.id);
-                  onClose?.();
-                  tagAudioType(targets, type).catch((error: unknown) => toast.warning(t("Set Audio Type"), error instanceof Error ? error.message : t("The audio type could not be set.")));
-                }}
-              >
-                {t(AUDIO_TYPE_LABELS[type])}{clip.audioType === type ? " ✓" : ""}
-              </ContextMenuItem>
-            ))}
-            <ContextMenuSeparator />
-            <ContextMenuItem
-              data-testid="clip-audio-type-clear"
-              disabled={!clip.audioType}
-              onSelect={() => {
-                if (!canAct(true)) return;
-                const targets = clipLabelTargets(clip.id);
-                onClose?.();
-                clearEssentialSound(targets).catch((error: unknown) => toast.warning(t("Clear Audio Type"), error instanceof Error ? error.message : t("The audio type could not be cleared.")));
-              }}
-            >
-              {t("Clear Audio Type")}
-            </ContextMenuItem>
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-      )}
-      {isVideoWithAudio && <ContextMenuItem disabled={editingDisabled} onSelect={() => void handleSeparateAudio()}><Music size={14} aria-hidden />{t("Separate Audio")}</ContextMenuItem>}
-      {isVideo && mediaItem?.type === "video" && <ContextMenuSub>
-        <ContextMenuSubTrigger data-testid="clip-time-interpolation-menu" disabled={editingDisabled}><Sparkles size={14} aria-hidden />{t("Time Interpolation")}</ContextMenuSubTrigger>
-        <ContextMenuSubContent className="[&_[role=menuitemradio]]:text-xs">
-          <ContextMenuRadioGroup value={effectiveTimeInterpolation(clip)} onValueChange={(value) => {
-            if (isTimeInterpolation(value) && canAct(true)) void setClipsTimeInterpolation(timeInterpolationTargets(clip.id), value);
-            onClose?.();
-          }}>
-            {TIME_INTERPOLATION_MODES.map((mode) => <ContextMenuRadioItem key={mode} value={mode} disabled={editingDisabled}>{t(TIME_INTERPOLATION_LABELS[mode])}</ContextMenuRadioItem>)}
-          </ContextMenuRadioGroup>
-        </ContextMenuSubContent>
-      </ContextMenuSub>}
-      {isVideo && mediaItem?.type === "video" && <ContextMenuItem disabled={editingDisabled || isReversedClip(clip)} onSelect={handleSceneDetection}><Film size={14} aria-hidden />{t("Detect Scene Edits…")}</ContextMenuItem>}
-      <ContextMenuSeparator />
-      <ContextMenuItem disabled={editingDisabled} onSelect={() => void handleRippleDelete()}><Trash2 size={14} aria-hidden />{t("Ripple Delete")}</ContextMenuItem>
-      <ContextMenuItem disabled={editingDisabled} onSelect={() => void handleDelete()}><Trash2 size={14} aria-hidden />{t("Delete")}</ContextMenuItem>
-    </ContextMenuContent>
+            clearEssentialSound(targets).catch((error: unknown) => toast.warning(t("Clear Audio Type"), error instanceof Error ? error.message : t("The audio type could not be cleared.")));
+          },
+        },
+      ],
+    });
+  }
+
+  if (isVideoWithAudio) {
+    items.push({ key: "separate-audio", icon: <Music size={14} aria-hidden />, label: t("Separate Audio"), disabled: editingDisabled, onClick: () => void handleSeparateAudio() });
+  }
+
+  if (isVideo && mediaItem?.type === "video") {
+    items.push({
+      key: "time-interpolation",
+      icon: <Sparkles size={14} aria-hidden />,
+      label: <span data-testid="clip-time-interpolation-menu">{t("Time Interpolation")}</span>,
+      disabled: editingDisabled,
+      children: TIME_INTERPOLATION_MODES.map((mode) => ({
+        key: `time-interpolation-${mode}`,
+        label: `${effectiveTimeInterpolation(clip) === mode ? "✓ " : ""}${t(TIME_INTERPOLATION_LABELS[mode])}`,
+        disabled: editingDisabled,
+        onClick: () => {
+          if (isTimeInterpolation(mode) && canAct(true)) void setClipsTimeInterpolation(timeInterpolationTargets(clip.id), mode);
+          onClose?.();
+        },
+      })),
+    });
+    items.push({
+      key: "detect-scene",
+      icon: <Film size={14} aria-hidden />,
+      label: t("Detect Scene Edits…"),
+      disabled: editingDisabled || isReversedClip(clip),
+      onClick: handleSceneDetection,
+    });
+  }
+
+  items.push(
+    { type: "divider" },
+    { key: "ripple-delete", icon: <Trash2 size={14} aria-hidden />, label: t("Ripple Delete"), disabled: editingDisabled, onClick: () => void handleRippleDelete() },
+    { key: "delete", icon: <Trash2 size={14} aria-hidden />, label: t("Delete"), disabled: editingDisabled, onClick: () => void handleDelete() },
+  );
+
+  return (
+    <Dropdown
+      trigger={["contextMenu"]}
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose?.();
+          return;
+        }
+        const playhead = useTimelineStore.getState().playheadPosition;
+        setPlayheadOnClip(playhead > clip.startTime && playhead < clip.startTime + clip.duration);
+      }}
+      menu={{ items, className: "w-[220px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" }}
+    >
+      {children}
+    </Dropdown>
   );
 }

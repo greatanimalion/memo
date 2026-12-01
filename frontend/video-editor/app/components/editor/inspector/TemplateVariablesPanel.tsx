@@ -213,7 +213,7 @@ function MediaField({
                 "cursor-not-allowed opacity-50",
             )}
           >
-            <RadioGroupItem
+            <Radio
               value={media.id}
               aria-label={media.name}
               disabled={disabled || media.isPending || media.kieaiError}

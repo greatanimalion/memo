@@ -1,5 +1,6 @@
 // @ts-nocheck
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "antd";
 import { ArrowDown, ArrowUp, Film, Folder, Image as ImageIcon, Music, Scissors } from "@video-app/icons/lucide-compat";
 import {
   MEDIA_COLUMNS,
@@ -249,8 +250,7 @@ export const MediaListView: React.FC<MediaListViewProps> = ({
         return <EditableText item={item} field="keywords" value={(item.keywords ?? []).join(", ")} />;
       case "goodTake":
         return (
-          <input
-            type="checkbox"
+          <Checkbox
             data-testid="good-take-toggle"
             aria-label={t("Good take: {name}", { name: item.name })}
             checked={!!item.goodTake}
@@ -261,7 +261,7 @@ export const MediaListView: React.FC<MediaListViewProps> = ({
               const ids = selected.has(item.id) ? [...selected] : [item.id];
               void runOrganize("Good take", setGoodTake(ids, event.target.checked));
             }}
-            className="h-3 w-3 cursor-pointer accent-[var(--accent)]"
+            className="m-0"
           />
         );
       default:

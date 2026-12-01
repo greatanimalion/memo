@@ -7,9 +7,9 @@ import { useProjectPanelStore } from "../../../stores/project-panel-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { moveToBin, renameBin, runOrganize, setBinLabel, createBin } from "../../../services/project-panel-commands";
 import { moveSequencesToBinCommand } from "../../../services/sequence-commands";
-import { LabelChip } from "./ProjectPanelMenus";
+import { LabelChip, labelPickerMenuItems } from "./ProjectPanelMenus";
 import { hasPanelPayload, readPanelPayload, writeBinDrag } from "./dnd";
-import { Dropdown } from "antd";
+import { Dropdown, type MenuProps } from "antd";
 
 /** Make an element a bin drop target (null = project root). */
 export function useBinDropTarget(binId: string | null) {
@@ -79,14 +79,45 @@ export const BinNameEditor: React.FC<{ bin: MediaBin; className?: string }> = ({
 /** Right-click menu for a bin (tile or list row). */
 export const BinContextMenu: React.FC<{ bin: MediaBin; children: React.ReactNode }> = ({ bin, children }) => {
   const t = useT();
-  const openBin = useProjectPanelStore((s) => s.openBin);
+  const items: MenuProps["items"] = [
+    { key: "open", label: t("Open") },
+    { key: "rename", label: t("Rename") },
+    { key: "new-bin", label: t("New bin inside") },
+    {
+      key: "label",
+      label: t("Label"),
+      children: labelPickerMenuItems(t, {
+        current: bin.label,
+        onPick: (label) => void runOrganize("Set label", setBinLabel(bin.id, label)),
+      }),
+    },
+    { type: "divider" },
+    { key: "delete", label: t("Delete bin…"), danger: true },
+  ];
+  const onClick: MenuProps["onClick"] = ({ key }) => {
+    const store = useProjectPanelStore.getState();
+    switch (key) {
+      case "open":
+        store.openBin(bin.id);
+        break;
+      case "rename":
+        store.setRenamingBin(bin.id);
+        break;
+      case "new-bin":
+        void createBin({ parentId: bin.id }).then(({ binId }) => binId && store.setRenamingBin(binId));
+        break;
+      case "delete":
+        store.openDialog({ kind: "delete-bin", binId: bin.id });
+        break;
+    }
+  };
   return (
     <Dropdown
-  trigger={["contextMenu"]}
-  menu={{ items: [({ key: "k0", label: (<>{t("Open")}</>), onClick: () => (() => openBin(bin.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k1", label: (<>{t("Rename")}</>), onClick: () => (() => useProjectPanelStore.getState().setRenamingBin(bin.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k2", label: (<>{t("New bin inside")}</>), onClick: () => (() => void createBin({ parentId: bin.id }).then(({ binId }) => binId && useProjectPanelStore.getState().setRenamingBin(binId)))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k3", label: (<>{t("Label")}</>), children: [] }), ({ key: "k4", label: (<>{t("Delete bin…")}</>), onClick: () => (() => useProjectPanelStore.getState().openDialog({ kind: "delete-bin", binId: bin.id }))({ preventDefault() {}, stopPropagation() {} } as any) })], className: "w-[200px] [&_[role=menuitem]]:text-xs" }}
->
-  {children}
-</Dropdown>
+      trigger={["contextMenu"]}
+      menu={{ items, onClick, className: "w-[200px] [&_[role=menuitem]]:text-xs" }}
+    >
+      {children}
+    </Dropdown>
   );
 };
 

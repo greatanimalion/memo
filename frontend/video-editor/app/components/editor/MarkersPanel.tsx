@@ -210,7 +210,7 @@ export function MarkersPanel() {
               aria-selected={scope === value}
               data-testid={`markers-scope-${value}`}
               onClick={() => setScope(value)}
-              className={`h-6 flex-1 rounded px-2 text-[12px] ${scope === value ? "bg-bg-1 font-medium text-fg shadow-sm" : "text-fg-muted hover:text-fg"}`}
+              className={`h-6 flex-1 rounded px-2 text-[12px] ${scope === value ? "bg-bg-1 font-medium text-fg shadow-sm" : "text-fg-muted hover:text-(--text-primary)"}`}
             >
               {value === "sequence" ? t("Sequence") : t("Clips")}
             </button>

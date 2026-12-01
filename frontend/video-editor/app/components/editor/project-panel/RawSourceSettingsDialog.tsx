@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Modal } from "antd";
+import { Button, Modal, Select, Slider } from "antd";
 
 import {
   EXPOSURE_LIMIT,
@@ -48,16 +48,16 @@ interface RowProps {
 const SliderRow: React.FC<RowProps> = ({ id, label, value, min, max, step, format, onChange }) => (
   <div className="grid grid-cols-[110px_1fr_64px] items-center gap-2 text-xs">
     <label htmlFor={`raw-${id}`} className="text-fg-2">{label}</label>
-    <input
+    <Slider
       id={`raw-${id}`}
-      type="range"
       min={min}
       max={max}
       step={step}
       value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
+      onChange={(next) => onChange(next as number)}
       data-testid={`raw-${id}`}
       aria-label={label}
+      className="m-0"
     />
     <output className="text-right tabular-nums text-fg-3" data-testid={`raw-${id}-value`}>{format(value)}</output>
   </div>
@@ -103,15 +103,14 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
     const baked = raw.sequence.bakedSettings;
     return (
       <Modal
-  open={true}
-  onCancel={() => ((open) => !open && onClose())(false)}
-  footer={null}
-  title={null}
-  width={460}
-  destroyOnHidden
-  className="max-w-[460px] border-border bg-bg-1 text-fg"
-  open
->
+        open
+        onCancel={onClose}
+        footer={null}
+        title={null}
+        width={460}
+        destroyOnHidden
+        className="max-w-[460px] border-border bg-bg-1 text-fg"
+      >
           <div className="mb-4 flex flex-col space-y-1.5 text-left">
             <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
             <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
@@ -130,15 +129,14 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
   if (raw.developedBy !== "openreel" || !stored || !draft) {
     return (
       <Modal
-  open={true}
-  onCancel={() => ((open) => !open && onClose())(false)}
-  footer={null}
-  title={null}
-  width={460}
-  destroyOnHidden
-  className="max-w-[460px] border-border bg-bg-1 text-fg"
-  open
->
+        open
+        onCancel={onClose}
+        footer={null}
+        title={null}
+        width={460}
+        destroyOnHidden
+        className="max-w-[460px] border-border bg-bg-1 text-fg"
+      >
           <div className="mb-4 flex flex-col space-y-1.5 text-left">
             <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
             <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
@@ -163,15 +161,14 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
 
   return (
     <Modal
-  open={true}
-  onCancel={() => ((open) => !open && onClose())(false)}
-  footer={null}
-  title={null}
-  width={760}
-  destroyOnHidden
-  className="max-w-[760px] border-border bg-bg-1 text-fg"
-  open
->
+      open
+      onCancel={onClose}
+      footer={null}
+      title={null}
+      width={760}
+      destroyOnHidden
+      className="max-w-[760px] border-border bg-bg-1 text-fg"
+    >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
           <p className={cn("m-0 text-sm text-fg-2", "truncate")}>
@@ -196,17 +193,25 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
               format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set({ highlightRecovery: v })} />
             <div className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs">
               <label htmlFor="raw-demosaic" className="text-fg-2">{t("Demosaic")}</label>
-              <select id="raw-demosaic" data-testid="raw-demosaic" className="h-7 rounded border border-border bg-bg-2 px-1"
-                value={draft.demosaic} onChange={(e) => isRawDemosaicQuality(e.target.value) && set({ demosaic: e.target.value })}>
-                {RAW_DEMOSAIC_QUALITIES.map((q) => <option key={q.id} value={q.id}>{q.label} - {q.hint}</option>)}
-              </select>
+              <Select
+                id="raw-demosaic"
+                data-testid="raw-demosaic"
+                className="h-7 w-full text-xs"
+                value={draft.demosaic}
+                onChange={(value) => isRawDemosaicQuality(value) && set({ demosaic: value })}
+                options={RAW_DEMOSAIC_QUALITIES.map((q) => ({ value: q.id, label: `${q.label} - ${q.hint}` }))}
+              />
             </div>
             <div className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs">
               <label htmlFor="raw-output" className="text-fg-2">{t("Output colour space")}</label>
-              <select id="raw-output" data-testid="raw-output" className="h-7 rounded border border-border bg-bg-2 px-1"
-                value={draft.outputColorSpace} onChange={(e) => isRawOutputColorSpace(e.target.value) && set({ outputColorSpace: e.target.value })}>
-                {RAW_OUTPUT_COLOR_SPACES.map((s) => <option key={s.id} value={s.id}>{t(s.label)}</option>)}
-              </select>
+              <Select
+                id="raw-output"
+                data-testid="raw-output"
+                className="h-7 w-full text-xs"
+                value={draft.outputColorSpace}
+                onChange={(value) => isRawOutputColorSpace(value) && set({ outputColorSpace: value })}
+                options={RAW_OUTPUT_COLOR_SPACES.map((s) => ({ value: s.id, label: t(s.label) }))}
+              />
             </div>
             <div className="flex gap-2 pt-1">
               <Button type="default" size="small" data-testid="raw-as-shot"

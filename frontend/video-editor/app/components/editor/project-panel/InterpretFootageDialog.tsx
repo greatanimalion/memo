@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Modal } from "antd";
+import { Button, Checkbox, Input, Modal, Radio, Select } from "antd";
 
 import {
   FOOTAGE_COLOR_PRESETS,
@@ -106,13 +106,13 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
 
   return (
     <Modal
-      open={true}
-      onCancel={() => ((open) => !open && onClose())(false)}
+      open
+      onCancel={onClose}
       footer={null}
       title={null}
       width={440}
       destroyOnHidden
-      className="max-h-[calc(100vh-2rem)] max-w-110 overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
+      className="max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
     >
       <div className="mb-4 flex flex-col space-y-1.5 text-left">
         <h3 className="m-0 text-lg font-semibold">{t("Interpret footage")}</h3>
@@ -138,36 +138,37 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
                 : t("None: pixels are used as decoded")}
         </dd>
       </dl>
-      <fieldset className="space-y-1" aria-label={t("Interpret footage as")}>
-        <label className="flex items-center gap-2 text-xs">
-          <input type="radio" name="interpret" checked={choice === "tagged"} onChange={() => setChoice("tagged")} data-testid="interpret-tagged" />
-          {t("As tagged")}{detected ? ` (${describeSourceColor(detected)})` : t(" (Rec.709)")}
-        </label>
-        {FOOTAGE_COLOR_PRESETS.filter((preset) => !preset.camera).map((preset) => (
-          <label key={preset.id} className="flex items-center gap-2 text-xs">
-            <input type="radio" name="interpret" checked={choice === preset.id} onChange={() => setChoice(preset.id)} data-testid={`interpret-${preset.id}`} />
-            {t(preset.label)}
-          </label>
-        ))}
-      </fieldset>
-      <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 text-xs">
-        <label htmlFor="interpret-camera" className="text-fg-3">{t("Camera input (log)")}</label>
-        <select
-          id="interpret-camera"
-          value={cameraLog ? choice : ""}
-          onChange={(e) => e.target.value && setChoice(e.target.value as typeof choice)}
-          className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
-          data-testid="interpret-camera-select"
-        >
-          <option value="" disabled>{t("None (use the option above)")}</option>
-          {Array.from(new Set(CAMERA_FOOTAGE_COLOR_PRESETS.map((preset) => preset.camera?.maker ?? ""))).map((maker) => (
-            <optgroup key={maker} label={maker}>
-              {CAMERA_FOOTAGE_COLOR_PRESETS.filter((preset) => (preset.camera?.maker ?? "") === maker).map((preset) => (
-                <option key={preset.id} value={preset.id}>{t(preset.label)}</option>
-              ))}
-            </optgroup>
+      <fieldset className="mt-2 space-y-1" aria-label={t("Interpret footage as")}>
+        <Radio.Group className="flex flex-col gap-1" value={choice} onChange={(event) => setChoice(event.target.value)}>
+          <Radio value="tagged" className="text-xs" data-testid="interpret-tagged">
+            {t("As tagged")}{detected ? ` (${describeSourceColor(detected)})` : t(" (Rec.709)")}
+          </Radio>
+          {FOOTAGE_COLOR_PRESETS.filter((preset) => !preset.camera).map((preset) => (
+            <Radio key={preset.id} value={preset.id} className="text-xs" data-testid={`interpret-${preset.id}`}>
+              {t(preset.label)}
+            </Radio>
           ))}
-        </select>
+        </Radio.Group>
+      </fieldset>
+      <div className="mt-2 grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
+        <label htmlFor="interpret-camera" className="text-fg-3">{t("Camera input (log)")}</label>
+        <Select
+          id="interpret-camera"
+          value={cameraLog ? choice : undefined}
+          onChange={(value) => value && setChoice(value as typeof choice)}
+          placeholder={t("None (use the option above)")}
+          allowClear
+          onClear={() => setChoice("tagged")}
+          className="h-7 w-full text-xs"
+          data-testid="interpret-camera-select"
+          options={Array.from(new Set(CAMERA_FOOTAGE_COLOR_PRESETS.map((preset) => preset.camera?.maker ?? ""))).map((maker) => ({
+            label: maker,
+            options: CAMERA_FOOTAGE_COLOR_PRESETS.filter((preset) => (preset.camera?.maker ?? "") === maker).map((preset) => ({
+              value: preset.id,
+              label: t(preset.label),
+            })),
+          }))}
+        />
       </div>
       <div className="space-y-1 text-xs" data-testid="interpret-ocio">
         <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
@@ -186,20 +187,18 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
           <div className="space-y-1" data-testid="interpret-ocio-result">
             <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
               <label htmlFor="interpret-ocio-space" className="text-fg-3">{t("Colour space")}</label>
-              <select
+              <Select
                 id="interpret-ocio-space"
-                value=""
-                onChange={(e) => e.target.value && setChoice(e.target.value as FootageColorPreset)}
-                className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+                value={undefined}
+                onChange={(value) => setChoice(value as FootageColorPreset)}
+                placeholder={`${ocio.mapping.supported.length} ${t("supported of")} ${ocio.mapping.supported.length + ocio.mapping.unsupported.length} ${t("in")} ${ocio.fileName}`}
+                className="h-7 w-full text-xs"
                 data-testid="interpret-ocio-select"
-              >
-                <option value="" disabled>{ocio.mapping.supported.length} {t("supported of")} {ocio.mapping.supported.length + ocio.mapping.unsupported.length} {t("in")} {ocio.fileName}</option>
-                {ocio.mapping.supported.map((space) => (
-                  <option key={space.name} value={space.preset}>
-                    {space.name} → {FOOTAGE_COLOR_PRESETS.find((p) => p.id === space.preset)?.label ?? space.preset}
-                  </option>
-                ))}
-              </select>
+                options={ocio.mapping.supported.map((space) => ({
+                  value: space.preset,
+                  label: `${space.name} → ${FOOTAGE_COLOR_PRESETS.find((p) => p.id === space.preset)?.label ?? space.preset}`,
+                }))}
+              />
             </div>
             {ocio.mapping.unsupported.length > 0 && (
               <details className="text-[10px] leading-snug text-fg-3" data-testid="interpret-ocio-unsupported">
@@ -218,87 +217,85 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
         </p>
       </div>
       {isVideo && (
-        <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs" data-testid="interpret-timing">
+        <div className="mt-2 grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs" data-testid="interpret-timing">
           <label htmlFor="interpret-fps" className="text-fg-3">{t("Frame rate")}</label>
-          <input
+          <Input
             id="interpret-fps"
             type="number"
             min={1}
             max={240}
             step="any"
             value={fps}
-            onChange={(e) => setFps(e.target.value)}
-            className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-2"
+            onChange={(event) => setFps(event.target.value)}
+            className="h-7 text-xs"
             data-testid="interpret-fps"
           />
-          {draftError && <p className="col-span-2 text-[10px] text-red-400" data-testid="interpret-error">{draftError}</p>}
+          {draftError && <p className="col-span-2 text-[10px] text-status-error" data-testid="interpret-error">{draftError}</p>}
           <label htmlFor="interpret-par" className="text-fg-3">{t("Pixel aspect")}</label>
           <div className="flex min-w-0 items-center gap-2">
-            <select
+            <Select
               aria-label={t("Pixel aspect preset")}
               value={PIXEL_ASPECT_PRESETS.find((p) => Math.abs(p.value - Number(par)) < 1e-3)?.id ?? ""}
-              onChange={(e) => {
-                const preset = PIXEL_ASPECT_PRESETS.find((p) => p.id === e.target.value);
+              onChange={(value) => {
+                const preset = PIXEL_ASPECT_PRESETS.find((p) => p.id === value);
                 if (preset) {
                   setPar(String(Number(preset.value.toFixed(4))));
                   setParExact(preset.value);
                 }
               }}
-              className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+              className="h-7 w-full text-xs"
               data-testid="interpret-par-preset"
-            >
-              <option value="">{t("Custom")}</option>
-              {PIXEL_ASPECT_PRESETS.map((p) => (
-                <option key={p.id} value={p.id}>{t(p.label)}</option>
-              ))}
-            </select>
-            <input
+              options={[
+                { value: "", label: t("Custom") },
+                ...PIXEL_ASPECT_PRESETS.map((p) => ({ value: p.id, label: t(p.label) })),
+              ]}
+            />
+            <Input
               id="interpret-par"
               type="number"
               min={0.25}
               max={4}
               step="any"
               value={par}
-              onChange={(e) => { setPar(e.target.value); setParExact(null); }}
-              className="h-7 w-20 shrink-0 rounded border border-border bg-bg-2 px-2"
+              onChange={(event) => { setPar(event.target.value); setParExact(null); }}
+              className="h-7 w-20 shrink-0 text-xs"
               data-testid="interpret-par"
             />
           </div>
-          {parError && <p className="col-span-2 text-[10px] text-red-400" data-testid="interpret-par-error">{parError}</p>}
-          <dt className="text-fg-3">{t("Display size")}</dt>
-          <dd data-testid="interpret-display-size">
+          {parError && <p className="col-span-2 text-[10px] text-status-error" data-testid="interpret-par-error">{parError}</p>}
+          <span className="text-fg-3">{t("Display size")}</span>
+          <span data-testid="interpret-display-size">
             {display.width} x {display.height}
             {detectedPar !== undefined ? t(" (file reports pixel aspect {value})", { value: String(Number(detectedPar.toFixed(4))) }) : ""}
-          </dd>
+          </span>
           <label htmlFor="interpret-field" className="text-fg-3">{t("Field order")}</label>
-          <select
+          <Select
             id="interpret-field"
             value={field}
-            onChange={(e) => setField(e.target.value as FieldOrder)}
-            className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+            onChange={(value) => setField(value as FieldOrder)}
+            className="h-7 w-full text-xs"
             data-testid="interpret-field"
-          >
-            {FIELD_ORDERS.map((o) => (
-              <option key={o} value={o}>{o === "progressive" ? t("Progressive (none)") : o === "upper" ? t("Upper field first") : t("Lower field first")}</option>
-            ))}
-          </select>
+            options={FIELD_ORDERS.map((o) => ({
+              value: o,
+              label: o === "progressive" ? t("Progressive (none)") : o === "upper" ? t("Upper field first") : t("Lower field first"),
+            }))}
+          />
           <label htmlFor="interpret-deinterlace" className="text-fg-3">{t("Deinterlace")}</label>
-          <select
+          <Select
             id="interpret-deinterlace"
             value={deinterlace}
             disabled={field === "progressive"}
-            onChange={(e) => setDeinterlace(e.target.value as DeinterlaceMode)}
-            className="h-7 w-full min-w-0 rounded border border-border bg-bg-2 px-1"
+            onChange={(value) => setDeinterlace(value as DeinterlaceMode)}
+            className="h-7 w-full text-xs"
             data-testid="interpret-deinterlace"
-          >
-            {DEINTERLACE_MODES.map((m) => (
-              <option key={m} value={m}>{m === "none" ? t("None") : m === "blend" ? t("Blend") : t("Bob")}</option>
-            ))}
-          </select>
-          <label className="col-span-2 flex items-center gap-2">
-            <input type="checkbox" checked={retime} onChange={(e) => setRetime(e.target.checked)} data-testid="interpret-retime" />
+            options={DEINTERLACE_MODES.map((m) => ({
+              value: m,
+              label: m === "none" ? t("None") : m === "blend" ? t("Blend") : t("Bob"),
+            }))}
+          />
+          <Checkbox className="col-span-2 text-xs" checked={retime} onChange={(event) => setRetime(event.target.checked)} data-testid="interpret-retime">
             {t("Apply to clips already on the timeline")}
-          </label>
+          </Checkbox>
           <p className="col-span-2 text-[10px] leading-snug text-fg-3">
             {t("A frame rate override conforms the footage: it plays at the interpreted rate, so a 30 fps file read as 24 fps runs 25% longer. Clips of this footage are retimed and later clips on the same track move to follow. Pixel aspect ratio stretches the frame to its display shape; field order with Blend or Bob removes combing from interlaced footage. Both apply to preview, the Program monitor, scopes and export.")}
           </p>

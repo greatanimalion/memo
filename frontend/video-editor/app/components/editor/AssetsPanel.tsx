@@ -188,7 +188,7 @@ const PanelIconButton: React.FC<{
   onClick: (event: React.MouseEvent) => void;
   className?: string;
 }> = ({ label, icon, onClick, className }) => (
-  <ShadcnButton type="text" size="small" onClick={onClick} htmlType="button" aria-label={label} title={label} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", className)}>
+  <ShadcnButton type="text" size="small" onClick={onClick} htmlType="button" aria-label={label} title={label} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fgtext-(--text-primary)", className)}>
     {icon}
   </ShadcnButton>
 );

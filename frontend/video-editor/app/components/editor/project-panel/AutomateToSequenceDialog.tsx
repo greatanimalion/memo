@@ -1,6 +1,6 @@
 // @ts-nocheck
 import React from "react";
-import { Button, Modal } from "antd";
+import { Button, Checkbox, Input, Modal, Select } from "antd";
 
 import type { AssemblyMethod, AssemblyOrder } from "@openreel/core";
 import { toast } from "../../../stores/notification-store";
@@ -15,8 +15,7 @@ import {
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
 
-const field = "h-7 rounded-[4px] border border-bg-3 bg-bg-2 px-2 text-xs text-fg";
-const row = "flex items-center gap-2 text-xs";
+const field = "h-7 w-full text-xs";
 
 /**
  * Automate to Sequence (Premiere): the Project panel selection, laid end to end from the playhead as one undo step.
@@ -47,70 +46,88 @@ export const AutomateToSequenceDialog: React.FC<{ onClose: () => void }> = ({ on
 
   return (
     <Modal
-  open={true}
-  onCancel={() => ((open) => !open && onClose())(false)}
-  footer={null}
-  title={null}
-  width={420}
-  destroyOnHidden
-  className="max-w-[420px] border-border bg-bg-1 text-fg"
-  open
->
-        <div className="mb-4 flex flex-col space-y-1.5 text-left">
-          <h3 className="m-0 text-lg font-semibold">{t("Automate to Sequence")}</h3>
-          <p className="m-0 text-sm text-fg-2">
-            {selected.length} {t("item")}{selected.length === 1 ? "" : "s"} {t("selected. Clips are placed one after another from the playhead.")}
-          </p>
-        </div>
-        <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
-          <label htmlFor="assembly-order" className="text-fg-3">{t("Ordering")}</label>
-          <select id="assembly-order" data-testid="assembly-order" className={field} value={request.order} onChange={(event) => set("order", event.target.value as AssemblyOrder)}>
-            <option value="selection">{t("Selection order")}</option>
-            <option value="name">{t("Sort order (name)")}</option>
-            <option value="date">{t("Date imported")}</option>
-          </select>
-          <span className="text-fg-3">{t("Placement")}</span>
-          <span>{t("Sequentially at playhead")}</span>
-          <label htmlFor="assembly-method" className="text-fg-3">{t("Method")}</label>
-          <select id="assembly-method" data-testid="assembly-method" className={field} value={request.method} onChange={(event) => set("method", event.target.value as AssemblyMethod)}>
-            <option value="insert">{t("Insert edit")}</option>
-            <option value="overwrite">{t("Overwrite edit")}</option>
-          </select>
-          <label htmlFor="assembly-still" className="text-fg-3">{t("Still clip duration")}</label>
-          <span className={row}>
-            <input id="assembly-still" data-testid="assembly-still" type="number" min={0.1} step={0.5} className={`${field} w-20`} value={still} onChange={(event) => setStill(event.target.value)} />
-            {t("seconds")}
-          </span>
-        </div>
-        <fieldset className="space-y-1.5" aria-label={t("Options")}>
-          <label className={row}>
-            <input type="checkbox" data-testid="assembly-video-transition" checked={request.videoTransition} onChange={(event) => set("videoTransition", event.target.checked)} />
-            {t("Apply default video transition (")}{transition})
-          </label>
-          <label className={row}>
-            <input type="checkbox" data-testid="assembly-audio-transition" checked={request.audioTransition} onChange={(event) => set("audioTransition", event.target.checked)} />
-            {t("Apply default audio transition (fade at each cut)")}
-          </label>
-          <label className={row}>
-            <input type="checkbox" data-testid="assembly-ignore-audio" checked={request.ignoreAudio} onChange={(event) => set("ignoreAudio", event.target.checked)} />
-            {t("Ignore audio")}
-          </label>
-          <label className={row}>
-            <input type="checkbox" data-testid="assembly-ignore-video" checked={request.ignoreVideo} onChange={(event) => set("ignoreVideo", event.target.checked)} />
-            {t("Ignore video")}
-          </label>
-        </fieldset>
-        <p className="min-h-4 text-[11px] text-fg-3" data-testid="assembly-summary" role="status">
-          {blocked ?? (preview?.ok && <>
-            {preview.placed.length === 1 ? t("1 clip") : t("{count} clips", { count: preview.placed.length })}
-            {", "}{(preview.end - preview.start).toFixed(1)}s
-            {preview.skipped.length > 0 && t(", {count} skipped", { count: preview.skipped.length })}
-          </>)}
+      open
+      onCancel={onClose}
+      footer={null}
+      title={null}
+      width={420}
+      destroyOnHidden
+      className="max-w-[420px] border-border bg-bg-1 text-fg"
+    >
+      <div className="mb-4 flex flex-col space-y-1.5 text-left">
+        <h3 className="m-0 text-lg font-semibold">{t("Automate to Sequence")}</h3>
+        <p className="m-0 text-sm text-fg-2">
+          {selected.length} {t("item")}{selected.length === 1 ? "" : "s"} {t("selected. Clips are placed one after another from the playhead.")}
         </p>
-        <div className="mt-4 flex flex-row justify-end gap-2">
-          <Button type="default" onClick={onClose}>{t("Cancel")}</Button>
-          <Button type="primary" data-testid="assembly-apply" disabled={Boolean(blocked)} onClick={apply}>OK</Button>
-        </div>
-      </Modal>
+      </div>
+      <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
+        <label htmlFor="assembly-order" className="text-fg-3">{t("Ordering")}</label>
+        <Select
+          id="assembly-order"
+          data-testid="assembly-order"
+          className={field}
+          value={request.order}
+          onChange={(value) => set("order", value as AssemblyOrder)}
+          options={[
+            { value: "selection", label: t("Selection order") },
+            { value: "name", label: t("Sort order (name)") },
+            { value: "date", label: t("Date imported") },
+          ]}
+        />
+        <span className="text-fg-3">{t("Placement")}</span>
+        <span>{t("Sequentially at playhead")}</span>
+        <label htmlFor="assembly-method" className="text-fg-3">{t("Method")}</label>
+        <Select
+          id="assembly-method"
+          data-testid="assembly-method"
+          className={field}
+          value={request.method}
+          onChange={(value) => set("method", value as AssemblyMethod)}
+          options={[
+            { value: "insert", label: t("Insert edit") },
+            { value: "overwrite", label: t("Overwrite edit") },
+          ]}
+        />
+        <label htmlFor="assembly-still" className="text-fg-3">{t("Still clip duration")}</label>
+        <span className={row}>
+          <Input
+            id="assembly-still"
+            data-testid="assembly-still"
+            type="number"
+            min={0.1}
+            step={0.5}
+            className="h-7 w-20 text-xs"
+            value={still}
+            onChange={(event) => setStill(event.target.value)}
+          />
+          {t("seconds")}
+        </span>
+      </div>
+      <fieldset className="mt-2 space-y-1.5" aria-label={t("Options")}>
+        <Checkbox className="text-xs" data-testid="assembly-video-transition" checked={request.videoTransition} onChange={(event) => set("videoTransition", event.target.checked)}>
+          {t("Apply default video transition (")}{transition})
+        </Checkbox>
+        <Checkbox className="text-xs" data-testid="assembly-audio-transition" checked={request.audioTransition} onChange={(event) => set("audioTransition", event.target.checked)}>
+          {t("Apply default audio transition (fade at each cut)")}
+        </Checkbox>
+        <Checkbox className="text-xs" data-testid="assembly-ignore-audio" checked={request.ignoreAudio} onChange={(event) => set("ignoreAudio", event.target.checked)}>
+          {t("Ignore audio")}
+        </Checkbox>
+        <Checkbox className="text-xs" data-testid="assembly-ignore-video" checked={request.ignoreVideo} onChange={(event) => set("ignoreVideo", event.target.checked)}>
+          {t("Ignore video")}
+        </Checkbox>
+      </fieldset>
+      <p className="min-h-4 text-[11px] text-fg-3" data-testid="assembly-summary" role="status">
+        {blocked ?? (preview?.ok && <>
+          {preview.placed.length === 1 ? t("1 clip") : t("{count} clips", { count: preview.placed.length })}
+          {", "}{(preview.end - preview.start).toFixed(1)}s
+          {preview.skipped.length > 0 && t(", {count} skipped", { count: preview.skipped.length })}
+        </>)}
+      </p>
+      <div className="mt-4 flex flex-row justify-end gap-2">
+        <Button type="default" onClick={onClose}>{t("Cancel")}</Button>
+        <Button type="primary" data-testid="assembly-apply" disabled={Boolean(blocked)} onClick={apply}>OK</Button>
+      </div>
+    </Modal>
   );
 };

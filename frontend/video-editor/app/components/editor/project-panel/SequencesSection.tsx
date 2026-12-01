@@ -53,7 +53,7 @@ const RowNameEditor: React.FC<{ sequence: Sequence; onDone: () => void }> = ({ s
         else if (event.key === "Escape") finish(false);
       }}
       onBlur={() => finish(true)}
-      className="h-[18px] min-w-0 flex-1 rounded-[3px] border border-accent bg-bg-0 px-1 text-[11.5px] text-fg outline-none"
+      className="h-[18px] min-w-0 flex-1 rounded-[3px] border border-accent bg-bg-0 px-1 text-[11.5px] text-(--text-primary) outline-none"
     />
   );
 };
@@ -97,14 +97,14 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
   const collapsed = userCollapsed ?? rows.length <= 1;
 
   return (
-    <section data-testid="sequences-section" className="shrink-0 border-b border-border/60 px-2 py-1.5">
-      <div className="flex h-5 items-center gap-1 text-[10.5px] font-medium uppercase tracking-wide text-fg-muted">
+    <section data-testid="sequences-section"  className="shrink-0 border-b border-border/60 px-2 py-1.5">
+      <div className="flex h-5 items-center gap-1 text-[10.5px] font-medium uppercase tracking-wide text-(--text-secondary)">
         <button
           type="button"
           aria-expanded={!collapsed}
           aria-label={collapsed ? t("Expand sequences") : t("Collapse sequences")}
           onClick={() => setUserCollapsed(!collapsed)}
-          className="flex items-center gap-1 hover:text-fg"
+          className="flex items-center gap-1 hover:text-(--text-primary)"
         >
           <ChevronRight size={11} aria-hidden className={collapsed ? "" : "rotate-90"} />
           {t("Sequences")}
@@ -116,7 +116,7 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
           aria-label={t("New sequence")}
           data-testid="sequence-panel-new"
           onClick={() => void newSequence()}
-          className={`${trailing ? "" : "ml-auto "}flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] hover:bg-bg-2 hover:text-fg`}
+          className={`${trailing ? "" : "ml-auto "}flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] hover:bg-bg-2 hover:text-(--text-primary)g`}
         >
           <Plus size={11} aria-hidden />
         </button>
@@ -130,51 +130,65 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
             return (
               <li key={sequence.id}>
                 <Dropdown
-  trigger={["contextMenu"]}
-  menu={{ items: [({ key: "k0", label: (<><Layers size={13} aria-hidden />{t("Open in timeline")}</>), onClick: () => (() => void openSequence(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k1", label: (<><Edit3 size={13} aria-hidden />{t("Rename")}</>), onClick: () => (() => setRenamingId(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k2", label: (<><Copy size={13} aria-hidden />{t("Duplicate")}</>), onClick: () => (() => void duplicateSequenceCommand(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k3", label: (<><Trash2 size={13} aria-hidden />{t("Delete")}</>), onClick: () => (() => void deleteSequenceCommand(sequence.id))({ preventDefault() {}, stopPropagation() {} } as any), disabled: (project.sequences?.length ?? 0) <= 1 })], className: "w-[200px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" }}
->
-  <div
-                      role="button"
-                      tabIndex={0}
-                      draggable={renamingId !== sequence.id}
-                      data-testid="sequence-row"
-                      data-sequence-id={sequence.id}
-                      data-active={active}
-                      aria-label={t("Sequence {name}", { name: sequence.name })}
-                      onDragStart={(event) => {
-                        event.dataTransfer.setData(SEQUENCE_IDS_MIME, JSON.stringify([sequence.id]));
-                        event.dataTransfer.setData("application/json", JSON.stringify({ sequenceId: sequence.id }));
-                        event.dataTransfer.effectAllowed = "copyMove";
-                      }}
-                      onDoubleClick={() => void openSequence(sequence.id)}
-                      onKeyDown={(event) => {
-                        if (event.target !== event.currentTarget) return;
-                        if (event.key === "Enter") void openSequence(sequence.id);
-                        else if (event.key === "F2") setRenamingId(sequence.id);
-                      }}
-                      className={`flex h-[26px] cursor-pointer items-center gap-2 rounded-[4px] px-1.5 text-[11.5px] ${
-                        active ? "bg-accent-soft text-fg" : "text-fg-2 hover:bg-bg-2 hover:text-fg"
-                      }`}
+                  trigger={["contextMenu"]}
+                  menu={{
+                    items: [
+                      { key: "open", label: <div className="flex items-center gap-3"><Layers size={13} aria-hidden />{t("Open in timeline")}</div> },
+                      { key: "rename", label: <div className="flex items-center gap-3"><Edit3 size={13} aria-hidden />{t("Rename")}</div> },
+                      { key: "duplicate", label: <div className="flex items-center gap-3"><Copy size={13} aria-hidden />{t("Duplicate")}</div> },
+                      { type: "divider" },
+                      { key: "delete", label: <div className="flex items-center gap-3"><Trash2 size={13} aria-hidden />{t("Delete")}</div>, danger: true, disabled: (project.sequences?.length ?? 0) <= 1 },
+                    ],
+                    onClick: ({ key }) => {
+                      if (key === "open") void openSequence(sequence.id);
+                      else if (key === "rename") setRenamingId(sequence.id);
+                      else if (key === "duplicate") void duplicateSequenceCommand(sequence.id);
+                      else if (key === "delete") void deleteSequenceCommand(sequence.id);
+                    },
+                  }}
+                >
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    draggable={renamingId !== sequence.id}
+                    data-testid="sequence-row"
+                    data-sequence-id={sequence.id}
+                    data-active={active}
+                    aria-label={t("Sequence {name}", { name: sequence.name })}
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData(SEQUENCE_IDS_MIME, JSON.stringify([sequence.id]));
+                      event.dataTransfer.setData("application/json", JSON.stringify({ sequenceId: sequence.id }));
+                      event.dataTransfer.effectAllowed = "copyMove";
+                    }}
+                    onDoubleClick={() => void openSequence(sequence.id)}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key === "Enter") void openSequence(sequence.id);
+                      else if (event.key === "F2") setRenamingId(sequence.id);
+                    }}
+                    className={`flex h-[26px] cursor-pointer items-center gap-2 rounded-[4px] px-1.5 text-[11.5px] outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent/60 ${
+                      active ? "bg-accent-soft text-(--text-primary)" : "text-fg-2 hover:bg-bg-2 hover:text-(--text-primary)"
+                    }`}
+                  >
+                    <span
+                      className="flex h-[16px] w-[22px] shrink-0 items-center justify-center rounded-[3px] bg-bg-3"
+                      style={sequence.color ? { color: sequence.color } : undefined}
                     >
-                      <span
-                        className="flex h-[16px] w-[22px] shrink-0 items-center justify-center rounded-[3px] bg-bg-3"
-                        style={sequence.color ? { color: sequence.color } : undefined}
-                      >
-                        <Layers size={11} aria-hidden />
+                      <Layers size={11} aria-hidden />
+                    </span>
+                    {renamingId === sequence.id ? (
+                      <RowNameEditor sequence={sequence} onDone={() => setRenamingId(null)} />
+                    ) : (
+                      <span className="min-w-0 flex-1 truncate" title={sequence.name}>{sequence.name}</span>
+                    )}
+                    <span className="shrink-0 font-mono text-[10px] text-fg-muted">{formatFrameTimecode(duration, sequence.id === project.activeSequenceId ? settings.frameRate : sequence.settings.frameRate)}</span>
+                    {instances > 0 && (
+                      <span className="shrink-0 rounded-[3px] bg-bg-3 px-1 text-[9.5px] text-fg-3" title={instances === 1 ? t("Nested {instances} time", { instances }) : t("Nested {instances} times", { instances })}>
+                        ×{instances}
                       </span>
-                      {renamingId === sequence.id ? (
-                        <RowNameEditor sequence={sequence} onDone={() => setRenamingId(null)} />
-                      ) : (
-                        <span className="min-w-0 flex-1 truncate" title={sequence.name}>{sequence.name}</span>
-                      )}
-                      <span className="shrink-0 font-mono text-[10px] text-fg-muted">{formatFrameTimecode(duration, sequence.id === project.activeSequenceId ? settings.frameRate : sequence.settings.frameRate)}</span>
-                      {instances > 0 && (
-                        <span className="shrink-0 rounded-[3px] bg-bg-3 px-1 text-[9.5px] text-fg-3" title={instances === 1 ? t("Nested {instances} time", { instances }) : t("Nested {instances} times", { instances })}>
-                          ×{instances}
-                        </span>
-                      )}
-                    </div>
-</Dropdown>
+                    )}
+                  </div>
+                </Dropdown>
               </li>
             );
           })}

@@ -58,7 +58,6 @@ export function InterchangeExportDialog() {
       width={480}
       destroyOnHidden
       className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-120 flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg"
-      open
     >
       <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "border-b border-border px-5 py-4 text-left")}>
         <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold text-fg")}>{t("Export timeline")}</h3>

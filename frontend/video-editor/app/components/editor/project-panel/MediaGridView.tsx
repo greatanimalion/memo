@@ -168,7 +168,7 @@ export const MediaGridView: React.FC<MediaGridViewProps> = ({
         <div className="relative" style={{ height: rowCount * metrics.rowHeight }}>
           {rows}
         </div>
-        {footer && <div className="px-[10px] pb-3">{footer}</div>}
+        {footer && <div className="px-2.5 pb-3">{footer}</div>}
       </div>
       {children}
     </div>

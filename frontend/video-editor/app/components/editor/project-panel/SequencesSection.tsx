@@ -166,12 +166,12 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
                       if (event.key === "Enter") void openSequence(sequence.id);
                       else if (event.key === "F2") setRenamingId(sequence.id);
                     }}
-                    className={`flex h-[26px] cursor-pointer items-center gap-2 rounded-[4px] px-1.5 text-[11.5px] outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent/60 ${
+                    className={`flex h-6.5 cursor-pointer items-center gap-2 rounded-sm px-1.5 text-[11.5px] outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent/60 ${
                       active ? "bg-accent-soft text-(--text-primary)" : "text-fg-2 hover:bg-bg-2 hover:text-(--text-primary)"
                     }`}
                   >
                     <span
-                      className="flex h-[16px] w-[22px] shrink-0 items-center justify-center rounded-[3px] bg-bg-3"
+                      className="flex h-4 w-5.5 shrink-0 items-center justify-center rounded-[3px] bg-bg-3"
                       style={sequence.color ? { color: sequence.color } : undefined}
                     >
                       <Layers size={11} aria-hidden />

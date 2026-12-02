@@ -1,0 +1,13 @@
+allowBuilds:
+  core-js: false
+  esbuild: false
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false
+
+overrides:
+  # react-syntax-highlighter@16 的异步语言加载器会 import
+  # highlight.js/lib/languages/sql_more.js，该文件在 10.4.x 中不存在（10.7 才有）。
+  # 只对这两个包提升 highlight.js，避免影响 marked 等需要 highlight.js 11 的依赖。
+  "react-syntax-highlighter>highlight.js": 10.7.0
+  "lowlight>highlight.js": 10.7.0

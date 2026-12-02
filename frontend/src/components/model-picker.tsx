@@ -7,6 +7,14 @@ import i18n from "@/i18n";
 import { cn } from "@/lib/utils";
 import { modelOptionLabel, modelOptionName, selectableModelsByCapability, type AiConfig, type ModelCapability } from "@/store/use-config-store";
 
+import claudeIcon from '@/assets/icons/claude.svg'
+import deepseekIcon from '@/assets/icons/deepseek.svg'
+import grokIcon from '@/assets/icons/grok.svg'
+import glmIcon from '@/assets/icons/glm.svg'
+import openaiIcon from '@/assets/icons/openai.svg'
+import geminiIcon from '@/assets/icons/gemini.svg'
+
+
 type ModelPickerProps = {
     config: AiConfig;
     value?: string;
@@ -102,11 +110,11 @@ function ModelIcon({ model }: { model: string }) {
 
 function resolveModelIcon(model: string) {
     const name = model.toLowerCase();
-    if (name.includes("claude") || name.includes("anthropic")) return "/public/icons/claude.svg";
-    if (name.includes("gemini") || name.includes("google")) return "/public/icons/gemini.svg";
-    if (name.includes("gpt") || name.includes("openai")) return "/public/icons/openai.svg";
-    if (name.includes("grok") || name.includes("grok")) return "/public/icons/grok.svg";
-    if (name.includes("deepseek") || name.includes("deepseek")) return "/public/icons/deepseek.svg";
-    if (name.includes("glm") || name.includes("glm")) return "/public/icons/glm.svg";
+    if (name.includes("claude") || name.includes("anthropic")) return claudeIcon;
+    if (name.includes("gemini") || name.includes("google")) return geminiIcon;
+    if (name.includes("gpt") || name.includes("openai")) return openaiIcon;
+    if (name.includes("grok") || name.includes("grok")) return grokIcon;
+    if (name.includes("deepseek") || name.includes("deepseek")) return deepseekIcon;
+    if (name.includes("glm") || name.includes("glm")) return glmIcon;
     return "";
 }

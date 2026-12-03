@@ -156,8 +156,8 @@ const Panel: React.FC<FilterLooksPanelProps> = ({ clipId, embedded = false, comp
   if (!targetClip || (mediaType !== "video" && mediaType !== "image")) {
     return (
       <div className="p-4 text-center">
-        <Palette size={24} className="mx-auto mb-2 text-fg-3" />
-        <span className="text-[12px] leading-5 text-fg-2 font-normal">{t("Select a video or image clip to apply filters")}</span>
+        <Palette size={24} className="mx-auto mb-2 text-(--text-primary)-3" />
+        <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">{t("Select a video or image clip to apply filters")}</span>
       </div>
     );
   }
@@ -168,8 +168,8 @@ const Panel: React.FC<FilterLooksPanelProps> = ({ clipId, embedded = false, comp
         <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 p-2">
           <Palette size={16} className="text-primary" />
           <div className="flex flex-col gap-0.5">
-            <span className="block text-[12px] font-medium leading-5 text-fg">{t("Looks")}</span>
-            <span className="block text-[9px] font-normal text-fg-2">{t("One-click color grades, shown on your footage")}</span>
+            <span className="block text-[12px] font-medium leading-5 text-(--text-primary)">{t("Looks")}</span>
+            <span className="block text-[9px] font-normal text-(--text-primary)-2">{t("One-click color grades, shown on your footage")}</span>
           </div>
         </div>
       )}
@@ -193,7 +193,7 @@ const Panel: React.FC<FilterLooksPanelProps> = ({ clipId, embedded = false, comp
               onClick={() => setSelectedCategory(category.id as FilterCategory)}
               className={cn(
                 "h-7 shrink-0 whitespace-nowrap rounded-[7px] px-2.5 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "bg-accent text-accent-fg" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg",
+                active ? "bg-accent text-accent-fg" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)",
               )}
             >
               {category.name}
@@ -224,7 +224,7 @@ const Panel: React.FC<FilterLooksPanelProps> = ({ clipId, embedded = false, comp
       </div>
 
       {applied && (
-        <div className="min-w-0 space-y-3 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+        <div className="min-w-0 space-y-3 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
           <PropertySlider
             label={t("Intensity")}
             min={0}
@@ -247,7 +247,7 @@ const Panel: React.FC<FilterLooksPanelProps> = ({ clipId, embedded = false, comp
         </div>
       )}
 
-      <span className="block text-center text-[9px] font-normal text-fg-2">
+      <span className="block text-center text-[9px] font-normal text-(--text-primary)-2">
         {FILTER_PRESETS.length} {t("looks in")} {FILTER_CATEGORIES.length} {t("categories")}
       </span>
     </div>

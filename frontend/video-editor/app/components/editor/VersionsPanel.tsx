@@ -41,8 +41,8 @@ function Detail({ version }: { version: ProjectVersionMeta }) {
     <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]" data-testid="version-detail">
       {cells.map(([label, value]) => (
         <div key={label} className="flex justify-between gap-2">
-          <dt className="text-fg-muted">{label}</dt>
-          <dd className="font-mono text-fg-2">{value}</dd>
+          <dt className="text-(--text-primary)-muted">{label}</dt>
+          <dd className="font-mono text-(--text-primary)-2">{value}</dd>
         </div>
       ))}
     </dl>
@@ -92,12 +92,12 @@ export function VersionsPanel() {
   const minutes = Math.round(DEFAULT_VERSION_POLICY.autoIntervalMs / 60000);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col text-fg" aria-label={t("Versions")} data-testid="versions-panel">
+    <section className="flex min-h-0 flex-1 flex-col text-(--text-primary)" aria-label={t("Versions")} data-testid="versions-panel">
       <header className="flex flex-col gap-2 border-b border-border px-3 py-3">
         <h2 className="flex items-center gap-1.5 text-[13px] font-semibold">
           <History size={14} aria-hidden />
           {t("Versions")}
-          <span className="rounded-full bg-bg-2 px-1.5 text-[11px] font-normal text-fg-muted" data-testid="versions-count">
+          <span className="rounded-full bg-bg-2 px-1.5 text-[11px] font-normal text-(--text-primary)-muted" data-testid="versions-count">
             {versions.length}
           </span>
         </h2>
@@ -123,7 +123,7 @@ export function VersionsPanel() {
 
       <div className="min-h-0 flex-1 overflow-auto">
         {versions.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[12px] text-fg-muted" data-testid="versions-empty">
+          <p className="px-4 py-8 text-center text-[12px] text-(--text-primary)-muted" data-testid="versions-empty">
             {t("No versions yet. Save one before a risky edit; automatic versions appear every")} {minutes} {t("minutes while you work.")}
           </p>
         ) : (
@@ -148,12 +148,12 @@ export function VersionsPanel() {
                       <span className="block truncate text-[12px] font-medium" data-testid="version-name">
                         {versionLabel(version)}
                       </span>
-                      <span className="block text-[11px] text-fg-muted">
+                      <span className="block text-[11px] text-(--text-primary)-muted">
                         {formatDate(version.createdAt)} · {formatBytes(version.bytes)}
                       </span>
                     </span>
                     <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${version.kind === "manual" ? "bg-accent/20 text-fg" : "bg-bg-2 text-fg-muted"}`}
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${version.kind === "manual" ? "bg-accent/20 text-(--text-primary)" : "bg-bg-2 text-(--text-primary)-muted"}`}
                     >
                       {version.kind === "manual" ? t("Manual") : t("Auto")}
                     </span>
@@ -226,7 +226,7 @@ export function VersionsPanel() {
         )}
       </div>
 
-      <footer className="border-t border-border px-3 py-2 text-[11px] text-fg-muted" data-testid="versions-footer">
+      <footer className="border-t border-border px-3 py-2 text-[11px] text-(--text-primary)-muted" data-testid="versions-footer">
         {formatBytes(total)} {t("used ·")} {autoCount} {t("automatic (keeps the latest")} {DEFAULT_VERSION_POLICY.maxAuto}{t(") · media files are not copied into versions")}
       </footer>
     </section>

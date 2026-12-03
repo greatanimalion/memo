@@ -101,7 +101,7 @@ const EffectColorField: React.FC<{
   const t = useT();
   return (
   <div className="flex items-center justify-between gap-2">
-    <span className="text-fg-2 font-normal text-[10px]">
+    <span className="text-(--text-primary)-2 font-normal text-[10px]">
       {label}
     </span>
     <div className="flex max-w-[150px] items-center">
@@ -168,7 +168,7 @@ const BurnInTextField: React.FC<{
   };
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-fg-2 font-normal text-[10px]">{t(spec.label)}</span>
+      <span className="text-(--text-primary)-2 font-normal text-[10px]">{t(spec.label)}</span>
       <Input
         aria-label={t(spec.label)}
         value={draft}
@@ -211,14 +211,14 @@ const BurnInControls: React.FC<{
         if (specs.length === 0) return null;
         return (
           <section key={group} aria-label={t("{group} options", { group })} className="space-y-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-fg-muted">{group}</div>
+            <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-(--text-primary)-muted">{group}</div>
             {specs.map((spec) => {
               const value = values[spec.key];
               switch (spec.kind) {
                 case "toggle":
                   return (
                     <div key={spec.key} className="flex items-center justify-between gap-2">
-                      <span className="text-fg-2 font-normal text-[10px]">{t(spec.label)}</span>
+                      <span className="text-(--text-primary)-2 font-normal text-[10px]">{t(spec.label)}</span>
                       <Switch
                         aria-label={t(spec.label)}
                         checked={value === true}
@@ -230,7 +230,7 @@ const BurnInControls: React.FC<{
                 case "select":
                   return (
                     <div key={spec.key} className="flex items-center justify-between gap-2">
-                      <span className="text-fg-2 font-normal text-[10px]">{t(spec.label)}</span>
+                      <span className="text-(--text-primary)-2 font-normal text-[10px]">{t(spec.label)}</span>
                       <Select
   value={String(value)}
   disabled={disabled}
@@ -324,7 +324,7 @@ const ProEffectControls: React.FC<{
         if (spec.kind === "toggle") {
           return (
             <div key={spec.key} className="flex items-center justify-between gap-2">
-              <span className="text-fg-2 font-normal text-[10px]">{t(spec.label)}</span>
+              <span className="text-(--text-primary)-2 font-normal text-[10px]">{t(spec.label)}</span>
               <Switch
                 aria-label={t(spec.label)}
                 checked={values[spec.key] === true}
@@ -337,7 +337,7 @@ const ProEffectControls: React.FC<{
         if (spec.kind === "select") {
           return (
             <div key={spec.key} className="flex items-center justify-between gap-2">
-              <span className="text-fg-2 font-normal text-[10px]">{t(spec.label)}</span>
+              <span className="text-(--text-primary)-2 font-normal text-[10px]">{t(spec.label)}</span>
               <Select
   value={String(values[spec.key])}
   disabled={disabled}
@@ -388,15 +388,15 @@ const PluginEffectControls: React.FC<{
     const shown = Object.entries(effect.params).filter(([key]) => !key.startsWith("__"));
     return (
       <div className="space-y-2" data-testid="plugin-missing-placeholder">
-        <p className="text-fg-2 font-normal text-[10px] leading-4">
+        <p className="text-(--text-primary)-2 font-normal text-[10px] leading-4">
           {t("The plugin \"")}{status.id}&quot;{status.storedVersion ? ` (v${status.storedVersion})` : ""} {t("is not installed, so this effect is not rendered. Its settings are kept and will apply again once you install it.")}
         </p>
         {shown.length > 0 && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[10px] text-fg-2">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[10px] text-(--text-primary)-2">
             {shown.map(([key, value]) => (
               <React.Fragment key={key}>
                 <dt>{key}</dt>
-                <dd className="truncate text-fg">{typeof value === "object" ? JSON.stringify(value) : String(value)}</dd>
+                <dd className="truncate text-(--text-primary)">{typeof value === "object" ? JSON.stringify(value) : String(value)}</dd>
               </React.Fragment>
             ))}
           </dl>
@@ -416,12 +416,12 @@ const PluginEffectControls: React.FC<{
   return (
     <>
       {status.kind === "version-mismatch" && (
-        <p className="text-fg-2 font-normal text-[10px] leading-4" data-testid="plugin-version-note">
+        <p className="text-(--text-primary)-2 font-normal text-[10px] leading-4" data-testid="plugin-version-note">
           {t("Saved with v")}{status.storedVersion}; v{manifest.version} {t("is installed.")}
         </p>
       )}
       {health.state !== "ok" && (
-        <p role="status" data-testid="plugin-effect-error" className="whitespace-pre-wrap text-[10px] leading-4 text-fg-2">
+        <p role="status" data-testid="plugin-effect-error" className="whitespace-pre-wrap text-[10px] leading-4 text-(--text-primary)-2">
           {health.state === "failed"
             ? `${health.tripped ? "Bypassed after repeated failures" : "Last frame failed"}: ${health.error ?? "unknown error"}`
             : t("Shader error, using the CPU fallback: {value}", { value: String(health.gpuError ?? "") })}
@@ -438,7 +438,7 @@ const PluginEffectControls: React.FC<{
           case "bool":
             return (
               <div key={def.key} className="flex items-center justify-between gap-2">
-                <span className="text-fg-2 font-normal text-[10px]">{t(def.label)}</span>
+                <span className="text-(--text-primary)-2 font-normal text-[10px]">{t(def.label)}</span>
                 <Switch
                   aria-label={t(def.label)}
                   checked={value === true}
@@ -450,7 +450,7 @@ const PluginEffectControls: React.FC<{
           case "choice":
             return (
               <div key={def.key} className="flex items-center justify-between gap-2">
-                <span className="text-fg-2 font-normal text-[10px]">{t(def.label)}</span>
+                <span className="text-(--text-primary)-2 font-normal text-[10px]">{t(def.label)}</span>
                 <Select
   value={String(value)}
   disabled={disabled}
@@ -585,7 +585,7 @@ const EffectItem: React.FC<{
     if (effect.type === "shader") {
       if (!shaderDef) {
         return (
-          <span className="text-fg-2 font-normal text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal text-[10px]">
             {t("Unknown shader")}
           </span>
         );
@@ -635,7 +635,7 @@ const EffectItem: React.FC<{
     }
     if (effect.type === "hsl-secondary") {
       return (
-        <span className="text-fg-2 font-normal text-[10px]">
+        <span className="text-(--text-primary)-2 font-normal text-[10px]">
           {t("Edit this secondary in the Color tab, HSL Secondary.")}
         </span>
       );
@@ -980,7 +980,7 @@ const EffectItem: React.FC<{
       }}
     >
       <div>
-      <div className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-fg", "p-0", !effect.enabled ? "opacity-60" : undefined)}
+      <div className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-(--text-primary)", "p-0", !effect.enabled ? "opacity-60" : undefined)}
       >
         <div className="flex items-center gap-0.5 border-b border-border/70 bg-bg-2 px-1.5 py-1.5">
           <Button type="text" size="small"
@@ -1005,37 +1005,37 @@ const EffectItem: React.FC<{
                 onMove(effect.id, 1);
               }
             }}
-            className="grid h-6 w-4 shrink-0 cursor-grab place-items-center rounded p-0 [&_svg]:size-3 text-fg-3 hover:bg-hover hover:text-fg active:cursor-grabbing"
+            className="grid h-6 w-4 shrink-0 cursor-grab place-items-center rounded p-0 [&_svg]:size-3 text-(--text-primary)-3 hover:bg-hover hover:text-(--text-primary) active:cursor-grabbing"
           >
             <GripVertical size={12} aria-hidden />
           </Button>
-          <Button type="text" htmlType="button" aria-label={headerLabel.trim() || undefined} title={headerLabel} className="h-6 min-w-0 flex-1 justify-start gap-1 rounded-md px-1.5 text-xs font-semibold text-fg-2 hover:bg-bg-2 [&_svg]:size-3" onClick={() => setIsExpanded(!(isExpanded))}>
+          <Button type="text" htmlType="button" aria-label={headerLabel.trim() || undefined} title={headerLabel} className="h-6 min-w-0 flex-1 justify-start gap-1 rounded-md px-1.5 text-xs font-semibold text-(--text-primary)-2 hover:bg-bg-2 [&_svg]:size-3" onClick={() => setIsExpanded(!(isExpanded))}>
             <span className="flex h-3 w-3 shrink-0 items-center justify-center">{<ChevronDown
                 size={12}
                 className={`transition-transform ${
                   isExpanded ? "" : "-rotate-90"
-                } text-fg-3`}
+                } text-(--text-primary)-3`}
                 aria-hidden
               />}</span>
             {(headerLabel) ? <span className="truncate">{headerLabel}</span> : null}
           </Button>
-          <Button type="text" size="small" onClick={() => onMove(effect.id, -1)} htmlType="button" aria-label={t("Move {headerLabel} up", { headerLabel })} title={t("Move {headerLabel} up", { headerLabel })} disabled={editingDisabled || !canMoveUp} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={() => onMove(effect.id, -1)} htmlType="button" aria-label={t("Move {headerLabel} up", { headerLabel })} title={t("Move {headerLabel} up", { headerLabel })} disabled={editingDisabled || !canMoveUp} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)">
             {<ArrowUp size={11} aria-hidden />}
           </Button>
-          <Button type="text" size="small" onClick={() => onMove(effect.id, 1)} htmlType="button" aria-label={t("Move {headerLabel} down", { headerLabel })} title={t("Move {headerLabel} down", { headerLabel })} disabled={editingDisabled || !canMoveDown} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={() => onMove(effect.id, 1)} htmlType="button" aria-label={t("Move {headerLabel} down", { headerLabel })} title={t("Move {headerLabel} down", { headerLabel })} disabled={editingDisabled || !canMoveDown} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)">
             {<ArrowDown size={11} aria-hidden />}
           </Button>
-          <Button type="text" size="small" onClick={() => onToggle(effect.id, !effect.enabled)} disabled={editingDisabled} htmlType="button" aria-label={effect.enabled ? t("Disable effect") : t("Enable effect")} title={effect.enabled ? t("Disable effect") : t("Enable effect")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={() => onToggle(effect.id, !effect.enabled)} disabled={editingDisabled} htmlType="button" aria-label={effect.enabled ? t("Disable effect") : t("Enable effect")} title={effect.enabled ? t("Disable effect") : t("Enable effect")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)">
             {effect.enabled ? (
-                <Eye size={12} className="text-fg-2" aria-hidden />
+                <Eye size={12} className="text-(--text-primary)-2" aria-hidden />
               ) : (
-                <EyeOff size={12} className="text-fg-3" aria-hidden />
+                <EyeOff size={12} className="text-(--text-primary)-3" aria-hidden />
               )}
           </Button>
-          <Button type="text" size="small" onClick={() => onDuplicate(effect.id)} disabled={editingDisabled} htmlType="button" aria-label={t("Duplicate effect")} title={t("Duplicate effect")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={() => onDuplicate(effect.id)} disabled={editingDisabled} htmlType="button" aria-label={t("Duplicate effect")} title={t("Duplicate effect")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)">
             {<Copy size={12} aria-hidden />}
           </Button>
-          <Button type="text" size="small" onClick={() => onRemove(effect.id)} disabled={editingDisabled} htmlType="button" aria-label={t("Remove effect")} title={t("Remove effect")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400">
+          <Button type="text" size="small" onClick={() => onRemove(effect.id)} disabled={editingDisabled} htmlType="button" aria-label={t("Remove effect")} title={t("Remove effect")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-6 w-6 bg-transparent hover:bg-bg-2 text-(--text-primary)-3 hover:text-red-400">
             {<RotateCcw size={12} aria-hidden />}
           </Button>
         </div>
@@ -1084,10 +1084,10 @@ function VisualEffectPreview({
           {t("Effect")}
         </span>
       </span>
-      <span className="mt-1.5 block truncate text-[11px] font-semibold text-fg-2">
+      <span className="mt-1.5 block truncate text-[11px] font-semibold text-(--text-primary)-2">
         {t(def.label)}
       </span>
-      <span className="block truncate text-[9px] text-fg-4">
+      <span className="block truncate text-[9px] text-(--text-primary)-4">
         {def.category} · {t(def.description)}
       </span>
     </Button>
@@ -1124,7 +1124,7 @@ function EffectPickerContent({
   items={[
     { key: "effects", label: (<>{t("Effects ·")} {availableEffects.length}</>), children: (<>
       <label className="relative block shrink-0">
-        <Search size={13} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
+        <Search size={13} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-primary)-muted" />
         <Input type="search" value={query} onChange={event => setQuery(event.target.value)}
           placeholder={t("Search visual effects")} aria-label={t("Search visual effects")} autoFocus
           className="h-8 min-w-0 rounded-md bg-bg-2 py-0 pl-8 pr-2.5 text-xs md:text-xs" />
@@ -1134,7 +1134,7 @@ function EffectPickerContent({
             const effects = visibleEffects.filter(effect => effect.category === category);
             if (!effects.length) return null;
             return <section key={category} aria-label={t("{category} effects", { category })}>
-              <div className="mb-1.5 flex items-center justify-between px-0.5 text-[9px] text-fg-muted">
+              <div className="mb-1.5 flex items-center justify-between px-0.5 text-[9px] text-(--text-primary)-muted">
                 <span className="font-bold uppercase tracking-[0.12em]">{category}</span>
                 <span className="tabular-nums">{effects.length}</span>
               </div>
@@ -1143,7 +1143,7 @@ function EffectPickerContent({
               </div>
             </section>;
           })}
-          {!visibleEffects.length && <p role="status" className="rounded-md border border-dashed px-3 py-8 text-center text-xs text-fg-muted">{t("No effects match “")}{query}”.</p>}
+          {!visibleEffects.length && <p role="status" className="rounded-md border border-dashed px-3 py-8 text-center text-xs text-(--text-primary)-muted">{t("No effects match “")}{query}”.</p>}
       </div>
     </>) },
     { key: "shaders", label: (<>{t("Shaders ·")} {shaderDefs.length}</>), children: (<>
@@ -1180,7 +1180,7 @@ function EffectTypeSelector({ onSelect, onSelectShader, disabled, mediaKind }: {
   onOpenChange={next => { if (next) navigated.current = false; setOpen(next); }}
   trigger="click"
   arrow={false}
-  content={<div className={"max-h-[min(520px,var(--radix-popover-content-available-height))] w-[430px] max-w-[calc(100vw-32px)] min-w-0 overflow-y-auto rounded-lg bg-bg-1 p-2.5 text-fg"} aria-label={t("Add video effect")}>
+  content={<div className={"max-h-[min(520px,var(--radix-popover-content-available-height))] w-[430px] max-w-[calc(100vw-32px)] min-w-0 overflow-y-auto rounded-lg bg-bg-1 p-2.5 text-(--text-primary)"} aria-label={t("Add video effect")}>
       <EffectPickerContent mediaKind={mediaKind} onSelect={def => { void choose(() => onSelect(def), def.type === "stabilize"); }}
         onSelectShader={id => { void choose(() => onSelectShader(id)); }} />
     </div>}
@@ -1335,21 +1335,21 @@ export const VideoEffectsSection: React.FC<VideoEffectsSectionProps> = React.mem
   return (
     <div key={`${projectId}:${clipId}`} role="group" aria-label={t("Visual effect stack")} className="space-y-3">
       <div className="grid grid-cols-2 gap-1.5">
-        <Button type="primary" onClick={handleCopyStack} htmlType="button" aria-label={t("Copy effect stack")} disabled={(effects.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="primary" onClick={handleCopyStack} htmlType="button" aria-label={t("Copy effect stack")} disabled={(effects.length === 0)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
           <span className="truncate">{t("Copy effect stack")}</span>
         </Button>
-        <Button type="primary" onClick={() => handlePasteStack("append")} htmlType="button" aria-label={t("Paste effect stack")} disabled={editingDisabled || !hasStackClipboard} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="primary" onClick={() => handlePasteStack("append")} htmlType="button" aria-label={t("Paste effect stack")} disabled={editingDisabled || !hasStackClipboard} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
           <span className="truncate">{t("Paste effect stack")}</span>
         </Button>
-        <Button type="primary" onClick={() => handlePasteStack("replace")} htmlType="button" aria-label={t("Paste and replace effects")} disabled={editingDisabled || !hasStackClipboard} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="primary" onClick={() => handlePasteStack("replace")} htmlType="button" aria-label={t("Paste and replace effects")} disabled={editingDisabled || !hasStackClipboard} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
           <span className="truncate">{t("Paste & replace")}</span>
         </Button>
-        <Button type="primary" onClick={handleClearStack} htmlType="button" aria-label={t("Clear effect stack")} disabled={editingDisabled || effects.length === 0} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="primary" onClick={handleClearStack} htmlType="button" aria-label={t("Clear effect stack")} disabled={editingDisabled || effects.length === 0} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
           <span className="truncate">{t("Clear effect stack")}</span>
         </Button>
       </div>
       {effects.length === 0 ? (
-        <span className="text-fg-2 font-normal block py-2 text-center text-[10px]"
+        <span className="text-(--text-primary)-2 font-normal block py-2 text-center text-[10px]"
         >
           {t("No effects applied")}
         </span>

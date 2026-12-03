@@ -18,8 +18,8 @@ export function GrokForm({ value, onChange, onSubmit, isLoading }: Props) {
   const id = useId();
   return (
     <fieldset disabled={isLoading} className="min-w-0 space-y-4 border-0 p-0">
-      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
-        <span className="font-normal text-[12px] leading-5 text-fg-2">
+      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-3 border border-border">
+        <span className="font-normal text-[12px] leading-5 text-(--text-primary)-2">
           {t("Grok Imagine uses the source image as a reference for style and composition. An optional prompt can guide the transformation.")}
         </span>
       </div>
@@ -27,7 +27,7 @@ export function GrokForm({ value, onChange, onSubmit, isLoading }: Props) {
       <div className="space-y-1.5">
         <label
           htmlFor={`${id}-prompt`}
-          className="text-[12px] font-medium text-fg-2"
+          className="text-[12px] font-medium text-(--text-primary)-2"
         >
           {t("Prompt (optional)")}
         </label>
@@ -41,7 +41,7 @@ export function GrokForm({ value, onChange, onSubmit, isLoading }: Props) {
           placeholder={t("Optional: describe what you want to change or emphasize...")}
           maxLength={1000}
           rows={3}
-          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-fg placeholder:text-fg-3"
+          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-primary)-3"
         />
       </div>
 

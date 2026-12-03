@@ -65,7 +65,7 @@ export function ChatComposer({ text, onTextChange: setText }: { text: string; on
           onKeyDown={onKeyDown}
           rows={2}
           placeholder={t("Describe an edit… e.g. “make a 9:16 version with captions”")}
-          className="block w-full resize-none bg-transparent p-0 text-fg outline-none placeholder:text-fg-muted"
+          className="block w-full resize-none bg-transparent p-0 text-(--text-primary) outline-none placeholder:text-(--text-primary)-muted"
         />
         <div className="workspace-chat-input-footer">
           <div className="workspace-chat-context">

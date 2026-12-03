@@ -70,7 +70,7 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded bg-bg-2 px-1.5 py-0.5 font-mono text-[11px] text-fg-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded bg-bg-2 px-1.5 py-0.5 font-mono text-[11px] text-(--text-primary)-2 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="comment-timecode"
           aria-label={t("Go to {frameTimecode}", { frameTimecode: formatFrameTimecode(marker.time, fps) })}
           onClick={() => {
@@ -83,7 +83,7 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
         <span className="truncate text-[12px] font-medium" data-testid="comment-author">
           {marker.author ?? t("Unknown")}
         </span>
-        <span className="ml-auto shrink-0 text-[11px] text-fg-muted">{formatWhen(marker.createdAt)}</span>
+        <span className="ml-auto shrink-0 text-[11px] text-(--text-primary)-muted">{formatWhen(marker.createdAt)}</span>
       </div>
 
       {editing ? (
@@ -109,7 +109,7 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
           </div>
         </div>
       ) : (
-        <p className="mt-1 whitespace-pre-wrap break-words text-[12px] text-fg" data-testid="comment-text">
+        <p className="mt-1 whitespace-pre-wrap break-words text-[12px] text-(--text-primary)" data-testid="comment-text">
           {text}
         </p>
       )}
@@ -119,8 +119,8 @@ function CommentCard({ marker, fps, selected }: { marker: Marker; fps: number; s
           {marker.replies!.map((r) => (
             <li key={r.id} data-testid="comment-reply" className="text-[12px]">
               <span className="font-medium">{r.author}</span>
-              <span className="ml-1.5 text-[11px] text-fg-muted">{formatWhen(r.createdAt)}</span>
-              <p className="whitespace-pre-wrap break-words text-fg-2">{r.text}</p>
+              <span className="ml-1.5 text-[11px] text-(--text-primary)-muted">{formatWhen(r.createdAt)}</span>
+              <p className="whitespace-pre-wrap break-words text-(--text-primary)-2">{r.text}</p>
             </li>
           ))}
         </ul>
@@ -244,13 +244,13 @@ export function CommentsPanel() {
   );
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col text-fg" aria-label={t("Comments")} data-testid="comments-panel">
+    <section className="flex min-h-0 flex-1 flex-col text-(--text-primary)" aria-label={t("Comments")} data-testid="comments-panel">
       <header className="flex flex-col gap-2 border-b border-border px-3 py-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-1.5 text-[13px] font-semibold">
             <MessageCircle size={14} aria-hidden />
             {t("Comments")}
-            <span className="rounded-full bg-bg-2 px-1.5 text-[11px] font-normal text-fg-muted" data-testid="comments-count">
+            <span className="rounded-full bg-bg-2 px-1.5 text-[11px] font-normal text-(--text-primary)-muted" data-testid="comments-count">
               {summary.open} {t("open /")} {summary.resolved} {t("resolved")}
             </span>
           </h2>
@@ -276,7 +276,7 @@ export function CommentsPanel() {
               onKeyDown={stop}
               className="h-7 w-28 text-[12px]"
             />
-            <span className="self-center font-mono text-[11px] text-fg-muted" data-testid="comment-at">
+            <span className="self-center font-mono text-[11px] text-(--text-primary)-muted" data-testid="comment-at">
               {t("at")} {formatFrameTimecode(playhead, fps)}
             </span>
           </div>
@@ -314,7 +314,7 @@ export function CommentsPanel() {
           <select
             aria-label={t("Filter by status")}
             data-testid="comments-filter"
-            className="h-7 rounded-md border border-border bg-bg-2 px-1.5 text-[12px] text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-7 rounded-md border border-border bg-bg-2 px-1.5 text-[12px] text-(--text-primary) outline-none focus-visible:ring-2 focus-visible:ring-ring"
             value={filter}
             onChange={(event) => setFilter(event.target.value as Filter)}
           >
@@ -327,11 +327,11 @@ export function CommentsPanel() {
 
       <div className="min-h-0 flex-1 overflow-auto">
         {summary.total === 0 ? (
-          <p className="px-4 py-8 text-center text-[12px] text-fg-muted" data-testid="comments-empty">
+          <p className="px-4 py-8 text-center text-[12px] text-(--text-primary)-muted" data-testid="comments-empty">
             {t("No comments yet. Type one above to pin it to the playhead, or import a Frame.io-style CSV.")}
           </p>
         ) : rows.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[12px] text-fg-muted">{t("No comments match.")}</p>
+          <p className="px-4 py-8 text-center text-[12px] text-(--text-primary)-muted">{t("No comments match.")}</p>
         ) : (
           <ul aria-label={t("Comment list")}>
             {rows.map((marker) => (
@@ -375,7 +375,7 @@ export function CommentsPanel() {
         >
           {t("Resolve all")}
         </Button>
-        <span className="ml-auto text-[11px] text-fg-muted">{t("Export")}</span>
+        <span className="ml-auto text-[11px] text-(--text-primary)-muted">{t("Export")}</span>
         {exportButton("csv", "CSV", "Frame.io-style: Timecode, Author, Comment, Status, Replies")}
         {exportButton("premiere", "Markers", "Premiere marker CSV with the author in the name")}
         {exportButton("edl", "EDL", "EDL locators")}

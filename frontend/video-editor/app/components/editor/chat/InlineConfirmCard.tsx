@@ -14,16 +14,16 @@ export function InlineConfirmCard({ call }: { call: ToolCall }): JSX.Element {
 
   return (
     <div className="workspace-chat-confirm rounded-lg border border-status-warning/40 bg-status-warning/10 p-2.5 text-[12px]">
-      <div className="mb-1 flex items-center gap-1.5 font-medium text-fg">
+      <div className="mb-1 flex items-center gap-1.5 font-medium text-(--text-primary)">
         <AlertTriangle size={13} className="text-status-warning" />
         {t("Confirm action")}
       </div>
-      <p className="mb-2 text-[12px] leading-5 text-fg-2">
+      <p className="mb-2 text-[12px] leading-5 text-(--text-primary)-2">
         {t("The assistant wants to run")}{" "}
-        <span className="font-mono text-fg">{call.name}</span>{t(", which may modify your project or incur cost.")}
+        <span className="font-mono text-(--text-primary)">{call.name}</span>{t(", which may modify your project or incur cost.")}
       </p>
       {argKeys.length > 0 && (
-        <pre className="mb-2 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-2 p-1.5 font-mono text-[10px] text-fg-2">
+        <pre className="mb-2 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-2 p-1.5 font-mono text-[10px] text-(--text-primary)-2">
           {JSON.stringify(call.args, null, 2)}
         </pre>
       )}
@@ -39,7 +39,7 @@ export function InlineConfirmCard({ call }: { call: ToolCall }): JSX.Element {
           type="default"
           size="small"
           onClick={() => resolveConfirm("approve_for_turn")}
-          className="h-7 rounded-md border border-border bg-bg-2 px-2.5 py-1 text-[11px] font-medium text-fg-2 hover:bg-hover"
+          className="h-7 rounded-md border border-border bg-bg-2 px-2.5 py-1 text-[11px] font-medium text-(--text-primary)-2 hover:bg-hover"
         >{t("Approve all this turn")}</Button>
         <Button
           htmlType="button"

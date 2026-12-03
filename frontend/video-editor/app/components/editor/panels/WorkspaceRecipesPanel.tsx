@@ -261,7 +261,7 @@ export function WorkspaceRecipesPanel() {
                       <AutoCaptionPanel clipId={clipId} />
                     )
                   ) : (
-                    <p className="text-xs text-fg-muted">
+                    <p className="text-xs text-(--text-primary)-muted">
                       {t("Add a video or audio clip to the timeline to run this recipe.")}
                     </p>
                   )}
@@ -444,7 +444,7 @@ export function WorkspaceRecipesPanel() {
                               />
                             </>
                           ) : (
-                            <p className="pt-3 text-xs text-fg-muted">
+                            <p className="pt-3 text-xs text-(--text-primary)-muted">
                               {t("Add a video or audio clip to the timeline to run this recipe.")}
                             </p>
                           )}
@@ -489,7 +489,7 @@ export function WorkspaceRecipesPanel() {
 >
           <div className="mb-4 flex flex-col space-y-1.5 text-left">
             <h3 className="m-0 text-lg font-semibold">{t("Save a clip recipe")}</h3>
-            <p className="m-0 text-sm text-fg-2">
+            <p className="m-0 text-sm text-(--text-primary)-2">
               {t("These adjustments will be available in My recipes on this device.")}
             </p>
           </div>

@@ -102,7 +102,7 @@ function FootagePreview({
             }
           }}
         />
-        <span className="text-[10px] tabular-nums text-fg-muted">
+        <span className="text-[10px] tabular-nums text-(--text-primary)-muted">
           {time(position)} / {time(duration)}
         </span>
         <Button type="text" size="small" aria-label={t("Mute footage preview {title}", { title: item.title })} aria-pressed={muted} onClick={() => {
@@ -334,7 +334,7 @@ export function StockFootagePanel() {
           />
         </div>
       </form>
-      <p className="text-[11px] text-fg-muted">
+      <p className="text-[11px] text-(--text-primary)-muted">
         {t("Free clips from Wikimedia Commons. Check each clip’s licence and credits.")}
       </p>
       {error && (
@@ -343,7 +343,7 @@ export function StockFootagePanel() {
           </Button></>} />
       )}
       {status && (
-        <p role="status" className="text-[11px] text-fg-2">
+        <p role="status" className="text-[11px] text-(--text-primary)-2">
           {status}
         </p>
       )}
@@ -430,7 +430,7 @@ export function StockFootagePanel() {
                   rel="noopener noreferrer"
                   title={t("Source & licence")}
                   aria-label={t("Source & licence for {title}", { title: item.title })}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-[7px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-[7px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3"
                 >
                   <ExternalLink size={13} />
                 </a>
@@ -452,12 +452,12 @@ export function StockFootagePanel() {
         })}
       </div>
       {loading && (
-        <p role="status" className="text-[11px] text-fg-muted">
+        <p role="status" className="text-[11px] text-(--text-primary)-muted">
           {t("Searching footage…")}
         </p>
       )}
       {!loading && !error && !results.length && (
-        <p className="text-[11px] text-fg-muted">
+        <p className="text-[11px] text-(--text-primary)-muted">
           {t("No clips found. Try another search.")}
         </p>
       )}

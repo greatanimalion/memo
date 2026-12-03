@@ -1091,11 +1091,11 @@ const EffectCard: React.FC<{
         </span>
       </div>
       <div className="px-2 py-1.5 border-t border-border">
-        <span className="font-bold block overflow-hidden text-[10.5px] text-fg leading-tight" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
+        <span className="font-bold block overflow-hidden text-[10.5px] text-(--text-primary) leading-tight" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
         >
           {t(def.label)}
         </span>
-        <span className="font-normal block overflow-hidden workspace-catalog-description text-[9.5px] text-fg-muted leading-tight mt-0.5" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
+        <span className="font-normal block overflow-hidden workspace-catalog-description text-[9.5px] text-(--text-primary)-muted leading-tight mt-0.5" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
         >
           {t(def.description)}
         </span>
@@ -1147,11 +1147,11 @@ const TransitionCard: React.FC<{
         {used && <span className="workspace-transition-used" aria-label={t("Used in timeline")} />}
       </div>
       <div className="px-2 py-1.5 border-t border-border">
-        <span className="font-bold block overflow-hidden text-[10.5px] text-fg leading-tight" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
+        <span className="font-bold block overflow-hidden text-[10.5px] text-(--text-primary) leading-tight" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
         >
           {t(def.label)}
         </span>
-        <span className="font-normal block overflow-hidden workspace-catalog-description text-[9.5px] text-fg-muted leading-tight mt-0.5" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
+        <span className="font-normal block overflow-hidden workspace-catalog-description text-[9.5px] text-(--text-primary)-muted leading-tight mt-0.5" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
         >
           {t(def.description)}
         </span>
@@ -1298,7 +1298,7 @@ export const EffectsPanel: React.FC = () => {
                 className={`h-6 shrink-0 rounded-md border px-2 text-[9px] font-semibold transition-colors ${
                   categoryFilter === category
                     ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-bg-2 text-fg-3 hover:border-primary/50 hover:text-fg"
+                    : "border-border bg-bg-2 text-(--text-primary)-3 hover:border-primary/50 hover:text-(--text-primary)"
                 }`}
               >
                 {category}
@@ -1332,7 +1332,7 @@ export const EffectsPanel: React.FC = () => {
                 clipId={selectedClip.id}
               />
             ) : (
-              <p className="py-6 text-xs text-center text-fg-muted">
+              <p className="py-6 text-xs text-center text-(--text-primary)-muted">
                 {t("Select a clip to adjust its equalizer, compression, reverb and delay.")}
               </p>
             ))}
@@ -1434,7 +1434,7 @@ export const EffectsPanel: React.FC = () => {
           {filtered.length === 0 &&
             categoryFilter !== "Audio" &&
             query.trim() !== "" && (
-              <span className="text-fg-2 font-normal block text-center text-[10.5px] py-6"
+              <span className="text-(--text-primary)-2 font-normal block text-center text-[10.5px] py-6"
               >
                 {t("No effects match \"")}{query.trim()}".
               </span>
@@ -1762,7 +1762,7 @@ export const TransitionsPanel: React.FC = () => {
                 className={`h-6 shrink-0 rounded-md border px-2 text-[9px] font-semibold transition-colors ${
                   categoryFilter === category
                     ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-bg-2 text-fg-3 hover:border-primary/50 hover:text-fg"
+                    : "border-border bg-bg-2 text-(--text-primary)-3 hover:border-primary/50 hover:text-(--text-primary)"
                 }`}
               >
                 {category}
@@ -1826,7 +1826,7 @@ export const TransitionsPanel: React.FC = () => {
               ))}
           </div>
           {filtered.length === 0 && (
-            <span className="text-fg-2 font-normal block text-center text-[10.5px] py-6"
+            <span className="text-(--text-primary)-2 font-normal block text-center text-[10.5px] py-6"
             >
               {t("No transitions match \"")}{query}".
             </span>

@@ -122,7 +122,7 @@ export const CompositionWindow: React.FC<{ compositionId: string; transport?: Li
 
   if (status === "connecting") {
     return (
-      <div className="flex h-screen items-center justify-center bg-bg text-sm text-fg-muted" data-testid="composition-window" data-status={status}>
+      <div className="flex h-screen items-center justify-center bg-bg text-sm text-(--text-primary)-muted" data-testid="composition-window" data-status={status}>
         {t("Connecting to the editor…")}
       </div>
     );
@@ -130,10 +130,10 @@ export const CompositionWindow: React.FC<{ compositionId: string; transport?: Li
   if (status === "unreachable" || status === "gone" || !template) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-2 bg-bg p-6 text-center" data-testid="composition-window" data-status={status}>
-        <p className="text-sm font-medium text-fg">
+        <p className="text-sm font-medium text-(--text-primary)">
           {status === "gone" ? t("This composition no longer exists.") : t("The editor window could not be reached.")}
         </p>
-        <p className="max-w-sm text-xs text-fg-muted">
+        <p className="max-w-sm text-xs text-(--text-primary)-muted">
           {status === "gone"
             ? t("It was removed or the project was closed. Close this window.")
             : t("Keep the OpenReel editor open with the same project, then open the composition again from its Clip menu.")}
@@ -143,16 +143,16 @@ export const CompositionWindow: React.FC<{ compositionId: string; transport?: Li
   }
 
   return (
-    <div className="flex h-screen min-w-0 flex-col bg-bg text-fg" data-testid="composition-window" data-status={status} data-revision={revision}>
+    <div className="flex h-screen min-w-0 flex-col bg-bg text-(--text-primary)" data-testid="composition-window" data-status={status} data-revision={revision}>
       <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2">
         <div className="min-w-0">
           <h1 className="truncate text-sm font-semibold" data-testid="composition-name">{name}</h1>
-          <p className="text-[11px] text-fg-muted">{t("Live: every change appears on the timeline immediately. Undo in the editor window also undoes it here.")}</p>
+          <p className="text-[11px] text-(--text-primary)-muted">{t("Live: every change appears on the timeline immediately. Undo in the editor window also undoes it here.")}</p>
         </div>
-        <span className="shrink-0 rounded bg-bg-2 px-2 py-0.5 text-[11px] text-fg-muted">{t("Revision")} {revision}</span>
+        <span className="shrink-0 rounded bg-bg-2 px-2 py-0.5 text-[11px] text-(--text-primary)-muted">{t("Revision")} {revision}</span>
       </header>
       {notice && (
-        <p role="alert" className="border-b border-border/60 bg-warning/10 px-4 py-1.5 text-xs text-fg" data-testid="composition-notice">{notice}</p>
+        <p role="alert" className="border-b border-border/60 bg-warning/10 px-4 py-1.5 text-xs text-(--text-primary)" data-testid="composition-notice">{notice}</p>
       )}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-auto p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <GraphicTemplateThumb template={template} className="aspect-video w-full rounded border border-border/60" />

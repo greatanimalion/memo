@@ -52,7 +52,7 @@ export class ErrorBoundary extends React.Component<
           <span className="font-normal text-text-muted text-xs mb-4 max-w-xs">
             {this.state.error?.message || translateNow("An unexpected error occurred")}
           </span>
-          <Button type="primary" onClick={this.handleRetry} htmlType="button" aria-label={translateNow("Retry")} className="inline-flex min-w-0 items-center justify-center gap-1.5 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 hover:text-fg px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary text-xs rounded transition-colors">
+          <Button type="primary" onClick={this.handleRetry} htmlType="button" aria-label={translateNow("Retry")} className="inline-flex min-w-0 items-center justify-center gap-1.5 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 hover:text-(--text-primary) px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary text-xs rounded transition-colors">
             <span className="truncate">{translateNow("Retry")}</span>
           </Button>
         </div>

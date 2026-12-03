@@ -72,7 +72,7 @@ const ParameterRow: React.FC<{ clipId: string; effect: Effect; parameter: Native
         className="h-6 w-6 shrink-0"
         onClick={() => keyframeNativePluginParameter(clipId, effect.id, parameter.key, draft)}
       >
-        <Diamond className={cn("h-3 w-3", animated ? "fill-accent text-accent" : "text-fg-3")} />
+        <Diamond className={cn("h-3 w-3", animated ? "fill-accent text-accent" : "text-(--text-primary)-3")} />
       </Button>
     </div>
   );
@@ -115,9 +115,9 @@ const PluginCard: React.FC<{ clipId: string; effect: Effect; locked: boolean; pl
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-[12px] font-medium" data-testid="native-plugin-name">{params.name}</p>
-          <p className="truncate text-[10px] text-fg-3">{params.vendor || t("Unknown vendor")} · {params.format.toUpperCase()}{latency ? t(" · latency {latency} samples (compensated)", { latency: String(latency) }) : ""}</p>
+          <p className="truncate text-[10px] text-(--text-primary)-3">{params.vendor || t("Unknown vendor")} · {params.format.toUpperCase()}{latency ? t(" · latency {latency} samples (compensated)", { latency: String(latency) }) : ""}</p>
         </div>
-        <label className="flex items-center gap-1 text-[10px] text-fg-3">
+        <label className="flex items-center gap-1 text-[10px] text-(--text-primary)-3">
           <input
             type="checkbox"
             checked={effect.enabled}
@@ -213,7 +213,7 @@ export const NativePluginsSection: React.FC<NativePluginsSectionProps> = ({ clip
 
   if (!clip) return null;
   if (!host.available && effects.length === 0) {
-    return <p className="text-[11px] leading-relaxed text-fg-3" data-testid="native-plugin-section">{t("Audio plugins (Audio Unit) are available in the OpenReel desktop app.")}</p>;
+    return <p className="text-[11px] leading-relaxed text-(--text-primary)-3" data-testid="native-plugin-section">{t("Audio plugins (Audio Unit) are available in the OpenReel desktop app.")}</p>;
   }
   const rendering = host.render.state === "running";
 
@@ -221,7 +221,7 @@ export const NativePluginsSection: React.FC<NativePluginsSectionProps> = ({ clip
     <div className="space-y-2.5" data-testid="native-plugin-section">
       {host.available && (
         <>
-          <p className="text-[11px] leading-relaxed text-fg-3">
+          <p className="text-[11px] leading-relaxed text-(--text-primary)-3">
             {t("Audio Units run in a separate helper process. A plugin that crashes or hangs is blocked and never takes the editor down.")}
           </p>
           <div className="flex gap-1.5">
@@ -244,7 +244,7 @@ export const NativePluginsSection: React.FC<NativePluginsSectionProps> = ({ clip
           {host.scanning && host.scanProgress && <Progress percent={Math.round((host.scanProgress.done / Math.max(1, host.scanProgress.total)) * 100)} className="h-1.5" />}
           {host.helperError && <p className="text-[11px] text-destructive" role="alert" data-testid="native-plugin-helper-error">{host.helperError}</p>}
           {host.scanned && !host.scanning && (
-            <p className="text-[10px] text-fg-3" data-testid="native-plugin-scan-summary">
+            <p className="text-[10px] text-(--text-primary)-3" data-testid="native-plugin-scan-summary">
               {usable.length} {t("usable")}{blocked.length ? t(" · {length} blocked", { length: String(blocked.length) }) : ""}{unsupported.length ? t(" · {length} found but not hostable in this build", { length: String(unsupported.length) }) : ""}
             </p>
           )}

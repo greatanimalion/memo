@@ -65,7 +65,7 @@ export const EffectPresetsPanel: React.FC<{
 
   return (
     <details className="rounded-md border border-border bg-bg-1 px-2 py-1.5" aria-label={t("Effect presets")}>
-      <summary className="cursor-pointer select-none text-[11px] text-fg-2">{t("Effect presets")}{presets.length ? ` (${presets.length})` : ""}</summary>
+      <summary className="cursor-pointer select-none text-[11px] text-(--text-primary)-2">{t("Effect presets")}{presets.length ? ` (${presets.length})` : ""}</summary>
       <div className="mt-2 space-y-2">
         <div className="flex items-center gap-1.5">
           <Input aria-label={t("Preset name")} placeholder={t("Preset name")} value={name} onChange={(event) => setName(event.target.value)} className="h-7 min-w-0 flex-1 text-[11px]" />
@@ -85,7 +85,7 @@ export const EffectPresetsPanel: React.FC<{
           {t("Save effects as preset")}
         </Button>
         {presets.length === 0 ? (
-          <p className="text-center text-[10px] text-fg-3">{t("No presets saved")}</p>
+          <p className="text-center text-[10px] text-(--text-primary)-3">{t("No presets saved")}</p>
         ) : (
           <ul className="space-y-1">
             {presets.map((preset) => (

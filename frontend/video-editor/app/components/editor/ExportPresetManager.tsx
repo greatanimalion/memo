@@ -145,7 +145,7 @@ export function ExportPresetManager({
           onKeyDown={(event) => event.key === "Enter" && save()}
           placeholder={t("Preset name")}
           maxLength={60}
-          className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-1 px-2 text-[12px] text-fg"
+          className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-1 px-2 text-[12px] text-(--text-primary)"
         />
         <Button
           size="small"
@@ -158,7 +158,7 @@ export function ExportPresetManager({
         </Button>
       </div>
       {!settingsValid && (
-        <p className="w-full text-[11px] text-fg-muted">
+        <p className="w-full text-[11px] text-(--text-primary)-muted">
           {t("Complete the export settings (for example the bitrate) to save them.")}
         </p>
       )}
@@ -212,7 +212,7 @@ export function ExportPresetManager({
               onChange={(event) => setRenameDraft(event.target.value)}
               onKeyDown={(event) => event.key === "Enter" && commitRename()}
               maxLength={60}
-              className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-1 px-2 text-[12px] text-fg"
+              className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-1 px-2 text-[12px] text-(--text-primary)"
             />
             <Button
               size="small"
@@ -257,7 +257,7 @@ export function ExportPresetManager({
       </div>
       )}
       {message && (
-        <p role="status" className="w-full text-[11px] text-fg-muted">
+        <p role="status" className="w-full text-[11px] text-(--text-primary)-muted">
           {message}
         </p>
       )}

@@ -36,7 +36,7 @@ export function ExportDolbyOptions({ audio, onChange, surround }: ExportDolbyOpt
   return (
     <>
       <div className="space-y-1.5" data-testid="export-dolby-bitrate">
-        <label htmlFor="export-dolby-bitrate-select" className="text-[11px] text-fg-2">
+        <label htmlFor="export-dolby-bitrate-select" className="text-[11px] text-(--text-primary)-2">
           {DOLBY_LABEL[codec]} {t("bitrate")}
         </label>
         <Select
@@ -54,7 +54,7 @@ export function ExportDolbyOptions({ audio, onChange, surround }: ExportDolbyOpt
 />
       </div>
       <div className="space-y-1.5" data-testid="export-dolby-dialnorm">
-        <label htmlFor="export-dolby-dialnorm-input" className="text-[11px] text-fg-2">
+        <label htmlFor="export-dolby-dialnorm-input" className="text-[11px] text-(--text-primary)-2">
           {t("Dialogue level (dialnorm, dB)")}
         </label>
         <Input
@@ -80,7 +80,7 @@ export function ExportDolbyOptions({ audio, onChange, surround }: ExportDolbyOpt
             if (Number.isFinite(parsed)) onChange({ ...audio, dialnorm: clampDialnorm(parsed) });
           }}
         />
-        <p className="text-[10px] text-fg-muted">
+        <p className="text-[10px] text-(--text-primary)-muted">
           {t("Metadata the player uses to level the programme. Auto writes the loudness target when normalising, else")} {DEFAULT_DIALNORM} {t("(no change).")}
         </p>
       </div>

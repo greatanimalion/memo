@@ -188,7 +188,7 @@ const PanelIconButton: React.FC<{
   onClick: (event: React.MouseEvent) => void;
   className?: string;
 }> = ({ label, icon, onClick, className }) => (
-  <ShadcnButton type="text" size="small" onClick={onClick} htmlType="button" aria-label={label} title={label} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fgtext-(--text-primary)", className)}>
+  <ShadcnButton type="text" size="small" onClick={onClick} htmlType="button" aria-label={label} title={label} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)", className)}>
     {icon}
   </ShadcnButton>
 );
@@ -416,12 +416,12 @@ const MediaThumbnail: React.FC<{
           {/* Info */}
           <div className="flex-1 min-w-0">
             <div
-              className={`text-[12px] truncate font-medium ${isSelected ? "text-accent" : "text-fg-2"}`}
+              className={`text-[12px] truncate font-medium ${isSelected ? "text-accent" : "text-(--text-primary)-2"}`}
               title={item.name}
             >
               {item.name}
             </div>
-            <div className="flex items-center gap-1.5 text-[9px] text-fg-muted">
+            <div className="flex items-center gap-1.5 text-[9px] text-(--text-primary)-muted">
               {item.metadata?.duration && <span>{formatDuration(item.metadata.duration)}</span>}
               {item.metadata?.duration && formatResolution() && <span>•</span>}
               {formatResolution() && <span>{formatResolution()}</span>}
@@ -676,7 +676,7 @@ const MediaThumbnail: React.FC<{
 
         {/* Filename below thumbnail */}
         <div
-          className="workspace-media-filename truncate text-fg-2"
+          className="workspace-media-filename truncate text-(--text-primary)-2"
           title={item.name}
         >
           {item.name}
@@ -688,7 +688,7 @@ const MediaThumbnail: React.FC<{
 const LoadingIndicator: React.FC<{ message: string }> = ({ message }) => (
   <div className="absolute inset-0 bg-bg-1/90 backdrop-blur-sm flex flex-col items-center justify-center z-50">
     <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin mb-3" />
-    <span className="font-normal block text-sm text-fg-2">{message}</span>
+    <span className="font-normal block text-sm text-(--text-primary)-2">{message}</span>
   </div>
 );
 
@@ -1419,7 +1419,7 @@ export const AssetsPanel: React.FC = () => {
                   onDragLeave={handleDragLeave}
                 >
                   {filteredItems.length === 0 && panelData.visibleBins.length === 0 ? (
-                    <div className="flex flex-1 items-center justify-center text-[12px] text-fg-muted">
+                    <div className="flex flex-1 items-center justify-center text-[12px] text-(--text-primary)-muted">
                       {panelData.searching || mediaFilter !== "all" || showOnlyMissing ? t("No matching media") : t("This bin is empty")}
                     </div>
                   ) : (
@@ -1456,18 +1456,19 @@ export const AssetsPanel: React.FC = () => {
                     </MediaItemContextMenu>
                   )}
                   trailing={
-                    <div className="flex flex-col">
-                      <PanelButton
-                        label={t("Add media")}
-                        onClick={triggerFileInput}
-                        className="h-[78px] bg-bg-2 rounded-lg border border-dashed border-border hover:border-accent/50 hover:bg-accent-soft relative flex items-center justify-center cursor-pointer transition-all overflow-hidden group [&_svg]:size-5"
-                      >
-                        <div className="flex flex-col items-center gap-1.5">
-                          <Upload size={20} className="text-fg-muted group-hover:text-accent transition-colors" />
-                          <span className="text-[10px] text-fg-muted group-hover:text-accent transition-colors font-medium">{t("Add media")}</span>
-                        </div>
-                      </PanelButton>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={triggerFileInput}
+                      aria-label={t("Add media")}
+                      className="workspace-media-tile group flex w-full cursor-pointer flex-col border-0 bg-transparent p-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="workspace-media-thumbnail flex items-center justify-center border border-dashed border-border bg-bg-2 text-(--text-primary)-muted transition-colors group-hover:border-accent/50 group-hover:bg-accent-soft group-hover:text-accent">
+                        <Upload size={20} />
+                      </span>
+                      <span className="workspace-media-filename truncate text-(--text-primary)-2 transition-colors group-hover:text-accent">
+                        {t("Add media")}
+                      </span>
+                    </button>
                   }
                   footer={mediaItems.filter((item) => item.type === "video" && selectedMediaIds.has(item.id)).slice(0, 1).map((item) => (
                     <div key={item.id} className="mt-4"><PreviewProxyControls item={item} /></div>
@@ -1520,7 +1521,7 @@ export const AssetsPanel: React.FC = () => {
                   {mediaItems.length === 0 ? t("No media yet") : (mediaItems.length === 1 ? t("1 item") : t("{count} items", { count: mediaItems.length }))}
                   {mediaItems.length > 0 && mediaSizeLabel && ` · ${mediaSizeLabel}`}
                 </span>
-                <ShadcnButton type="text" className="p-0 h-auto text-[11px] text-fg-muted" aria-label={t("Sort media")} onClick={cycleNameSort}>
+                <ShadcnButton type="text" className="p-0 h-auto text-[11px] text-(--text-primary)-muted" aria-label={t("Sort media")} onClick={cycleNameSort}>
                   {panelSort && panelSort.column !== "name"
                     ? t("Sort: {column} {direction}", { column: t(MEDIA_COLUMNS.find(({ id }) => id === panelSort.column)?.title ?? panelSort.column), direction: panelSort.direction === "asc" ? "↑" : "↓" })
                     : t("Sort: {order} ▾", { order: sortOrder === "none" ? t("Recent") : sortOrder === "asc" ? "A–Z" : "Z–A" })}

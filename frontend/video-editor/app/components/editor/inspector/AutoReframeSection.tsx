@@ -245,7 +245,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
     <div className="space-y-3">
       <div className="space-y-3">
         <div>
-          <span className="text-fg-2 font-normal mb-2 block text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal mb-2 block text-[10px]">
             {t("Platform Presets")}
           </span>
             <div className="grid grid-cols-3 gap-1">
@@ -255,11 +255,11 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
                   return (
                     <Button type="text" key={platform} onClick={() => handleSelectPlatform(platform)} htmlType="button" aria-label={t("{name} platform preset", { name: PLATFORM_PRESETS[platform].name })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex items-center gap-1 p-2 rounded text-[9px] transition-colors ${
                         selectedPlatform === platform
-                          ? "bg-primary/20 border border-primary text-fg"
-                          : "bg-bg-1 hover:bg-background-primary border border-transparent text-fg-2"
+                          ? "bg-primary/20 border border-primary text-(--text-primary)"
+                          : "bg-bg-1 hover:bg-background-primary border border-transparent text-(--text-primary)-2"
                       }`)}>
                       <PlatformIcon size={14} />
-                      <span className="text-fg-2 font-normal truncate text-[9px]">
+                      <span className="text-(--text-primary)-2 font-normal truncate text-[9px]">
                         {PLATFORM_PRESETS[platform].name}
                       </span>
                     </Button>
@@ -270,7 +270,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         </div>
 
         <div>
-          <span className="text-fg-2 font-normal mb-2 block text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal mb-2 block text-[10px]">
             {t("Aspect Ratio")}
           </span>
           <div className="grid grid-cols-3 gap-1">
@@ -280,8 +280,8 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
                 <Button type="text" key={ratio} onClick={() => handleSelectAspectRatio(ratio)} htmlType="button" aria-label={t("{ratio} aspect ratio", { ratio })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `p-2 rounded text-[9px] transition-colors ${
                     reframeSettings.targetAspectRatio === ratio &&
                     !selectedPlatform
-                      ? "bg-primary/20 border border-primary text-fg"
-                      : "bg-bg-1 hover:bg-background-primary border border-transparent text-fg-2"
+                      ? "bg-primary/20 border border-primary text-(--text-primary)"
+                      : "bg-bg-1 hover:bg-background-primary border border-transparent text-(--text-primary)-2"
                   }`)}>
                   {ratio}
                 </Button>
@@ -290,7 +290,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         </div>
 
         <div>
-          <span className="text-fg-2 font-normal mb-2 block text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal mb-2 block text-[10px]">
             {t("Motion")}
           </span>
           <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label={t("Motion preset")}>
@@ -306,8 +306,8 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
                 className={cn(
                   "h-auto rounded-[7px] border p-2 text-[9px] transition-colors",
                   reframeSettings.motion === option.id
-                    ? "bg-primary/20 border-primary text-fg"
-                    : "bg-bg-1 hover:bg-bg-2 border-transparent text-fg-2",
+                    ? "bg-primary/20 border-primary text-(--text-primary)"
+                    : "bg-bg-1 hover:bg-bg-2 border-transparent text-(--text-primary)-2",
                 )}
               >
                 {t(option.label)}
@@ -317,7 +317,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         </div>
 
         <div>
-          <span className="text-fg-2 font-normal mb-2 block text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal mb-2 block text-[10px]">
             {t("Subject")}
           </span>
           <div className="grid grid-cols-2 gap-1" role="radiogroup" aria-label={t("Subject")}>
@@ -333,15 +333,15 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
                 className={cn(
                   "h-auto rounded-[7px] border p-2 text-[9px] transition-colors",
                   reframeSettings.subjectMode === option.id
-                    ? "bg-primary/20 border-primary text-fg"
-                    : "bg-bg-1 hover:bg-bg-2 border-transparent text-fg-2",
+                    ? "bg-primary/20 border-primary text-(--text-primary)"
+                    : "bg-bg-1 hover:bg-bg-2 border-transparent text-(--text-primary)-2",
                 )}
               >
                 {t(option.label)}
               </Button>
             ))}
           </div>
-          <span className="text-fg-2 font-normal mt-1 block text-[9px]">
+          <span className="text-(--text-primary)-2 font-normal mt-1 block text-[9px]">
             {reframeSettings.subjectMode === "person"
               ? t("Follows the person matte only.")
               : t("Follows people, falling back to skin-tone detection when none is found.")}
@@ -363,7 +363,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         />
 
         <div className="flex items-center justify-between">
-          <span className="text-fg-2 font-normal text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal text-[10px]">
             {t("Follow Subject")}
           </span>
           <InspectorToggle
@@ -378,12 +378,12 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         </div>
 
         {isProcessing && (
-          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 space-y-1">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-2 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-fg-2 font-normal text-[9px]">
+              <span className="text-(--text-primary)-2 font-normal text-[9px]">
                 {progressMessage}
               </span>
-              <span className="text-fg-2 font-normal text-[9px]">
+              <span className="text-(--text-primary)-2 font-normal text-[9px]">
                 {progress}%
               </span>
             </div>
@@ -420,7 +420,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
         </Button>
 
         {trackingSource && (
-          <span className="text-fg-2 font-normal text-center text-[9px]" data-testid="reframe-tracking-source">
+          <span className="text-(--text-primary)-2 font-normal text-center text-[9px]" data-testid="reframe-tracking-source">
             {trackingSource === "person"
               ? t("Tracked with person detection")
               : trackingSource === "heuristic"
@@ -429,7 +429,7 @@ export const AutoReframeSection: React.FC<AutoReframeSectionProps> = ({
           </span>
         )}
 
-        <span className="text-fg-2 font-normal text-center text-[9px]">
+        <span className="text-(--text-primary)-2 font-normal text-center text-[9px]">
           {t("Output:")}{" "}
           {ASPECT_RATIO_PRESETS[reframeSettings.targetAspectRatio].width} x{" "}
           {ASPECT_RATIO_PRESETS[reframeSettings.targetAspectRatio].height}

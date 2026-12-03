@@ -24,14 +24,14 @@ export const BackgroundTasksIndicator: React.FC<{ className?: string }> = ({ cla
   trigger="click"
   arrow={false}
   content={<div className={"w-[400px] max-w-[calc(100vw-24px)] p-0 data-[state=open]:animate-none data-[state=closed]:animate-none"} data-testid={"background-tasks-panel"}>
-        <Suspense fallback={<p className="px-3 py-6 text-center text-xs text-fg-muted" role="status">{t("Loading tasks…")}</p>}>
+        <Suspense fallback={<p className="px-3 py-6 text-center text-xs text-(--text-primary)-muted" role="status">{t("Loading tasks…")}</p>}>
           <BackgroundTasksList />
         </Suspense>
       </div>}
 >
   <button
           type="button"
-          className={cn("relative flex h-full items-center gap-1.5 rounded px-2 text-xs font-medium text-fg-1 transition-colors hover:bg-bg-2 hover:text-fg-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent", className)}
+          className={cn("relative flex h-full items-center gap-1.5 rounded px-2 text-xs font-medium text-(--text-primary)-1 transition-colors hover:bg-bg-2 hover:text-(--text-primary)-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent", className)}
           aria-label={t("Background tasks: {label}", { label: summary.label })}
           data-testid="background-tasks-button"
           data-active={summary.active}

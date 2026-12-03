@@ -126,7 +126,7 @@ export const PeakHoldReadout = memo(function PeakHoldReadout({
       data-testid={testId}
       className={cn(
         "h-4 w-full rounded-sm bg-bg-2 text-center font-mono text-[10px] tabular-nums",
-        hot ? "text-status-error" : "text-fg-muted",
+        hot ? "text-status-error" : "text-(--text-primary)-muted",
       )}
     >
       {peak > 0 ? `${formatDb(db)} dB` : t("-∞ dB")}
@@ -188,8 +188,8 @@ export function AutomationPointsEditor({
     onCommit(next.length ? [...next].sort((a, b) => a.time - b.time) : null);
   return (
     <div className="flex flex-col gap-2" data-testid={testId}>
-      <div className="text-xs font-semibold text-fg">{title}</div>
-      {list.length === 0 && <div className="text-[11px] text-fg-muted">{t("No automation. The level stays at its fader value.")}</div>}
+      <div className="text-xs font-semibold text-(--text-primary)">{title}</div>
+      {list.length === 0 && <div className="text-[11px] text-(--text-primary)-muted">{t("No automation. The level stays at its fader value.")}</div>}
       {list.map((point, index) => (
         <div key={`${index}-${point.time}`} className="flex items-center gap-1" data-testid={`${testId}-point-${index}`}>
           <Input
@@ -204,7 +204,7 @@ export function AutomationPointsEditor({
               if (Number.isFinite(time) && time !== point.time) commit(list.map((p, i) => (i === index ? { ...p, time } : p)));
             }}
           />
-          <span className="text-[10px] text-fg-muted">s</span>
+          <span className="text-[10px] text-(--text-primary)-muted">s</span>
           <Input
             type="number"
             step={0.05}
@@ -218,12 +218,12 @@ export function AutomationPointsEditor({
               if (Number.isFinite(value) && value !== point.value) commit(list.map((p, i) => (i === index ? { ...p, value } : p)));
             }}
           />
-          <span className="w-12 truncate font-mono text-[10px] text-fg-muted">{toDbText(point.value)}</span>
+          <span className="w-12 truncate font-mono text-[10px] text-(--text-primary)-muted">{toDbText(point.value)}</span>
           <Button
             htmlType="button"
             type="text"
             size="small"
-            className="size-5 text-fg-muted hover:text-status-error"
+            className="size-5 text-(--text-primary)-muted hover:text-status-error"
             aria-label={t("Remove {title} point {value}", { title, value: index + 1 })}
             onClick={() => commit(list.filter((_, i) => i !== index))}
           >
@@ -270,7 +270,7 @@ export const SendsSection = memo(function SendsSection({
   const timeline = () => useProjectStore.getState().project.timeline;
   return (
     <div className="flex w-full flex-col gap-1" role="group" aria-label={t("{trackName} sends", { trackName })} data-testid={`sends-${trackId}`}>
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">{t("Sends")} {list.length}</span>
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Sends")} {list.length}</span>
       {list.map((send) => {
         const bus = buses.find((b) => b.id === send.busId);
         const name = bus?.name ?? "Missing bus";
@@ -282,13 +282,13 @@ export const SendsSection = memo(function SendsSection({
             data-bus-id={send.busId}
           >
             <div className="flex items-center gap-0.5">
-              <span className="min-w-0 flex-1 truncate text-[11px] text-fg-2" title={name}>
+              <span className="min-w-0 flex-1 truncate text-[11px] text-(--text-primary)-2" title={name}>
                 {name}
               </span>
               <Button
                 htmlType="button"
                 type="text"
-                className={cn("h-4 px-1 text-[9px] font-bold", send.preFader ? "text-status-warning" : "text-fg-muted")}
+                className={cn("h-4 px-1 text-[9px] font-bold", send.preFader ? "text-status-warning" : "text-(--text-primary)-muted")}
                 aria-pressed={send.preFader}
                 aria-label={send.preFader ? t("Pre-fader send from {trackName} to {name}; click to switch", { trackName, name }) : t("Post-fader send from {trackName} to {name}; click to switch", { trackName, name })}
                 title={send.preFader ? t("Pre-fader (ignores the track fader)") : t("Post-fader (follows the track fader)")}
@@ -315,7 +315,7 @@ export const SendsSection = memo(function SendsSection({
                 <Button
                   htmlType="button"
                   type="text"
-                  className={cn("h-4 px-1 text-[9px] font-bold", send.automation?.length ? "text-accent" : "text-fg-muted")}
+                  className={cn("h-4 px-1 text-[9px] font-bold", send.automation?.length ? "text-accent" : "text-(--text-primary)-muted")}
                   aria-label={t("Automate send from {trackName} to {name}", { trackName, name })}
                   data-testid={`send-auto-${trackId}-${send.id}`}
                 >
@@ -326,7 +326,7 @@ export const SendsSection = memo(function SendsSection({
                 htmlType="button"
                 type="text"
                 size="small"
-                className="size-4 text-fg-muted hover:text-status-error"
+                className="size-4 text-(--text-primary)-muted hover:text-status-error"
                 aria-label={t("Remove send from {trackName} to {name}", { trackName, name })}
                 onClick={() => void commitRoutingPlan(planRemoveSend(timeline(), trackId, send.id))}
               >
@@ -339,7 +339,7 @@ export const SendsSection = memo(function SendsSection({
                 label={t("Send level {trackName} to {name}", { trackName, name })}
                 onCommit={(level) => void commitRoutingPlan(planSetSend(timeline(), trackId, send.id, { level }))}
               />
-              <span className="w-11 shrink-0 text-right font-mono text-[10px] text-fg-muted">{toDbText(send.level)}</span>
+              <span className="w-11 shrink-0 text-right font-mono text-[10px] text-(--text-primary)-muted">{toDbText(send.level)}</span>
             </div>
           </div>
         );

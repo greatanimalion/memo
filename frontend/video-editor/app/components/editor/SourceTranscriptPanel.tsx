@@ -174,13 +174,13 @@ export function SourceTranscriptPanel() {
               data-testid={`source-transcript-scope-${value}`}
               aria-pressed={scope === value}
               onClick={() => setScope(value)}
-              className={`px-2 py-1 ${scope === value ? "bg-bg-2 font-semibold text-fg" : "text-fg-3 hover:text-fg-2"}`}
+              className={`px-2 py-1 ${scope === value ? "bg-bg-2 font-semibold text-(--text-primary)" : "text-(--text-primary)-3 hover:text-(--text-primary)-2"}`}
             >
               {value === "clip" ? t("This clip") : t("All clips")}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-1 text-fg-3">
+        <label className="flex items-center gap-1 text-(--text-primary)-3">
           <input type="checkbox" checked={fuzzy} onChange={(e) => setFuzzy(e.currentTarget.checked)} data-testid="source-transcript-fuzzy" />
           {t("Fuzzy")}
         </label>
@@ -195,7 +195,7 @@ export function SourceTranscriptPanel() {
           />
         )}
         <span className="ml-auto flex items-center gap-1.5">
-          <span className="text-fg-3" data-testid="source-transcript-selection-range">
+          <span className="text-(--text-primary)-3" data-testid="source-transcript-selection-range">
             {selected ? `${tc(words[lo].start)} – ${tc(words[hi].end)}` : ""}
           </span>
           <Button htmlType="button" type="default" size="small" data-testid="source-transcript-insert" disabled={!selected} title={t("Insert the selected text at the timeline playhead")} onMouseDown={(e) => e.preventDefault()} onClick={() => edit("insert")}>
@@ -210,7 +210,7 @@ export function SourceTranscriptPanel() {
       {(query.trim() || speaker) && (
         <ul data-testid="source-transcript-results" aria-label={t("Transcript search results")} className="max-h-[38%] shrink-0 overflow-y-auto border-b border-border">
           {hits.length === 0 ? (
-            <li className="px-2.5 py-1.5 text-fg-3" data-testid="source-transcript-no-results">
+            <li className="px-2.5 py-1.5 text-(--text-primary)-3" data-testid="source-transcript-no-results">
               {scope === "all" && Object.values(entries).every((e) => !e.transcript)
                 ? t("No clip has a transcript yet. Open a clip and transcribe it.")
                 : t("No matches.")}
@@ -226,11 +226,11 @@ export function SourceTranscriptPanel() {
                   onClick={() => openHit(hit)}
                   className="flex w-full items-baseline gap-2 px-2.5 py-1 text-left hover:bg-bg-2"
                 >
-                  <span className="shrink-0 font-mono tabular-nums text-fg-3">{tc(hit.time)}</span>
-                  {scope === "all" && <span className="shrink-0 max-w-[30%] truncate font-medium text-fg-2">{hit.mediaName}</span>}
-                  {hit.speaker && <span className="shrink-0 text-fg-3">{hit.speaker}</span>}
-                  <span className="min-w-0 truncate text-fg-3">
-                    {hit.before} <mark className="rounded bg-accent/25 px-0.5 text-fg">{hit.match}</mark> {hit.after}
+                  <span className="shrink-0 font-mono tabular-nums text-(--text-primary)-3">{tc(hit.time)}</span>
+                  {scope === "all" && <span className="shrink-0 max-w-[30%] truncate font-medium text-(--text-primary)-2">{hit.mediaName}</span>}
+                  {hit.speaker && <span className="shrink-0 text-(--text-primary)-3">{hit.speaker}</span>}
+                  <span className="min-w-0 truncate text-(--text-primary)-3">
+                    {hit.before} <mark className="rounded bg-accent/25 px-0.5 text-(--text-primary)">{hit.match}</mark> {hit.after}
                   </span>
                 </button>
               </li>
@@ -241,24 +241,24 @@ export function SourceTranscriptPanel() {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
         {!media ? (
-          <p className="text-fg-3">{t("Load a clip in the Source monitor to see its transcript.")}</p>
+          <p className="text-(--text-primary)-3">{t("Load a clip in the Source monitor to see its transcript.")}</p>
         ) : media.type === "image" ? (
-          <p className="text-fg-3">{t("Images have no transcript.")}</p>
+          <p className="text-(--text-primary)-3">{t("Images have no transcript.")}</p>
         ) : status === "offline" ? (
-          <p className="text-fg-3">{t("This media is offline. Relink it to work with its transcript.")}</p>
+          <p className="text-(--text-primary)-3">{t("This media is offline. Relink it to work with its transcript.")}</p>
         ) : status === "transcribing" ? (
-          <p data-testid="source-transcript-progress" className="text-fg-2">
+          <p data-testid="source-transcript-progress" className="text-(--text-primary)-2">
             {entry?.message ?? t("Transcribing…")} {typeof entry?.progress === "number" ? `${Math.round(entry.progress * 100)}%` : ""}
           </p>
         ) : transcript && words.length ? (
           <div data-testid="source-transcript-words" className="leading-[1.9]">
             {entry?.record?.engine === "whisper" && (
-              <p className="mb-1 text-fg-3">{t("Word times inside each phrase are estimated.")}</p>
+              <p className="mb-1 text-(--text-primary)-3">{t("Word times inside each phrase are estimated.")}</p>
             )}
             {transcript.sentences.map((sentence) => (
               <p key={sentence.index} className="mb-1.5">
-                <span className="mr-2 font-mono tabular-nums text-fg-3">{tc(sentence.start)}</span>
-                {sentence.speaker && <span className="mr-2 font-medium text-fg-2">{sentence.speaker}</span>}
+                <span className="mr-2 font-mono tabular-nums text-(--text-primary)-3">{tc(sentence.start)}</span>
+                {sentence.speaker && <span className="mr-2 font-medium text-(--text-primary)-2">{sentence.speaker}</span>}
                 {words.slice(sentence.wordStart, sentence.wordEnd).map((word) => {
                   const isSelected = word.index >= lo && word.index <= hi;
                   return (
@@ -281,7 +281,7 @@ export function SourceTranscriptPanel() {
                       }}
                       onDoubleClick={() => selectSentence(word.index)}
                       className={`cursor-pointer select-none rounded px-0.5 ${
-                        isSelected ? "bg-accent/35 text-fg" : word.index === activeWord ? "bg-bg-2 text-fg" : hitWords.has(word.index) ? "bg-accent/15 text-fg" : "text-fg-2 hover:bg-bg-2"
+                        isSelected ? "bg-accent/35 text-(--text-primary)" : word.index === activeWord ? "bg-bg-2 text-(--text-primary)" : hitWords.has(word.index) ? "bg-accent/15 text-(--text-primary)" : "text-(--text-primary)-2 hover:bg-bg-2"
                       }`}
                     >
                       {word.text}{" "}
@@ -293,7 +293,7 @@ export function SourceTranscriptPanel() {
           </div>
         ) : (
           <div className="flex flex-col items-start gap-2">
-            <p className="text-fg-2">
+            <p className="text-(--text-primary)-2">
               {status === "error" ? entry?.error ?? t("Transcription failed.") : entry?.relinked ? t("This media was relinked to different content, so its earlier transcript was dropped.") : t("This clip has not been transcribed yet.")}
             </p>
             <div className="flex gap-2">
@@ -304,7 +304,7 @@ export function SourceTranscriptPanel() {
                 {t("Import transcript")}
               </Button>
             </div>
-            <p className="text-fg-3">{t("Transcribing runs on this device and the result is remembered for this file.")}</p>
+            <p className="text-(--text-primary)-3">{t("Transcribing runs on this device and the result is remembered for this file.")}</p>
           </div>
         )}
         <input
@@ -321,9 +321,9 @@ export function SourceTranscriptPanel() {
         />
       </div>
       {selected && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1 text-fg-3">
+        <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1 text-(--text-primary)-3">
           <span className="min-w-0 flex-1 truncate" data-testid="source-transcript-selected-text">{selectedText}</span>
-          <button type="button" className="hover:text-fg-2" onClick={() => setSelection(null)}>
+          <button type="button" className="hover:text-(--text-primary)-2" onClick={() => setSelection(null)}>
             {t("Deselect")}
           </button>
         </div>

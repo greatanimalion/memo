@@ -19,7 +19,7 @@ export function MonitorTabs({ active }: { active: MonitorTab }) {
       onClick={() => setTab(id)}
       className={cn(
         "!h-6 rounded-[5px] !px-2 text-xs transition-colors",
-        active === id ? "bg-bg-2 font-semibold text-fg" : "font-normal text-fg-3 hover:text-fg-2",
+        active === id ? "bg-bg-2 font-semibold text-(--text-primary)" : "font-normal text-(--text-primary)-3 hover:text-(--text-primary)-2",
       )}
     >
       {t(label)}

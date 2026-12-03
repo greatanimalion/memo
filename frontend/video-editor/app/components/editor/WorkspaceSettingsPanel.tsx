@@ -292,7 +292,7 @@ export function WorkspaceSettingsPanel() {
                   ? t("KEYBOARD SHORTCUTS")
                   : t("ACCOUNT & CONNECTIONS")}
               </h3>
-              <p className="text-fg-3 text-xs mb-4">
+              <p className="text-(--text-primary)-3 text-xs mb-4">
                 {tab === "shortcuts"
                   ? t("Customize the shortcuts for your editing workflow.")
                   : t("Manage your AI providers, models and API keys.")}

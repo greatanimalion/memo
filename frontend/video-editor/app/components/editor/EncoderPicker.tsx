@@ -86,7 +86,7 @@ export const EncoderPicker: React.FC<EncoderPickerProps> = ({ codec, width, heig
 
   return (
     <div className="col-span-2 border-t border-border pt-4" data-testid="encoder-picker">
-      <span className="mb-2 block text-[11px] font-bold text-fg-2">{t("Encoder")}</span>
+      <span className="mb-2 block text-[11px] font-bold text-(--text-primary)-2">{t("Encoder")}</span>
       <Radio.Group aria-label={t("Encoder")} value={value} onChange={(e) => ((next) => onChange(next as EncoderChoice))(e.target.value)} className="grid grid-cols-3 gap-2">
         {options.map((option) => (
           <label
@@ -96,14 +96,14 @@ export const EncoderPicker: React.FC<EncoderPickerProps> = ({ codec, width, heig
             data-selected={value === option.choice ? "true" : undefined}
             htmlFor={`export-encoder-${option.choice}`}
             className={cn(
-              "relative block min-h-[58px] rounded-md border border-border bg-bg-1 px-3 py-2.5 text-left text-fg transition-colors focus-within:ring-2 focus-within:ring-ring",
+              "relative block min-h-[58px] rounded-md border border-border bg-bg-1 px-3 py-2.5 text-left text-(--text-primary) transition-colors focus-within:ring-2 focus-within:ring-ring",
               option.available ? "cursor-pointer hover:bg-bg-2" : "cursor-not-allowed opacity-60",
               value === option.choice && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]",
             )}
           >
             <Radio id={`export-encoder-${option.choice}`} value={option.choice} disabled={!option.available} aria-label={t(option.label)} className="sr-only" />
             <span className="block text-[11px] font-semibold">{t(option.label)}</span>
-            <span className="mt-0.5 block text-[9px] leading-3 text-fg-muted">{option.detail}</span>
+            <span className="mt-0.5 block text-[9px] leading-3 text-(--text-primary)-muted">{option.detail}</span>
           </label>
         ))}
       </Radio.Group>

@@ -314,7 +314,7 @@ export const Toolbar: React.FC = () => {
           <ShadcnButton type="text"  aria-label={t("Undo")} onClick={() => void useProjectStore.getState().undo()}><EditorHeaderIcon kind="undo" /></ShadcnButton>
           <ShadcnButton type="text"  aria-label={t("Redo")} onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></ShadcnButton>
         </div>
-        <ExportQueueButton className="workspace-queue h-7 w-7 text-fg-2" />
+        <ExportQueueButton className="workspace-queue h-7 w-7 text-(--text-primary)-2" />
         <CollaboratorAvatars compact />
         <ShadcnButton type="text" className="workspace-collab" data-testid="collab-button" data-connection={collabConnection} aria-label={t("Collaborate")} title={t("Edit this project with other people")} onClick={openCollabDialog}>
           {collabConnection === "off" ? t("Collaborate") : collabConnection === "live" ? t("Live") : collabConnection === "offline" ? t("Offline") : t("Joining…")}
@@ -387,10 +387,10 @@ export const Toolbar: React.FC = () => {
           />
           <div className="fixed top-topbar right-0 bottom-0 w-80 bg-bg-1 border-l border-border z-50 shadow-lg animate-in slide-in-from-right duration-200">
             <div className="flex items-center justify-between p-3 border-b border-border">
-              <span className="font-bold text-sm text-fg">
+              <span className="font-bold text-sm text-(--text-primary)">
                 {t("Action history")}
               </span>
-              <ShadcnButton type="text" size="small" onClick={closeModal} htmlType="button" aria-label={t("Close action history")} title={t("Close action history")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1.5 rounded hover:bg-hover text-fg-3 hover:text-fg transition-colors">
+              <ShadcnButton type="text" size="small" onClick={closeModal} htmlType="button" aria-label={t("Close action history")} title={t("Close action history")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1.5 rounded hover:bg-hover text-(--text-primary)-3 hover:text-(--text-primary) transition-colors">
                 {<X size={14} aria-hidden />}
               </ShadcnButton>
             </div>

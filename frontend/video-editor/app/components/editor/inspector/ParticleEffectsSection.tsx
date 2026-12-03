@@ -126,9 +126,9 @@ export function ParticleEffectsSection({
         </div>
       </EffectPreviewProvider>
       {effects.length === 0 ? (
-        <div className="py-6 text-center text-xs text-fg-3">
+        <div className="py-6 text-center text-xs text-(--text-primary)-3">
           <Sparkles size={24} className="mx-auto mb-2 opacity-50" aria-hidden />
-          <p className="text-fg-2">{t("No particle effects added")}</p>
+          <p className="text-(--text-primary)-2">{t("No particle effects added")}</p>
           <p className="mt-1 text-[10px]">
             {t("Select a preset above to add effects")}
           </p>
@@ -239,7 +239,7 @@ function ParticleEditor({
                 <ChevronRight size={14} aria-hidden />
               )}
             </Button>
-          <span className="min-w-0 flex-1 truncate text-xs font-medium capitalize text-fg">
+          <span className="min-w-0 flex-1 truncate text-xs font-medium capitalize text-(--text-primary)">
             {effect.type}
           </span>
           {onPreviewEffect && (
@@ -263,7 +263,7 @@ function ParticleEditor({
             onClick={() => onToggleEffect(effect.id, !effect.enabled)}
             className={cn(
               "h-7 w-7",
-              effect.enabled ? "text-accent" : "text-fg-3",
+              effect.enabled ? "text-accent" : "text-(--text-primary)-3",
             )}
           >
             {effect.enabled ? (
@@ -278,7 +278,7 @@ function ParticleEditor({
             size="small"
             aria-label={t("Remove effect")}
             onClick={() => onRemoveEffect(effect.id)}
-            className="h-7 w-7 text-fg-3 hover:text-red-400"
+            className="h-7 w-7 text-(--text-primary)-3 hover:text-red-400"
           >
             <Trash2 size={12} aria-hidden />
           </Button>
@@ -286,7 +286,7 @@ function ParticleEditor({
         <div inert={!open} aria-hidden={!open}>
           {open ? <>
             <div className="grid grid-cols-2 gap-3">
-              <label className="space-y-1.5 text-xs font-normal text-fg-2">
+              <label className="space-y-1.5 text-xs font-normal text-(--text-primary)-2">
                 <span>{t("Start Time (s)")}</span>
                 <Input
                   {...start}
@@ -296,7 +296,7 @@ function ParticleEditor({
                   className="h-[30px] text-right font-mono text-[11px]"
                 />
               </label>
-              <label className="space-y-1.5 text-xs font-normal text-fg-2">
+              <label className="space-y-1.5 text-xs font-normal text-(--text-primary)-2">
                 <span>{t("Duration (s)")}</span>
                 <Input
                   {...duration}
@@ -312,7 +312,7 @@ function ParticleEditor({
                 <Button
                   htmlType="button"
                   type="text"
-                  className="h-7 w-full justify-between px-0 text-[11px] text-fg-2"
+                  className="h-7 w-full justify-between px-0 text-[11px] text-(--text-primary)-2"
                 >
                   {t("Particle Settings")}
                   <ChevronDown size={12} className={settingsOpen ? undefined : "-rotate-90"} aria-hidden />
@@ -401,7 +401,7 @@ function ParticleEditor({
                     step={5}
                     onChange={(value) => update({ turbulence: value })}
                   />
-                  <label className="block space-y-1.5 text-xs font-normal text-fg-2">
+                  <label className="block space-y-1.5 text-xs font-normal text-(--text-primary)-2">
                     <span>{t("Blend Mode")}</span>
                     <Select
   value={effect.config.blendMode}
@@ -434,7 +434,7 @@ function ParticleEditor({
                 <Button
                   htmlType="button"
                   type="text"
-                  className="h-7 w-full justify-between px-0 text-[11px] text-fg-2"
+                  className="h-7 w-full justify-between px-0 text-[11px] text-(--text-primary)-2"
                 >
                   {t("Colors (")}{effect.config.colors.length})
                   <ChevronDown size={12} className={colorsOpen ? undefined : "-rotate-90"} aria-hidden />
@@ -527,10 +527,10 @@ const ParticlePresetCard: React.FC<{
       >
         <EffectLivePreview def={def} active={active} />
       </span>
-      <span className="block truncate text-[9px] font-semibold text-fg">
+      <span className="block truncate text-[9px] font-semibold text-(--text-primary)">
         {preset.name}
       </span>
-      <span className="block truncate text-[8px] text-fg-4">
+      <span className="block truncate text-[8px] text-(--text-primary)-4">
         {t(preset.description)}
       </span>
     </Button>
@@ -568,7 +568,7 @@ const ColorSwatch: React.FC<ColorSwatchProps> = ({
           htmlType="button"
           aria-label={t("Remove color")}
           title={t("Remove color")}
-          className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400"
+          className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-(--text-primary)-3 hover:text-red-400"
         >
           {<Trash2 size={12} aria-hidden />}
         </Button>

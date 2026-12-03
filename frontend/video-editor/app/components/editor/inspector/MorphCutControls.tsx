@@ -45,7 +45,7 @@ export const MorphCutControls: React.FC<{
   return (
     <div className="space-y-2" data-testid="morph-cut-controls">
       <div className="space-y-1">
-        <span className="text-fg-2 font-normal text-[10px]">{t("Analysis detail")}</span>
+        <span className="text-(--text-primary)-2 font-normal text-[10px]">{t("Analysis detail")}</span>
         <Select
   value={quality}
   onChange={(value) => onChange("quality", value)}
@@ -58,7 +58,7 @@ export const MorphCutControls: React.FC<{
   ]}
 />
       </div>
-      <p className="text-fg-2 text-[10px] leading-snug" role="status" aria-live="polite" data-testid="morph-cut-status" data-status={state.status}>
+      <p className="text-(--text-primary)-2 text-[10px] leading-snug" role="status" aria-live="polite" data-testid="morph-cut-status" data-status={state.status}>
         {transitionId ? morphCutStatusLine(state) : t("Add the transition, then it analyses in the background.")}
       </p>
       {analysing && transitionId && (
@@ -93,7 +93,7 @@ export const MorphCutControls: React.FC<{
           <div className="h-full bg-accent" style={{ width: `${Math.round(state.progress * 100)}%` }} />
         </div>
       )}
-      <p className="text-fg-2 text-[10px] leading-snug">
+      <p className="text-(--text-primary)-2 text-[10px] leading-snug">
         {t("Best for jump cuts in one continuous shot (a talking head). It matches the last frame of the outgoing clip to the first frame of the incoming clip; shots that differ too much stay a cross dissolve.")}
       </p>
     </div>

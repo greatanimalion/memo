@@ -98,7 +98,7 @@ const DirectionSelector: React.FC<{
 
   return (
     <div className="space-y-1">
-      <span className="text-fg-2 font-normal text-[10px]">
+      <span className="text-(--text-primary)-2 font-normal text-[10px]">
         {t("Direction")}
       </span>
       <div className="workspace-transition-directions" style={{ gridTemplateColumns: `repeat(${choices.length}, minmax(0, 1fr))` }}>
@@ -122,7 +122,7 @@ const CORNERS = [
 /** Picks the corner a transition starts from (inset, page peel). */
 const CornerSelector: React.FC<{ value: string; onChange: (corner: string) => void }> = ({ value, onChange }) => (
   <div className="space-y-1">
-    <span className="text-fg-2 font-normal text-[10px]">{translateNow("Corner")}</span>
+    <span className="text-(--text-primary)-2 font-normal text-[10px]">{translateNow("Corner")}</span>
     <div className="workspace-transition-directions" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
       {CORNERS.map((corner) => (
         <Button type="default" size="small" key={corner.value} onClick={() => onChange(corner.value)} htmlType="button" aria-pressed={value === corner.value} aria-label={translateNow(corner.label)} title={translateNow(corner.label)}>

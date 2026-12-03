@@ -107,7 +107,7 @@ const EffectParamAnimationRow: React.FC<RowProps> = ({
         >
           <Timer size={12} aria-hidden />
         </Button>
-        <span className="min-w-0 flex-1 truncate text-[10px] text-fg-2">{t(param.label)}</span>
+        <span className="min-w-0 flex-1 truncate text-[10px] text-(--text-primary)-2">{t(param.label)}</span>
         {animated ? (
           <>
             <Button htmlType="button" type="text" size="small" className={iconButton} aria-label={t("Previous {label} keyframe", { label: param.label })}
@@ -125,7 +125,7 @@ const EffectParamAnimationRow: React.FC<RowProps> = ({
             </Button>
           </>
         ) : (
-          <span className="text-[10px] tabular-nums text-fg-3">{formatValue(value, param.step)}</span>
+          <span className="text-[10px] tabular-nums text-(--text-primary)-3">{formatValue(value, param.step)}</span>
         )}
       </div>
       {animated && (
@@ -170,7 +170,7 @@ export const EffectAnimationControls: React.FC<{
   const animatedCount = params.filter((param) => getEffectParamKeyframes(keyframes, effect.id, param.key).length > 0).length;
   return (
     <details className="rounded-md border border-border bg-bg-1 px-2 py-1" open={animatedCount > 0}>
-      <summary className="cursor-pointer select-none text-[10px] text-fg-2">
+      <summary className="cursor-pointer select-none text-[10px] text-(--text-primary)-2">
         {t("Animation")}{animatedCount > 0 ? t(" ({animatedCount} animated)", { animatedCount: String(animatedCount) }) : ""}
       </summary>
       <div className="mt-1.5 space-y-1.5">

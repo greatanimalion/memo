@@ -73,7 +73,7 @@ export const EditingTemplateControls: React.FC<EditingTemplateControlsProps> = (
           return (
             <div key={control.id} className="space-y-2">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-fg-2 font-bold block text-[11px]">
+                <span className="text-(--text-primary)-2 font-bold block text-[11px]">
                   {t(control.label)}
                 </span>
                 <span className="rounded-full bg-background-tertiary px-2 py-0.5 text-[10px] text-text-secondary">
@@ -96,7 +96,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
         if (control.type === "toggle") {
           return (
             <div key={control.id} className="flex items-center justify-between gap-3">
-              <span className="text-fg-2 font-bold block text-[11px]">
+              <span className="text-(--text-primary)-2 font-bold block text-[11px]">
                 {t(control.label)}
               </span>
               <ShadcnSwitch
@@ -119,7 +119,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
 
           return (
             <div key={control.id} className="space-y-2">
-              <span className="text-fg-2 font-bold block text-[11px]">
+              <span className="text-(--text-primary)-2 font-bold block text-[11px]">
                 {t(control.label)}
               </span>
               <Select
@@ -135,7 +135,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
                 }}
   aria-label={t(control.label)}
   className={uiCn(
-                    "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+                    "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                     "h-10 w-full rounded-xl border border-border bg-background-tertiary px-3 text-xs text-text-primary focus:border-primary/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60",
                     undefined,
                   )}
@@ -158,7 +158,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
         if (control.type === "color") {
           return (
             <div key={control.id} className="space-y-2">
-              <span className="text-fg-2 font-bold block text-[11px]">
+              <span className="text-(--text-primary)-2 font-bold block text-[11px]">
                 {t(control.label)}
               </span>
               <div className="flex items-center gap-3">
@@ -176,7 +176,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
                   }}
                   disabled={disabled}
                   className={uiCn(
-                    "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors placeholder:text-fg-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
+                    "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
                     "h-10 flex-1 rounded-xl border border-border bg-background-tertiary px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-primary/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 md:text-xs",
                   )}
                 />
@@ -187,7 +187,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
 
         return (
           <div key={control.id} className="space-y-2">
-            <span className="text-fg-2 font-bold block text-[11px]">
+            <span className="text-(--text-primary)-2 font-bold block text-[11px]">
               {t(control.label)}
             </span>
             <ShadcnInput
@@ -199,7 +199,7 @@ className="w-full disabled:cursor-not-allowed disabled:opacity-60" />
               }}
               disabled={disabled}
               className={uiCn(
-                "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors placeholder:text-fg-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
+                "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
                 "h-10 w-full rounded-xl border border-border bg-background-tertiary px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-primary/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 md:text-xs",
               )}
             />

@@ -78,13 +78,13 @@ const MasterChannel = memo(function MasterChannel({
   const dbValue = volumeToDb(volume);
   return (
     <div className="flex flex-col items-center gap-2 p-3 bg-bg-1 rounded-lg min-w-37 w-37 shrink-0 border border-border" data-testid="master-channel">
-      <span className="font-bold text-xs text-fg-2">MASTER</span>
+      <span className="font-bold text-xs text-(--text-primary)-2">MASTER</span>
 
       <MixerLevelMeters levels={levels} label={t("Master")} className="w-6" />
 
       {/* Master fader */}
       <div className="flex flex-col items-center gap-1">
-        <span className="text-xs text-fg-muted font-mono w-16 whitespace-nowrap text-center">
+        <span className="text-xs text-(--text-primary)-muted font-mono w-16 whitespace-nowrap text-center">
           {formatDb(dbValue)} dB
         </span>
         <Slider
@@ -466,9 +466,9 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
     >
       {/* Header */}
       <div className="mb-4 flex flex-wrap items-center gap-y-2">
-        <span className="whitespace-nowrap text-lg font-semibold text-fg">{t("Audio Mixer")}</span>
+        <span className="whitespace-nowrap text-lg font-semibold text-(--text-primary)">{t("Audio Mixer")}</span>
         <div className="ml-3 flex shrink-0 items-center gap-1.5" data-testid="mixer-channel-layout-group">
-          <span className="text-xs text-fg-muted" id="mixer-channel-layout-label">{t("Sequence audio")}</span>
+          <span className="text-xs text-(--text-primary)-muted" id="mixer-channel-layout-label">{t("Sequence audio")}</span>
           <Select
             value={channelLayout}
             onChange={(next) => void setSequenceChannelLayout(next as ChannelLayout)}
@@ -484,7 +484,7 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
           />
         </div>
         <div className="ml-3 flex shrink-0 items-center gap-1.5" data-testid="mixer-output-device-group">
-          <span className="text-xs text-fg-muted">{t("Output")}</span>
+          <span className="text-xs text-(--text-primary)-muted">{t("Output")}</span>
           <AudioOutputSelect compact testId="mixer-audio-output" />
         </div>
         <div className="ml-auto mr-2 flex flex-wrap items-center justify-end gap-1.5" data-testid="mixer-routing-actions">
@@ -527,7 +527,7 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
             htmlType="button"
             aria-label={t("Close mixer")}
             title={t("Close mixer")}
-            className="text-fg-muted hover:text-fg"
+            className="text-(--text-primary)-muted hover:text-(--text-primary)"
           >
             {<X size={16} aria-hidden />}
           </Button>
@@ -557,7 +557,7 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
               />
             ))
           ) : (
-            <span className="font-normal text-fg-muted text-sm py-8 px-4">
+            <span className="font-normal text-(--text-primary)-muted text-sm py-8 px-4">
               {t("No audio tracks in timeline. Add audio or video tracks to see channel strips.")}
             </span>
           )}
@@ -591,7 +591,7 @@ export const AudioMixer: React.FC<AudioMixerProps> = ({
       <LoudnessPanel visible={visible} />
 
       {/* Status bar */}
-      <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
+      <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-(--text-primary)-muted">
         <span>
           {channels.length} {t("channel")}{channels.length !== 1 ? "s" : ""}
           {buses.length > 0 && (

@@ -24,7 +24,7 @@ export const EnhancedTextPreview: React.FC<EnhancedTextPreviewProps> = ({
 }) => {
   const t = useT();
   return (
-    <div className="min-w-0 rounded-[7px] shadow-none text-fg p-2 space-y-1.5 border border-amber-500/20 bg-amber-500/5"
+    <div className="min-w-0 rounded-[7px] shadow-none text-(--text-primary) p-2 space-y-1.5 border border-amber-500/20 bg-amber-500/5"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
@@ -33,7 +33,7 @@ export const EnhancedTextPreview: React.FC<EnhancedTextPreviewProps> = ({
             {t("Enhanced - edit below then Generate")}
           </span>
         </div>
-        <Button type="primary" onClick={onDiscard} htmlType="button" aria-label={t("Discard")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 bg-transparent hover:bg-bg-2 text-[9px] text-fg-3 hover:text-red-400 transition-colors">
+        <Button type="primary" onClick={onDiscard} htmlType="button" aria-label={t("Discard")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 bg-transparent hover:bg-bg-2 text-[9px] text-(--text-primary)-3 hover:text-red-400 transition-colors">
           <span className="truncate">{t("Discard")}</span>
         </Button>
       </div>
@@ -43,7 +43,7 @@ export const EnhancedTextPreview: React.FC<EnhancedTextPreviewProps> = ({
         onChange={(event) => onUpdate(event.currentTarget.value)}
         style={{ width: "100%" }}
         className={cn(
-          "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors placeholder:text-fg-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
+          "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
           "min-h-[5.75rem] resize-y leading-5",
           undefined,
           "text-[10px] md:text-[10px]",

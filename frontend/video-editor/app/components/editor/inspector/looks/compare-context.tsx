@@ -36,7 +36,7 @@ export const CompareToggle: React.FC<{ testId: string }> = ({ testId }) => {
       data-testid={testId}
       onClick={() => setCompare(!compare)}
       className={`h-5 shrink-0 rounded border px-1.5 text-[9px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        compare ? "border-primary bg-primary/15 text-fg" : "border-border bg-bg-1 text-fg-2 hover:text-fg"
+        compare ? "border-primary bg-primary/15 text-(--text-primary)" : "border-border bg-bg-1 text-(--text-primary)-2 hover:text-(--text-primary)"
       }`}
     >
       {t("Before / after")}

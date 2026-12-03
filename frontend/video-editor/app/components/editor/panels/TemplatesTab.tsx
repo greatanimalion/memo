@@ -130,14 +130,14 @@ export function TemplatesTab() {
         <Search
           size={14}
           aria-hidden
-          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-3"
+          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-primary)-3"
         />
         <Input
           aria-label={t("Search templates")}
           placeholder={t("Search templates...")}
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
-          className="h-9 w-full rounded-lg border-border bg-bg-2 pl-8 pr-3 text-xs text-fg"
+          className="h-9 w-full rounded-lg border-border bg-bg-2 pl-8 pr-3 text-xs text-(--text-primary)"
         />
       </div>
       <div
@@ -150,7 +150,7 @@ export function TemplatesTab() {
               key={category.id}
               value={category.id}
               aria-label={category.name}
-              className="h-7 rounded-full border border-border bg-bg-2 px-2.5 text-[10px] text-fg-3 data-[state=on]:border-primary data-[state=on]:bg-primary/20 data-[state=on]:text-primary"
+              className="h-7 rounded-full border border-border bg-bg-2 px-2.5 text-[10px] text-(--text-primary)-3 data-[state=on]:border-primary data-[state=on]:bg-primary/20 data-[state=on]:text-primary"
              type={(category.id) === (selectedCategory) ? "primary" : "default"} onClick={() => ((value) => {
           if (value) setSelectedCategory(value as typeof selectedCategory);
         })(category.id)}>
@@ -165,11 +165,11 @@ export function TemplatesTab() {
         </p>
       )}
       {loading ? (
-        <p role="status" className="py-12 text-center text-xs text-fg-3">
+        <p role="status" className="py-12 text-center text-xs text-(--text-primary)-3">
           {t("Loading templates...")}
         </p>
       ) : !filteredTemplates.length ? (
-        <p className="py-8 text-center text-xs text-fg-3">{t("No templates found")}</p>
+        <p className="py-8 text-center text-xs text-(--text-primary)-3">{t("No templates found")}</p>
       ) : (
         <div className="grid grid-cols-2 gap-2">
           {filteredTemplates.map((template) => (
@@ -185,10 +185,10 @@ export function TemplatesTab() {
               <span className="mb-2 block aspect-video w-full overflow-hidden rounded bg-bg-1">
                 <TemplateThumb template={template} />
               </span>
-              <span className="w-full truncate text-[10px] font-medium text-fg">
+              <span className="w-full truncate text-[10px] font-medium text-(--text-primary)">
                 {template.name}
               </span>
-              <span className="mt-1 flex flex-wrap items-center gap-2 text-[9px] text-fg-3">
+              <span className="mt-1 flex flex-wrap items-center gap-2 text-[9px] text-(--text-primary)-3">
                 <span className="capitalize">
                   {template.category.replace("-", " ")}
                 </span>
@@ -225,7 +225,7 @@ export function TemplatesTab() {
 >
           <div className="mb-4 flex flex-col space-y-1.5 text-left">
             <h3 className="m-0 text-lg font-semibold">{selected?.name}</h3>
-            <p className="m-0 text-sm text-fg-2">
+            <p className="m-0 text-sm text-(--text-primary)-2">
               {t("Your current project will be saved in Recents before this template opens as a new project.")}
             </p>
           </div>
@@ -255,7 +255,7 @@ export function TemplatesTab() {
           {applying && (
             <span
               role="status"
-              className="flex items-center gap-2 text-xs text-fg-3"
+              className="flex items-center gap-2 text-xs text-(--text-primary)-3"
             >
               <Loader2 size={12} aria-hidden className="animate-spin" />
               {t("Saving and opening template...")}

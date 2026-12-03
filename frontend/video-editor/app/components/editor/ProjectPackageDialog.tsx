@@ -339,15 +339,15 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
   width={560}
   closable={false}
   destroyOnHidden
-  className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[560px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg shadow-xl"
+  className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[560px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-(--text-primary) shadow-xl"
   open
 >
         <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 flex-row items-start gap-3 space-y-0 border-b border-border px-5 py-4 text-left")}>
           <div className="min-w-0 flex-1">
-            <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold leading-5 text-fg")}>
+            <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold leading-5 text-(--text-primary)")}>
               {t("Project backups")}
             </h3>
-            <p className={cn("m-0 text-sm text-fg-2", "mt-1 text-[12px] leading-4 text-fg-muted")}>
+            <p className={cn("m-0 text-sm text-(--text-primary)-2", "mt-1 text-[12px] leading-4 text-(--text-primary)-muted")}>
               {t("Take your edits and original media with you.")}
             </p>
           </div>
@@ -358,7 +358,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
             aria-label={t("Close dialog")}
             onClick={close}
             disabled={committing.current}
-            className="h-7 w-7 shrink-0 text-fg-muted"
+            className="h-7 w-7 shrink-0 text-(--text-primary)-muted"
           >
             <X size={15} aria-hidden />
           </Button>
@@ -368,11 +368,11 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
             className="space-y-3 rounded-lg border border-border bg-bg-1 p-4"
             aria-label={t("Back up current project")}
           >
-            <h3 className="text-sm font-semibold text-fg">{projectName}</h3>
-            <p className="text-xs text-fg-2">
+            <h3 className="text-sm font-semibold text-(--text-primary)">{projectName}</h3>
+            <p className="text-xs text-(--text-primary)-2">
               {summary.count} {t("media file")}{summary.count === 1 ? "" : "s"} {t("· approximately")} {formatPackageBytes(summary.bytes)}
             </p>
-            <p className="text-xs leading-relaxed text-fg-3">
+            <p className="text-xs leading-relaxed text-(--text-primary)-3">
               {t("The backup includes original videos, images, audio, captions, and timeline edits. Preview proxies can be recreated. Uploaded custom fonts need to be installed in the destination browser.")}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -394,7 +394,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
                   htmlType="button"
                   aria-label={t("Choose file location")}
                   disabled={busy || exporting}
-                  className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"
+                  className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
                 >
                   <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                     {<FolderOpen size={15} aria-hidden />}
@@ -403,7 +403,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
                 </Button>
               )}
             </div>
-            <p className="text-xs text-fg-3">
+            <p className="text-xs text-(--text-primary)-3">
               {t("For large projects, choosing a file location writes directly to disk.")}
             </p>
           </section>
@@ -425,7 +425,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
               htmlType="button"
               aria-label={t("Choose backup to open")}
               disabled={busy || exporting}
-              className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"
+              className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
             >
               <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                 {<Upload size={15} aria-hidden />}
@@ -434,16 +434,16 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
             </Button>
             {incoming && (
               <div className="space-y-3 rounded-lg border border-accent/30 bg-accent/5 p-4">
-                <h3 className="text-sm font-semibold text-fg">
+                <h3 className="text-sm font-semibold text-(--text-primary)">
                   {incoming.name}
                 </h3>
-                <p className="text-xs text-fg-2">
+                <p className="text-xs text-(--text-primary)-2">
                   {incoming.settings.width}×{incoming.settings.height} ·{" "}
                   {incoming.settings.frameRate} {t("fps ·")}{" "}
                   {projectMediaSummary(incoming).count} {t("media files ·")}{" "}
                   {formatPackageBytes(projectMediaSummary(incoming).bytes)}
                 </p>
-                <p className="text-xs text-fg-3">
+                <p className="text-xs text-(--text-primary)-3">
                   {t("Opens as an independent copy. Your current project will be saved first.")}
                 </p>
                 <Button type="primary"
@@ -459,13 +459,13 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
             )}
           </section>
           {storage?.quota && (
-            <p className="text-xs text-fg-3">
+            <p className="text-xs text-(--text-primary)-3">
               {t("Browser storage:")} {formatPackageBytes(storage.usage ?? 0)} {t("of")}{" "}
               {formatPackageBytes(storage.quota)} {t("used. Keep a backup outside your browser.")}
             </p>
           )}
           {status && (
-            <p role="status" className="text-xs text-fg-2">
+            <p role="status" className="text-xs text-(--text-primary)-2">
               {status}
             </p>
           )}
@@ -483,7 +483,7 @@ export function ProjectPackageDialog({ onClose }: { onClose: () => void }) {
               (busy ? "Cancel operation" : "Close").trim() || undefined
             }
             disabled={committing.current}
-            className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"
+            className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
           >
             <span className="truncate">
               {busy ? t("Cancel operation") : t("Close")}

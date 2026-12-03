@@ -108,7 +108,7 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
         >
           <ChevronRight size={11} aria-hidden className={collapsed ? "" : "rotate-90"} />
           {t("Sequences")}
-          <span className="font-normal normal-case text-fg-3">{rows.length}</span>
+          <span className="font-normal normal-case text-(--text-primary)-3">{rows.length}</span>
         </button>
         {trailing && <div className="ml-auto min-w-0">{trailing}</div>}
         <button
@@ -167,7 +167,7 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
                       else if (event.key === "F2") setRenamingId(sequence.id);
                     }}
                     className={`flex h-6.5 cursor-pointer items-center gap-2 rounded-sm px-1.5 text-[11.5px] outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent/60 ${
-                      active ? "bg-accent-soft text-(--text-primary)" : "text-fg-2 hover:bg-bg-2 hover:text-(--text-primary)"
+                      active ? "bg-accent-soft text-(--text-primary)" : "text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)"
                     }`}
                   >
                     <span
@@ -181,9 +181,9 @@ export const SequencesSection: React.FC<{ data: ProjectPanelData; trailing?: Rea
                     ) : (
                       <span className="min-w-0 flex-1 truncate" title={sequence.name}>{sequence.name}</span>
                     )}
-                    <span className="shrink-0 font-mono text-[10px] text-fg-muted">{formatFrameTimecode(duration, sequence.id === project.activeSequenceId ? settings.frameRate : sequence.settings.frameRate)}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-(--text-primary)-muted">{formatFrameTimecode(duration, sequence.id === project.activeSequenceId ? settings.frameRate : sequence.settings.frameRate)}</span>
                     {instances > 0 && (
-                      <span className="shrink-0 rounded-[3px] bg-bg-3 px-1 text-[9.5px] text-fg-3" title={instances === 1 ? t("Nested {instances} time", { instances }) : t("Nested {instances} times", { instances })}>
+                      <span className="shrink-0 rounded-[3px] bg-bg-3 px-1 text-[9.5px] text-(--text-primary)-3" title={instances === 1 ? t("Nested {instances} time", { instances }) : t("Nested {instances} times", { instances })}>
                         ×{instances}
                       </span>
                     )}

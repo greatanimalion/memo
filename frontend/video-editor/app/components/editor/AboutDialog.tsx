@@ -57,15 +57,15 @@ export function AboutDialog({ open, onOpenChange }: AboutDialogProps) {
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("About OpenReel")}</h3>
-          <p className="m-0 text-sm text-fg-2">{t("An open source video editor for the browser and desktop.")}</p>
+          <p className="m-0 text-sm text-(--text-primary)-2">{t("An open source video editor for the browser and desktop.")}</p>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[12px]">
-          <dt className="text-fg-muted">{t("Version")}</dt>
-          <dd className="text-fg" data-testid="about-version">{desktop ? nativeVersion : webVersion}</dd>
-          <dt className="text-fg-muted">{t("Running as")}</dt>
-          <dd className="text-fg">{t(runtimeLabel())}</dd>
-          <dt className="text-fg-muted">{t("Licence")}</dt>
-          <dd className="text-fg">
+          <dt className="text-(--text-primary)-muted">{t("Version")}</dt>
+          <dd className="text-(--text-primary)" data-testid="about-version">{desktop ? nativeVersion : webVersion}</dd>
+          <dt className="text-(--text-primary)-muted">{t("Running as")}</dt>
+          <dd className="text-(--text-primary)">{t(runtimeLabel())}</dd>
+          <dt className="text-(--text-primary)-muted">{t("Licence")}</dt>
+          <dd className="text-(--text-primary)">
             <a className="underline decoration-fg-muted underline-offset-2 hover:text-accent" href={LICENSE_URL} target="_blank" rel="noopener noreferrer">
               MIT
             </a>

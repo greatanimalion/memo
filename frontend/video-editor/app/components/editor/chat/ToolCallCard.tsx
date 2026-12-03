@@ -21,7 +21,7 @@ const STATUS_META: Record<
 > = {
   running: {
     icon: <Loader2 size={12} className="animate-spin" />,
-    tint: "text-fg-2",
+    tint: "text-(--text-primary)-2",
     label: "Running",
   },
   done: {
@@ -36,7 +36,7 @@ const STATUS_META: Record<
   },
   corrected: {
     icon: <Check size={12} />,
-    tint: "text-fg-muted",
+    tint: "text-(--text-primary)-muted",
     label: "Corrected",
   },
   error: {
@@ -46,7 +46,7 @@ const STATUS_META: Record<
   },
   rejected: {
     icon: <Ban size={12} />,
-    tint: "text-fg-muted",
+    tint: "text-(--text-primary)-muted",
     label: "Skipped",
   },
 };
@@ -54,19 +54,19 @@ const STATUS_META: Record<
 function ToolCallDetails({ call }: { call: ToolCallView }): JSX.Element {
   const t = useT();
   return <>
-    <div className="font-mono text-fg-muted">{call.name}</div>
+    <div className="font-mono text-(--text-primary)-muted">{call.name}</div>
     {Object.keys(call.args ?? {}).length > 0 && (
       <div>
-        <div className="mb-0.5 text-[9px] uppercase tracking-wide text-fg-muted">{t("Arguments")}</div>
-        <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded bg-bg-2 p-1.5 font-mono text-[10px] text-fg-2">
+        <div className="mb-0.5 text-[9px] uppercase tracking-wide text-(--text-primary)-muted">{t("Arguments")}</div>
+        <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded bg-bg-2 p-1.5 font-mono text-[10px] text-(--text-primary)-2">
           {JSON.stringify(call.args, null, 2)}
         </pre>
       </div>
     )}
     {call.result && (
       <div>
-        <div className="mb-0.5 text-[9px] uppercase tracking-wide text-fg-muted">{t("Result")}</div>
-        <div className={call.result.ok || call.status === "corrected" ? "text-fg-2" : call.status === "retrying" ? "text-status-warning" : "text-status-error"}>
+        <div className="mb-0.5 text-[9px] uppercase tracking-wide text-(--text-primary)-muted">{t("Result")}</div>
+        <div className={call.result.ok || call.status === "corrected" ? "text-(--text-primary)-2" : call.status === "retrying" ? "text-status-warning" : "text-status-error"}>
           {call.result.summary}
           {call.result.error && !call.result.ok ? ` — ${call.result.error.message}` : ""}
         </div>
@@ -82,7 +82,7 @@ function ToolCallDetails({ call }: { call: ToolCallView }): JSX.Element {
 
 export const ToolCallCard = memo(function ToolCallCard({ call, undone = false }: { call: ToolCallView; undone?: boolean }): JSX.Element {
   const [open, setOpen] = useState(false);
-  const meta = undone ? { icon: <Undo2 size={12}/>, tint: "text-fg-muted", label: "Undone" } : STATUS_META[call.status];
+  const meta = undone ? { icon: <Undo2 size={12}/>, tint: "text-(--text-primary)-muted", label: "Undone" } : STATUS_META[call.status];
   const hasDetail =
     Object.keys(call.args ?? {}).length > 0 || call.result !== undefined;
   const readableName = call.name
@@ -106,7 +106,7 @@ export const ToolCallCard = memo(function ToolCallCard({ call, undone = false }:
           <span className={`flex shrink-0 ${meta.tint}`} aria-hidden="true">
             {meta.icon}
           </span>
-          <span className="min-w-0 truncate text-fg">{label}</span>
+          <span className="min-w-0 truncate text-(--text-primary)">{label}</span>
           {(undone || call.status !== "done") && (
             <span className={`ml-auto text-[10px] ${meta.tint}`}>
               {meta.label}
@@ -116,7 +116,7 @@ export const ToolCallCard = memo(function ToolCallCard({ call, undone = false }:
             <ChevronRight
               size={12}
               aria-hidden="true"
-              className={`ml-auto shrink-0 text-fg-muted opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? "rotate-90 opacity-100" : ""}`}
+              className={`ml-auto shrink-0 text-(--text-primary)-muted opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? "rotate-90 opacity-100" : ""}`}
             />
           )}
         </Button>), children: (<>{hasDetail && (

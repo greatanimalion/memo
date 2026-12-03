@@ -61,9 +61,9 @@ export const VoiceOverMeter: React.FC<{ level: number; active: boolean }> = ({ l
   );
 };
 
-const FIELD = "h-7 min-w-0 flex-1 truncate rounded-md border border-border bg-bg-1 px-2 text-[11px] text-fg disabled:opacity-60";
+const FIELD = "h-7 min-w-0 flex-1 truncate rounded-md border border-border bg-bg-1 px-2 text-[11px] text-(--text-primary) disabled:opacity-60";
 const ROW = "flex items-center justify-between gap-2";
-const LABEL = "text-[11px] font-semibold text-fg shrink-0";
+const LABEL = "text-[11px] font-semibold text-(--text-primary) shrink-0";
 
 const Toggle: React.FC<{
   id: string;
@@ -84,8 +84,8 @@ const Toggle: React.FC<{
       className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[var(--accent,#3b82f6)]"
     />
     <span className="min-w-0">
-      <span className="block text-[11px] font-semibold text-fg">{title}</span>
-      <span className="block text-[9px] text-fg-muted">{hint}</span>
+      <span className="block text-[11px] font-semibold text-(--text-primary)">{title}</span>
+      <span className="block text-[9px] text-(--text-primary)-muted">{hint}</span>
     </span>
   </label>
 );
@@ -170,10 +170,10 @@ export const VoiceOverPanel: React.FC = () => {
 
   return (
     <div className="space-y-3" data-testid="voiceover-panel" data-phase={phase}>
-      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 flex items-center justify-between gap-3 border border-border">
+      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-3 flex items-center justify-between gap-3 border border-border">
         <div className="min-w-0">
-          <span className="font-bold block text-[11px] text-fg">{headline}</span>
-          <span className="text-fg-2 font-normal block text-[9px]" data-testid="voiceover-subline">{subline}</span>
+          <span className="font-bold block text-[11px] text-(--text-primary)">{headline}</span>
+          <span className="text-(--text-primary)-2 font-normal block text-[9px]" data-testid="voiceover-subline">{subline}</span>
         </div>
         {phase === "countdown" ? (
           <span
@@ -186,7 +186,7 @@ export const VoiceOverPanel: React.FC = () => {
           </span>
         ) : (
           <span
-            className={`flex items-center gap-1.5 font-mono text-sm tabular-nums ${phase === "recording" ? "text-red-400" : "text-fg-2"}`}
+            className={`flex items-center gap-1.5 font-mono text-sm tabular-nums ${phase === "recording" ? "text-red-400" : "text-(--text-primary)-2"}`}
             data-testid="voiceover-elapsed"
           >
             {phase === "recording" && <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden />}
@@ -200,7 +200,7 @@ export const VoiceOverPanel: React.FC = () => {
           onClick={() => useVoiceOverStore.getState().cancel()}
           htmlType="button"
           aria-label={t("Cancel recording")}
-          className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring h-8 px-3 text-[12px] w-full justify-center bg-bg-3 text-fg hover:bg-bg-3/80"
+          className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring h-8 px-3 text-[12px] w-full justify-center bg-bg-3 text-(--text-primary) hover:bg-bg-3/80"
         >
           <span className="truncate">{t("Cancel (Esc)")}</span>
         </Button>
@@ -229,7 +229,7 @@ export const VoiceOverPanel: React.FC = () => {
 
       {error && (
         <div
-          className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-start gap-2 border border-red-500/30 bg-red-500/10"
+          className="min-w-0 rounded-[7px] shadow-none text-(--text-primary) p-2 flex items-start gap-2 border border-red-500/30 bg-red-500/10"
           role="alert"
           data-testid="voiceover-error"
         >
@@ -250,7 +250,7 @@ export const VoiceOverPanel: React.FC = () => {
         </div>
       )}
       {lastTake?.note && (
-        <p className="text-[10px] text-fg-2" data-testid="voiceover-note">{lastTake.note}</p>
+        <p className="text-[10px] text-(--text-primary)-2" data-testid="voiceover-note">{lastTake.note}</p>
       )}
 
       <div className="space-y-2 rounded-[7px] border border-border bg-bg-2 p-3">
@@ -277,7 +277,7 @@ export const VoiceOverPanel: React.FC = () => {
         )}
         <VoiceOverMeter level={level} active={phase !== "idle" && phase !== "saving"} />
         <div className={ROW}>
-          <p className="text-[9px] text-fg-muted">
+          <p className="text-[9px] text-(--text-primary)-muted">
             {phase === "idle" ? t("Check your level before recording.") : t("Live input level. Keep peaks out of the red.")}
           </p>
           {(
@@ -286,7 +286,7 @@ export const VoiceOverPanel: React.FC = () => {
               disabled={busy}
               data-testid="voiceover-monitor"
               onClick={() => (phase === "monitoring" ? useVoiceOverStore.getState().stopMonitor() : void useVoiceOverStore.getState().startMonitor())}
-              className="shrink-0 rounded-md border border-border bg-bg-1 px-2 py-1 text-[10px] font-semibold text-fg hover:bg-bg-3 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+              className="shrink-0 rounded-md border border-border bg-bg-1 px-2 py-1 text-[10px] font-semibold text-(--text-primary) hover:bg-bg-3 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
             >
               {phase === "monitoring" ? t("Stop check") : t("Check level")}
             </button>
@@ -350,7 +350,7 @@ export const VoiceOverPanel: React.FC = () => {
 
       {takes.length > 0 && (
         <section aria-label={t("Takes")} data-testid="voiceover-takes" className="space-y-1">
-          <h4 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-fg-muted">{t("Takes ·")} {takes.length}</h4>
+          <h4 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-(--text-primary)-muted">{t("Takes ·")} {takes.length}</h4>
           {takes.map((take) => (
             <button
               key={take.clipId}
@@ -360,17 +360,17 @@ export const VoiceOverPanel: React.FC = () => {
                 useTimelineStore.getState().seekTo(take.startTime);
                 useUIStore.getState().select({ type: "clip", id: take.clipId, trackId: take.trackId });
               }}
-              className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-bg-2 px-2.5 py-1.5 text-left text-[11px] text-fg hover:bg-bg-3 focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-bg-2 px-2.5 py-1.5 text-left text-[11px] text-(--text-primary) hover:bg-bg-3 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="min-w-0 truncate">{take.name}</span>
-              <span className="shrink-0 font-mono text-fg-muted">
+              <span className="shrink-0 font-mono text-(--text-primary)-muted">
                 {timecode(take.startTime)} · {formatClock(take.duration * 1000)}
               </span>
             </button>
           ))}
         </section>
       )}
-      <span className="text-fg-2 font-normal block text-center text-[9px]">
+      <span className="text-(--text-primary)-2 font-normal block text-center text-[9px]">
         {t("Recorded audio stays in this project and exports with the rest of the mix.")}
       </span>
     </div>

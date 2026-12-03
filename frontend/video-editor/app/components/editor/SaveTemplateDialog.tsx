@@ -25,7 +25,7 @@ interface SaveTemplateDialogProps {
 }
 
 const inputClass =
-  "h-8 w-full min-w-0 rounded-[7px] border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 placeholder:text-fg-muted focus:border-accent";
+  "h-8 w-full min-w-0 rounded-[7px] border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 placeholder:text-(--text-primary)-muted focus:border-accent";
 const labelClass = "text-[11px] font-medium text-text-secondary";
 type Phase = "idle" | "preparing" | "saving";
 
@@ -162,7 +162,7 @@ export function SaveTemplateDialog({
   width={512}
   closable={false}
   destroyOnHidden
-  className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[512px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg shadow-xl"
+  className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-[512px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-(--text-primary) shadow-xl"
 >
         <form
           className="flex max-h-[90dvh] min-h-0 flex-col"
@@ -175,7 +175,7 @@ export function SaveTemplateDialog({
             <h3 className={cn("m-0 text-lg font-semibold", "min-w-0 flex-1 text-[15px] font-semibold leading-5")}>
               {t("Save as Template")}
             </h3>
-            <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
+            <p className={cn("m-0 text-sm text-(--text-primary)-2", "sr-only")}>
               {t("Save your current project's editable content as a reusable template.")}
             </p>
             <Button
@@ -185,7 +185,7 @@ export function SaveTemplateDialog({
               aria-label={t("Close dialog")}
               onClick={close}
               disabled={phase === "saving"}
-              className="h-7 w-7 shrink-0 text-fg-muted"
+              className="h-7 w-7 shrink-0 text-(--text-primary)-muted"
             >
               <X size={15} aria-hidden />
             </Button>
@@ -230,7 +230,7 @@ export function SaveTemplateDialog({
                     className={inputClass}
                     aria-describedby={`${id}-name-length`}
                   />
-                  <p id={`${id}-name-length`} className="text-[10px] text-fg-2">
+                  <p id={`${id}-name-length`} className="text-[10px] text-(--text-primary)-2">
                     {name.length}/50 characters
                   </p>
                 </div>
@@ -300,7 +300,7 @@ export function SaveTemplateDialog({
                 <div className="space-y-2">
                   <label
                     id={`${id}-location`}
-                    className="text-[12px] font-bold text-fg-2"
+                    className="text-[12px] font-bold text-(--text-primary)-2"
                   >
                     {t("Save Location")}
                   </label>
@@ -320,7 +320,7 @@ export function SaveTemplateDialog({
                           key={value}
                           htmlFor={`${id}-${value}`}
                           className={cn(
-                            "relative flex cursor-pointer items-center justify-center gap-2 rounded-[7px] border p-3 text-[12px] font-bold text-fg-2 transition-colors focus-within:ring-2 focus-within:ring-ring",
+                            "relative flex cursor-pointer items-center justify-center gap-2 rounded-[7px] border p-3 text-[12px] font-bold text-(--text-primary)-2 transition-colors focus-within:ring-2 focus-within:ring-ring",
                             location === value
                               ? "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]"
                               : "border-border bg-bg-1 hover:bg-bg-2",
@@ -338,7 +338,7 @@ export function SaveTemplateDialog({
                       );
                     })}
                   </Radio.Group>
-                  <p className="text-[10px] text-fg-2">
+                  <p className="text-[10px] text-(--text-primary)-2">
                     {location === "cloud"
                       ? t("Saves your edits to cloud. Original media must be relinked on another device.")
                       : t("Saved on this device with the original media.")}

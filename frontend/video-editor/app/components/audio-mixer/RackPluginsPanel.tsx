@@ -90,7 +90,7 @@ const ParameterRow = ({ target, rack, effect, parameter, disabled }: { target: s
         className="h-6 w-6 shrink-0"
         onClick={() => void keyframeRackNativeParameter(target, effect.id, parameter.key, draft)}
       >
-        <Diamond className={cn("h-3 w-3", animated ? "fill-accent text-accent" : "text-fg-3")} />
+        <Diamond className={cn("h-3 w-3", animated ? "fill-accent text-accent" : "text-(--text-primary)-3")} />
       </Button>
       {animated && (
         <Button type="text" size="small" htmlType="button" disabled={disabled} className="h-6 px-1 text-[10px]" aria-label={t("Clear {name} keyframes", { name: parameter.name })} onClick={() => void clearRackNativeParameterKeyframes(target, effect.id, parameter.key)}>
@@ -148,7 +148,7 @@ const PluginCard = ({ target, rack, effect, index, count, locked, plugins, scann
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-[12px] font-medium" data-testid="rack-plugin-name">{params.name}</p>
-          <p className="truncate text-[10px] text-fg-3">{params.vendor || t("Unknown vendor")} · {params.format.toUpperCase()}{latency ? t(" · latency {latency} samples (compensated)", { latency: String(latency) }) : ""}</p>
+          <p className="truncate text-[10px] text-(--text-primary)-3">{params.vendor || t("Unknown vendor")} · {params.format.toUpperCase()}{latency ? t(" · latency {latency} samples (compensated)", { latency: String(latency) }) : ""}</p>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Button htmlType="button" type="text" size="small" className="size-5" aria-label={t("Move {name} earlier", { name: params.name })} disabled={locked || index === 0} onClick={() => void moveRackNativePlugin(target, effect.id, index - 1)}>
@@ -157,7 +157,7 @@ const PluginCard = ({ target, rack, effect, index, count, locked, plugins, scann
           <Button htmlType="button" type="text" size="small" className="size-5" aria-label={t("Move {name} later", { name: params.name })} disabled={locked || index === count - 1} onClick={() => void moveRackNativePlugin(target, effect.id, index + 1)}>
             <ChevronDown size={11} aria-hidden />
           </Button>
-          <label className="ml-1 flex items-center gap-1 text-[10px] text-fg-3">
+          <label className="ml-1 flex items-center gap-1 text-[10px] text-(--text-primary)-3">
             <input type="checkbox" checked={effect.enabled} disabled={locked} data-testid="rack-plugin-enabled" onChange={(event) => void updateRackNativePlugin(target, effect.id, { enabled: event.target.checked })} />
             {t("On")}
           </label>
@@ -251,7 +251,7 @@ const LivePreviewControl = ({ target, rack, locked }: { target: string; rack: Au
           </select>
         )}
       </div>
-      <p className="text-[10px] leading-relaxed text-fg-3" role="status" aria-live="polite" data-testid="rack-live-status">
+      <p className="text-[10px] leading-relaxed text-(--text-primary)-3" role="status" aria-live="polite" data-testid="rack-live-status">
         {!live
           ? t("Rendered: the preview plays a cached render, so a change is heard after it re-renders. The export is always rendered.")
           : !status || status.phase === "opening"
@@ -302,13 +302,13 @@ export default function RackPluginsPanel({ target, label }: RackPluginsPanelProp
   }, [choice, target, usable]);
 
   if (!host.available && effects.length === 0) {
-    return <p className="text-[11px] leading-relaxed text-fg-3" data-testid="rack-plugins-panel">{t("Audio plugins (Audio Unit) are available in the OpenReel desktop app.")}</p>;
+    return <p className="text-[11px] leading-relaxed text-(--text-primary)-3" data-testid="rack-plugins-panel">{t("Audio plugins (Audio Unit) are available in the OpenReel desktop app.")}</p>;
   }
   const bypassed = preview.bypassed[target] ?? {};
 
   return (
     <div className="space-y-2.5" data-testid="rack-plugins-panel" aria-label={t("{label} audio plugins", { label })}>
-      <p className="text-[11px] leading-relaxed text-fg-3">
+      <p className="text-[11px] leading-relaxed text-(--text-primary)-3">
         {target === MASTER_RACK_TARGET
           ? t("Plugins process the whole mix (every track and bus) before the master fader and effects, and before any export loudness normalisation or true-peak limiting. They run")
           : t("Plugins process this track or bus as a whole, before its effects, fader and pan. They run")} {t("in a separate helper process; a plugin that crashes is blocked and never takes the editor down.")}

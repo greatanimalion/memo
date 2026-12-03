@@ -506,7 +506,7 @@ export const EditorInterface: React.FC = () => {
         <div className="text-center">
           {initError ? (
             <div role="alert" className="max-w-md space-y-4 px-6">
-              <span className="text-[13px] leading-5 text-fg-2 font-bold">{t("The editor couldn't start")}</span>
+              <span className="text-[13px] leading-5 text-(--text-primary)-2 font-bold">{t("The editor couldn't start")}</span>
               <span className="font-normal text-status-error text-xs">{initError}</span>
               <Button type="primary" onClick={retry} htmlType="button" aria-label={t("Try again")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
                 <span className="truncate">{t("Try again")}</span>
@@ -515,8 +515,8 @@ export const EditorInterface: React.FC = () => {
           ) : (
             <div role="status">
               <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-              <span className="font-normal text-fg-2 text-sm">{t("Initializing editor…")}</span>
-              <span className="font-normal text-fg-muted text-xs mt-2">{initStatus}</span>
+              <span className="font-normal text-(--text-primary)-2 text-sm">{t("Initializing editor…")}</span>
+              <span className="font-normal text-(--text-primary)-muted text-xs mt-2">{initStatus}</span>
             </div>
           )}
         </div>
@@ -549,7 +549,7 @@ export const EditorInterface: React.FC = () => {
     <div
       ref={rootRef}
       data-compact-panel={compact ? compactPanel : undefined}
-      className={`editor-shell w-full h-full bg-bg text-fg overflow-hidden font-sans select-none relative z-20 flex flex-col ${compact ? "editor-compact" : ""}`}
+      className={`editor-shell w-full h-full bg-bg text-(--text-primary) overflow-hidden font-sans select-none relative z-20 flex flex-col ${compact ? "editor-compact" : ""}`}
     >
       <Toolbar />
       <ProjectLockBanner />
@@ -649,7 +649,7 @@ export const EditorInterface: React.FC = () => {
               <PanelErrorBoundary name="AI Editor">
                 <React.Suspense
                   fallback={
-                    <div className="grid h-full place-items-center text-xs text-fg-muted">
+                    <div className="grid h-full place-items-center text-xs text-(--text-primary)-muted">
                       {t("Loading AI Editor…")}
                     </div>
                   }
@@ -693,7 +693,7 @@ export const EditorInterface: React.FC = () => {
             {keyframeEditorOpen && (
               <div className={compact ? "w-full shrink-0 min-w-0" : "w-[min(640px,100%)] shrink-0 min-w-0"}>
                 <PanelErrorBoundary name="Keyframe Editor">
-                  <React.Suspense fallback={<div className="grid h-full place-items-center text-xs text-fg-muted" role="status">{t("Loading keyframes…")}</div>}>
+                  <React.Suspense fallback={<div className="grid h-full place-items-center text-xs text-(--text-primary)-muted" role="status">{t("Loading keyframes…")}</div>}>
                   <KeyframeEditorPanel
                     clip={selectedClip}
                     playheadTime={keyframePlayheadTime}
@@ -730,7 +730,7 @@ export const EditorInterface: React.FC = () => {
             ["timeline", "Timeline"], ["media", "Media"], ["inspector", "Edit"], ["chat", "AI"],
           ] as const).map(([panel, label]) => (
             <ShadcnButton type="text" size="small" key={panel} htmlType="button" aria-controls={`editor-panel-${panel}`} aria-pressed={compactPanel === panel}
-              onClick={() => openCompactPanel(panel)} className={compactPanel === panel ? "text-accent bg-accent/10" : "text-fg-muted"}>
+              onClick={() => openCompactPanel(panel)} className={compactPanel === panel ? "text-accent bg-accent/10" : "text-(--text-primary)-muted"}>
               {label}
             </ShadcnButton>
           ))}
@@ -780,12 +780,12 @@ export const EditorInterface: React.FC = () => {
   width={768}
   closable={false}
   destroyOnHidden
-  className="w-[calc(100vw-32px)] max-w-3xl gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg"
+  className="w-[calc(100vw-32px)] max-w-3xl gap-0 overflow-hidden border-border bg-bg-1 p-0 text-(--text-primary)"
 >
           <h3 className={cn("m-0 text-lg font-semibold", "sr-only")}>{t("Audio Mixer")}</h3>
           <div className={cn("relative overflow-auto", "h-[min(760px,calc(100dvh-32px))]")}>
             <PanelErrorBoundary name="Audio Mixer">
-              <React.Suspense fallback={<div className="grid h-40 place-items-center text-xs text-fg-muted" role="status">{t("Loading mixer…")}</div>}>
+              <React.Suspense fallback={<div className="grid h-40 place-items-center text-xs text-(--text-primary)-muted" role="status">{t("Loading mixer…")}</div>}>
                 <AudioMixer visible onClose={() => setPanelVisible("audioMixer", false)} />
               </React.Suspense>
             </PanelErrorBoundary>

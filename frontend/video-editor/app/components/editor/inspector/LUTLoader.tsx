@@ -239,7 +239,7 @@ export const LUTLoader: React.FC<LUTLoaderProps> = ({
 
       {/* Load button or loaded LUT info */}
       {!lutData ? (
-        <Button type="primary" onClick={handleLoadClick} htmlType="button" aria-label={isLoading ? t("Loading...") : t("Load {slotPrefix}LUT (.cube, .3dl)", { slotPrefix: String(slotPrefix) })} disabled={(isLoading)} className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-7 px-2.5 hover:bg-bg-3 w-full py-2 bg-bg-2 border border-border rounded-lg text-[10px] text-fg-2 hover:text-fg hover:border-text-secondary transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+        <Button type="primary" onClick={handleLoadClick} htmlType="button" aria-label={isLoading ? t("Loading...") : t("Load {slotPrefix}LUT (.cube, .3dl)", { slotPrefix: String(slotPrefix) })} disabled={(isLoading)} className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none h-7 px-2.5 hover:bg-bg-3 w-full py-2 bg-bg-2 border border-border rounded-lg text-[10px] text-(--text-primary)-2 hover:text-(--text-primary) hover:border-text-secondary transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{isLoading ? (
               <div className="w-3 h-3 border border-text-muted border-t-transparent rounded-full animate-spin" />
             ) : (
@@ -250,16 +250,16 @@ export const LUTLoader: React.FC<LUTLoaderProps> = ({
       ) : (
         <div className="space-y-2">
           {/* Loaded LUT info */}
-          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-2 flex items-center justify-between">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-2 flex items-center justify-between">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-fg font-normal block truncate text-[10px]">
+              <span className="text-(--text-primary) font-normal block truncate text-[10px]">
                 {fileName || t("LUT Loaded")}
               </span>
-              <span className="text-fg-2 font-normal text-[9px]">
+              <span className="text-(--text-primary)-2 font-normal text-[9px]">
                 {lutData.size}x{lutData.size}x{lutData.size} LUT
               </span>
             </div>
-            <Button type="text" size="small" onClick={handleRemoveLUT} htmlType="button" aria-label={t("Remove {slotPrefix}LUT", { slotPrefix })} title={t("Remove {slotPrefix}LUT", { slotPrefix })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 p-1 text-fg-3 hover:text-fg transition-colors">
+            <Button type="text" size="small" onClick={handleRemoveLUT} htmlType="button" aria-label={t("Remove {slotPrefix}LUT", { slotPrefix })} title={t("Remove {slotPrefix}LUT", { slotPrefix })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 p-1 text-(--text-primary)-3 hover:text-(--text-primary) transition-colors">
               {<X size={14} />}
             </Button>
           </div>
@@ -271,24 +271,24 @@ export const LUTLoader: React.FC<LUTLoaderProps> = ({
           />
 
           <label className="block space-y-1">
-            <span className="text-[10px] text-fg-2">{t("LUT colour space (HDR projects)")}</span>
+            <span className="text-[10px] text-(--text-primary)-2">{t("LUT colour space (HDR projects)")}</span>
             <select
               aria-label={t("{slotPrefix}LUT colour space", { slotPrefix })}
               value={lutData.space ?? "srgb"}
               onChange={(event) => handleSpaceChange(event.target.value as NonNullable<LUTData["space"]>)}
-              className="h-7 w-full rounded-md border border-border bg-bg-1 px-1.5 text-[11px] text-fg"
+              className="h-7 w-full rounded-md border border-border bg-bg-1 px-1.5 text-[11px] text-(--text-primary)"
             >
               <option value="srgb">{t("Display (sRGB / Rec.709)")}</option>
               <option value="linear">{t("Scene linear (1.0 = SDR white)")}</option>
               <option value="pq">{t("PQ (ST 2084)")}</option>
             </select>
-            <span className="block text-[9px] leading-snug text-fg-3">
+            <span className="block text-[9px] leading-snug text-(--text-primary)-3">
               {t("In a Rec.2020 / HDR project the LUT sees the picture in this space. Light above its range passes through instead of clipping.")}
             </span>
           </label>
 
           {/* Load different LUT button */}
-          <Button type="primary" onClick={handleLoadClick} htmlType="button" aria-label={t("Load Different {slotPrefix}LUT", { slotPrefix })} disabled={(isLoading)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 bg-transparent hover:bg-bg-2 w-full py-1.5 text-[10px] text-fg-3 hover:text-fg-2 transition-colors">
+          <Button type="primary" onClick={handleLoadClick} htmlType="button" aria-label={t("Load Different {slotPrefix}LUT", { slotPrefix })} disabled={(isLoading)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 bg-transparent hover:bg-bg-2 w-full py-1.5 text-[10px] text-(--text-primary)-3 hover:text-(--text-primary)-2 transition-colors">
             <span className="truncate">{t("Load Different LUT")}</span>
           </Button>
         </div>
@@ -296,7 +296,7 @@ export const LUTLoader: React.FC<LUTLoaderProps> = ({
 
       {/* Error message */}
       {error && (
-        <div className="min-w-0 rounded-[7px] shadow-none text-fg p-2 flex items-start gap-2 border border-red-500/20 bg-red-500/10">
+        <div className="min-w-0 rounded-[7px] shadow-none text-(--text-primary) p-2 flex items-start gap-2 border border-red-500/20 bg-red-500/10">
           <AlertCircle
             size={14}
             className="text-red-500 shrink-0 mt-0.5"

@@ -106,7 +106,7 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-medium text-fg truncate">
+              <span className="text-[11px] font-medium text-(--text-primary) truncate">
                 {template.name}
               </span>
               {template.id.startsWith("builtin-") && (
@@ -122,11 +122,11 @@ const TemplateCard: React.FC<TemplateCardProps> = ({
               )}
             </div>
             <div className="flex items-center gap-3 mt-1">
-              <div className="flex items-center gap-1 text-[9px] text-fg-3">
+              <div className="flex items-center gap-1 text-[9px] text-(--text-primary)-3">
                 <Layers size={10} />
                 <span>{template.placeholderCount} {t("placeholders")}</span>
               </div>
-              <div className="flex items-center gap-1 text-[9px] text-fg-3">
+              <div className="flex items-center gap-1 text-[9px] text-(--text-primary)-3">
                 <Clock size={10} />
                 <span>{template.duration}s</span>
               </div>
@@ -368,7 +368,7 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
           htmlType="button"
           disabled={isApplying}
           aria-label={t("Back to Templates")}
-          className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 bg-transparent hover:bg-bg-2 flex items-center gap-1.5 text-[10px] text-fg-3 hover:text-fg transition-colors"
+          className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 bg-transparent hover:bg-bg-2 flex items-center gap-1.5 text-[10px] text-(--text-primary)-3 hover:text-(--text-primary) transition-colors"
         >
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">
             {<ChevronLeft size={12} />}
@@ -379,10 +379,10 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
         <div className="flex items-center gap-2 p-2 bg-primary/10 rounded-lg border border-primary/30">
           <Settings2 size={16} className="text-primary" />
           <div>
-            <span className="text-[11px] font-medium text-fg">
+            <span className="text-[11px] font-medium text-(--text-primary)">
               {loadedTemplate.name}
             </span>
-            <span className="text-fg-2 font-normal block text-[9px]">
+            <span className="text-(--text-primary)-2 font-normal block text-[9px]">
               {t("Configure template variables")}
             </span>
           </div>
@@ -415,8 +415,8 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
       <div className="flex items-center gap-2 p-2 bg-primary/10 rounded-lg border border-primary/30">
         <FolderOpen size={16} className="text-primary shrink-0" />
         <div className="min-w-0 flex-1">
-          <span className="text-[11px] font-medium text-fg">{t("Templates")}</span>
-          <span className="text-fg-2 font-normal block text-[9px]">
+          <span className="text-[11px] font-medium text-(--text-primary)">{t("Templates")}</span>
+          <span className="text-(--text-primary)-2 font-normal block text-[9px]">
             {t("Start with a pre-made project")}
           </span>
         </div>
@@ -434,7 +434,7 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
                 key={category.id}
                 value={category.id}
                 aria-label={category.name}
-                className="h-8 shrink-0 gap-1.5 whitespace-nowrap rounded-lg bg-bg-2 px-3 text-[10px] text-fg-2 data-[state=on]:bg-primary data-[state=on]:text-white"
+                className="h-8 shrink-0 gap-1.5 whitespace-nowrap rounded-lg bg-bg-2 px-3 text-[10px] text-(--text-primary)-2 data-[state=on]:bg-primary data-[state=on]:text-white"
                type={(category.id) === (selectedCategory) ? "primary" : "default"} onClick={() => ((value) => {
           if (value) setSelectedCategory(value as typeof selectedCategory);
         })(category.id)}>
@@ -462,9 +462,9 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
           <div className="text-center py-8">
             <FolderOpen
               size={24}
-              className="mx-auto mb-2 text-fg-3 opacity-50"
+              className="mx-auto mb-2 text-(--text-primary)-3 opacity-50"
             />
-            <span className="text-fg-2 font-normal block text-[10px]">
+            <span className="text-(--text-primary)-2 font-normal block text-[10px]">
               {t("No templates in this category")}
             </span>
           </div>
@@ -491,7 +491,7 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
           htmlType="button"
           aria-label={t("Save Current Project as Template")}
           disabled={isApplying}
-          className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 hover:bg-bg-2 w-full flex items-center justify-center gap-2 py-2 text-[10px] text-fg-2 hover:text-fg bg-bg-2 rounded-lg transition-colors"
+          className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 hover:bg-bg-2 w-full flex items-center justify-center gap-2 py-2 text-[10px] text-(--text-primary)-2 hover:text-(--text-primary) bg-bg-2 rounded-lg transition-colors"
         >
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">
             {<Plus size={12} />}
@@ -500,7 +500,7 @@ export const TemplatesBrowserPanel: React.FC<TemplatesBrowserPanelProps> = ({
         </Button>
       </div>
 
-      <span className="text-fg-2 font-normal block text-center text-[9px]">
+      <span className="text-(--text-primary)-2 font-normal block text-center text-[9px]">
         {templates.length} {t("templates available")}
       </span>
 

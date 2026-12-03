@@ -47,7 +47,7 @@ const ColorField: React.FC<{
   const t = useT();
   return (
   <div className="flex items-center justify-between gap-2">
-    <span className="text-[12px] leading-5 text-fg-2 font-normal">
+    <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
       {label}
     </span>
     <div className="flex max-w-[190px] items-center">
@@ -72,13 +72,13 @@ const NumberInput: React.FC<{
   unit?: string;
 }> = ({ label, value, onChange, min = 0, max = 1000, step = 1, unit = "" }) => {
   const input = useNumericDraft({ value, onChange, min, max, step });
-  return <label className="flex min-w-0 items-center justify-between gap-3 text-[12px] font-normal text-fg-2">
+  return <label className="flex min-w-0 items-center justify-between gap-3 text-[12px] font-normal text-(--text-primary)-2">
     <span>{label}</span>
     <span className="flex h-[30px] w-[120px] min-w-0 items-center gap-1 rounded-[6px] border border-border bg-bg-1 px-2 focus-within:border-accent">
       <Input {...input} type="text" inputMode="decimal" role="spinbutton" aria-label={label}
         aria-valuenow={Number.isFinite(value) ? value : 0} aria-valuemin={min} aria-valuemax={max}
         className="h-5 min-w-0 border-0 bg-transparent p-0 text-right font-mono text-[11px] shadow-none focus-visible:ring-0" />
-      {unit && <span className="text-[10.5px] text-fg-3">{unit}</span>}
+      {unit && <span className="text-[10.5px] text-(--text-primary)-3">{unit}</span>}
     </span>
   </label>;
 };
@@ -116,13 +116,13 @@ const StrokeStyleSelector: React.FC<{
 
   return (
     <div className="flex items-center justify-between">
-      <span className="text-[12px] leading-5 text-fg-2 font-normal">
+      <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
         {t("Style")}
       </span>
       <div className="flex gap-1">
         {styles.map((style, index) => (
           <Button type="primary" key={index} onClick={() => onChange(style.value)} htmlType="button" aria-label={t("{label} stroke", { label: style.label })} aria-pressed={(style.value === undefined && value === undefined) || !!(style.value && value && style.value[0] === value[0])} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", ((style.value === undefined && value === undefined) ||
-              (style.value && value && style.value[0] === value[0]) ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg"))}>
+              (style.value && value && style.value[0] === value[0]) ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"))}>
             {(style.preview) ? <span className="truncate">{style.preview}</span> : null}
           </Button>
         ))}
@@ -151,10 +151,10 @@ const ShapeTypeDisplay: React.FC<{
         {shapeIcons[shapeType] || <Square size={16} />}
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[12px] leading-5 text-fg font-medium capitalize">
+        <span className="text-[12px] leading-5 text-(--text-primary) font-medium capitalize">
           {shapeType}
         </span>
-        <span className="text-fg-2 font-normal text-[9px]">
+        <span className="text-(--text-primary)-2 font-normal text-[9px]">
           {t("Shape clip")}
         </span>
       </div>
@@ -213,8 +213,8 @@ export const ShapeSection: React.FC<ShapeSectionProps> = ({ clipId }) => {
   if (!shapeClip) {
     return (
       <div className="p-4 text-center">
-        <Square size={24} className="mx-auto mb-2 text-fg-3" />
-        <span className="text-[12px] leading-5 text-fg-2 font-normal">
+        <Square size={24} className="mx-auto mb-2 text-(--text-primary)-3" />
+        <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
           {t("No shape clip selected")}
         </span>
       </div>
@@ -225,9 +225,9 @@ export const ShapeSection: React.FC<ShapeSectionProps> = ({ clipId }) => {
     <fieldset key={`${project.id}:${clipId}`} className="min-w-0 space-y-4 border-0 p-0" disabled={exporting || operationLocked || !project.timeline.tracks.some(track => track.id === shapeClip.trackId && !track.locked)}>
       <ShapeTypeDisplay shapeType={shapeType} />
 
-      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3">
         <div className="space-y-2">
-          <span className="text-[12px] leading-5 text-fg font-medium">
+          <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
             {t("Fill")}
           </span>
           <div
@@ -336,9 +336,9 @@ export const ShapeSection: React.FC<ShapeSectionProps> = ({ clipId }) => {
         </div>
       </div>
 
-      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3">
         <div className="space-y-2">
-          <span className="text-[12px] leading-5 text-fg font-medium">
+          <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
             {t("Stroke")}
           </span>
           <ColorField
@@ -390,9 +390,9 @@ export const ShapeSection: React.FC<ShapeSectionProps> = ({ clipId }) => {
       </div>
 
       {shapeType === "rectangle" && (
-        <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+        <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3">
           <div className="space-y-2">
-            <span className="text-[12px] leading-5 text-fg font-medium">
+            <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
               {t("Corners")}
             </span>
             <SliderField
@@ -407,9 +407,9 @@ export const ShapeSection: React.FC<ShapeSectionProps> = ({ clipId }) => {
         </div>
       )}
 
-      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+      <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3">
         <div className="space-y-2">
-          <span className="text-[12px] leading-5 text-fg font-medium">
+          <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
             {t("Shadow")}
           </span>
           <ColorField

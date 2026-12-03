@@ -112,18 +112,18 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
       title={null}
       width={440}
       destroyOnHidden
-      className="max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
+      className="max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-(--text-primary)"
     >
       <div className="mb-4 flex flex-col space-y-1.5 text-left">
         <h3 className="m-0 text-lg font-semibold">{t("Interpret footage")}</h3>
-        <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+        <p className={cn("m-0 text-sm text-(--text-primary)-2", "truncate")}>{media.name}</p>
       </div>
       <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs" data-testid="media-color-info">
-        <dt className="text-fg-3">{t("Tagged as")}</dt>
+        <dt className="text-(--text-primary)-3">{t("Tagged as")}</dt>
         <dd data-testid="media-color-detected">{detected ? describeSourceColor(detected) : t("{value} - no colour tags", { value: String(describeSourceColor(DEFAULT_SOURCE_COLOR)) })}</dd>
-        <dt className="text-fg-3">{t("Treated as")}</dt>
+        <dt className="text-(--text-primary)-3">{t("Treated as")}</dt>
         <dd data-testid="media-color-effective">{describeSourceColor(effective)}</dd>
-        <dt className="text-fg-3">{t("Input transform")}</dt>
+        <dt className="text-(--text-primary)-3">{t("Input transform")}</dt>
         <dd data-testid="media-color-transform">
           {ocioMode
             ? t("OpenColorIO: the clip's OCIO input colour space (Color tab) or the project's default, then the config's looks and view; Interpret footage does not apply")
@@ -151,7 +151,7 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
         </Radio.Group>
       </fieldset>
       <div className="mt-2 grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
-        <label htmlFor="interpret-camera" className="text-fg-3">{t("Camera input (log)")}</label>
+        <label htmlFor="interpret-camera" className="text-(--text-primary)-3">{t("Camera input (log)")}</label>
         <Select
           id="interpret-camera"
           value={cameraLog ? choice : undefined}
@@ -172,7 +172,7 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
       </div>
       <div className="space-y-1 text-xs" data-testid="interpret-ocio">
         <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
-          <label htmlFor="interpret-ocio-file" className="text-fg-3">{t("OCIO config")}</label>
+          <label htmlFor="interpret-ocio-file" className="text-(--text-primary)-3">{t("OCIO config")}</label>
           <input
             id="interpret-ocio-file"
             type="file"
@@ -186,7 +186,7 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
         {ocio && (
           <div className="space-y-1" data-testid="interpret-ocio-result">
             <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3">
-              <label htmlFor="interpret-ocio-space" className="text-fg-3">{t("Colour space")}</label>
+              <label htmlFor="interpret-ocio-space" className="text-(--text-primary)-3">{t("Colour space")}</label>
               <Select
                 id="interpret-ocio-space"
                 value={undefined}
@@ -201,24 +201,24 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
               />
             </div>
             {ocio.mapping.unsupported.length > 0 && (
-              <details className="text-[10px] leading-snug text-fg-3" data-testid="interpret-ocio-unsupported">
+              <details className="text-[10px] leading-snug text-(--text-primary)-3" data-testid="interpret-ocio-unsupported">
                 <summary className="cursor-pointer">{ocio.mapping.unsupported.length} {t("colour spaces are not supported")}</summary>
                 <ul className="mt-1 space-y-0.5">
                   {ocio.mapping.unsupported.map((space) => (
-                    <li key={space.name}><span className="text-fg-2">{space.name}</span>: {space.reason}</li>
+                    <li key={space.name}><span className="text-(--text-primary)-2">{space.name}</span>: {space.reason}</li>
                   ))}
                 </ul>
               </details>
             )}
           </div>
         )}
-        <p className="text-[10px] leading-snug text-fg-3">
+        <p className="text-[10px] leading-snug text-(--text-primary)-3">
           {t("Reads the colour space list of an .ocio file and applies the matching built-in preset. The config's own transforms and LUTs are not run.")}
         </p>
       </div>
       {isVideo && (
         <div className="mt-2 grid grid-cols-[110px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs" data-testid="interpret-timing">
-          <label htmlFor="interpret-fps" className="text-fg-3">{t("Frame rate")}</label>
+          <label htmlFor="interpret-fps" className="text-(--text-primary)-3">{t("Frame rate")}</label>
           <Input
             id="interpret-fps"
             type="number"
@@ -231,7 +231,7 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
             data-testid="interpret-fps"
           />
           {draftError && <p className="col-span-2 text-[10px] text-status-error" data-testid="interpret-error">{draftError}</p>}
-          <label htmlFor="interpret-par" className="text-fg-3">{t("Pixel aspect")}</label>
+          <label htmlFor="interpret-par" className="text-(--text-primary)-3">{t("Pixel aspect")}</label>
           <div className="flex min-w-0 items-center gap-2">
             <Select
               aria-label={t("Pixel aspect preset")}
@@ -263,12 +263,12 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
             />
           </div>
           {parError && <p className="col-span-2 text-[10px] text-status-error" data-testid="interpret-par-error">{parError}</p>}
-          <span className="text-fg-3">{t("Display size")}</span>
+          <span className="text-(--text-primary)-3">{t("Display size")}</span>
           <span data-testid="interpret-display-size">
             {display.width} x {display.height}
             {detectedPar !== undefined ? t(" (file reports pixel aspect {value})", { value: String(Number(detectedPar.toFixed(4))) }) : ""}
           </span>
-          <label htmlFor="interpret-field" className="text-fg-3">{t("Field order")}</label>
+          <label htmlFor="interpret-field" className="text-(--text-primary)-3">{t("Field order")}</label>
           <Select
             id="interpret-field"
             value={field}
@@ -280,7 +280,7 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
               label: o === "progressive" ? t("Progressive (none)") : o === "upper" ? t("Upper field first") : t("Lower field first"),
             }))}
           />
-          <label htmlFor="interpret-deinterlace" className="text-fg-3">{t("Deinterlace")}</label>
+          <label htmlFor="interpret-deinterlace" className="text-(--text-primary)-3">{t("Deinterlace")}</label>
           <Select
             id="interpret-deinterlace"
             value={deinterlace}
@@ -296,12 +296,12 @@ export const InterpretFootageDialog: React.FC<{ media: MediaItem; onClose: () =>
           <Checkbox className="col-span-2 text-xs" checked={retime} onChange={(event) => setRetime(event.target.checked)} data-testid="interpret-retime">
             {t("Apply to clips already on the timeline")}
           </Checkbox>
-          <p className="col-span-2 text-[10px] leading-snug text-fg-3">
+          <p className="col-span-2 text-[10px] leading-snug text-(--text-primary)-3">
             {t("A frame rate override conforms the footage: it plays at the interpreted rate, so a 30 fps file read as 24 fps runs 25% longer. Clips of this footage are retimed and later clips on the same track move to follow. Pixel aspect ratio stretches the frame to its display shape; field order with Blend or Bob removes combing from interlaced footage. Both apply to preview, the Program monitor, scopes and export.")}
           </p>
         </div>
       )}
-      <p className="text-[10px] leading-snug text-fg-3">
+      <p className="text-[10px] leading-snug text-(--text-primary)-3">
         {t("Use an override when a file is untagged or tagged wrongly (a flat, washed-out clip). On the web build the browser converts tagged HDR and wide-gamut files itself, so only an override changes them there; the desktop app decodes them through ffmpeg and applies the file's own tags.")}
       </p>
       <div className={cn("mt-4 flex flex-row justify-end gap-2", "sticky bottom-0 -mb-6 bg-bg-1 pb-6 pt-2")}>

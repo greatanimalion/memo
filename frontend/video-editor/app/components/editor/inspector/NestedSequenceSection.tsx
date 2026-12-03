@@ -201,10 +201,10 @@ function NestedControls({
       <div className="flex items-center gap-2 rounded-[7px] border-primary/30 bg-primary/10 p-2 shadow-none">
         <Layers size={16} aria-hidden className="text-primary" />
         <div>
-          <span className="block text-[11px] font-medium text-fg">
+          <span className="block text-[11px] font-medium text-(--text-primary)">
             {t("Nested Sequences")}
           </span>
-          <span className="block text-[9px] text-fg-3">
+          <span className="block text-[9px] text-(--text-primary)-3">
             {t("Create compound clips from selections")}
           </span>
         </div>
@@ -213,11 +213,11 @@ function NestedControls({
         <div className="space-y-2 rounded-[7px] border-primary/20 bg-primary/10 p-3 shadow-none">
           <div className="flex items-center gap-2">
             <FolderOpen size={14} aria-hidden className="text-primary" />
-            <span className="text-[11px] font-medium text-fg">
+            <span className="text-[11px] font-medium text-(--text-primary)">
               {compound.name}
             </span>
           </div>
-          <p className="text-[9px] text-fg-3">
+          <p className="text-[9px] text-(--text-primary)-3">
             {compound.content.clips.length} {t("clips ·")}{" "}
             {duration(compound.content.duration)}
           </p>
@@ -285,7 +285,7 @@ function NestedControls({
       )}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-medium text-fg-2">
+          <span className="text-[10px] font-medium text-(--text-primary)-2">
             {t("Create Compound Clip")}
           </span>
           <Tag bordered color="default" className="m-0 rounded-full text-[9px] font-normal">
@@ -305,14 +305,14 @@ function NestedControls({
           {t("Create Compound Clip")}
         </Button>
         {selectedClipIds.length < 2 && (
-          <p className="text-center text-[9px] text-fg-3">
+          <p className="text-center text-[9px] text-(--text-primary)-3">
             {t("Select 2+ clips to create a compound clip")}
           </p>
         )}
       </div>
       {compounds.length > 0 && (
         <div className="space-y-2">
-          <span className="text-[10px] font-medium text-fg-2">
+          <span className="text-[10px] font-medium text-(--text-primary)-2">
             {t("Compound Clips Library")}
           </span>
           <div className="space-y-1.5">
@@ -372,12 +372,12 @@ function NestedControls({
                           className="h-7 min-w-0 flex-1 text-[10px] md:text-[10px]"
                         />
                       )}
-                      <span className="shrink-0 text-[9px] text-fg-3">
+                      <span className="shrink-0 text-[9px] text-(--text-primary)-3">
                         {count} {t("instance")}{count !== 1 ? "s" : ""}
                       </span>
                     </div>
                     {open ? <>
-                      <p className="pl-5 text-[9px] text-fg-3">
+                      <p className="pl-5 text-[9px] text-(--text-primary)-3">
                         {item.content.clips.length} {t("clips ·")}{" "}
                         {duration(item.content.duration)} ·{" "}
                         {item.content.tracks.length} {t("tracks")}
@@ -469,7 +469,7 @@ function NestedControls({
           </div>
         </div>
       )}
-      <p className="border-t border-border pt-2 text-center text-[9px] text-fg-3">
+      <p className="border-t border-border pt-2 text-center text-[9px] text-(--text-primary)-3">
         {t("Group clips into reusable compound clips")}
       </p>
     </div>

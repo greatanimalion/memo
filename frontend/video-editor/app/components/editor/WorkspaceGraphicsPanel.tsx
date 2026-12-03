@@ -272,7 +272,7 @@ export function WorkspaceGraphicsPanel({
                   }}
                 />
               </label>
-              <p className="text-[11px] text-fg-muted" id="brand-colors-label">{t("Brand colors")}</p>
+              <p className="text-[11px] text-(--text-primary)-muted" id="brand-colors-label">{t("Brand colors")}</p>
               <div className="workspace-brand-colors" role="group" aria-labelledby="brand-colors-label">
                 {colors.map((color, i) => (
                   <ColorPicker key={i} aria-label={t("Brand color {value}", { value: i + 1 })} value={(color) === "transparent" ? undefined : (color)} onChange={(color, css) => ((next) => {
@@ -290,7 +290,7 @@ export function WorkspaceGraphicsPanel({
                 ))}
               </div>
               <div className="mt-3 space-y-1.5">
-                <label htmlFor="brand-title-font" className="text-[11px] text-fg-muted">{t("Title font")}</label>
+                <label htmlFor="brand-title-font" className="text-[11px] text-(--text-primary)-muted">{t("Title font")}</label>
                 <Select
   value={brandFont}
   onChange={family => {
@@ -363,7 +363,7 @@ export function WorkspaceGraphicsPanel({
   className="workspace-more-graphics"
   items={[{ key: "item", label: (<Button type="text" size="small" className="workspace-more-graphics-trigger group flex h-auto w-full items-center justify-between gap-2 whitespace-normal rounded-md px-2 py-1.5 text-left text-[length:inherit] font-normal leading-[inherit] hover:bg-bg-2 [&_svg]:size-3">
                     <span className="min-w-0">{t("More shapes, 3D & backgrounds")}</span>
-                    <ChevronRight size={12} className="shrink-0 text-fg-muted transition-transform group-data-[state=open]:rotate-90" aria-hidden />
+                    <ChevronRight size={12} className="shrink-0 text-(--text-primary)-muted transition-transform group-data-[state=open]:rotate-90" aria-hidden />
                   </Button>), children: (<>
                   <h3>MORE SHAPES</h3>
                   <div className="workspace-shape-grid">

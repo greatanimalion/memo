@@ -55,7 +55,7 @@ const Crumb: React.FC<{ label: string; binId: string | null; current: boolean }>
       aria-current={current ? "page" : undefined}
       onClick={() => useProjectPanelStore.getState().openBin(binId)}
       {...drop.handlers}
-      className={`max-w-30 truncate rounded-sm px-1.5 py-0.5 text-[11.5px] ${drop.isOver ? "bg-accent-soft text-accent ring-1 ring-accent/60" : current ? "text-fg" : "text-fg-muted hover:bg-bg-2 hover:text-fg"
+      className={`max-w-30 truncate rounded-sm px-1.5 py-0.5 text-[11.5px] ${drop.isOver ? "bg-accent-soft text-accent ring-1 ring-accent/60" : current ? "text-(--text-primary)" : "text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)"
         }`}
     >
       {label}
@@ -82,7 +82,7 @@ const PendingBinRow: React.FC<{ placeholder: string }> = ({ placeholder }) => {
     else useProjectPanelStore.getState().setPendingBin(null);
   };
   return (
-    <div className="flex items-center gap-2 px-2.5 pb-1.5 text-[11.5px] text-fg-muted" data-testid="pending-bin">
+    <div className="flex items-center gap-2 px-2.5 pb-1.5 text-[11.5px] text-(--text-primary)-muted" data-testid="pending-bin">
       <FolderPlus size={13} aria-hidden />
       <input
         autoFocus
@@ -97,7 +97,7 @@ const PendingBinRow: React.FC<{ placeholder: string }> = ({ placeholder }) => {
           else if (event.key === "Escape") finish(false);
         }}
         onBlur={() => finish(true)}
-        className="min-w-0 flex-1 rounded-sm border border-accent bg-bg-0 px-1.5 py-0.5 text-[11.5px] text-fg outline-none"
+        className="min-w-0 flex-1 rounded-sm border border-accent bg-bg-0 px-1.5 py-0.5 text-[11.5px] text-(--text-primary) outline-none"
       />
       {pending.mediaIds.length > 0 && <span>{pending.mediaIds.length} {t("selected")}</span>}
     </div>
@@ -119,7 +119,7 @@ const SmartBinsMenu: React.FC<{ data: ProjectPanelData }> = ({ data }) => {
       label: (
         <span className="flex items-center">
           <span className="min-w-0 flex-1 truncate">{bin.name}</span>
-          <span className="ml-2 tabular-nums text-fg-muted" data-testid="smart-bin-count">{data.smartBinCounts.get(bin.id) ?? 0}</span>
+          <span className="ml-2 tabular-nums text-(--text-primary)-muted" data-testid="smart-bin-count">{data.smartBinCounts.get(bin.id) ?? 0}</span>
         </span>
       ),
       ...(active?.id === bin.id ? { icon: <span className="text-accent">✓</span> } : {}),
@@ -187,10 +187,10 @@ export const ProjectPanelBar: React.FC<{ data: ProjectPanelData; selectionCount:
       <div className="flex items-center gap-1 px-2.5 pb-1.5" data-testid="project-panel-bar">
         <nav aria-label={t("Bin path")} className="flex min-w-0 flex-1 items-center overflow-hidden">
           {data.activeSmartBin ? (
-            <span className="flex min-w-0 items-center gap-1.5 px-1.5 text-[11.5px] text-fg" data-testid="smart-bin-crumb">
+            <span className="flex min-w-0 items-center gap-1.5 px-1.5 text-[11.5px] text-(--text-primary)" data-testid="smart-bin-crumb">
               <FolderSearch size={12} className="shrink-0 text-accent" aria-hidden />
               <span className="truncate" title={`${data.activeSmartBin.name}: ${data.activeSmartBin.query}`}>{data.activeSmartBin.name}</span>
-              <span className="shrink-0 tabular-nums text-fg-muted" data-testid="smart-bin-crumb-count">{data.items.length}</span>
+              <span className="shrink-0 tabular-nums text-(--text-primary)-muted" data-testid="smart-bin-crumb-count">{data.items.length}</span>
               <Button
                 type="button"
                 aria-label={t("Back to the project")}
@@ -203,7 +203,7 @@ export const ProjectPanelBar: React.FC<{ data: ProjectPanelData; selectionCount:
               </Button>
             </span>
           ) : data.searching ? (
-            <span className="truncate px-1.5 text-[11.5px] text-fg-muted" data-testid="search-scope">
+            <span className="truncate px-1.5 text-[11.5px] text-(--text-primary)-muted" data-testid="search-scope">
               {data.items.length} {t("result")}{data.items.length === 1 ? "" : "s"} {t("for \"")}{query.trim()}{t("\" in")} {searchLabel}
             </span>
           ) : (
@@ -211,7 +211,7 @@ export const ProjectPanelBar: React.FC<{ data: ProjectPanelData; selectionCount:
               <Crumb label={t("Project")} binId={null} current={data.path.length === 0} />
               {data.path.map((bin, index) => (
                 <React.Fragment key={bin.id}>
-                  <ChevronRight size={11} className="shrink-0 text-fg-muted" aria-hidden />
+                  <ChevronRight size={11} className="shrink-0 text-(--text-primary)-muted" aria-hidden />
                   <Crumb label={bin.name} binId={bin.id} current={index === data.path.length - 1} />
                 </React.Fragment>
               ))}
@@ -300,7 +300,7 @@ export const ProjectPanelBar: React.FC<{ data: ProjectPanelData; selectionCount:
               color:view === "list"? "var(--text-secondary)":'none',
               boxShadow: view === "grid" ? "var(--shadow-sm)" : "none",
             }}
-            // className={`rounded p-1.5 transition-colors ${view === "grid" ? "bg-bg-0 text-fg shadow-sm" : "text-fg-3 hover:text-fg-2"}`}
+            // className={`rounded p-1.5 transition-colors ${view === "grid" ? "bg-bg-0 text-(--text-primary) shadow-sm" : "text-(--text-primary)-3 hover:text-(--text-primary)-2"}`}
           >
             <LayoutGrid size={14} aria-hidden />
           </button>
@@ -315,7 +315,7 @@ export const ProjectPanelBar: React.FC<{ data: ProjectPanelData; selectionCount:
                     color:view === "grid"? "var(--text-secondary)":'none',
                     boxShadow: view === "list" ? "var(--shadow-sm)" : "none",
                   }}
-            // className={`rounded p-1.5 transition-colors ${view === "list" ? "bg-bg-0 text-fg shadow-sm" : "text-fg-3 hover:text-fg-2"}`}
+            // className={`rounded p-1.5 transition-colors ${view === "list" ? "bg-bg-0 text-(--text-primary) shadow-sm" : "text-(--text-primary)-3 hover:text-(--text-primary)-2"}`}
           >
             <List size={14} aria-hidden />
           </button>
@@ -362,11 +362,11 @@ export const ProjectPanelDialogs: React.FC = () => {
         title={null}
         width={400}
         destroyOnHidden
-        className="max-w-100 border-border bg-bg-1 text-fg"
+        className="max-w-100 border-border bg-bg-1 text-(--text-primary)"
       >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Rename smart bin")}</h3>
-          <p className="m-0 truncate text-sm text-fg-2">{bin.query}</p>
+          <p className="m-0 truncate text-sm text-(--text-primary)-2">{bin.query}</p>
         </div>
         <Input autoFocus aria-label={t("Smart bin name")} value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => event.key === "Enter" && submit()} />
         <div className="mt-4 flex flex-row justify-end gap-2">
@@ -388,11 +388,11 @@ export const ProjectPanelDialogs: React.FC = () => {
         title={null}
         width={420}
         destroyOnHidden
-        className="max-w-105 border-border bg-bg-1 text-fg"
+        className="max-w-105 border-border bg-bg-1 text-(--text-primary)"
       >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Delete bin \"")}{bin?.name}"?</h3>
-          <p className="m-0 text-sm text-fg-2">
+          <p className="m-0 text-sm text-(--text-primary)-2">
             {impact && (impact.mediaIds.length > 0 || impact.binIds.length > 1) ? (
               <>
                 {impact.binIds.length > 1 && t("Nested bins to remove: {count}. ", { count: impact.binIds.length - 1 })}
@@ -475,11 +475,11 @@ export const ProjectPanelDialogs: React.FC = () => {
         title={null}
         width={400}
         destroyOnHidden
-        className="max-w-[400px] border-border bg-bg-1 text-fg"
+        className="max-w-[400px] border-border bg-bg-1 text-(--text-primary)"
       >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{title}</h3>
-          <p className="m-0 truncate text-sm text-fg-2">{media.name}</p>
+          <p className="m-0 truncate text-sm text-(--text-primary)-2">{media.name}</p>
         </div>
         <Input
           autoFocus

@@ -120,7 +120,7 @@ export const ConnectSnippets: React.FC<ConnectSnippetsProps> = ({ status, onRetr
               className={cn(
                 "-mb-px rounded-t-md border-b-2 px-3 py-2 text-xs font-medium outline-none transition-colors",
                 "focus-visible:ring-2 focus-visible:ring-ring",
-                selected ? "border-accent text-fg" : "border-transparent text-fg-2 hover:text-fg",
+                selected ? "border-accent text-(--text-primary)" : "border-transparent text-(--text-primary)-2 hover:text-(--text-primary)",
               )}
             >
               {t.label}
@@ -134,15 +134,15 @@ export const ConnectSnippets: React.FC<ConnectSnippetsProps> = ({ status, onRetr
         aria-labelledby={`${baseId}-tab-${tab}`}
         className="space-y-2 pt-3"
       >
-        <p className="text-xs text-fg-2">{active.help}</p>
+        <p className="text-xs text-(--text-primary)-2">{active.help}</p>
         {!shimPath && tab !== "http" ? (
-          <div role="alert" className="flex items-center justify-between gap-3 rounded-md border border-border bg-bg px-3 py-2.5 text-xs text-fg-2">
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-md border border-border bg-bg px-3 py-2.5 text-xs text-(--text-primary)-2">
             <span>{t("The connection helper is not available yet, so there is no command to copy. Make sure OpenReel finished starting, then try again.")}</span>
             {onRetry && (
               <button
                 type="button"
                 onClick={onRetry}
-                className="shrink-0 rounded-[7px] border border-border px-3 py-1.5 font-medium text-fg outline-none transition-colors hover:bg-bg-2 focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 rounded-[7px] border border-border px-3 py-1.5 font-medium text-(--text-primary) outline-none transition-colors hover:bg-bg-2 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {t("Try again")}
               </button>
@@ -153,7 +153,7 @@ export const ConnectSnippets: React.FC<ConnectSnippetsProps> = ({ status, onRetr
           <pre
             tabIndex={0}
             aria-label={t(active.label)}
-            className="overflow-x-auto rounded-md border border-border bg-bg px-3 py-2.5 pr-11 font-mono text-[11px] leading-5 text-fg-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="overflow-x-auto rounded-md border border-border bg-bg px-3 py-2.5 pr-11 font-mono text-[11px] leading-5 text-(--text-primary)-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {active.shown}
           </pre>
@@ -162,15 +162,15 @@ export const ConnectSnippets: React.FC<ConnectSnippetsProps> = ({ status, onRetr
             onClick={() => void onCopy(tab)}
             aria-label={t("Copy {value}", { value: active.label.toLowerCase() })}
             title={t("Copy {value}", { value: active.label.toLowerCase() })}
-            className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-[7px] text-fg-2 outline-none transition-colors hover:bg-bg-2 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+            className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-[7px] text-(--text-primary)-2 outline-none transition-colors hover:bg-bg-2 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring"
           >
             {copied === tab ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
           </button>
         </div>
         )}
         {tab !== "http" && shimPath && (
-          <p className="text-[11px] text-fg-2">
-            {t("Not connecting? Run")} <code className="font-mono text-fg">{doctorCommand(shimPath)}</code> {t("to see which step fails.")}
+          <p className="text-[11px] text-(--text-primary)-2">
+            {t("Not connecting? Run")} <code className="font-mono text-(--text-primary)">{doctorCommand(shimPath)}</code> {t("to see which step fails.")}
           </p>
         )}
       </div>

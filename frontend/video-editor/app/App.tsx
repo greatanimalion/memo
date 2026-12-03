@@ -276,7 +276,7 @@ function App() {
         : undefined;
 
   return (
-    <div className="h-screen w-screen bg-background text-text-primary overflow-hidden">
+    <div className="h-screen w-screen bg-background text-white! overflow-hidden ">
       <Suspense fallback={null}>
         <KieAIPollerHost />
       </Suspense>

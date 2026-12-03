@@ -57,10 +57,10 @@ import { cn } from "@video-app/utils/cn";
 // Gradient / run / stroke editors load on first use so the plain title path stays small.
 const RichTextSection = lazyWithRetry(() => import("./RichTextSection"));
 
-const textControlClassName = "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors placeholder:text-fg-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50";
+const textControlClassName = "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50";
 const textIconButtonClassName = "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const activeTextButtonClassName = "bg-accent text-accent-fg hover:bg-accent/90";
-const inactiveTextButtonClassName = "border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg";
+const inactiveTextButtonClassName = "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)";
 
 const ColorField: React.FC<{
   label: string;
@@ -78,7 +78,7 @@ const ColorField: React.FC<{
   const t = useT();
   return (
   <div className="flex items-center justify-between gap-2">
-    <span className="text-[12px] leading-5 text-fg-2 font-normal">
+    <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
       {label}
     </span>
     <div className="flex max-w-[190px] items-center">
@@ -120,7 +120,7 @@ const NumberInput: React.FC<{
           step={step}
           className={cn(textControlClassName, "font-mono tabular-nums h-7 text-[12px]", unit && "pr-9")}
         />
-        {unit && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-fg-muted">{unit}</span>}
+        {unit && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-medium text-(--text-primary)-muted">{unit}</span>}
       </div>
     </div>
   );
@@ -181,7 +181,7 @@ const FontSelector: React.FC<{
 
   return (
     <div className="flex items-center justify-between">
-      <span className="text-[12px] leading-5 text-fg-2 font-normal">
+      <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
         {t("Font")}
       </span>
       <div className="min-w-0 space-y-1.5 w-[160px]">
@@ -371,8 +371,8 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
   if (!textClip) {
     return (
       <div className="p-4 text-center">
-        <Type size={24} className="mx-auto mb-2 text-fg-3" />
-        <span className="text-[12px] leading-5 text-fg-2 font-normal">
+        <Type size={24} className="mx-auto mb-2 text-(--text-primary)-3" />
+        <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
           {t("No text clip selected")}
         </span>
       </div>
@@ -393,8 +393,8 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
   return (
     <div className="space-y-4">
       {isBatch ? (
-        <div className="min-w-0 rounded-[7px] border border-status-success/25 bg-status-success/10 p-3 text-fg shadow-none">
-          <span className="font-normal block text-[10px] text-fg-2">
+        <div className="min-w-0 rounded-[7px] border border-status-success/25 bg-status-success/10 p-3 text-(--text-primary) shadow-none">
+          <span className="font-normal block text-[10px] text-(--text-primary)-2">
             {t("Applying the full Text inspector to")} {textClips.length} {t("selected clips. Caption content and timing stay unchanged.")}
           </span>
         </div>
@@ -423,7 +423,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         </Suspense>
       )}
 
-      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
         <div className="space-y-2">
           <FontSelector
             value={style.fontFamily}
@@ -448,7 +448,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
               size="small"
               aria-label={t("Custom Font")}
               className={cn(
-                "flex h-8 w-full min-w-0 cursor-pointer items-center justify-center gap-2 whitespace-normal rounded-[7px] border border-solid border-border bg-bg-2 px-2.5 text-center text-[12px] font-semibold leading-[1.4] text-fg-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
+                "flex h-8 w-full min-w-0 cursor-pointer items-center justify-center gap-2 whitespace-normal rounded-[7px] border border-solid border-border bg-bg-2 px-2.5 text-center text-[12px] font-semibold leading-[1.4] text-(--text-primary)-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
                 fontDragOver && "border-accent bg-selected text-accent",
               )}
               onClick={() => fontInputRef.current?.click()}
@@ -463,7 +463,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
                 void handleCustomFontSelect(event.dataTransfer.files[0] ?? null);
               }}
             >
-              <span className="flex shrink-0 items-center justify-center text-fg-muted"><UploadCloud size={14} aria-hidden /></span>
+              <span className="flex shrink-0 items-center justify-center text-(--text-primary)-muted"><UploadCloud size={14} aria-hidden /></span>
               <span className="min-w-0"><span className="block truncate">{fontFile?.name ?? t("Upload custom font")}</span></span>
             </Button>
           </div>
@@ -476,7 +476,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
             unit="px"
           />
           <div className="flex items-center justify-between">
-            <span className="text-[12px] leading-5 text-fg-2 font-normal">
+            <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
               {t("Style")}
             </span>
             <div className="flex gap-1">
@@ -523,7 +523,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-[12px] leading-5 text-fg-2 font-normal">
+        <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
           {t("Text Align")}
         </span>
         <ToggleButtonGroup
@@ -545,13 +545,13 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         />
       </div>
 
-      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
         <div className="space-y-2">
-          <span className="text-[12px] leading-5 text-fg font-medium">
+          <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
             {t("Position on Canvas")}
           </span>
           <div className="flex items-center justify-between">
-            <span className="text-[12px] leading-5 text-fg-2 font-normal">
+            <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
               {t("Align to Canvas")}
             </span>
             <div className="flex gap-1">
@@ -584,7 +584,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         </div>
       </div>
 
-      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
         <div className="space-y-2">
           <ColorField
             label={t("Text Color")}
@@ -601,9 +601,9 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         </div>
       </div>
 
-      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
         <div className="space-y-2">
-          <span className="text-[12px] leading-5 text-fg font-medium">
+          <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
             {t("Stroke")}
           </span>
           <ColorField
@@ -622,9 +622,9 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         </div>
       </div>
 
-      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
         <div className="space-y-2">
-          <span className="text-[12px] leading-5 text-fg font-medium">
+          <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
             {t("Shadow")}
           </span>
           <ColorField
@@ -660,7 +660,7 @@ export const TextSection: React.FC<TextSectionProps> = ({ clipId, clipIds }) => 
         </div>
       </div>
 
-      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+      <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
         <div className="space-y-2">
           <NumberInput key={`${numericScope}:Line Height`}
             label={t("Line Height")}
@@ -759,9 +759,9 @@ const TextShaderControls: React.FC<{
   );
 
   return (
-    <div data-inspector-anchor="text-materials" className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+    <div data-inspector-anchor="text-materials" className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
       <div className="space-y-2">
-        <span className="text-[12px] leading-5 text-fg font-medium">
+        <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
           {t("Text Material")}
         </span>
         <div className="min-w-0 space-y-1.5 w-full">
@@ -903,10 +903,10 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
   );
 
   return (
-    <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-fg shadow-none">
+    <div className="min-w-0 rounded-[7px] border border-transparent bg-bg-2 p-3 text-(--text-primary) shadow-none">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[12px] leading-5 text-fg font-medium">
+          <span className="text-[12px] leading-5 text-(--text-primary) font-medium">
             3D Text
           </span>
           <div className="flex min-w-0 items-center justify-between gap-3 py-1">
@@ -975,10 +975,10 @@ const Text3DControls: React.FC<Text3DControlsProps> = ({ clipId, clipIds }) => {
                   <label
                     htmlFor={`${materialId}-${material}`}
                     className={cn(
-                      "inline-flex h-7 w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold leading-[1.4] text-fg-muted transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                      "inline-flex h-7 w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold leading-[1.4] text-(--text-primary)-muted transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
                       (text3d?.material ?? "physical") === material
-                        ? "bg-bg-3 text-fg shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
-                        : "hover:bg-bg-2 hover:text-fg-2",
+                        ? "bg-bg-3 text-(--text-primary) shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+                        : "hover:bg-bg-2 hover:text-(--text-primary)-2",
                     )}
                   >
                     <span className="truncate">{material === "basic" ? t("Basic") : t("Physical")}</span>

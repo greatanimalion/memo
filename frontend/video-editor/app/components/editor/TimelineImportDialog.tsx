@@ -58,11 +58,11 @@ export function TimelineImportDialog() {
       title={null}
       width={520}
       destroyOnHidden
-      className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-130 flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg"
+      className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-130 flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-(--text-primary)"
     >
       <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "border-b border-border px-5 py-4 text-left")}>
-        <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold text-fg")}>{t("Import timeline")}</h3>
-        <p className={cn("m-0 text-sm text-fg-2", "text-[12px] text-fg-muted")} id="timeline-import-desc">
+        <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold text-(--text-primary)")}>{t("Import timeline")}</h3>
+        <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-[12px] text-(--text-primary)-muted")} id="timeline-import-desc">
           {preview.filename} · {FORMAT_NAMES[result.format]} · {result.sequenceName}
         </p>
       </div>
@@ -75,7 +75,7 @@ export function TimelineImportDialog() {
         {result.unmatched.length > 0 && (
           <div role="alert" className="rounded-md border border-border bg-bg-2 p-3" data-testid="import-unmatched">
             <p className="font-medium">{result.unmatched.length} {t("media files not in the bin")}</p>
-            <p className="mt-1 text-[12px] text-fg-muted">
+            <p className="mt-1 text-[12px] text-(--text-primary)-muted">
               {t("They are added as offline placeholders; relink them from the media panel.")}
             </p>
             <ul className="mt-2 list-disc pl-5 text-[12px]">
@@ -110,17 +110,17 @@ export function TimelineImportDialog() {
               {report.dropped} {t("dropped,")} {report.approximated} {t("approximated")}
             </p>
             {report.items.length > 0 && (
-              <ul className="max-h-40 list-disc space-y-0.5 overflow-y-auto pl-5 text-[12px] text-fg-muted">
+              <ul className="max-h-40 list-disc space-y-0.5 overflow-y-auto pl-5 text-[12px] text-(--text-primary)-muted">
                 {report.items.map((item, i) => (
                   <li key={`${i}-${item.feature}-${item.clipName ?? ""}`}>
-                    <span className="text-fg">[{item.severity}] {item.feature}</span>
+                    <span className="text-(--text-primary)">[{item.severity}] {item.feature}</span>
                     {item.clipName ? ` (${[item.trackName, item.clipName].filter(Boolean).join(" / ")})` : ""}: {item.detail}
                   </li>
                 ))}
               </ul>
             )}
             {report.notes.length > 0 && (
-              <ul className="list-disc pl-5 text-[12px] text-fg-muted">
+              <ul className="list-disc pl-5 text-[12px] text-(--text-primary)-muted">
                 {report.notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -129,7 +129,7 @@ export function TimelineImportDialog() {
           </div>
         ) : null}
         {result.warnings.length > 0 && (
-          <ul className="list-disc pl-5 text-[12px] text-fg-muted">
+          <ul className="list-disc pl-5 text-[12px] text-(--text-primary)-muted">
             {result.warnings.map((w, i) => (
               <li key={`${i}-${w}`}>{w}</li>
             ))}
@@ -148,7 +148,7 @@ export function TimelineImportDialog() {
               />
               <span>
                 {m.label}
-                <span className="block text-[12px] text-fg-muted">{m.hint}</span>
+                <span className="block text-[12px] text-(--text-primary)-muted">{m.hint}</span>
               </span>
             </label>
           ))}

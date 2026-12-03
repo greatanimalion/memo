@@ -20,20 +20,20 @@ export function MultiCameraDialog() {
   title={null}
   width={1024}
   destroyOnHidden
-  className="flex max-h-[90dvh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
+  className="flex max-h-[90dvh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-(--text-primary)"
 >
         <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
           <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
             {t("Multi-camera editing")}
           </h3>
-          <p className={cn("m-0 text-sm text-fg-2", "text-[12px] leading-5 text-fg-2")}>
+          <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-[12px] leading-5 text-(--text-primary)-2")}>
             {t("Synchronize camera clips, choose angles, and apply the cut to your timeline.")}
           </p>
         </div>
         <div className="min-h-0 overflow-y-auto p-5">
           <Suspense
             fallback={
-              <p role="status" className="text-[12px] text-fg-2">
+              <p role="status" className="text-[12px] text-(--text-primary)-2">
                 {t("Loading camera tools…")}
               </p>
             }

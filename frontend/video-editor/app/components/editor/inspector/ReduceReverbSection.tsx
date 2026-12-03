@@ -78,7 +78,7 @@ const ReduceReverbSection: React.FC<ReduceReverbSectionProps> = ({ clipId }) => 
 
   return (
     <div className="space-y-2.5" data-testid="reduce-reverb-section">
-      <p className="text-[11px] leading-relaxed text-fg-3">
+      <p className="text-[11px] leading-relaxed text-(--text-primary)-3">
         {t("Removes the late reverb tail of a roomy recording. Runs on this device. It cannot remove early reflections; strong settings can thin a voice.")}
       </p>
       {!hasEffect ? (
@@ -96,7 +96,7 @@ const ReduceReverbSection: React.FC<ReduceReverbSectionProps> = ({ clipId }) => 
                 </Button>
               </div>
               <Progress percent={percent} className="h-1.5" />
-              <p className="text-[10px] text-fg-3">{t("You can keep editing and playing; the dry voice is swapped in when it is ready.")}</p>
+              <p className="text-[10px] text-(--text-primary)-3">{t("You can keep editing and playing; the dry voice is swapped in when it is ready.")}</p>
             </div>
           )}
           {status.state === "failed" && (
@@ -136,7 +136,7 @@ const ReduceReverbSection: React.FC<ReduceReverbSectionProps> = ({ clipId }) => 
             }}
           />
           {status.state === "ready" && status.rt60 !== undefined && (
-            <p className="text-[10px] text-fg-3" data-testid="reduce-reverb-estimate">
+            <p className="text-[10px] text-(--text-primary)-3" data-testid="reduce-reverb-estimate">
               {(status.confidence ?? 0) > 0
                 ? t("Estimated room decay (RT60): {value} s.", { value: String(status.rt60.toFixed(2)) })
                 : t("Not enough speech pauses to measure the room; a typical room decay was assumed.")}

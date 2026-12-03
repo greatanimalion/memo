@@ -36,8 +36,8 @@ function TaskRow({ task }: { task: BackgroundTaskView }) {
   return (
     <li className="border-b border-border px-3 py-2 last:border-b-0" data-testid="background-task-row" data-task-id={task.id} data-status={task.status}>
       <div className="flex items-center gap-2">
-        <span className="shrink-0 rounded bg-bg-3 px-1 text-xs font-semibold uppercase tracking-wide text-fg-muted">{KIND_LABEL[task.kind]}</span>
-        <span className="min-w-0 flex-1 truncate text-xs text-fg-1" title={t(task.title)}>{t(task.title)}</span>
+        <span className="shrink-0 rounded bg-bg-3 px-1 text-xs font-semibold uppercase tracking-wide text-(--text-primary)-muted">{KIND_LABEL[task.kind]}</span>
+        <span className="min-w-0 flex-1 truncate text-xs text-(--text-primary)-1" title={t(task.title)}>{t(task.title)}</span>
         {task.status === "completed" && <Check size={13} className="shrink-0 text-status-success" aria-label={t("Completed")} />}
         {task.status === "failed" && <AlertTriangle size={13} className="shrink-0 text-status-error" aria-label={t("Failed")} />}
         {task.can.cancel && (
@@ -68,7 +68,7 @@ function TaskRow({ task }: { task: BackgroundTaskView }) {
           />
         </div>
       )}
-      <p className="mt-1 truncate text-xs text-fg-muted">
+      <p className="mt-1 truncate text-xs text-(--text-primary)-muted">
         {task.status === "failed"
           ? task.error ?? t("Failed")
           : task.status === "queued"
@@ -95,21 +95,21 @@ const BackgroundTasksList: React.FC = () => {
     <>
       <header className="flex items-center gap-2 border-b border-border px-3 py-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xs font-semibold leading-tight text-fg-1">{t("Background tasks")}</h2>
-          <p className="truncate text-xs leading-tight text-fg-muted" data-testid="background-tasks-summary" role="status" aria-live="polite">{t(summary.label)}</p>
+          <h2 className="text-xs font-semibold leading-tight text-(--text-primary)-1">{t("Background tasks")}</h2>
+          <p className="truncate text-xs leading-tight text-(--text-primary)-muted" data-testid="background-tasks-summary" role="status" aria-live="polite">{t(summary.label)}</p>
         </div>
         <Button htmlType="button" type="text"  className="h-6 w-6" aria-label={t("Clear finished tasks")} disabled={!hasFinished} onClick={() => backgroundTasks.clearFinished()}>
           <Trash2 size={13} />
         </Button>
       </header>
       {tasks.length === 0 ? (
-        <p className="px-3 py-6 text-center text-xs text-fg-muted">{t("Exports, proxies, renders, transcription, speaker detection, imports and analysis show up here while they run.")}</p>
+        <p className="px-3 py-6 text-center text-xs text-(--text-primary)-muted">{t("Exports, proxies, renders, transcription, speaker detection, imports and analysis show up here while they run.")}</p>
       ) : (
         <ul className="max-h-[50vh] overflow-y-auto" aria-label={t("Background tasks")}>
           {tasks.map((task) => <TaskRow key={task.id} task={task} />)}
         </ul>
       )}
-      <p className="border-t border-border px-3 py-2 text-xs text-fg-muted" data-testid="background-tasks-note">
+      <p className="border-t border-border px-3 py-2 text-xs text-(--text-primary)-muted" data-testid="background-tasks-note">
         {t("Cancel works on every running task. Pause is only available for export-queue jobs, and pauses the whole queue; running exports, proxies and analysis cannot be paused.")}
       </p>
     </>

@@ -160,15 +160,15 @@ export const KeyboardShortcutsOverlay: React.FC<
   width={768}
   closable={false}
   destroyOnHidden
-  className="flex max-h-[90vh] w-[calc(100vw-32px)] max-w-[768px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg shadow-xl"
+  className="flex max-h-[90vh] w-[calc(100vw-32px)] max-w-[768px] flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-(--text-primary) shadow-xl"
 >
         <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "flex-row items-start gap-3 space-y-0 border-b border-border px-5 py-4 text-left")}>
           <Keyboard size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0 flex-1">
-            <h3 className={cn("m-0 text-lg font-semibold", "truncate text-[15px] font-semibold leading-5 text-fg")}>{t("Keyboard Shortcuts")}</h3>
-            <p className={cn("m-0 text-sm text-fg-2", "mt-1 text-[12px] leading-4 text-fg-muted")}>{t("Find shortcuts, choose a preset, or customize your keys.")}</p>
+            <h3 className={cn("m-0 text-lg font-semibold", "truncate text-[15px] font-semibold leading-5 text-(--text-primary)")}>{t("Keyboard Shortcuts")}</h3>
+            <p className={cn("m-0 text-sm text-(--text-primary)-2", "mt-1 text-[12px] leading-4 text-(--text-primary)-muted")}>{t("Find shortcuts, choose a preset, or customize your keys.")}</p>
           </div>
-          <Button type="text" size="small" aria-label={t("Close dialog")} className="h-7 w-7 shrink-0 rounded-[7px] text-fg-muted hover:bg-bg-2 hover:text-fg" onClick={() => ((open) => !open && onClose())(false)}>
+          <Button type="text" size="small" aria-label={t("Close dialog")} className="h-7 w-7 shrink-0 rounded-[7px] text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)" onClick={() => ((open) => !open && onClose())(false)}>
               <X size={15} aria-hidden />
             </Button>
         </div>
@@ -178,7 +178,7 @@ export const KeyboardShortcutsOverlay: React.FC<
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <div className="relative">
-                  <Search size={16} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-fg-muted" />
+                  <Search size={16} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-primary)-muted" />
                   <Input
                     aria-label={t("Search shortcuts")}
                     type="search"
@@ -199,25 +199,25 @@ export const KeyboardShortcutsOverlay: React.FC<
   menu={{ items: [...(presets.map(preset => (
                       ({ key: preset.id, label: (<><span className="min-w-0">
                           <span className="block text-[12px] font-bold leading-4">{preset.name}</span>
-                          <span className="block text-[10px] font-normal text-fg-2">{t(preset.description)}</span>
+                          <span className="block text-[10px] font-normal text-(--text-primary)-2">{t(preset.description)}</span>
                         </span></>) })
-                    )))], className: "w-56 rounded-[7px] border-border bg-bg-1 text-fg" }}
+                    )))], className: "w-56 rounded-[7px] border-border bg-bg-1 text-(--text-primary)" }}
   placement="bottomRight"
 >
-  <Button type="default" aria-label={t("Keyboard shortcut preset")} className="h-8 min-w-0 gap-1.5 rounded-[7px] border-border bg-bg-2 px-3 text-[12px] text-fg-2 hover:bg-bg-3 hover:text-fg">
+  <Button type="default" aria-label={t("Keyboard shortcut preset")} className="h-8 min-w-0 gap-1.5 rounded-[7px] border-border bg-bg-2 px-3 text-[12px] text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
                     <ChevronDown size={14} aria-hidden />
                     <span className="truncate">{presets.find(preset => preset.id === activePreset)?.name || t("Preset")}</span>
                   </Button>
 </Dropdown>
 
-              <Button type="primary" onClick={handleResetAll} htmlType="button" aria-label={t("Reset All")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg">
+              <Button type="primary" onClick={handleResetAll} htmlType="button" aria-label={t("Reset All")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RotateCcw size={14} aria-hidden />}</span>
                 <span className="truncate">{t("Reset All")}</span>
               </Button>
             </div>
 
             {presetDiff && presetDiff.count > 0 && (
-              <p className="text-[11px] leading-4 text-fg-3" data-testid="shortcut-preset-diff">
+              <p className="text-[11px] leading-4 text-(--text-primary)-3" data-testid="shortcut-preset-diff">
                 {describePresetDiff(presetDiff)}
               </p>
             )}
@@ -228,7 +228,7 @@ export const KeyboardShortcutsOverlay: React.FC<
                 className="grid min-h-8 min-w-[640px] grid-cols-8 gap-0 rounded-[7px] border border-border bg-bg-1 p-0.5"
               >
                 {categoryOptions.map(option => (
-                  <Button key={option.value} value={option.value} aria-label={t(option.label)} className="h-7 min-w-0 rounded-[5px] px-2 text-[12px] font-semibold text-fg-muted hover:bg-bg-2 hover:text-fg-2 data-[state=on]:bg-bg-3 data-[state=on]:text-fg data-[state=on]:shadow-sm" type={(option.value) === (activeCategory) ? "primary" : "default"} onClick={() => ((value) => {
+                  <Button key={option.value} value={option.value} aria-label={t(option.label)} className="h-7 min-w-0 rounded-[5px] px-2 text-[12px] font-semibold text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)-2 data-[state=on]:bg-bg-3 data-[state=on]:text-(--text-primary) data-[state=on]:shadow-sm" type={(option.value) === (activeCategory) ? "primary" : "default"} onClick={() => ((value) => {
                   if (!categoryOptions.some(option => option.value === value)) return;
                   returnFocus.current = null;
                   setEditingId(null);
@@ -244,7 +244,7 @@ export const KeyboardShortcutsOverlay: React.FC<
               {Object.entries(groupedShortcuts).map(
                 ([category, categoryShortcuts]) => (
                   <div key={category}>
-                    <h3 className="text-fg-2 font-bold block mb-3 text-xs uppercase"
+                    <h3 className="text-(--text-primary)-2 font-bold block mb-3 text-xs uppercase"
                     >
                       {keyboardShortcuts.getCategoryName(
                         category as ShortcutCategory,
@@ -252,13 +252,13 @@ export const KeyboardShortcutsOverlay: React.FC<
                     </h3>
                     <div className="space-y-1">
                       {categoryShortcuts.map((shortcut) => (
-                        <div key={shortcut.id} className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-transparent text-fg p-2 group flex items-center justify-between hover:bg-background-tertiary"
+                        <div key={shortcut.id} className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-transparent text-(--text-primary) p-2 group flex items-center justify-between hover:bg-background-tertiary"
                         >
                           <div className="flex-1">
-                            <span className="text-[13px] leading-5 text-fg-2 font-normal block">
+                            <span className="text-[13px] leading-5 text-(--text-primary)-2 font-normal block">
                               {shortcut.name}
                             </span>
-                            <span className="text-fg-2 font-normal block text-[10px]">
+                            <span className="text-(--text-primary)-2 font-normal block text-[10px]">
                               {t(shortcut.description)}
                             </span>
                           </div>
@@ -282,13 +282,13 @@ export const KeyboardShortcutsOverlay: React.FC<
                                 onClick={() => { setEditingId(shortcut.id); setShortcutError(null); }}
                                 htmlType="button"
                                 aria-label={t("Customize {name} shortcut", { name: shortcut.name })}
-                                className="inline-flex h-7 min-w-[80px] items-center justify-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 font-mono text-[12px] font-semibold text-fg-2 hover:bg-bg-3 hover:text-fg"
+                                className="inline-flex h-7 min-w-[80px] items-center justify-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 font-mono text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
                               >
                                 {(formatKeyComboDisplay(shortcut.currentKey)) ? <span className="truncate">{formatKeyComboDisplay(shortcut.currentKey)}</span> : null}
                               </Button>
                             )}
                             {shortcut.currentKey !== shortcut.defaultKey && (
-                              <Button type="text" size="small" onClick={() => handleResetShortcut(shortcut.id)} htmlType="button" aria-label={t("Reset {name} shortcut to default", { name: shortcut.name })} title={t("Reset to default")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100">
+                              <Button type="text" size="small" onClick={() => handleResetShortcut(shortcut.id)} htmlType="button" aria-label={t("Reset {name} shortcut to default", { name: shortcut.name })} title={t("Reset to default")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary) opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100">
                                 {<RotateCcw size={12} aria-hidden />}
                               </Button>
                             )}
@@ -301,7 +301,7 @@ export const KeyboardShortcutsOverlay: React.FC<
               )}
 
               {filteredShortcuts.length === 0 && (
-                <div role="status" className="flex flex-col items-center gap-2 py-6 text-center text-fg-muted">
+                <div role="status" className="flex flex-col items-center gap-2 py-6 text-center text-(--text-primary)-muted">
                   <Keyboard size={32} className="opacity-30" aria-hidden />
                   <p className="text-[12px]">{t("No shortcuts found")}</p>
                 </div>
@@ -310,9 +310,9 @@ export const KeyboardShortcutsOverlay: React.FC<
           </div>
         </div>
         <div className={cn("mt-4 flex flex-row justify-end gap-2", "shrink-0 items-center justify-end border-t border-border bg-bg-1 px-5 py-4")}>
-          <span className="text-fg-2 font-normal block text-center text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal block text-center text-[10px]">
             {t("Click a shortcut key to customize • Press")}{" "}
-            <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-bg-2 px-1.5 font-mono text-[10px] font-semibold uppercase leading-none text-fg-2 shadow-sm">{t("Esc")}</kbd>{" "}
+            <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-bg-2 px-1.5 font-mono text-[10px] font-semibold uppercase leading-none text-(--text-primary)-2 shadow-sm">{t("Esc")}</kbd>{" "}
             {t("to close")}
           </span>
         </div>

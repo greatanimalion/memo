@@ -47,16 +47,16 @@ export function MissingFontsBanner() {
 
   if (missing.length === 0 || dismissedFor === project.id) return null;
   return (
-    <div role="alert" data-testid="missing-fonts-banner" className="border-b border-border bg-status-warning/10 px-3 py-1.5 text-xs text-fg">
+    <div role="alert" data-testid="missing-fonts-banner" className="border-b border-border bg-status-warning/10 px-3 py-1.5 text-xs text-(--text-primary)">
       <div className="flex items-center gap-2">
         <span className="font-semibold">{t("Missing fonts (")}{missing.length}).</span>
-        <span className="min-w-0 flex-1 text-fg-2">{t("These fonts are not available on this device and will be substituted.")}</span>
+        <span className="min-w-0 flex-1 text-(--text-primary)-2">{t("These fonts are not available on this device and will be substituted.")}</span>
         <Button htmlType="button" size="small" type="default" onClick={() => setDismissedFor(project.id)}>{t("Dismiss")}</Button>
       </div>
-      <ul className="mt-1 list-disc pl-5 text-fg-2">
+      <ul className="mt-1 list-disc pl-5 text-(--text-primary)-2">
         {missing.map((font) => (
           <li key={font.family}>
-            <span className="font-medium text-fg">{font.family}</span> {t("in")} {font.usages.slice(0, 3).join(", ")}
+            <span className="font-medium text-(--text-primary)">{font.family}</span> {t("in")} {font.usages.slice(0, 3).join(", ")}
             {font.usages.length > 3 ? t(" and {value} more", { value: String(font.usages.length - 3) }) : ""}{t("; falls back to")} {font.fallback}.
           </li>
         ))}

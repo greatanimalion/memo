@@ -145,7 +145,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
   width={640}
   closable={false}
   destroyOnHidden
-  className="!p-0 gap-0 overflow-hidden border-border bg-bg-1 text-fg shadow-xl"
+  className="!p-0 gap-0 overflow-hidden border-border bg-bg-1 text-(--text-primary) shadow-xl"
 >
         <div className="flex max-h-[90vh] min-h-0 flex-col">
           {<div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "flex-row items-start gap-3 space-y-0 border-b border-border bg-bg-1 px-5 py-4")}>
@@ -159,10 +159,10 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                 }
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className={cn("m-0 text-lg font-semibold", "truncate text-[15px] font-semibold leading-5 text-fg")}>
+                <h3 className={cn("m-0 text-lg font-semibold", "truncate text-[15px] font-semibold leading-5 text-(--text-primary)")}>
                   {t("Screen Recording")}
                 </h3>
-                <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
+                <p className={cn("m-0 text-sm text-(--text-primary)-2", "sr-only")}>
                   {t("Screen Recording")}
                 </p>
               </div>
@@ -171,7 +171,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                   size="small"
                   htmlType="button"
                   aria-label={t("Close dialog")}
-                  className="size-7 shrink-0 rounded-[7px] p-0 text-fg-muted hover:bg-bg-2 hover:text-fg"
+                  className="size-7 shrink-0 rounded-[7px] p-0 text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)"
                  onClick={() => ((open) => !open && handleCancel())(false)}>
                   <DialogCloseIcon size={15} aria-hidden />
                 </Button>
@@ -185,7 +185,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
               )}
             >
               {!isSupported && (
-                <div className="min-w-0 rounded-[7px] shadow-none text-fg p-4 flex items-start gap-3 border border-error/30 bg-error/10">
+                <div className="min-w-0 rounded-[7px] shadow-none text-(--text-primary) p-4 flex items-start gap-3 border border-error/30 bg-error/10">
                   <AlertCircle
                     size={20}
                     className="text-error flex-shrink-0 mt-0.5"
@@ -195,7 +195,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     <span className="text-[13px] leading-5 font-bold block text-error">
                       {t("Screen recording not supported")}
                     </span>
-                    <span className="text-[12px] leading-5 text-fg-2 font-normal block mt-1">
+                    <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal block mt-1">
                       {t("Your browser doesn't support screen recording. Please use Chrome, Edge, or Firefox.")}
                     </span>
                   </div>
@@ -203,7 +203,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
               )}
 
               {error && (
-                <div className="min-w-0 rounded-[7px] shadow-none text-fg p-4 flex items-start gap-3 border border-error/30 bg-error/10">
+                <div className="min-w-0 rounded-[7px] shadow-none text-(--text-primary) p-4 flex items-start gap-3 border border-error/30 bg-error/10">
                   <AlertCircle
                     size={20}
                     className="text-error flex-shrink-0 mt-0.5"
@@ -213,7 +213,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     <span className="text-[13px] leading-5 font-bold block text-error">
                       {t("Recording Error")}
                     </span>
-                    <span className="text-[12px] leading-5 text-fg-2 font-normal block mt-1">
+                    <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal block mt-1">
                       {error}
                     </span>
                   </div>
@@ -223,7 +223,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
                   <Monitor size={16} aria-hidden />
-                  <span className="text-[13px] leading-5 text-fg-2 font-bold">
+                  <span className="text-[13px] leading-5 text-(--text-primary)-2 font-bold">
                     {t("Video Settings")}
                   </span>
                 </div>
@@ -252,7 +252,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                         }}
   aria-label={t("Resolution")}
   className={cn(
-                            "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+                            "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                             "h-7 text-[12px]",
                             undefined,
                             undefined,
@@ -268,7 +268,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
   ]}
 />
                     </label>
-                    <span className="text-fg-2 font-normal block mt-1 text-[10px]">
+                    <span className="text-(--text-primary)-2 font-normal block mt-1 text-[10px]">
                       {
                         RESOLUTION_OPTIONS.find(
                           (o) => o.value === options.video.resolution,
@@ -300,7 +300,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                         }}
   aria-label={t("Frame Rate")}
   className={cn(
-                            "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+                            "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                             "h-7 text-[12px]",
                             undefined,
                             undefined,
@@ -323,7 +323,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
                   <Settings size={16} aria-hidden />
-                  <span className="text-[13px] leading-5 text-fg-2 font-bold">
+                  <span className="text-[13px] leading-5 text-(--text-primary)-2 font-bold">
                     {t("Audio Settings")}
                   </span>
                 </div>
@@ -345,8 +345,8 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     className={cn(
                       "group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
                       options.audio.systemAudio
-                        ? "border-status-success/25 bg-status-success/10 text-fg hover:bg-status-success/15"
-                        : "border-transparent bg-bg-2 text-fg hover:bg-bg-3",
+                        ? "border-status-success/25 bg-status-success/10 text-(--text-primary) hover:bg-status-success/15"
+                        : "border-transparent bg-bg-2 text-(--text-primary) hover:bg-bg-3",
                       options.audio.systemAudio &&
                         "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]",
                       "p-3",
@@ -358,7 +358,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     ) : (
                       <VolumeX size={18} aria-hidden />
                     )}
-                    <span className="text-fg-2 font-normal ml-2 text-sm">
+                    <span className="text-(--text-primary)-2 font-normal ml-2 text-sm">
                       {t("System Audio")}
                     </span>
                   </Button>
@@ -379,8 +379,8 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     className={cn(
                       "group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
                       options.audio.microphone
-                        ? "border-status-success/25 bg-status-success/10 text-fg hover:bg-status-success/15"
-                        : "border-transparent bg-bg-2 text-fg hover:bg-bg-3",
+                        ? "border-status-success/25 bg-status-success/10 text-(--text-primary) hover:bg-status-success/15"
+                        : "border-transparent bg-bg-2 text-(--text-primary) hover:bg-bg-3",
                       options.audio.microphone &&
                         "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]",
                       "p-3",
@@ -392,14 +392,14 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     ) : (
                       <MicOff size={18} aria-hidden />
                     )}
-                    <span className="text-fg-2 font-normal ml-2 text-sm">
+                    <span className="text-(--text-primary)-2 font-normal ml-2 text-sm">
                       {t("Microphone")}
                     </span>
                   </Button>
                 </div>
 
                 {!features.systemAudio && (
-                  <span className="text-fg-2 font-normal block text-[10px]">
+                  <span className="text-(--text-primary)-2 font-normal block text-[10px]">
                     {t("System audio capture is only available in Chrome and Edge browsers.")}
                   </span>
                 )}
@@ -409,7 +409,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Camera size={16} aria-hidden />
-                    <span className="text-[13px] leading-5 text-fg-2 font-bold">
+                    <span className="text-[13px] leading-5 text-(--text-primary)-2 font-bold">
                       {t("Webcam Recording")}
                     </span>
                   </div>
@@ -449,7 +449,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                           }}
   aria-label={t("Webcam Resolution")}
   className={cn(
-                              "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+                              "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                               "h-7 text-[12px]",
                               undefined,
                               undefined,
@@ -482,7 +482,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                   </div>
                 )}
 
-                <span className="text-fg-2 font-normal block text-[10px]">
+                <span className="text-(--text-primary)-2 font-normal block text-[10px]">
                   {t("Webcam will be recorded as a separate file, giving you full control in the editor.")}
                 </span>
               </div>
@@ -494,7 +494,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                 undefined,
               ))}>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-fg-2 font-normal text-xs">
+                <span className="text-(--text-primary)-2 font-normal text-xs">
                   {t("Recording will start after a 3-second countdown")}
                 </span>
 
@@ -503,7 +503,7 @@ export const ScreenRecorder: React.FC<ScreenRecorderProps> = ({
                     onClick={handleCancel}
                     htmlType="button"
                     aria-label={t("Cancel")}
-                    className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg"
+                    className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)"
                   >
                     <span className="truncate">{t("Cancel")}</span>
                   </Button>

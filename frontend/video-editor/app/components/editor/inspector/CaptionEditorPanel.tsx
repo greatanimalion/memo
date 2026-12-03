@@ -214,8 +214,8 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
   const content = (
     <div className="space-y-3">
       {subtitles.length > 0 && <section aria-label={t("Subtitles")} className="space-y-2 rounded-lg border border-border bg-bg-1 p-3">
-        <h3 className="text-xs font-semibold text-fg">{t("Subtitles")}</h3>
-        <p className="text-[10px] text-fg-3">{t("Select a subtitle to edit its text, timing and style.")}</p>
+        <h3 className="text-xs font-semibold text-(--text-primary)">{t("Subtitles")}</h3>
+        <p className="text-[10px] text-(--text-primary)-3">{t("Select a subtitle to edit its text, timing and style.")}</p>
         <div className="max-h-72 space-y-1 overflow-y-auto">
           {visibleSubtitles.map((subtitle, index) => <Button key={subtitle.id} htmlType="button" type="default"
             aria-label={t("Edit subtitle {value}", { value: currentSubtitlePage * 50 + index + 1 })} disabled={disabled}
@@ -228,7 +228,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
             <span className="truncate">{subtitle.text}</span>
           </Button>)}
         </div>
-        {subtitlePageCount > 1 && <div className="flex items-center justify-between gap-2 text-[11px] text-fg-2" aria-label={t("Subtitle pages")}>
+        {subtitlePageCount > 1 && <div className="flex items-center justify-between gap-2 text-[11px] text-(--text-primary)-2" aria-label={t("Subtitle pages")}>
           <Button htmlType="button" type="text" size="small" aria-label={t("Previous subtitle page")} disabled={currentSubtitlePage === 0}
             onClick={() => setSubtitlePage(currentSubtitlePage - 1)}>{t("Previous")}</Button>
           <span>{currentSubtitlePage + 1} / {subtitlePageCount} · {subtitles.length} {t("subtitles")}</span>
@@ -237,38 +237,38 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
         </div>}
       </section>}
       {coveredCaptionTracks.length > 0 && <section aria-label={t("Caption visibility")} className="space-y-2 rounded-lg border border-accent/30 bg-accent/5 p-3">
-        <p className="text-xs leading-relaxed text-fg-2">{t("Caption tracks are behind video. Bring them to the front so they are visible in your export.")}</p>
-        <Button type="primary" onClick={() => void bringCaptionTracksForward()} htmlType="button" aria-label={(movingTracks ? "Moving captions…" : "Bring caption tracks to front").trim() || undefined} disabled={(disabled || coveredCaptionTracks.every((track) => track.locked))} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg min-h-10 w-full justify-center">
+        <p className="text-xs leading-relaxed text-(--text-primary)-2">{t("Caption tracks are behind video. Bring them to the front so they are visible in your export.")}</p>
+        <Button type="primary" onClick={() => void bringCaptionTracksForward()} htmlType="button" aria-label={(movingTracks ? "Moving captions…" : "Bring caption tracks to front").trim() || undefined} disabled={(disabled || coveredCaptionTracks.every((track) => track.locked))} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) min-h-10 w-full justify-center">
           <span className="truncate">{movingTracks ? t("Moving captions…") : t("Bring caption tracks to front")}</span>
         </Button>
-        {coveredCaptionTracks.some((track) => track.locked) && <p className="text-[10px] text-fg-3">{t("Unlock caption tracks to change their layer order.")}</p>}
+        {coveredCaptionTracks.some((track) => track.locked) && <p className="text-[10px] text-(--text-primary)-3">{t("Unlock caption tracks to change their layer order.")}</p>}
       </section>}
       {captions.length > 0 && <section aria-label={t("Find and replace captions")} className="space-y-2 rounded-lg border border-border bg-bg-1 p-3">
-        <h3 className="text-xs font-semibold text-fg">{t("Find and replace")}</h3>
+        <h3 className="text-xs font-semibold text-(--text-primary)">{t("Find and replace")}</h3>
         <Input aria-label={t("Find caption text")} placeholder={t("Find words in captions")} value={findText}
           onChange={(event) => { setFindText(event.currentTarget.value); setPage(0); setResultMessage(""); }}
-          className="inline-block h-auto min-h-10 w-full rounded border border-border bg-bg-2 px-2 py-0 text-xs text-fg outline-none focus:border-accent md:text-xs" />
+          className="inline-block h-auto min-h-10 w-full rounded border border-border bg-bg-2 px-2 py-0 text-xs text-(--text-primary) outline-none focus:border-accent md:text-xs" />
         <Input aria-label={t("Replace caption text with")} placeholder={t("Replace with")} value={replacement} onChange={(event) => setReplacement(event.currentTarget.value)}
-          className="inline-block h-auto min-h-10 w-full rounded border border-border bg-bg-2 px-2 py-0 text-xs text-fg outline-none focus:border-accent md:text-xs" />
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-fg-2">
+          className="inline-block h-auto min-h-10 w-full rounded border border-border bg-bg-2 px-2 py-0 text-xs text-(--text-primary) outline-none focus:border-accent md:text-xs" />
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-(--text-primary)-2">
           <label className="flex min-h-8 items-center gap-1.5"><Checkbox aria-label={t("Match case")} className="size-3.5 [&_svg]:size-3" checked={matchCase} onChange={(event) => { setMatchCase(event.target.checked === true); setPage(0); }} />{t("Match case")}</label>
           <label className="flex min-h-8 items-center gap-1.5"><Checkbox aria-label={t("Whole words")} className="size-3.5 [&_svg]:size-3" checked={wholeWords} onChange={(event) => { setWholeWords(event.target.checked === true); setPage(0); }} />{t("Whole words")}</label>
         </div>
-        <p className="text-[11px] text-fg-3">{matchCount} {t("matches in")} {matched.length} {t("editable captions ·")} {selectedCount ? t("selected captions") : t("all captions")}</p>
-        <Button type="primary" onClick={replaceMatches} htmlType="button" aria-label={(selectedCount ? "Replace in selected captions" : "Replace in all captions").trim() || undefined} disabled={(disabled || matchCount === 0)} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg min-h-10 w-full justify-center">
+        <p className="text-[11px] text-(--text-primary)-3">{matchCount} {t("matches in")} {matched.length} {t("editable captions ·")} {selectedCount ? t("selected captions") : t("all captions")}</p>
+        <Button type="primary" onClick={replaceMatches} htmlType="button" aria-label={(selectedCount ? "Replace in selected captions" : "Replace in all captions").trim() || undefined} disabled={(disabled || matchCount === 0)} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) min-h-10 w-full justify-center">
           <span className="truncate">{selectedCount ? t("Replace in selected captions") : t("Replace in all captions")}</span>
         </Button>
         {findText && <ShadcnButton type="text" size="small" htmlType="button" onClick={() => { setFindText(""); setPage(0); }} className="h-auto min-h-8 p-0 text-xs font-normal text-accent hover:bg-transparent">{t("Clear search")}</ShadcnButton>}
-        <p className="text-[10px] leading-relaxed text-fg-3">{t("Timing and styling stay the same. Locked tracks are skipped.")}</p>
+        <p className="text-[10px] leading-relaxed text-(--text-primary)-3">{t("Timing and styling stay the same. Locked tracks are skipped.")}</p>
         {resultMessage && <p role="status" className="text-[11px] text-accent">{resultMessage}</p>}
       </section>}
-      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 space-y-2 border border-border">
+      <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-3 space-y-2 border border-border">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <span className="font-bold block text-[11px] text-fg">
+            <span className="font-bold block text-[11px] text-(--text-primary)">
               {captions.length > 0 ? t("Single-line captions") : t("Words per caption")}
             </span>
-            <span className="text-fg-2 font-normal block text-[9px]">
+            <span className="text-(--text-primary)-2 font-normal block text-[9px]">
               {captions.length > 0 ? t("Split each cue into timed clips for vertical video.") : t("New captions break into timed clips of this length.")}
             </span>
           </div>
@@ -285,7 +285,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
         {captions.length > 0 && (
         <Button type="primary" onClick={splitSelectionIntoSingleLines} htmlType="button" aria-label={(selectedCount > 0
               ? `Make ${selectedCount} selected single-line`
-              : `Make all ${captions.length} single-line`).trim() || undefined} disabled={(targets.length === 0 || disabled)} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full justify-center">
+              : `Make all ${captions.length} single-line`).trim() || undefined} disabled={(targets.length === 0 || disabled)} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<WrapText size={13} aria-hidden />}</span>
           <span className="truncate">{selectedCount > 0
               ? t("Make {selectedCount} selected single-line", { selectedCount: String(selectedCount) })
@@ -295,7 +295,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
       </div>
 
       {captions.length === 0 && subtitles.length === 0 ? (
-        <span className="text-fg-2 font-normal block py-3 text-center text-[10px]">
+        <span className="text-(--text-primary)-2 font-normal block py-3 text-center text-[10px]">
           {t("Import SRT/VTT or transcribe the selected clip to create editable caption text.")}
         </span>
       ) : captions.length > 0 ? (
@@ -308,7 +308,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
             >
               {allSelected ? t("Clear selection") : findText ? t("Select matching") : t("Select all")}
             </ShadcnButton>
-            <span className="text-fg-2 font-normal text-[9px]">
+            <span className="text-(--text-primary)-2 font-normal text-[9px]">
               {captions.length} {t("editable text clip")}{captions.length === 1 ? "" : "s"}
             </span>
           </div>
@@ -318,7 +318,7 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
               const locked = lockedTracks.has(caption.trackId);
               const selected = selectedIds.has(caption.id);
               return (
-                <div key={caption.id} className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-fg", "p-2", `border ${selected ? "border-accent/60 bg-accent-soft" : "border-border"}`)}
+                <div key={caption.id} className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-(--text-primary)", "p-2", `border ${selected ? "border-accent/60 bg-accent-soft" : "border-border"}`)}
                 >
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <ShadcnButton type="text" size="small"
@@ -354,15 +354,15 @@ export const CaptionEditorPanel: React.FC<CaptionEditorPanelProps> = ({
                       }));
                     }}
                     onBlur={() => commitDraft(caption.id)}
-                    className="inline-block min-h-0 w-full resize-y rounded-md border border-border bg-bg-1 px-2 py-1.5 text-[11px] leading-relaxed text-fg outline-none focus:border-accent"
+                    className="inline-block min-h-0 w-full resize-y rounded-md border border-border bg-bg-1 px-2 py-1.5 text-[11px] leading-relaxed text-(--text-primary) outline-none focus:border-accent"
                   />
-                  {locked && <p className="text-[10px] text-fg-3">{t("Track locked")}</p>}
+                  {locked && <p className="text-[10px] text-(--text-primary)-3">{t("Track locked")}</p>}
                 </div>
               );
             })}
           </div>
-          {filtered.length === 0 && <p className="text-xs text-fg-3">{t("No captions match this search.")}</p>}
-          {pageCount > 1 && <div className="flex items-center justify-between gap-2 text-[11px] text-fg-2" aria-label={t("Caption pages")}>
+          {filtered.length === 0 && <p className="text-xs text-(--text-primary)-3">{t("No captions match this search.")}</p>}
+          {pageCount > 1 && <div className="flex items-center justify-between gap-2 text-[11px] text-(--text-primary)-2" aria-label={t("Caption pages")}>
             <ShadcnButton type="text" size="small" htmlType="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="h-auto min-h-10 px-2 py-0 text-[length:inherit] font-normal leading-[inherit] text-accent hover:bg-transparent disabled:opacity-40">{t("Previous")}</ShadcnButton>
             <span>{currentPage + 1} / {pageCount} · {filtered.length} {t("captions")}</span>
             <ShadcnButton type="text" size="small" htmlType="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)} className="h-auto min-h-10 px-2 py-0 text-[length:inherit] font-normal leading-[inherit] text-accent hover:bg-transparent disabled:opacity-40">{t("Next")}</ShadcnButton>

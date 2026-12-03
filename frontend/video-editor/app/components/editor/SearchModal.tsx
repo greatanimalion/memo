@@ -380,7 +380,7 @@ function SearchEffectsContent({ query, setQuery, category, setCategory, inputRef
     </DialogHeader>
     <div className="min-w-0 shrink-0 space-y-3 p-4 pb-3">
       <div className="flex min-w-0 items-center gap-2">
-        <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" aria-hidden />
+        <div className="relative min-w-0 flex-1"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-(--text-primary)-muted" aria-hidden />
           <Input ref={inputRef} aria-label={t("Search effects")} aria-controls={listId} type="text" value={query}
             onChange={event => setQuery(event.target.value)} placeholder={selectedClipType ? t("Search effects for {selectedClipType} clip...", { selectedClipType: String(selectedClipType) }) : t("Search all effects and tools...")}
             className="min-w-0 pl-9" onKeyDown={event => {
@@ -394,7 +394,7 @@ function SearchEffectsContent({ query, setQuery, category, setCategory, inputRef
             }} />
         </div>
         {query && <Button type="text" size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}><X size={14} aria-hidden /></Button>}
-        <kbd className="rounded border border-border bg-bg-2 px-1.5 font-mono text-[10px] text-fg-2">{t("Esc")}</kbd>
+        <kbd className="rounded border border-border bg-bg-2 px-1.5 font-mono text-[10px] text-(--text-primary)-2">{t("Esc")}</kbd>
       </div>
       <div className="min-w-0 overflow-x-auto pb-1">
         <div aria-label={t("Effect category")} className="min-w-max justify-start gap-1">
@@ -404,21 +404,21 @@ function SearchEffectsContent({ query, setQuery, category, setCategory, inputRef
     </div>
     <div className={cn("relative overflow-auto", "min-h-0 flex-1 px-4")} style={{ height: "min(380px, 50dvh)" }}>
       <div ref={listRef} id={listId} role="list" aria-label={t("Search results")} className="space-y-2 pb-3">
-        {filteredEffects.length === 0 ? <div role="status" className="space-y-2 py-10 text-center"><Search size={32} className="mx-auto text-fg-muted opacity-50" aria-hidden /><p className="text-sm font-semibold">{t("No effects found")}</p><p className="text-xs text-fg-2">{t("Try a different search term or category.")}</p></div>
+        {filteredEffects.length === 0 ? <div role="status" className="space-y-2 py-10 text-center"><Search size={32} className="mx-auto text-(--text-primary)-muted opacity-50" aria-hidden /><p className="text-sm font-semibold">{t("No effects found")}</p><p className="text-xs text-(--text-primary)-2">{t("Try a different search term or category.")}</p></div>
           : filteredEffects.map((effect, index) => { const Icon = effect.icon; const highlighted = activeIndex === index; return <div key={effect.id} role="listitem">
             <Button type="text" onClick={() => handleSelect(effect)} onFocus={() => setSelectedIndex(index)} htmlType="button" data-search-result={index}
               aria-label={t("Open {name}", { name: effect.name })} aria-current={highlighted ? "true" : undefined}
               className={cn("h-auto w-full min-w-0 justify-start whitespace-normal rounded-[7px] border p-3 text-left", highlighted ? "border-primary bg-bg-2" : "border-border bg-bg-1 hover:bg-bg-2")}>
-              <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", highlighted ? "bg-primary text-primary-foreground" : "bg-bg-2 text-fg-2")}><Icon size={16} aria-hidden /></span>
-              <span className="min-w-0 flex-1"><span className="flex min-w-0 items-center gap-2"><span className={cn("truncate text-xs font-bold", highlighted ? "text-accent" : "text-fg")}>{effect.name}</span>
-                <div className="shrink-0 rounded border-0 bg-bg-2 px-1 py-0 text-[10px] font-normal text-fg-2 shadow-none">{effect.category}</div></span>
-                <span className="mt-0.5 block truncate text-xs font-normal text-fg-2">{t(effect.description)}</span></span>
-              <kbd className="shrink-0 rounded border border-border bg-bg-2 px-1 font-mono text-[10px] text-fg-2">{t("Enter")}</kbd>
+              <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", highlighted ? "bg-primary text-primary-foreground" : "bg-bg-2 text-(--text-primary)-2")}><Icon size={16} aria-hidden /></span>
+              <span className="min-w-0 flex-1"><span className="flex min-w-0 items-center gap-2"><span className={cn("truncate text-xs font-bold", highlighted ? "text-accent" : "text-(--text-primary)")}>{effect.name}</span>
+                <div className="shrink-0 rounded border-0 bg-bg-2 px-1 py-0 text-[10px] font-normal text-(--text-primary)-2 shadow-none">{effect.category}</div></span>
+                <span className="mt-0.5 block truncate text-xs font-normal text-(--text-primary)-2">{t(effect.description)}</span></span>
+              <kbd className="shrink-0 rounded border border-border bg-bg-2 px-1 font-mono text-[10px] text-(--text-primary)-2">{t("Enter")}</kbd>
             </Button>
           </div>; })}
       </div>
     </div>
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-[10px] text-fg-2">
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-[10px] text-(--text-primary)-2">
       <span>{filteredEffects.length} {t("effect")}{filteredEffects.length !== 1 ? "s" : ""} {t("available")}</span>
       <span><kbd>↑</kbd> <kbd>↓</kbd> {t("Navigate ·")} <kbd>{t("Enter")}</kbd> {t("Select")}</span>
     </div>

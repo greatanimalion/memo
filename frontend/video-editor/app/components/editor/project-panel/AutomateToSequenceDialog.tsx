@@ -52,16 +52,16 @@ export const AutomateToSequenceDialog: React.FC<{ onClose: () => void }> = ({ on
       title={null}
       width={420}
       destroyOnHidden
-      className="max-w-[420px] border-border bg-bg-1 text-fg"
+      className="max-w-[420px] border-border bg-bg-1 text-(--text-primary)"
     >
       <div className="mb-4 flex flex-col space-y-1.5 text-left">
         <h3 className="m-0 text-lg font-semibold">{t("Automate to Sequence")}</h3>
-        <p className="m-0 text-sm text-fg-2">
+        <p className="m-0 text-sm text-(--text-primary)-2">
           {selected.length} {t("item")}{selected.length === 1 ? "" : "s"} {t("selected. Clips are placed one after another from the playhead.")}
         </p>
       </div>
       <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
-        <label htmlFor="assembly-order" className="text-fg-3">{t("Ordering")}</label>
+        <label htmlFor="assembly-order" className="text-(--text-primary)-3">{t("Ordering")}</label>
         <Select
           id="assembly-order"
           data-testid="assembly-order"
@@ -74,9 +74,9 @@ export const AutomateToSequenceDialog: React.FC<{ onClose: () => void }> = ({ on
             { value: "date", label: t("Date imported") },
           ]}
         />
-        <span className="text-fg-3">{t("Placement")}</span>
+        <span className="text-(--text-primary)-3">{t("Placement")}</span>
         <span>{t("Sequentially at playhead")}</span>
-        <label htmlFor="assembly-method" className="text-fg-3">{t("Method")}</label>
+        <label htmlFor="assembly-method" className="text-(--text-primary)-3">{t("Method")}</label>
         <Select
           id="assembly-method"
           data-testid="assembly-method"
@@ -88,7 +88,7 @@ export const AutomateToSequenceDialog: React.FC<{ onClose: () => void }> = ({ on
             { value: "overwrite", label: t("Overwrite edit") },
           ]}
         />
-        <label htmlFor="assembly-still" className="text-fg-3">{t("Still clip duration")}</label>
+        <label htmlFor="assembly-still" className="text-(--text-primary)-3">{t("Still clip duration")}</label>
         <span className={row}>
           <Input
             id="assembly-still"
@@ -117,7 +117,7 @@ export const AutomateToSequenceDialog: React.FC<{ onClose: () => void }> = ({ on
           {t("Ignore video")}
         </Checkbox>
       </fieldset>
-      <p className="min-h-4 text-[11px] text-fg-3" data-testid="assembly-summary" role="status">
+      <p className="min-h-4 text-[11px] text-(--text-primary)-3" data-testid="assembly-summary" role="status">
         {blocked ?? (preview?.ok && <>
           {preview.placed.length === 1 ? t("1 clip") : t("{count} clips", { count: preview.placed.length })}
           {", "}{(preview.end - preview.start).toFixed(1)}s

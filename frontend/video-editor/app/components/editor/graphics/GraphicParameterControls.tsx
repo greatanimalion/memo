@@ -121,7 +121,7 @@ const SliderControl: React.FC<{ parameter: GraphicParameter; value: number; onCo
         onChangeComplete={(next) => onCommit(next ?? live)}
         className="flex-1 min-w-0"
       />
-      <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-fg-muted">
+      <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-(--text-primary)-muted">
         {Number.isInteger(live) ? live : live.toFixed(2)}
       </span>
     </div>
@@ -154,7 +154,7 @@ const KeyframeControls: React.FC<{ instance: GraphicInstance; parameter: Graphic
           if (here) void removeParamKeyframeCommand(instance.id, parameter.id, here.id);
           else void setParamKeyframeCommand(instance.id, parameter.id, { time: local, value }, `Keyframe ${parameter.label}`);
         }}
-        className={`flex h-6 w-6 items-center justify-center rounded border border-border/60 disabled:opacity-40 ${here ? "bg-primary/20 text-primary" : "text-fg-muted hover:text-fg"}`}
+        className={`flex h-6 w-6 items-center justify-center rounded border border-border/60 disabled:opacity-40 ${here ? "bg-primary/20 text-primary" : "text-(--text-primary)-muted hover:text-(--text-primary)"}`}
       >
         <Diamond size={11} aria-hidden fill={here ? "currentColor" : "none"} />
       </button>
@@ -164,7 +164,7 @@ const KeyframeControls: React.FC<{ instance: GraphicInstance; parameter: Graphic
           aria-label={t("Stop animating {label}", { label: parameter.label })}
           title={t("Remove every keyframe and keep the current value")}
           onClick={() => { void clearParamKeyframesCommand(instance.id, parameter.id); }}
-          className="rounded px-1 text-[10px] text-fg-muted hover:text-fg"
+          className="rounded px-1 text-[10px] text-(--text-primary)-muted hover:text-(--text-primary)"
         >
           {keys.length} {t("key")}{keys.length === 1 ? "" : "s"} ×
         </button>
@@ -225,9 +225,9 @@ const GraphicControl: React.FC<ControlProps> = ({ instance, parameter, value }) 
       const point = typeof value === "object" ? value : { x: 0, y: 0 };
       return (
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-fg-muted">X</span>
+          <span className="text-[11px] text-(--text-primary)-muted">X</span>
           <CommitNumber label={`${parameter.label} X`} value={point.x} onCommit={(x) => set({ x, y: point.y })} />
-          <span className="text-[11px] text-fg-muted">Y</span>
+          <span className="text-[11px] text-(--text-primary)-muted">Y</span>
           <CommitNumber label={`${parameter.label} Y`} value={point.y} onCommit={(y) => set({ x: point.x, y })} />
         </div>
       );
@@ -244,13 +244,13 @@ export const GraphicParameterControls: React.FC<{ instance: GraphicInstance }> =
   const playhead = useTimelineStore((state) => state.playheadPosition);
   const groups = groupParameters(instance.template.parameters);
   if (instance.template.parameters.length === 0) {
-    return <p className="text-xs text-fg-muted px-1">{t("This template has no exposed controls. Open Essential Graphics > Edit to expose some.")}</p>;
+    return <p className="text-xs text-(--text-primary)-muted px-1">{t("This template has no exposed controls. Open Essential Graphics > Edit to expose some.")}</p>;
   }
   return (
     <div className="flex flex-col gap-3" data-testid="graphic-controls">
       {groups.map(({ group, parameters }) => (
         <section key={group ?? "_"} aria-label={group ?? t("Controls")} className="flex flex-col gap-2">
-          {group && <h4 className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">{group}</h4>}
+          {group && <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{group}</h4>}
           {parameters.map((parameter) => {
             const value = instance.values[parameter.id] ?? parameter.defaultValue;
             const inline = parameter.type === "checkbox";
@@ -260,7 +260,7 @@ export const GraphicParameterControls: React.FC<{ instance: GraphicInstance }> =
                 data-graphic-control={parameter.id}
                 className={inline ? "flex items-center justify-between gap-2" : "flex flex-col gap-1"}
               >
-                <label className="text-xs text-fg-muted truncate" title={t(parameter.label)}>
+                <label className="text-xs text-(--text-primary)-muted truncate" title={t(parameter.label)}>
                   {t(parameter.label)}
                 </label>
                 <GraphicControl instance={instance} parameter={parameter} value={value} />

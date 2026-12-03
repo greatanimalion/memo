@@ -243,7 +243,7 @@ function CompressionSession({
   };
   const cardClass = (selected: boolean) =>
     cn(
-      "relative flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-[7px] border bg-bg-1 p-3 text-center text-fg transition-colors hover:bg-bg-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+      "relative flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-[7px] border bg-bg-1 p-3 text-center text-(--text-primary) transition-colors hover:bg-bg-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
       selected && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]",
     );
   return (
@@ -257,7 +257,7 @@ function CompressionSession({
   width={512}
   closable={false}
   destroyOnHidden
-  className="flex max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[512px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
+  className="flex max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[512px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-(--text-primary)"
   open
 >
         <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
@@ -272,7 +272,7 @@ function CompressionSession({
               htmlType="button"
               type="text"
               
-              className="h-7 w-7 text-fg-2"
+              className="h-7 w-7 text-(--text-primary)-2"
               aria-label={t("Close dialog")}
               disabled={compressing}
               onClick={dismiss}
@@ -280,7 +280,7 @@ function CompressionSession({
               <X size={16} aria-hidden />
             </Button>
           </div>
-          <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
+          <p className={cn("m-0 text-sm text-(--text-primary)-2", "sr-only")}>
             {t("Compress a video by quality or target file size.")}
           </p>
         </div>
@@ -313,7 +313,7 @@ function CompressionSession({
               const picked = event.dataTransfer.files[0];
               if (picked && !job.current) void handlePick(picked);
             }}
-            className="h-auto w-full flex-col gap-2 whitespace-normal rounded-lg border-dashed border-border bg-bg-2 px-4 py-6 text-fg hover:bg-bg-3"
+            className="h-auto w-full flex-col gap-2 whitespace-normal rounded-lg border-dashed border-border bg-bg-2 px-4 py-6 text-(--text-primary) hover:bg-bg-3"
           >
             {probing ? (
               <Loader2
@@ -322,12 +322,12 @@ function CompressionSession({
                 aria-hidden
               />
             ) : (
-              <Video size={24} className="text-fg-2" aria-hidden />
+              <Video size={24} className="text-(--text-primary)-2" aria-hidden />
             )}
             <span className="max-w-full truncate text-[13px] font-medium">
               {file?.name ?? t("Choose a video to compress…")}
             </span>
-            <span className="text-[12px] font-normal text-fg-2">
+            <span className="text-[12px] font-normal text-(--text-primary)-2">
               {probing
                 ? t("Reading…")
                 : file
@@ -340,7 +340,7 @@ function CompressionSession({
               <Button
                 type="text"
                 size="small"
-                className="h-7 text-[12px] text-fg-2"
+                className="h-7 text-[12px] text-(--text-primary)-2"
                 onClick={resetSource}
               >
                 {t("Remove video")}
@@ -359,16 +359,16 @@ function CompressionSession({
   ]}
 />
               {plan && (
-                <div className="rounded-[7px] border-border bg-bg-2 p-3 text-fg shadow-none">
+                <div className="rounded-[7px] border-border bg-bg-2 p-3 text-(--text-primary) shadow-none">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                    <span className="text-fg-2">{t("Estimated output")}</span>
+                    <span className="text-(--text-primary)-2">{t("Estimated output")}</span>
                     <span className="font-semibold">
                       {plan.width}×{plan.height} · ~{formatBytes(estimated)}
                     </span>
                   </div>
                   {savings > 0 && file && (
                     <div className="mt-1 flex items-center justify-between gap-2 text-[12px]">
-                      <span className="text-fg-2">
+                      <span className="text-(--text-primary)-2">
                         {t("from")} {formatBytes(file.size)}
                       </span>
                       <span className="font-semibold text-accent">
@@ -384,7 +384,7 @@ function CompressionSession({
             <div className="space-y-2">
               <div
                 role="status"
-                className="flex items-center gap-2 text-[13px] font-semibold text-fg-2"
+                className="flex items-center gap-2 text-[13px] font-semibold text-(--text-primary)-2"
               >
                 <Loader2
                   size={16}
@@ -403,12 +403,12 @@ function CompressionSession({
             </div>
           )}
           {encoderBusy && !compressing && (
-            <p role="status" className="text-[12px] text-fg-2">
+            <p role="status" className="text-[12px] text-(--text-primary)-2">
               {t("Finishing previous cancellation…")}
             </p>
           )}
           {error && (
-            <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-fg" showIcon description={<>
+            <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-(--text-primary)" showIcon description={<>
                 {error}
               </>} />
           )}

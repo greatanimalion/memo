@@ -24,7 +24,7 @@ const MorphCutAnalysingBadge: React.FC<{ transitionId: string }> = ({ transition
   if (state.status !== "analysing") return null;
   return (
     <div
-      className="pointer-events-auto absolute left-3 top-0 flex items-center gap-1 whitespace-nowrap rounded-[3px] border border-accent bg-bg-2 px-1 text-[9px] text-fg"
+      className="pointer-events-auto absolute left-3 top-0 flex items-center gap-1 whitespace-nowrap rounded-[3px] border border-accent bg-bg-2 px-1 text-[9px] text-(--text-primary)"
       data-testid="morph-cut-badge"
       role="status"
     >
@@ -273,7 +273,7 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = React.memo(func
           setOpen(true);
         }
       }}
-      className={`${trimToolActive ? "pointer-events-none" : "pointer-events-auto"} flex items-center justify-center rounded-[3px] p-0 border transition-colors ${isActive ? "border-accent bg-accent/20 text-fg" : "border-border-strong bg-bg-2 text-fg-muted hover:border-accent"}`}
+      className={`${trimToolActive ? "pointer-events-none" : "pointer-events-auto"} flex items-center justify-center rounded-[3px] p-0 border transition-colors ${isActive ? "border-accent bg-accent/20 text-(--text-primary)" : "border-border-strong bg-bg-2 text-(--text-primary)-muted hover:border-accent"}`}
       style={{
         width: BADGE_SIZE,
         height: transition ? 34 : 18,

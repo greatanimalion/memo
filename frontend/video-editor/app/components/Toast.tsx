@@ -26,7 +26,7 @@ const ToastItem = React.memo(function ToastItem({ notification, onRemove }: {
     <div
       role={notification.type === "error" ? "alert" : "status"}
       aria-live={notification.type === "error" ? "assertive" : "polite"}
-      className="app-toast pointer-events-auto relative overflow-hidden rounded-lg border border-border bg-bg-1 text-fg shadow-lg animate-in fade-in slide-in-from-right-2"
+      className="app-toast pointer-events-auto relative overflow-hidden rounded-lg border border-border bg-bg-1 text-(--text-primary) shadow-lg animate-in fade-in slide-in-from-right-2"
     >
       <div className="flex items-start gap-3 p-3">
         <Icon size={20} className={`mt-0.5 shrink-0 ${color}`} aria-hidden />
@@ -35,7 +35,7 @@ const ToastItem = React.memo(function ToastItem({ notification, onRemove }: {
             {t(notification.title)}
           </div>
           {notification.message && (
-            <div className="text-xs leading-relaxed text-fg-muted">
+            <div className="text-xs leading-relaxed text-(--text-primary)-muted">
               {notification.message}
             </div>
           )}

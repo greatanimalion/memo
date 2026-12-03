@@ -257,7 +257,7 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
       width={512}
       closable={false}
       destroyOnHidden
-      className="flex max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-lg flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-fg"
+      className="flex max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-lg flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-(--text-primary)"
     >
       <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
         <div className="flex items-center justify-between gap-3">
@@ -270,17 +270,17 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
 
             aria-label={t("Close dialog")}
             onClick={close}
-            className="h-7 w-7 text-fg-2"
+            className="h-7 w-7 text-(--text-primary)-2"
           >
             <X size={16} aria-hidden />
           </Button>
         </div>
-        <p className={cn("m-0 text-sm text-fg-2", "sr-only")}>
+        <p className={cn("m-0 text-sm text-(--text-primary)-2", "sr-only")}>
           {t("Create an image with your chosen model, using the source as a reference when supported.")}
         </p>
       </div>
       <div className="min-h-0 space-y-4 overflow-y-auto p-5">
-        <div className="flex min-w-0 items-center gap-3 rounded-[7px] border-border bg-bg-2 p-3 text-fg shadow-none">
+        <div className="flex min-w-0 items-center gap-3 rounded-[7px] border-border bg-bg-2 p-3 text-(--text-primary) shadow-none">
           {previewUrl ? (
             <img
               src={previewUrl}
@@ -289,14 +289,14 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
             />
           ) : (
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-bg-3">
-              <ImageIcon size={20} className="text-fg-3" aria-hidden />
+              <ImageIcon size={20} className="text-(--text-primary)-3" aria-hidden />
             </div>
           )}
           <div className="min-w-0">
             <p className="truncate text-[12px] font-semibold">
               {sourceFile.name}
             </p>
-            <p className="text-[11px] text-fg-3">{t("Source image")}</p>
+            <p className="text-[11px] text-(--text-primary)-3">{t("Source image")}</p>
           </div>
         </div>
         {step === "pick" && (
@@ -374,20 +374,20 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
               className="mx-auto animate-spin text-accent"
               aria-hidden
             />
-            <p role="status" className="text-[13px] text-fg-2">
+            <p role="status" className="text-[13px] text-(--text-primary)-2">
               {phase === "upload"
                 ? t("Uploading source image…")
                 : t("Submitting generation…")}
             </p>
             {phase === "request" && (
-              <p className="text-[12px] leading-5 text-fg-3">
+              <p className="text-[12px] leading-5 text-(--text-primary)-3">
                 {t("Accepted generations continue in the media library.")}
               </p>
             )}
           </div>
         )}
         {step === "error" && (
-          <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-fg" showIcon description={<>
+          <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-(--text-primary)" showIcon description={<>
             {error}
           </>} />
         )}

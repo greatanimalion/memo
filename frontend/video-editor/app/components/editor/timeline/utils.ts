@@ -220,7 +220,7 @@ export const getTrackInfo = (track: Track, index: number): TrackInfo => {
       label: `T${index + 1}`,
       icon: Layers,
       color: "bg-fg-muted",
-      textColor: "text-fg-2",
+      textColor: "text-(--text-primary)-2",
       bgLight: "bg-fg-muted/10",
     };
   }

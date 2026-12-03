@@ -51,12 +51,12 @@ const TaskItem = React.memo(function TaskItem({
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent text-fg p-2 flex items-center gap-3 bg-black/20">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent text-(--text-primary) p-2 flex items-center gap-3 bg-black/20">
       {getIcon()}
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">
           <span
-            className="text-[12px] leading-5 text-fg-2 font-bold overflow-hidden"
+            className="text-[12px] leading-5 text-(--text-primary)-2 font-bold overflow-hidden"
             style={{
               WebkitBoxOrient: "vertical",
               WebkitLineClamp: 1,
@@ -68,7 +68,7 @@ const TaskItem = React.memo(function TaskItem({
           <span
             className={cn(
               "text-[12px] leading-5",
-              "text-fg-2",
+              "text-(--text-primary)-2",
               "font-normal",
               `text-[10px] ${getStatusColor()}`,
             )}
@@ -85,7 +85,7 @@ const TaskItem = React.memo(function TaskItem({
               className="h-1.5 bg-bg-3 [&>div]:rounded-full [&>div]:bg-accent"
             />
             <span
-              className="text-fg-2 font-normal block overflow-hidden mt-0.5 text-[9px]"
+              className="text-(--text-primary)-2 font-normal block overflow-hidden mt-0.5 text-[9px]"
               style={{
                 WebkitBoxOrient: "vertical",
                 WebkitLineClamp: 1,
@@ -138,7 +138,7 @@ export const ProcessingOverlay: React.FC = () => {
       aria-busy
       className="absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50"
     >
-      <div className="min-w-0 rounded-[7px] text-fg p-6 max-w-sm w-full mx-4 bg-background-secondary/95 shadow-2xl border border-border">
+      <div className="min-w-0 rounded-[7px] text-(--text-primary) p-6 max-w-sm w-full mx-4 bg-background-secondary/95 shadow-2xl border border-border">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
             <Loader2
@@ -148,10 +148,10 @@ export const ProcessingOverlay: React.FC = () => {
             />
           </div>
           <div>
-            <h3 className="text-[12px] leading-4 text-fg-2 font-bold block">
+            <h3 className="text-[12px] leading-4 text-(--text-primary)-2 font-bold block">
               {t("Processing Effects")}
             </h3>
-            <span className="text-[12px] leading-5 text-fg-2 font-normal block">
+            <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal block">
               {activeTasks.length} {t("task")}{activeTasks.length !== 1 ? "s" : ""} {t("in progress")}
             </span>
           </div>
@@ -159,10 +159,10 @@ export const ProcessingOverlay: React.FC = () => {
 
         <div className="mb-4">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-fg-2 font-normal text-[10px]">
+            <span className="text-(--text-primary)-2 font-normal text-[10px]">
               {t("Overall Progress")}
             </span>
-            <span className="text-fg-2 font-normal text-[10px] font-mono">
+            <span className="text-(--text-primary)-2 font-normal text-[10px] font-mono">
               {progress}%
             </span>
           </div>
@@ -182,7 +182,7 @@ export const ProcessingOverlay: React.FC = () => {
           </div>
         </div>
 
-        <span className="text-fg-2 font-normal block text-center mt-4 text-[10px]">
+        <span className="text-(--text-primary)-2 font-normal block text-center mt-4 text-[10px]">
           {t("Please wait while effects are being applied...")}
         </span>
       </div>

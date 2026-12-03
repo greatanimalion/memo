@@ -674,7 +674,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
       data-testid="spectral-editor"
       data-expanded={expanded}
     >
-      <p className="text-[11px] leading-snug text-fg-muted">
+      <p className="text-[11px] leading-snug text-(--text-primary)-muted">
         {t("Select the sound you want to change with a box, a frequency band, a lasso, a brush, the magic wand (click a point to take the connected region of similar energy) or the harmonic tool (click a fundamental to follow its pitch and take its overtones), then attenuate, remove or heal it. Heal matches the background around the selection; Remove is a smooth, quieter fill. Edits are saved on the clip, can be undone, and play the same in preview and export.")}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -687,7 +687,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
               data-testid={`spectral-tool-${id}`}
               title={title}
               onClick={() => setTool(id)}
-              className={cn("px-2 py-1 text-[11px]", tool === id ? "bg-accent text-white" : "bg-bg-1 text-fg hover:bg-bg-2")}
+              className={cn("px-2 py-1 text-[11px]", tool === id ? "bg-accent text-white" : "bg-bg-1 text-(--text-primary) hover:bg-bg-2")}
             >
               {label}
             </button>
@@ -706,7 +706,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
           aria-label={t("Frequency range")}
           value={rangeId}
           onChange={(e) => setRangeId(e.target.value as FrequencyRangeId)}
-          className="h-6 rounded border border-border bg-bg-1 px-1 text-[11px] text-fg"
+          className="h-6 rounded border border-border bg-bg-1 px-1 text-[11px] text-(--text-primary)"
           data-testid="spectral-range"
         >
           {FREQUENCY_RANGES.map((range) => (
@@ -719,7 +719,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
           aria-label={t("Colour map")}
           value={colour}
           onChange={(e) => setColour(e.target.value as ColourMapId)}
-          className="h-6 rounded border border-border bg-bg-1 px-1 text-[11px] text-fg"
+          className="h-6 rounded border border-border bg-bg-1 px-1 text-[11px] text-(--text-primary)"
           data-testid="spectral-colour"
         >
           {COLOUR_MAPS.map((map) => (
@@ -729,7 +729,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
           ))}
         </select>
         {tool === "brush" && (
-          <label className="flex items-center gap-1 text-[11px] text-fg">
+          <label className="flex items-center gap-1 text-[11px] text-(--text-primary)">
             <span>{t("Brush size")}</span>
             <input type="range" min={3} max={40} step={1} value={brushPx} onChange={(e) => setBrushPx(Number(e.target.value))} aria-label={t("Brush size in pixels")} data-testid="spectral-brush-size" className="w-16" />
           </label>
@@ -740,13 +740,13 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
       </div>
 
       {(tool === "wand" || tool === "harmonic" || stereo) && (
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg" data-testid="spectral-tool-options">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-(--text-primary)" data-testid="spectral-tool-options">
           {tool === "wand" && (
             <>
               <label className="flex items-center gap-1">
                 <span>{t("Tolerance")}</span>
                 <input type="range" min={1} max={30} step={1} value={wandTolerance} onChange={(e) => setWandTolerance(Number(e.target.value))} aria-label={t("Magic wand tolerance in dB")} data-testid="spectral-wand-tolerance" className="w-20" />
-                <span className="w-9 tabular-nums text-fg-muted" data-testid="spectral-wand-tolerance-value">{wandTolerance} dB</span>
+                <span className="w-9 tabular-nums text-(--text-primary)-muted" data-testid="spectral-wand-tolerance-value">{wandTolerance} dB</span>
               </label>
               <label className="flex items-center gap-1" title={t("Compare cells with their own surroundings instead of with the clicked cell's level: follows a whistle or hum whose level wanders and ignores the floor")}>
                 <input type="checkbox" checked={wandContrast} onChange={(e) => setWandContrast(e.target.checked)} data-testid="spectral-wand-contrast" />
@@ -758,16 +758,16 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
             <>
               <label className="flex items-center gap-1">
                 <span>{t("Harmonics")}</span>
-                <input type="number" min={1} max={MAX_HARMONICS} step={1} value={harmonics} onChange={(e) => setHarmonics(Math.max(1, Math.min(MAX_HARMONICS, Math.round(Number(e.target.value)) || 1)))} aria-label={t("Number of harmonics, the fundamental counting as one")} data-testid="spectral-harmonics" className="h-6 w-12 rounded border border-border bg-bg-1 px-1 text-[11px] text-fg" />
+                <input type="number" min={1} max={MAX_HARMONICS} step={1} value={harmonics} onChange={(e) => setHarmonics(Math.max(1, Math.min(MAX_HARMONICS, Math.round(Number(e.target.value)) || 1)))} aria-label={t("Number of harmonics, the fundamental counting as one")} data-testid="spectral-harmonics" className="h-6 w-12 rounded border border-border bg-bg-1 px-1 text-[11px] text-(--text-primary)" />
               </label>
               <label className="flex items-center gap-1">
                 <span>{t("Up to")}</span>
-                <input type="number" min={100} max={Math.round(nyquist)} step={500} value={maxHarmonicHz} onChange={(e) => setMaxHarmonicHz(Math.max(100, Math.min(Math.round(nyquist), Number(e.target.value) || 100)))} aria-label={t("Highest frequency of the selected harmonics in Hz")} data-testid="spectral-harmonic-max" className="h-6 w-16 rounded border border-border bg-bg-1 px-1 text-[11px] text-fg" />
+                <input type="number" min={100} max={Math.round(nyquist)} step={500} value={maxHarmonicHz} onChange={(e) => setMaxHarmonicHz(Math.max(100, Math.min(Math.round(nyquist), Number(e.target.value) || 100)))} aria-label={t("Highest frequency of the selected harmonics in Hz")} data-testid="spectral-harmonic-max" className="h-6 w-16 rounded border border-border bg-bg-1 px-1 text-[11px] text-(--text-primary)" />
                 <span>{t("Hz")}</span>
               </label>
               <label className="flex items-center gap-1">
                 <span>{t("Bandwidth")}</span>
-                <input type="number" min={5} max={400} step={5} value={bandCents} onChange={(e) => setBandCents(Math.max(5, Math.min(400, Number(e.target.value) || 5)))} aria-label={t("Bandwidth of each harmonic in cents")} data-testid="spectral-harmonic-cents" className="h-6 w-14 rounded border border-border bg-bg-1 px-1 text-[11px] text-fg" />
+                <input type="number" min={5} max={400} step={5} value={bandCents} onChange={(e) => setBandCents(Math.max(5, Math.min(400, Number(e.target.value) || 5)))} aria-label={t("Bandwidth of each harmonic in cents")} data-testid="spectral-harmonic-cents" className="h-6 w-14 rounded border border-border bg-bg-1 px-1 text-[11px] text-(--text-primary)" />
                 <span>{t("cents")}</span>
               </label>
             </>
@@ -775,7 +775,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
           {stereo && (
             <label className="flex items-center gap-1">
               <span>{t("Edit")}</span>
-              <select aria-label={t("Channel to edit")} value={channel} onChange={(e) => setChannel(e.target.value as SpectralChannel)} className="h-6 rounded border border-border bg-bg-1 px-1 text-[11px] text-fg" data-testid="spectral-channel">
+              <select aria-label={t("Channel to edit")} value={channel} onChange={(e) => setChannel(e.target.value as SpectralChannel)} className="h-6 rounded border border-border bg-bg-1 px-1 text-[11px] text-(--text-primary)" data-testid="spectral-channel">
                 {(Object.keys(CHANNEL_LABEL) as SpectralChannel[]).map((id) => (
                   <option key={id} value={id}>
                     {CHANNEL_LABEL[id]}
@@ -784,7 +784,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
               </select>
             </label>
           )}
-          {analysing && <span className="text-fg-muted" role="status" data-testid="spectral-analysing">{t("Analysing…")}</span>}
+          {analysing && <span className="text-(--text-primary)-muted" role="status" data-testid="spectral-analysing">{t("Analysing…")}</span>}
         </div>
       )}
 
@@ -976,7 +976,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
           {dragRect && <div className="absolute border border-dashed border-white/80 bg-white/10" style={{ left: dragRect.x, top: dragRect.y, width: dragRect.width, height: dragRect.height }} />}
         </div>
         {!source && (
-          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-fg-muted" data-testid="spectral-loading">
+          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-(--text-primary)-muted" data-testid="spectral-loading">
             {t("Decoding audio…")}
           </div>
         )}
@@ -996,7 +996,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
         />
       )}
 
-      <div className="flex min-h-[18px] items-center justify-between gap-2 text-[10px] text-fg-muted" data-testid="spectral-readout">
+      <div className="flex min-h-[18px] items-center justify-between gap-2 text-[10px] text-(--text-primary)-muted" data-testid="spectral-readout">
         <span className="truncate">
           {selection
             ? `${selection.shape === "rect" ? "Selection" : SHAPE_LABEL[selection.shape]} ${formatSeconds(selection.startTime)}-${formatSeconds(selection.endTime)}, ${formatHz(selection.lowHz)}-${formatHz(selection.highHz)}`
@@ -1011,7 +1011,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5" data-testid="spectral-actions">
-        <label className="flex items-center gap-1 text-[11px] text-fg">
+        <label className="flex items-center gap-1 text-[11px] text-(--text-primary)">
           <span>{t("Attenuate by")}</span>
           <input
             type="number"
@@ -1020,7 +1020,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
             step={1}
             value={attenuation}
             onChange={(e) => setAttenuation(Math.max(1, Math.min(120, Number(e.target.value) || 1)))}
-            className="h-6 w-14 rounded border border-border bg-bg-1 px-1 text-[11px] text-fg"
+            className="h-6 w-14 rounded border border-border bg-bg-1 px-1 text-[11px] text-(--text-primary)"
             aria-label={t("Attenuation in dB")}
             data-testid="spectral-db"
           />
@@ -1055,7 +1055,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
 
       {regions.length > 0 && (
         <div className="flex flex-col gap-1" data-testid="spectral-regions">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">{t("Edits on this clip")}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Edits on this clip")}</span>
           {shown.map((region) => {
             const selected = region.id === selectedId;
             const masked = regionShape(region) !== "rect";
@@ -1076,7 +1076,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                 />
                 <button
                   type="button"
-                  className="min-w-0 flex-1 truncate text-left text-[10px] text-fg"
+                  className="min-w-0 flex-1 truncate text-left text-[10px] text-(--text-primary)"
                   title={describeRegion(region)}
                   aria-pressed={selected}
                   onClick={() => setSelectedId(selected ? null : region.id)}
@@ -1091,7 +1091,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                     const mode = e.target.value as SpectralRegionMode;
                     changeRegion(region.id, (r) => ({ ...r, mode, gainDb: mode === "attenuate" ? (r.mode === "attenuate" ? r.gainDb : -Math.abs(attenuation)) : -120 }));
                   }}
-                  className="h-5 rounded border border-border bg-bg-0 px-0.5 text-[10px] text-fg"
+                  className="h-5 rounded border border-border bg-bg-0 px-0.5 text-[10px] text-(--text-primary)"
                   data-testid="spectral-region-mode"
                 >
                   {(["attenuate", "remove", "heal"] as const).map((mode) => (
@@ -1109,7 +1109,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                     defaultValue={Math.abs(region.gainDb)}
                     key={`${region.id}-${region.gainDb}`}
                     aria-label={t("Attenuation in dB of edit {describeRegion}", { describeRegion: describeRegion(region) })}
-                    className="h-5 w-11 rounded border border-border bg-bg-0 px-1 text-[10px] text-fg"
+                    className="h-5 w-11 rounded border border-border bg-bg-0 px-1 text-[10px] text-(--text-primary)"
                     data-testid="spectral-region-gain"
                     onBlur={(e) => {
                       const dB = Math.max(1, Math.min(120, Number(e.target.value) || 1));
@@ -1130,7 +1130,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                         return next === "both" ? rest : { ...rest, channel: next };
                       });
                     }}
-                    className="h-5 rounded border border-border bg-bg-0 px-0.5 text-[10px] text-fg"
+                    className="h-5 rounded border border-border bg-bg-0 px-0.5 text-[10px] text-(--text-primary)"
                     data-testid="spectral-region-channel"
                   >
                     {(Object.keys(CHANNEL_LABEL) as SpectralChannel[]).map((id) => (
@@ -1151,7 +1151,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                       key={`${region.id}-h${region.harmonic.harmonics}`}
                       aria-label={t("Harmonics of edit {describeRegion}", { describeRegion: describeRegion(region) })}
                       title={t("Harmonics (the fundamental counts as one)")}
-                      className="h-5 w-10 rounded border border-border bg-bg-0 px-1 text-[10px] text-fg"
+                      className="h-5 w-10 rounded border border-border bg-bg-0 px-1 text-[10px] text-(--text-primary)"
                       data-testid="spectral-region-harmonics"
                       onBlur={(e) => {
                         const n = Math.max(1, Math.min(MAX_HARMONICS, Math.round(Number(e.target.value)) || 1));
@@ -1168,7 +1168,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                       key={`${region.id}-c${region.harmonic.bandCents}`}
                       aria-label={t("Bandwidth in cents of edit {describeRegion}", { describeRegion: describeRegion(region) })}
                       title={t("Bandwidth of each harmonic, cents")}
-                      className="h-5 w-11 rounded border border-border bg-bg-0 px-1 text-[10px] text-fg"
+                      className="h-5 w-11 rounded border border-border bg-bg-0 px-1 text-[10px] text-(--text-primary)"
                       data-testid="spectral-region-cents"
                       onBlur={(e) => {
                         const c = Math.max(5, Math.min(400, Number(e.target.value) || 5));
@@ -1188,7 +1188,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                     key={`${region.id}-f${regionFeather(region)}`}
                     aria-label={t("Feather of edit {describeRegion}", { describeRegion: describeRegion(region) })}
                     title={t("Soft edge in STFT cells")}
-                    className="h-5 w-9 rounded border border-border bg-bg-0 px-1 text-[10px] text-fg"
+                    className="h-5 w-9 rounded border border-border bg-bg-0 px-1 text-[10px] text-(--text-primary)"
                     data-testid="spectral-region-feather"
                     onBlur={(e) => {
                       const feather = Math.max(0, Math.min(8, Math.round(Number(e.target.value) || 0)));
@@ -1201,7 +1201,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                   htmlType="button"
                   type="text"
                   size="small"
-                  className="size-5 shrink-0 text-fg-muted hover:text-status-error"
+                  className="size-5 shrink-0 text-(--text-primary)-muted hover:text-status-error"
                   aria-label={t("Delete edit {describeRegion}", { describeRegion: describeRegion(region) })}
                   data-testid="spectral-region-delete"
                   onClick={() => {

@@ -179,7 +179,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
         </span>
         <div>
           <h3 className="m-0 text-lg font-semibold">{t("Connect your AI")}</h3>
-          <p className="m-0 text-sm text-fg-2">
+          <p className="m-0 text-sm text-(--text-primary)-2">
             {t("AI assist edits your timeline for you. Connect the provider you already use, or run a model on your device.")}
           </p>
         </div>
@@ -276,7 +276,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
               ? "text-accent"
               : result
                 ? "text-status-error"
-                : "text-fg-muted"
+                : "text-(--text-primary)-muted"
           }
         >
           {result ? (

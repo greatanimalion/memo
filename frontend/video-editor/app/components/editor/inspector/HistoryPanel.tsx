@@ -140,15 +140,15 @@ export const HistoryPanel: React.FC = () => {
       <div className="flex items-center justify-between p-3 border-b border-border">
         <div className="flex items-center gap-2">
           <History size={14} className="text-primary" aria-hidden />
-          <span className="text-fg font-bold text-sm">
+          <span className="text-(--text-primary) font-bold text-sm">
             {t("History")}
           </span>
         </div>
         <div className="flex items-center gap-1">
-          <Button type="text" size="small" onClick={handleUndo} htmlType="button" aria-label={t("Undo ({undoCount})", { undoCount })} title={t("Undo ({undoCount})", { undoCount })} disabled={(!canUndo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={handleUndo} htmlType="button" aria-label={t("Undo ({undoCount})", { undoCount })} title={t("Undo ({undoCount})", { undoCount })} disabled={(!canUndo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)">
             {<Undo2 size={14} aria-hidden />}
           </Button>
-          <Button type="text" size="small" onClick={handleRedo} htmlType="button" aria-label={t("Redo ({redoCount})", { redoCount })} title={t("Redo ({redoCount})", { redoCount })} disabled={(!canRedo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg">
+          <Button type="text" size="small" onClick={handleRedo} htmlType="button" aria-label={t("Redo ({redoCount})", { redoCount })} title={t("Redo ({redoCount})", { redoCount })} disabled={(!canRedo())} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)">
             {<Redo2 size={14} aria-hidden />}
           </Button>
         </div>
@@ -163,7 +163,7 @@ export const HistoryPanel: React.FC = () => {
               <ChevronRight size={12} aria-hidden />
             )}
             <Bookmark size={12} className="text-yellow-500" aria-hidden />
-            <span className="text-fg-2 font-normal text-xs">
+            <span className="text-(--text-primary)-2 font-normal text-xs">
               {t("Snapshots (")}{snapshots.length})
             </span>
           </div>
@@ -172,26 +172,26 @@ export const HistoryPanel: React.FC = () => {
         {showSnapshots && (
           <div className="px-2 pb-2">
             {snapshots.length === 0 && !isCreatingSnapshot && (
-              <span className="text-fg-2 font-normal block text-[10px] py-2 text-center">
+              <span className="text-(--text-primary)-2 font-normal block text-[10px] py-2 text-center">
                 {t("No snapshots saved")}
               </span>
             )}
 
             {snapshots.map((snapshot) => (
-              <div key={snapshot.id} className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-transparent text-fg p-2 group flex items-center justify-between gap-2"
+              <div key={snapshot.id} className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-transparent text-(--text-primary) p-2 group flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2">
                   <Bookmark size={10} className="text-yellow-500" aria-hidden />
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-fg font-normal block text-xs">
+                    <span className="text-(--text-primary) font-normal block text-xs">
                       {snapshot.name}
                     </span>
-                    <span className="text-fg-2 font-normal block text-[10px]">
+                    <span className="text-(--text-primary)-2 font-normal block text-[10px]">
                       {formatTime(snapshot.timestamp)}
                     </span>
                   </div>
                 </div>
-                <Button type="text" size="small" onClick={() => handleDeleteSnapshot(snapshot.id)} htmlType="button" aria-label={t("Delete snapshot {name}", { name: snapshot.name })} title={t("Delete snapshot {name}", { name: snapshot.name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-fg-3 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
+                <Button type="text" size="small" onClick={() => handleDeleteSnapshot(snapshot.id)} htmlType="button" aria-label={t("Delete snapshot {name}", { name: snapshot.name })} title={t("Delete snapshot {name}", { name: snapshot.name })} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-(--text-primary)-3 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all">
                   {<Trash2 size={10} aria-hidden />}
                 </Button>
               </div>
@@ -211,7 +211,7 @@ export const HistoryPanel: React.FC = () => {
                   autoFocus={true}
                   style={{ width: "100%" }}
                   className={cn(
-                    "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-fg-2 outline-none transition-colors placeholder:text-fg-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
+                    "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
                     "h-7 text-[12px] md:text-[12px]",
                   )}
                 />
@@ -220,7 +220,7 @@ export const HistoryPanel: React.FC = () => {
                 </Button>
               </div>
             ) : (
-              <Button type="primary" onClick={() => setIsCreatingSnapshot(true)} htmlType="button" aria-label={t("Create Snapshot")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg w-full border border-dashed border-border">
+              <Button type="primary" onClick={() => setIsCreatingSnapshot(true)} htmlType="button" aria-label={t("Create Snapshot")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full border border-dashed border-border">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<BookmarkPlus size={12} aria-hidden />}</span>
                 <span className="truncate">{t("Create Snapshot")}</span>
               </Button>
@@ -231,9 +231,9 @@ export const HistoryPanel: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto">
         {combinedHistory.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-fg-3">
+          <div className="flex flex-col items-center justify-center h-full text-(--text-primary)-3">
             <History size={24} className="mb-2 opacity-30" aria-hidden />
-            <span className="text-fg-2 font-normal text-xs">
+            <span className="text-(--text-primary)-2 font-normal text-xs">
               {t("No actions yet")}
             </span>
           </div>
@@ -242,7 +242,7 @@ export const HistoryPanel: React.FC = () => {
             {combinedHistory.map((item) => {
               const ClipIcon = item.isClipEntry ? getClipIcon(item.clipType) : null;
               return (
-                <div key={item.id} className={cn("min-w-0 rounded-[7px] border shadow-none", (item.isCurrent ? "border-status-success/25 bg-status-success/10 text-fg" : "border-transparent bg-transparent text-fg"), "p-2", `flex items-center gap-2 p-2 rounded transition-colors ${
+                <div key={item.id} className={cn("min-w-0 rounded-[7px] border shadow-none", (item.isCurrent ? "border-status-success/25 bg-status-success/10 text-(--text-primary)" : "border-transparent bg-transparent text-(--text-primary)"), "p-2", `flex items-center gap-2 p-2 rounded transition-colors ${
                     item.isCurrent
                       ? "bg-primary/20 border border-primary/30"
                       : "hover:bg-bg-2"
@@ -251,7 +251,7 @@ export const HistoryPanel: React.FC = () => {
                   {item.isClipEntry && ClipIcon ? (
                     <ClipIcon
                       size={12}
-                      className={item.isCurrent ? "text-primary" : "text-fg-3"}
+                      className={item.isCurrent ? "text-primary" : "text-(--text-primary)-3"}
                       aria-hidden
                     />
                   ) : (
@@ -262,20 +262,20 @@ export const HistoryPanel: React.FC = () => {
                     />
                   )}
                   <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                    <span className={cn("text-[12px] leading-5", (item.isCurrent ? "text-fg" : "text-fg-2"), "font-normal", "block", `text-xs truncate ${
+                    <span className={cn("text-[12px] leading-5", (item.isCurrent ? "text-(--text-primary)" : "text-(--text-primary)-2"), "font-normal", "block", `text-xs truncate ${
                         item.isCurrent
-                          ? "text-fg"
-                          : "text-fg-2"
+                          ? "text-(--text-primary)"
+                          : "text-(--text-primary)-2"
                       }`)}
                     >
                       {t(item.description)}
                     </span>
-                    <span className="text-fg-2 font-normal block text-[10px]">
+                    <span className="text-(--text-primary)-2 font-normal block text-[10px]">
                       {formatTime(item.timestamp)}
                     </span>
                   </div>
                   {item.groupId && (
-                    <span className="text-fg-2 font-normal px-1 py-0.5 bg-bg-2 rounded text-[8px]">
+                    <span className="text-(--text-primary)-2 font-normal px-1 py-0.5 bg-bg-2 rounded text-[8px]">
                       {t("grouped")}
                     </span>
                   )}
@@ -292,11 +292,11 @@ export const HistoryPanel: React.FC = () => {
       </div>
 
       <div className="p-2 border-t border-border bg-bg-2">
-        <div className="flex items-center justify-between text-[10px] text-fg-3">
-          <span className="text-fg-2 font-normal text-[10px]">
+        <div className="flex items-center justify-between text-[10px] text-(--text-primary)-3">
+          <span className="text-(--text-primary)-2 font-normal text-[10px]">
             {undoCount} {t("actions")}
           </span>
-          <span className="text-fg-2 font-normal text-[10px]">
+          <span className="text-(--text-primary)-2 font-normal text-[10px]">
             {redoCount} {t("redoable")}
           </span>
         </div>

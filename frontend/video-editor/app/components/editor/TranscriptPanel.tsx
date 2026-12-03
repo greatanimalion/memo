@@ -92,10 +92,10 @@ const Word = memo(function Word({ word, active, selected, matched, removing }: W
       className={[
         "cursor-pointer select-none rounded-[3px] px-[2px] py-[1px] transition-colors",
         active ? "bg-accent text-white" : "hover:bg-bg-3",
-        selected && !active ? "bg-accent-soft text-fg outline outline-1 outline-accent/60" : "",
+        selected && !active ? "bg-accent-soft text-(--text-primary) outline outline-1 outline-accent/60" : "",
         matched && !selected && !active ? "bg-yellow-500/30" : "",
-        removing && !active ? "line-through decoration-red-400/80 text-fg-3" : "",
-        word.estimated && !active ? "text-fg-2" : "",
+        removing && !active ? "line-through decoration-red-400/80 text-(--text-primary)-3" : "",
+        word.estimated && !active ? "text-(--text-primary)-2" : "",
       ].join(" ")}
     >
       {word.text}
@@ -173,7 +173,7 @@ function SpeakerReassign({
         } else onAssign(v === NO_SPEAKER ? "" : v);
       }}
       onKeyDown={(e) => e.stopPropagation()}
-      className="h-5 max-w-[88px] rounded border border-border bg-bg-2 px-0.5 text-[10px] text-fg-3 hover:text-fg"
+      className="h-5 max-w-[88px] rounded border border-border bg-bg-2 px-0.5 text-[10px] text-(--text-primary)-3 hover:text-(--text-primary)"
     >
       <option value={NO_SPEAKER}>{t("No speaker")}</option>
       {names.map((n) => (
@@ -225,7 +225,7 @@ function SpeakerRow({
             position: v === POSITION_AUTO ? undefined : (v as SpeakerPosition),
           }).then(report);
         }}
-        className="h-6 rounded border border-border bg-bg-2 px-1 text-[10px] text-fg-2"
+        className="h-6 rounded border border-border bg-bg-2 px-1 text-[10px] text-(--text-primary)-2"
       >
         <option value={POSITION_AUTO}>{t("Position: as is")}</option>
         <option value="top">{t("Top")}</option>
@@ -241,7 +241,7 @@ function SpeakerRow({
             const into = e.currentTarget.value;
             if (into) onRename(profile.name, into);
           }}
-          className="h-6 rounded border border-border bg-bg-2 px-1 text-[10px] text-fg-2"
+          className="h-6 rounded border border-border bg-bg-2 px-1 text-[10px] text-(--text-primary)-2"
         >
           <option value="">{t("Merge into...")}</option>
           {others.map((name) => (
@@ -557,7 +557,7 @@ export function TranscriptPanel() {
   const estimated = words.some((w) => w.estimated);
 
   const toolbarButton =
-    "h-7 px-2 text-[11px] border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg";
+    "h-7 px-2 text-[11px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)";
 
   return (
     <div
@@ -586,7 +586,7 @@ export function TranscriptPanel() {
           />
           {query && (
             <>
-              <span className="shrink-0 text-[10px] text-fg-3" aria-live="polite">
+              <span className="shrink-0 text-[10px] text-(--text-primary)-3" aria-live="polite">
                 {matches.length ? `${Math.min(matchCursor + 1, matches.length)}/${matches.length}` : "0"}
               </span>
               <Button
@@ -650,7 +650,7 @@ export function TranscriptPanel() {
                 value={speakerCount}
                 onChange={(e) => setSpeakerCount(e.currentTarget.value)}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="h-7 rounded border border-border bg-bg-2 px-1 text-[11px] text-fg-2"
+                className="h-7 rounded border border-border bg-bg-2 px-1 text-[11px] text-(--text-primary)-2"
               >
                 <option value="auto">{t("Auto")}</option>
                 {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -710,7 +710,7 @@ export function TranscriptPanel() {
             {fillers.length ? (
               <ul className="max-h-20 space-y-0.5 overflow-y-auto pr-1">
                 {fillers.map((f) => (
-                  <li key={f.wordStart} className="flex items-center gap-2 text-[11px] text-fg-2">
+                  <li key={f.wordStart} className="flex items-center gap-2 text-[11px] text-(--text-primary)-2">
                     <Checkbox
                       aria-label={t("Remove \"{text}\" at {seconds}", { text: f.text, seconds: seconds(f.start) })}
                       className="size-3.5"
@@ -724,17 +724,17 @@ export function TranscriptPanel() {
                     />
                     <button
                       type="button"
-                      className="min-w-0 flex-1 truncate text-left hover:text-fg"
+                      className="min-w-0 flex-1 truncate text-left hover:text-(--text-primary)"
                       onClick={() => seekTo(f.start)}
                     >
                       “{f.text}”
                     </button>
-                    <span className="shrink-0 font-mono text-[10px] text-fg-3">{seconds(f.start)}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-(--text-primary)-3">{seconds(f.start)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[11px] text-fg-3">{t("No filler words found.")}</p>
+              <p className="text-[11px] text-(--text-primary)-3">{t("No filler words found.")}</p>
             )}
             <Button type="primary"
               htmlType="button"
@@ -749,7 +749,7 @@ export function TranscriptPanel() {
 
         {tool === "pauses" && (
           <section aria-label={t("Pause removal")} className="space-y-1.5 rounded-md border border-border bg-bg-1 p-2">
-            <label className="flex items-center gap-2 text-[11px] text-fg-2">
+            <label className="flex items-center gap-2 text-[11px] text-(--text-primary)-2">
               {t("Pauses longer than")}
               <Input
                 aria-label={t("Minimum pause length in seconds")}
@@ -763,7 +763,7 @@ export function TranscriptPanel() {
               />
               s
             </label>
-            <p className="text-[11px] text-fg-3" aria-live="polite">
+            <p className="text-[11px] text-(--text-primary)-3" aria-live="polite">
               {pauses.length
                 ? t("{length} pause{value}, {value2} would be removed (0.20s of breathing room is kept).", { length: String(pauses.length), value: String(pauses.length === 1 ? "" : "s"), value2: String(seconds(pauseTotal)) })
                 : t("No pauses that long.")}
@@ -777,13 +777,13 @@ export function TranscriptPanel() {
 
       <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
         <div
-          className="space-y-2.5 px-2.5 py-2.5 text-[12px] leading-[1.75] text-fg"
+          className="space-y-2.5 px-2.5 py-2.5 text-[12px] leading-[1.75] text-(--text-primary)"
           onPointerDown={onWordPointerDown}
           onPointerOver={onWordPointerOver}
           onDoubleClick={onWordDoubleClick}
         >
           {!words.length && (
-            <p className="py-6 text-center text-[11px] text-fg-3">
+            <p className="py-6 text-center text-[11px] text-(--text-primary)-3">
               {t("No transcript yet. Import SRT, WebVTT, SCC, MCC, EBU-STL, TTML or a word-timed transcript JSON below.")}
             </p>
           )}
@@ -804,7 +804,7 @@ export function TranscriptPanel() {
                       names={speakers}
                       onAssign={(name) => void onReassign(sentence.wordStart, sentence.wordEnd, name)}
                     />
-                    <span className="font-mono text-[10px] text-fg-3">
+                    <span className="font-mono text-[10px] text-(--text-primary)-3">
                       {formatFrameTimecode(sentence.start, frameRate)}
                     </span>
                   </span>
@@ -837,16 +837,16 @@ export function TranscriptPanel() {
               onClick={() => setSpeakersOpen((open) => !open)}
               className="flex w-full items-center gap-2 rounded px-0.5 py-0.5 text-left hover:bg-bg-3"
             >
-              <span className="shrink-0 text-[11px] font-semibold text-fg-2">{t("Speakers")}</span>
+              <span className="shrink-0 text-[11px] font-semibold text-(--text-primary)-2">{t("Speakers")}</span>
               <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                 {profiles.map((profile) => (
-                  <span key={profile.name} className="flex min-w-0 items-center gap-1 text-[10px] text-fg-3">
+                  <span key={profile.name} className="flex min-w-0 items-center gap-1 text-[10px] text-(--text-primary)-3">
                     <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: profile.color }} />
                     <span className="truncate">{profile.name}</span>
                   </span>
                 ))}
               </span>
-              <span aria-hidden className="shrink-0 text-[10px] text-fg-3">
+              <span aria-hidden className="shrink-0 text-[10px] text-(--text-primary)-3">
                 {speakersOpen ? t("Hide") : t("Edit")}
               </span>
             </button>
@@ -865,17 +865,17 @@ export function TranscriptPanel() {
           </section>
         )}
         {profiles.length > 0 && (
-          <p className="text-[10px] text-fg-3" data-testid="speaker-limits-note">
+          <p className="text-[10px] text-(--text-primary)-3" data-testid="speaker-limits-note">
             {t("Speakers are matched by voice on this device. It is approximate: similar voices can merge, one voice can split, and overlapping speech is not separated. Check the labels and fix any passage with its menu.")}
           </p>
         )}
         {estimated && (
-          <p className="text-[10px] text-fg-3">
+          <p className="text-[10px] text-(--text-primary)-3">
             {t("Some captions have no word timings; their word times are estimated from the caption.")}
           </p>
         )}
         {tracks.length > 1 && (
-          <label className="flex items-center justify-between gap-2 text-[11px] text-fg-2">
+          <label className="flex items-center justify-between gap-2 text-[11px] text-(--text-primary)-2">
             <span>{t("Show this track in the picture")}</span>
             <Switch
               aria-label={t("Show this caption track in the picture")}
@@ -939,7 +939,7 @@ export function TranscriptPanel() {
           </Button>
         </div>
         {broadcast && (
-          <div className="flex items-center gap-1.5 text-[10px] text-fg-3">
+          <div className="flex items-center gap-1.5 text-[10px] text-(--text-primary)-3">
             <span className="shrink-0">{t("Programme start")}</span>
             <Select
   value={programmeStart}
@@ -978,7 +978,7 @@ export function TranscriptPanel() {
           </Button>
         </div>
         {speakers.length > 0 && (
-          <label className="flex items-center gap-1.5 text-[10px] text-fg-3" title={t("SRT: a 'Name: ' prefix. WebVTT: <v Name> voice tags. TTML: speaker agents.")}>
+          <label className="flex items-center gap-1.5 text-[10px] text-(--text-primary)-3" title={t("SRT: a 'Name: ' prefix. WebVTT: <v Name> voice tags. TTML: speaker agents.")}>
             <input
               type="checkbox"
               checked={exportSpeakers}
@@ -997,7 +997,7 @@ export function TranscriptPanel() {
             {exportNotes.slice(0, 20).map((note, i) => (
               <li
                 key={`${note.code}-${note.cueId ?? ""}-${i}`}
-                className={note.severity === "error" ? "text-status-error" : note.severity === "warning" ? "text-status-warning" : "text-fg-3"}
+                className={note.severity === "error" ? "text-status-error" : note.severity === "warning" ? "text-status-warning" : "text-(--text-primary)-3"}
               >
                 {note.message}
               </li>

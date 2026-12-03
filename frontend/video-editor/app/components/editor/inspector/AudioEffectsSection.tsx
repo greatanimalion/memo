@@ -32,20 +32,20 @@ const SubSection: React.FC<{
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-fg", "p-0", `border overflow-hidden ${
+    <div className={cn("min-w-0 rounded-[7px] border shadow-none", "border-transparent bg-bg-2 text-(--text-primary)", "p-0", `border overflow-hidden ${
         enabled ? "border-border" : "border-border/50 opacity-60"
       }`)}
     >
       <div className="flex items-center gap-2 p-2 bg-bg-2">
-        <Button type="text" size="small" onClick={() => setIsOpen(!isOpen)} htmlType="button" aria-label={`${isOpen ? "Collapse" : "Expand"} ${title}`} title={`${isOpen ? "Collapse" : "Expand"} ${title}`} className="justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg flex-1 flex items-center gap-1">
+        <Button type="text" size="small" onClick={() => setIsOpen(!isOpen)} htmlType="button" aria-label={`${isOpen ? "Collapse" : "Expand"} ${title}`} title={`${isOpen ? "Collapse" : "Expand"} ${title}`} className="justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary) flex-1 flex items-center gap-1">
           {<ChevronDown
               size={12}
               className={`transition-transform ${
                 isOpen ? "" : "-rotate-90"
-              } text-fg-3`}
+              } text-(--text-primary)-3`}
             />}
         </Button>
-        <span className="text-fg flex-1 text-[10px] font-medium">
+        <span className="text-(--text-primary) flex-1 text-[10px] font-medium">
             {title}
         </span>
         {onToggle && (
@@ -79,10 +79,10 @@ const EQBand: React.FC<{
         onChange={onChange}
       />
     </div>
-    <span className="text-fg-2 font-normal text-[8px]">
+    <span className="text-(--text-primary)-2 font-normal text-[8px]">
       {frequency}
     </span>
-    <span className="text-fg-2 font-normal font-mono text-[8px]">
+    <span className="text-(--text-primary)-2 font-normal font-mono text-[8px]">
       {gain > 0 ? "+" : ""}
       {gain}
     </span>

@@ -369,10 +369,10 @@ function AdjustmentControls({
       <div className="flex items-center gap-2 rounded-[7px] border-primary/30 bg-primary/10 p-2 shadow-none">
         <Layers size={16} aria-hidden className="text-primary" />
         <div>
-          <span className="block text-[11px] font-bold text-fg">
+          <span className="block text-[11px] font-bold text-(--text-primary)">
             {t("Adjustment Layers")}
           </span>
-          <span className="block text-[9px] text-fg-2">
+          <span className="block text-[9px] text-(--text-primary)-2">
             {t("Non-destructive effects on clips below")}
           </span>
         </div>
@@ -389,7 +389,7 @@ function AdjustmentControls({
       </Button>
       {local.length > 0 && (
         <div className="space-y-2">
-          <span className="text-[12px] font-bold text-fg-2">
+          <span className="text-[12px] font-bold text-(--text-primary)-2">
             {t("Track Layers (")}{local.length})
           </span>
           <div className="space-y-1.5">{local.map(render)}</div>
@@ -397,11 +397,11 @@ function AdjustmentControls({
       )}
       {other.length > 0 && (
         <div className="space-y-2 border-t border-border pt-2">
-          <span className="text-[12px] font-bold text-fg-2">{t("Other Layers")}</span>
+          <span className="text-[12px] font-bold text-(--text-primary)-2">{t("Other Layers")}</span>
           <div className="space-y-1.5">{other.map(render)}</div>
         </div>
       )}
-      <p className="border-t border-border pt-2 text-center text-[9px] text-fg-2">
+      <p className="border-t border-border pt-2 text-center text-[9px] text-(--text-primary)-2">
         {t("Apply color, effects to all clips below")}
       </p>
     </div>
@@ -533,7 +533,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
             />
           </div>
           <div className="space-y-1.5">
-            <span className="flex items-center gap-1 text-[10px] text-fg-2">
+            <span className="flex items-center gap-1 text-[10px] text-(--text-primary)-2">
               <Palette size={10} aria-hidden />
               {t("Blend Mode")}
             </span>
@@ -550,7 +550,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
             />
           </div>
           <div className="space-y-1.5">
-            <span className="flex items-center gap-1 text-[10px] text-fg-2">
+            <span className="flex items-center gap-1 text-[10px] text-(--text-primary)-2">
               <Droplet size={10} aria-hidden />
               {t("Effects (")}{layer.effects.length})
             </span>
@@ -566,7 +566,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
                     className="space-y-2 rounded-[7px] border-transparent bg-bg-1 p-2 shadow-none"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[9px] font-semibold text-fg">
+                      <span className="text-[9px] font-semibold text-(--text-primary)">
                         {name}
                       </span>
                       <div className="flex gap-0.5">
@@ -674,7 +674,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
                       {t("Effect")}
                     </span>
                   </span>
-                  <span className="text-[9px] text-fg-2">+ {preset.name}</span>
+                  <span className="text-[9px] text-(--text-primary)-2">+ {preset.name}</span>
                 </Button>
               ))}
             </div>

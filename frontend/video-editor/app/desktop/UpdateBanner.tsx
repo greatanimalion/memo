@@ -36,22 +36,22 @@ export function UpdateBanner(): JSX.Element | null {
   if (!visible) return null;
 
   const card =
-    "fixed bottom-4 right-4 z-50 w-80 rounded-xl border border-border bg-bg-elev p-4 text-fg shadow-2xl";
+    "fixed bottom-4 right-4 z-50 w-80 rounded-xl border border-border bg-bg-elev p-4 text-(--text-primary) shadow-2xl";
   return (
     <div className={card} role="status" aria-live="polite">
       {status.state === "available" && (
         <>
-          <span className="text-fg-2 font-bold block text-sm">
+          <span className="text-(--text-primary)-2 font-bold block text-sm">
             {t("Update")} {status.version} {t("available")}
           </span>
-          <span className="text-fg-2 font-normal block mt-1 text-xs">
+          <span className="text-(--text-primary)-2 font-normal block mt-1 text-xs">
             {t("A new version of OpenReel is ready to download.")}
           </span>
           <div className="mt-3 flex gap-2">
             <Button type="primary" onClick={() => void window.openreel?.updater.download()} htmlType="button" aria-label={t("Download")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
               <span className="truncate">{t("Download")}</span>
             </Button>
-            <Button type="primary" onClick={() => setDismissed(true)} htmlType="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg">
+            <Button type="primary" onClick={() => setDismissed(true)} htmlType="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)">
               <span className="truncate">{t("Later")}</span>
             </Button>
           </div>
@@ -60,7 +60,7 @@ export function UpdateBanner(): JSX.Element | null {
 
       {status.state === "downloading" && (
         <>
-          <span className="text-fg-2 font-bold block text-sm">
+          <span className="text-(--text-primary)-2 font-bold block text-sm">
             {t("Downloading update…")}
           </span>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
@@ -69,7 +69,7 @@ export function UpdateBanner(): JSX.Element | null {
               style={{ width: `${status.percent}%` }}
             />
           </div>
-          <span className="text-fg-2 font-normal block mt-1 text-xs">
+          <span className="text-(--text-primary)-2 font-normal block mt-1 text-xs">
             {status.percent}%
           </span>
         </>
@@ -77,17 +77,17 @@ export function UpdateBanner(): JSX.Element | null {
 
       {status.state === "downloaded" && (
         <>
-          <span className="text-fg-2 font-bold block text-sm">
+          <span className="text-(--text-primary)-2 font-bold block text-sm">
             {t("Update")} {status.version} {t("ready")}
           </span>
-          <span className="text-fg-2 font-normal block mt-1 text-xs">
+          <span className="text-(--text-primary)-2 font-normal block mt-1 text-xs">
             {t("Restart to install — you’ll be asked to save any unsaved changes first.")}
           </span>
           <div className="mt-3 flex gap-2">
             <Button type="primary" onClick={() => void window.openreel?.updater.install()} htmlType="button" aria-label={t("Restart & Install")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
               <span className="truncate">{t("Restart & Install")}</span>
             </Button>
-            <Button type="primary" onClick={() => setDismissed(true)} htmlType="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-fg-2 hover:bg-bg-2 hover:text-fg">
+            <Button type="primary" onClick={() => setDismissed(true)} htmlType="button" aria-label={t("Later")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)">
               <span className="truncate">{t("Later")}</span>
             </Button>
           </div>

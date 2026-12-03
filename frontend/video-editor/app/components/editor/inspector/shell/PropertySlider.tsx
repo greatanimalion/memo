@@ -126,7 +126,7 @@ export const PropertySlider: React.FC<PropertySliderProps> = ({
           min={min} max={max} step={step} disabled={isDisabled} aria-label={accessibleLabel} aria-valuetext={display} className="h-2"
         />
       </div>
-      {description && <p className="mt-1 text-[11px] text-fg-muted">{description}</p>}
+      {description && <p className="mt-1 text-[11px] text-(--text-primary)-muted">{description}</p>}
     </div>
   );
 };

@@ -57,11 +57,11 @@ export function InterchangeExportDialog() {
       title={null}
       width={480}
       destroyOnHidden
-      className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-120 flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-fg"
+      className="flex max-h-[90dvh] w-[calc(100vw-32px)] max-w-120 flex-col gap-0 overflow-hidden border-border bg-bg-1 p-0 text-(--text-primary)"
     >
       <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "border-b border-border px-5 py-4 text-left")}>
-        <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold text-fg")}>{t("Export timeline")}</h3>
-        <p className={cn("m-0 text-sm text-fg-2", "text-[12px] text-fg-muted")} id="interchange-picker-desc">
+        <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold text-(--text-primary)")}>{t("Export timeline")}</h3>
+        <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-[12px] text-(--text-primary)-muted")} id="interchange-picker-desc">
           {t("Pick any sequence, open or not, and a format.")}
         </p>
       </div>
@@ -95,7 +95,7 @@ export function InterchangeExportDialog() {
               />
               <span>
                 {EXPORT_LABELS[f.id]}
-                <span className="block text-[12px] text-fg-muted">{f.hint}</span>
+                <span className="block text-[12px] text-(--text-primary)-muted">{f.hint}</span>
               </span>
             </label>
           ))}
@@ -109,16 +109,16 @@ export function InterchangeExportDialog() {
           />
           <span>
             {t("Include markers")}
-            <span className="block text-[12px] text-fg-muted">
+            <span className="block text-[12px] text-(--text-primary)-muted">
               {t("Names, comments and range lengths where the format has a place for them.")}
             </span>
           </span>
         </label>
-        <p className="text-[12px] text-fg-muted" data-testid="interchange-verification-note">
+        <p className="text-[12px] text-(--text-primary)-muted" data-testid="interchange-verification-note">
           {t("Tested against OpenReel's own importer and spec validators; round-trip in other NLEs not yet verified.")}
         </p>
-        <p className="rounded-md border border-border bg-bg-2 p-3 text-[12px] text-fg-muted" data-testid="interchange-aaf-note">
-          <span className="font-medium text-fg">AAF: </span>
+        <p className="rounded-md border border-border bg-bg-2 p-3 text-[12px] text-(--text-primary)-muted" data-testid="interchange-aaf-note">
+          <span className="font-medium text-(--text-primary)">AAF: </span>
           {AAF_DECISION.summary} {t("It carries clips, speed, dissolves, levels and markers, but not effects, nested sequences or embedded media.")}
         </p>
       </div>

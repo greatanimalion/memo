@@ -47,7 +47,7 @@ interface RowProps {
 
 const SliderRow: React.FC<RowProps> = ({ id, label, value, min, max, step, format, onChange }) => (
   <div className="grid grid-cols-[110px_1fr_64px] items-center gap-2 text-xs">
-    <label htmlFor={`raw-${id}`} className="text-fg-2">{label}</label>
+    <label htmlFor={`raw-${id}`} className="text-(--text-primary)-2">{label}</label>
     <Slider
       id={`raw-${id}`}
       min={min}
@@ -59,7 +59,7 @@ const SliderRow: React.FC<RowProps> = ({ id, label, value, min, max, step, forma
       aria-label={label}
       className="m-0"
     />
-    <output className="text-right tabular-nums text-fg-3" data-testid={`raw-${id}-value`}>{format(value)}</output>
+    <output className="text-right tabular-nums text-(--text-primary)-3" data-testid={`raw-${id}-value`}>{format(value)}</output>
   </div>
 );
 
@@ -109,13 +109,13 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
         title={null}
         width={460}
         destroyOnHidden
-        className="max-w-[460px] border-border bg-bg-1 text-fg"
+        className="max-w-[460px] border-border bg-bg-1 text-(--text-primary)"
       >
           <div className="mb-4 flex flex-col space-y-1.5 text-left">
             <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
-            <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+            <p className={cn("m-0 text-sm text-(--text-primary)-2", "truncate")}>{media.name}</p>
           </div>
-          <p className="text-xs leading-snug text-fg-2" data-testid="raw-settings-sequence">
+          <p className="text-xs leading-snug text-(--text-primary)-2" data-testid="raw-settings-sequence">
             {t("This CinemaDNG sequence (")}{raw.sequence.frames} {t("frames at")} {raw.sequence.frameRate} {t("fps, from")} {raw.sequence.firstFrame}{t(") was developed when it was imported:")} {baked.temperature} {t("K, tint")} {baked.tint}{t(", exposure")} {baked.exposure} {t("EV, highlight recovery")}{" "}
             {Math.round(baked.highlightRecovery * 100)}%, {baked.demosaic} {t("demosaic. To change the look, import the DNG frames again.")}
           </p>
@@ -135,13 +135,13 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
         title={null}
         width={460}
         destroyOnHidden
-        className="max-w-[460px] border-border bg-bg-1 text-fg"
+        className="max-w-[460px] border-border bg-bg-1 text-(--text-primary)"
       >
           <div className="mb-4 flex flex-col space-y-1.5 text-left">
             <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
-            <p className={cn("m-0 text-sm text-fg-2", "truncate")}>{media.name}</p>
+            <p className={cn("m-0 text-sm text-(--text-primary)-2", "truncate")}>{media.name}</p>
           </div>
-          <p className="text-xs leading-snug text-fg-2" data-testid="raw-settings-unavailable">
+          <p className="text-xs leading-snug text-(--text-primary)-2" data-testid="raw-settings-unavailable">
             {t(format?.label ?? "") || raw.format.toUpperCase()} {t("was developed by macOS (ImageIO) when it was imported. Apple's engine chose the white balance and tone, so these settings cannot be changed here. For full control, convert the file to DNG (Adobe DNG Converter is free) and import the DNG.")}
           </p>
           <div className="mt-4 flex flex-row justify-end gap-2">
@@ -167,11 +167,11 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
       title={null}
       width={760}
       destroyOnHidden
-      className="max-w-[760px] border-border bg-bg-1 text-fg"
+      className="max-w-[760px] border-border bg-bg-1 text-(--text-primary)"
     >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("RAW Source Settings")}</h3>
-          <p className={cn("m-0 text-sm text-fg-2", "truncate")}>
+          <p className={cn("m-0 text-sm text-(--text-primary)-2", "truncate")}>
             {media.name}
             {raw.make || raw.model ? ` · ${[raw.make, raw.model].filter(Boolean).join(" ")}` : ""}
             {raw.bitDepth ? t(" · {bitDepth}-bit {value}", { bitDepth: String(raw.bitDepth), value: String(raw.cfa ?? "") }) : ""}
@@ -192,7 +192,7 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
             <SliderRow id="highlights" label={t("Highlight recovery")} value={draft.highlightRecovery} min={0} max={1} step={0.01}
               format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set({ highlightRecovery: v })} />
             <div className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs">
-              <label htmlFor="raw-demosaic" className="text-fg-2">{t("Demosaic")}</label>
+              <label htmlFor="raw-demosaic" className="text-(--text-primary)-2">{t("Demosaic")}</label>
               <Select
                 id="raw-demosaic"
                 data-testid="raw-demosaic"
@@ -203,7 +203,7 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
               />
             </div>
             <div className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs">
-              <label htmlFor="raw-output" className="text-fg-2">{t("Output colour space")}</label>
+              <label htmlFor="raw-output" className="text-(--text-primary)-2">{t("Output colour space")}</label>
               <Select
                 id="raw-output"
                 data-testid="raw-output"
@@ -225,7 +225,7 @@ export const RawSourceSettingsDialog: React.FC<{ media: MediaItem; onClose: () =
             </div>
           </div>
         </div>
-        <p className="text-[10px] leading-snug text-fg-3">
+        <p className="text-[10px] leading-snug text-(--text-primary)-3">
           {t("Applying is one undo step. Preview and export develop from these same values, so they match. Output colour space sets the primaries of the developed image; the project's colour pipeline converts it from there.")}
         </p>
         <div className="mt-4 flex flex-row justify-end gap-2">

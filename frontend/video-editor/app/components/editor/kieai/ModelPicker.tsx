@@ -68,7 +68,7 @@ export function ModelPicker({ onSelect }: Props) {
   const t = useT();
   return (
     <div className="space-y-3">
-      <span className="text-[12px] leading-5 text-fg-2">
+      <span className="text-[12px] leading-5 text-(--text-primary)-2">
         {t("Select a model to generate a new image from your source.")}
       </span>
       <div className="grid grid-cols-1 gap-2">
@@ -78,11 +78,11 @@ export function ModelPicker({ onSelect }: Props) {
             onClick={() => onSelect(m.id)}
             htmlType="button"
             aria-label={m.name.trim() || undefined}
-            className="flex h-auto w-full min-w-0 items-start justify-start gap-3 whitespace-normal rounded-[7px] border border-border bg-bg-2 p-3 text-left text-fg hover:border-accent hover:bg-selected"
+            className="flex h-auto w-full min-w-0 items-start justify-start gap-3 whitespace-normal rounded-[7px] border border-border bg-bg-2 p-3 text-left text-(--text-primary) hover:border-accent hover:bg-selected"
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[12px] font-semibold text-fg">
+                <span className="text-[12px] font-semibold text-(--text-primary)">
                   {m.name}
                 </span>
                 {m.badge && (
@@ -95,11 +95,11 @@ export function ModelPicker({ onSelect }: Props) {
                   </Tag>
                 )}
               </div>
-              <span className="mt-1 block text-[12px] font-normal leading-5 text-fg-2">
+              <span className="mt-1 block text-[12px] font-normal leading-5 text-(--text-primary)-2">
                 {m.description}
               </span>
             </div>
-            <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-fg-3" />
+            <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-(--text-primary)-3" />
           </Button>
         ))}
       </div>

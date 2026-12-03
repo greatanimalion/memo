@@ -74,7 +74,7 @@ export const EnhanceSpeechSection: React.FC<EnhanceSpeechSectionProps> = ({ clip
 
   return (
     <div className="space-y-2.5" data-testid="enhance-speech-section">
-      <p className="text-[11px] leading-relaxed text-fg-3">
+      <p className="text-[11px] leading-relaxed text-(--text-primary)-3">
         {t("Removes background noise and room reverb from dialogue. Runs on this device; the first use downloads a 9 MB model.")}
       </p>
       {!hasEffect ? (
@@ -98,7 +98,7 @@ export const EnhanceSpeechSection: React.FC<EnhanceSpeechSectionProps> = ({ clip
                 </Button>
               </div>
               <Progress percent={percent} className="h-1.5" />
-              <p className="text-[10px] text-fg-3">{t("You can keep editing and playing; the enhanced voice is swapped in when it is ready.")}</p>
+              <p className="text-[10px] text-(--text-primary)-3">{t("You can keep editing and playing; the enhanced voice is swapped in when it is ready.")}</p>
             </div>
           )}
           {status.state === "failed" && (
@@ -140,7 +140,7 @@ export const EnhanceSpeechSection: React.FC<EnhanceSpeechSectionProps> = ({ clip
               pendingBalance.current = setTimeout(() => void guard(() => setEnhanceSpeechBalance(clipId, value)), 250);
             }}
           />
-          <p className="text-[10px] leading-relaxed text-fg-3" data-testid="enhance-speech-balance-note">
+          <p className="text-[10px] leading-relaxed text-(--text-primary)-3" data-testid="enhance-speech-balance-note">
             {t("Background is what the model removed (original minus enhanced). Moving this remixes the two; the model does not run again.")}
           </p>
           <div className="space-y-2 rounded-[7px] border border-border bg-bg-1 p-2.5">
@@ -153,7 +153,7 @@ export const EnhanceSpeechSection: React.FC<EnhanceSpeechSectionProps> = ({ clip
     { key: "enhanced", label: (<>{t("Hear Enhanced")}</>), disabled: running }
   ]}
 />
-            <p className="text-[10px] leading-relaxed text-fg-3">{t("Preview only. Export always uses the enhanced audio at this Mix.")}</p>
+            <p className="text-[10px] leading-relaxed text-(--text-primary)-3">{t("Preview only. Export always uses the enhanced audio at this Mix.")}</p>
           </div>
           <Button size="small" type="default" className="w-full text-[11px]" data-testid="enhance-speech-remove" disabled={locked} onClick={() => void guard(() => removeEnhanceSpeech(clipId))}>
             {t("Remove Enhance Speech")}

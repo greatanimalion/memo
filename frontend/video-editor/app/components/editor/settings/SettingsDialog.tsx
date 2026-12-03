@@ -41,7 +41,7 @@ export function SettingsDialog() {
 >
       <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 pr-12 text-left")}>
         <h3 className={cn("m-0 text-lg font-semibold", "flex items-center gap-2 text-sm")}><Settings size={18} className="text-primary" aria-hidden />{t("Settings")}</h3>
-        <p className={cn("m-0 text-sm text-fg-2", "text-xs leading-5 text-fg-2")}>{t("Configure preferences and manage API keys for external services.")}</p>
+        <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-xs leading-5 text-(--text-primary)-2")}>{t("Configure preferences and manage API keys for external services.")}</p>
       </div>
       <Tabs
   activeKey={value}

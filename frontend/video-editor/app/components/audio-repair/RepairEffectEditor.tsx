@@ -41,7 +41,7 @@ export const GainReductionMeter = memo(function GainReductionMeter({ effectId, a
   }, [effectId, active]);
   const width = Math.min(100, (reduction / 24) * 100);
   return (
-    <div className="flex items-center gap-2 text-[10px] text-fg-muted" data-testid={`gr-meter-${effectId}`}>
+    <div className="flex items-center gap-2 text-[10px] text-(--text-primary)-muted" data-testid={`gr-meter-${effectId}`}>
       <span className="w-11.5 shrink-0">{t("Reduction")}</span>
       <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded bg-bg-3">
         <div className="h-full rounded bg-accent transition-[width] duration-75" style={{ width: `${width}%` }} />
@@ -91,7 +91,7 @@ export const RepairEffectEditor = memo(function RepairEffectEditor({
   return (
     <div className="flex min-w-0 flex-col gap-2.5" data-testid={`repair-params-${effectId}`}>
       <div className="flex min-w-0 items-center gap-2">
-        <span className="shrink-0 text-xs font-semibold text-fg">{t(definition.label)}</span>
+        <span className="shrink-0 text-xs font-semibold text-(--text-primary)">{t(definition.label)}</span>
         <Select
           value={undefined}
           onChange={(id) => {
@@ -110,12 +110,12 @@ export const RepairEffectEditor = memo(function RepairEffectEditor({
           options={definition.presets.map((preset) => ({ value: preset.id, label: t(preset.label) }))}
         />
       </div>
-      {definition.caveat && <p className="text-[10px] leading-snug text-fg-muted">{definition.caveat}</p>}
+      {definition.caveat && <p className="text-[10px] leading-snug text-(--text-primary)-muted">{definition.caveat}</p>}
       {definition.params.map((spec) => {
         const value = draft[spec.key] ?? spec.default;
         if (spec.toggle) {
           return (
-            <div key={spec.key} className="flex items-center justify-between gap-2 text-xs text-fg-muted">
+            <div key={spec.key} className="flex items-center justify-between gap-2 text-xs text-(--text-primary)-muted">
               <span>{t(spec.label)}</span>
               <Switch
                 checked={value >= 0.5}
@@ -127,7 +127,7 @@ export const RepairEffectEditor = memo(function RepairEffectEditor({
         }
         return (
           <div key={spec.key} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-2 text-xs text-fg-muted">
+            <div className="flex items-center justify-between gap-2 text-xs text-(--text-primary)-muted">
               <span className="min-w-0 truncate">{t(spec.label)}</span>
               <span className="shrink-0 font-mono">{formatValue(value, spec.step, spec.unit)}</span>
             </div>

@@ -58,7 +58,7 @@ export const Fader: React.FC<{
 
   return (
     <div className="flex flex-col items-center gap-1" onPointerDownCapture={() => onTouch?.(value)}>
-      <span className="text-xs text-fg-muted font-mono w-16 whitespace-nowrap text-center">
+      <span className="text-xs text-(--text-primary)-muted font-mono w-16 whitespace-nowrap text-center">
         {formatDb(dbValue)} dB
       </span>
       <Slider
@@ -91,7 +91,7 @@ export const PanKnob: React.FC<{
 }> = ({ label, value, onChange, onCommit, onTouch, disabled }) => {
   return (
     <div className="flex flex-col items-center gap-1" onPointerDownCapture={() => onTouch?.(value)}>
-      <span className="text-xs text-fg-muted font-mono">
+      <span className="text-xs text-(--text-primary)-muted font-mono">
         {formatPan(value)}
       </span>
       <Slider
@@ -134,7 +134,7 @@ export const AutomationModeSelect: React.FC<{ trackId: string; trackName: string
   const writing = useAutomationRecording((state) => state.writing[trackId] === true);
   const recordingMode = mode === "write" || mode === "touch" || mode === "latch";
   const tone = !recordingMode
-    ? "border-border-strong bg-bg text-fg-muted"
+    ? "border-border-strong bg-bg text-(--text-primary)-muted"
     : mode === "write"
       ? "border-status-error bg-status-error/20 text-status-error"
       : "border-status-warning bg-status-warning/20 text-status-warning";
@@ -253,7 +253,7 @@ export const ChannelStrip = memo(
       >
         {/* Track name */}
         <div title={channel.trackName} className="w-full">
-          <span className="text-xs text-fg-2 font-medium truncate w-full text-center">
+          <span className="text-xs text-(--text-primary)-2 font-medium truncate w-full text-center">
             <TrackTypeIcon size={11} className="mr-1 inline-block align-[-1px]" aria-hidden />
             {channel.trackName}
           </span>
@@ -299,7 +299,7 @@ export const ChannelStrip = memo(
 
         {/* Output assignment and sends (Audio Track Mixer routing) */}
         <div className="flex w-full flex-col gap-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">{t("Output")}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Output")}</span>
           <OutputSelect
             value={channel.output}
             buses={buses}
@@ -330,8 +330,8 @@ export const ChannelStrip = memo(
             className={cn(
               "h-7 rounded px-2 text-xs font-bold",
               channel.muted
-                ? "bg-status-error text-fg hover:bg-status-error/90"
-                : "bg-border-strong text-fg-muted hover:bg-hover",
+                ? "bg-status-error text-(--text-primary) hover:bg-status-error/90"
+                : "bg-border-strong text-(--text-primary)-muted hover:bg-hover",
             )}
           >
             <span className="truncate">{"M"}</span>
@@ -349,7 +349,7 @@ export const ChannelStrip = memo(
               "h-7 rounded px-2 text-xs font-bold",
               channel.solo
                 ? "bg-status-warning text-bg hover:bg-status-warning/90"
-                : "bg-border-strong text-fg-muted hover:bg-hover",
+                : "bg-border-strong text-(--text-primary)-muted hover:bg-hover",
             )}
           >
             <span className="truncate">{"S"}</span>
@@ -369,7 +369,7 @@ export const ChannelStrip = memo(
               "h-7 rounded px-1.5 text-[10px] font-bold",
               channel.soloSafe === true
                 ? "bg-accent text-bg hover:bg-accent/90"
-                : "bg-border-strong text-fg-muted hover:bg-hover",
+                : "bg-border-strong text-(--text-primary)-muted hover:bg-hover",
             )}
           >
             <span className="truncate">{"SF"}</span>

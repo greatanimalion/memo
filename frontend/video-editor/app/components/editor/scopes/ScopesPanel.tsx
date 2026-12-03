@@ -545,7 +545,7 @@ const ScopesPanelBody: React.FC = () => {
           title={t("Dock to top-right")}
           disabled={docked}
           onClick={() => commitLayout(null)}
-          className="h-6 w-6 rounded-[6px] text-fg-2 hover:bg-bg-2 hover:text-fg"
+          className="h-6 w-6 rounded-[6px] text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)"
         >
           <PanelTop size={12} />
         </Button>
@@ -555,7 +555,7 @@ const ScopesPanelBody: React.FC = () => {
           aria-label={t("Close scopes")}
           title={t("Close scopes (Shift+S)")}
           onClick={() => setVisible(false)}
-          className="h-6 w-6 rounded-[6px] text-fg-2 hover:bg-bg-2 hover:text-fg"
+          className="h-6 w-6 rounded-[6px] text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)"
         >
           <X size={12} />
         </Button>
@@ -576,7 +576,7 @@ const ScopesPanelBody: React.FC = () => {
           <span
             data-testid="scopes-aces-label"
             title={t("ACES color management is on: the scopes read the Program monitor, which shows the ACES output transform, so they measure display-referred output code values.")}
-            className="rounded-[6px] bg-bg-2 px-1.5 py-0.5 text-[10px] text-fg-2"
+            className="rounded-[6px] bg-bg-2 px-1.5 py-0.5 text-[10px] text-(--text-primary)-2"
           >
             {t("ACES output ·")} {acesOutput === "rec709" ? t("Rec.709") : t("sRGB")}
           </span>
@@ -585,7 +585,7 @@ const ScopesPanelBody: React.FC = () => {
           <span
             data-testid="scopes-ocio-label"
             title={t("OpenColorIO is on: the scopes read the Program monitor, which shows the config's display and view, so they measure display-referred output code values.")}
-            className="rounded-[6px] bg-bg-2 px-1.5 py-0.5 text-[10px] text-fg-2"
+            className="rounded-[6px] bg-bg-2 px-1.5 py-0.5 text-[10px] text-(--text-primary)-2"
           >
             {t("OCIO output ·")} {ocioView}
           </span>
@@ -594,7 +594,7 @@ const ScopesPanelBody: React.FC = () => {
           <span
             data-testid="scopes-hdr-scale"
             title={t("HDR sequence: the scope reads the float image PQ-encoded, so levels are absolute nits (203 = reference white).")}
-            className="rounded-[6px] bg-bg-2 px-1.5 py-0.5 text-[10px] text-fg-2"
+            className="rounded-[6px] bg-bg-2 px-1.5 py-0.5 text-[10px] text-(--text-primary)-2"
           >
             {hdrScale === "hlg" ? t("HLG sequence") : t("PQ sequence")} {t("· nits")}
           </span>
@@ -603,7 +603,7 @@ const ScopesPanelBody: React.FC = () => {
             aria-label={t("Waveform scale")}
             value={scale}
             onChange={(e) => setScale(e.target.value as ScopeLevelScale)}
-            className="h-6 rounded-[6px] border border-border bg-bg-1 px-1 text-[10px] text-fg"
+            className="h-6 rounded-[6px] border border-border bg-bg-1 px-1 text-[10px] text-(--text-primary)"
           >
             <option value="ire">IRE %</option>
             <option value="pq">{t("PQ nits")}</option>

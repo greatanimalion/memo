@@ -60,13 +60,13 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
 
   return (
     <div className="space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Model")}
       </span>
 
       {favoriteModels.length > 0 && (
         <div className="space-y-1.5">
-          <span className="text-fg-2 font-normal flex items-center gap-1 text-[9px]"
+          <span className="text-(--text-primary)-2 font-normal flex items-center gap-1 text-[9px]"
           >
             <Star size={9} className="text-amber-400 fill-amber-400" /> {t("Favorite Models")}
           </span>
@@ -75,10 +75,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
               <Button type="text" key={fav.modelId} onClick={() => setElevenLabsModel(fav.modelId)} htmlType="button" aria-label={t("Select {name}", { name: fav.name })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] transition-colors ${
                   elevenLabsModel === fav.modelId
                     ? "bg-primary text-white font-medium"
-                    : "bg-bg-2 text-fg-2 hover:text-fg border border-border"
+                    : "bg-bg-2 text-(--text-primary)-2 hover:text-(--text-primary) border border-border"
                 }`)}>
                 <Star size={8} className="text-amber-400 fill-amber-400" />
-                <span className="text-fg-2 font-normal text-[10px]">
+                <span className="text-(--text-primary)-2 font-normal text-[10px]">
                   {fav.name}
                 </span>
               </Button>
@@ -88,13 +88,13 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
       )}
 
       <div className="flex items-center gap-2">
-        <Button type="text" onClick={() => setShowAllModels(!showAllModels)} htmlType="button" aria-label={t("Toggle model list")} className="group/card min-w-0 whitespace-normal text-left duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 hover:bg-bg-2 p-3 flex-1 h-8 px-2 rounded-lg border border-border bg-bg-2 text-[10px] text-fg flex items-center justify-between cursor-pointer hover:border-primary/50 transition-colors">
-          <span className="text-fg font-normal truncate text-[10px]">
+        <Button type="text" onClick={() => setShowAllModels(!showAllModels)} htmlType="button" aria-label={t("Toggle model list")} className="group/card min-w-0 whitespace-normal text-left duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 hover:bg-bg-2 p-3 flex-1 h-8 px-2 rounded-lg border border-border bg-bg-2 text-[10px] text-(--text-primary) flex items-center justify-between cursor-pointer hover:border-primary/50 transition-colors">
+          <span className="text-(--text-primary) font-normal truncate text-[10px]">
             {isLoadingModels ? t("Loading models...") : getSelectedModelName()}
           </span>
           <ChevronDown
             size={12}
-            className={`shrink-0 text-fg-3 transition-transform ${
+            className={`shrink-0 text-(--text-primary)-3 transition-transform ${
               showAllModels ? "rotate-180" : ""
             }`}
           />
@@ -102,10 +102,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
       </div>
 
       {showAllModels && (
-        <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-0 overflow-hidden border border-border">
+        <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-0 overflow-hidden border border-border">
           <div className="max-h-48 overflow-y-auto">
             {allModels.length === 0 ? (
-              <span className="text-fg-2 font-normal block p-3 text-center text-[10px]">
+              <span className="text-(--text-primary)-2 font-normal block p-3 text-center text-[10px]">
                 {isLoadingModels ? t("Loading models...") : t("No models available")}
               </span>
             ) : (
@@ -123,11 +123,11 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                   <Button type="text" htmlType="button" aria-label={t("Select {name}", { name: model.name })} onClick={() => { setElevenLabsModel(model.model_id); setShowAllModels(false); }} className="absolute -inset-y-px -left-0.5 -right-px h-[calc(100%+2px)] w-[calc(100%+3px)] rounded-[inherit] bg-transparent p-0 hover:bg-transparent" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-fg text-[10px] font-medium truncate">
+                        <span className="text-(--text-primary) text-[10px] font-medium truncate">
                           {model.name}
                         </span>
                       </div>
-                      <span className="text-fg-2 font-normal truncate text-[8px]">
+                      <span className="text-(--text-primary)-2 font-normal truncate text-[8px]">
                         {model.description
                           ? model.description.length > 80
                             ? model.description.slice(0, 80) + "..."
@@ -140,10 +140,10 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                     <Button type="text" size="small" onClick={(e) => {
                         e.stopPropagation();
                         toggleFavoriteModel(model);
-                      }} htmlType="button" aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")} title={isFav ? t("Remove from favorites") : t("Add to favorites")} className={cn("relative z-10 inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg", `p-1 rounded hover:bg-bg-elev transition-colors shrink-0 ${
+                      }} htmlType="button" aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")} title={isFav ? t("Remove from favorites") : t("Add to favorites")} className={cn("relative z-10 inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)", `p-1 rounded hover:bg-bg-elev transition-colors shrink-0 ${
                         isFav
                           ? "text-amber-400"
-                          : "text-fg-3 hover:text-amber-400"
+                          : "text-(--text-primary)-3 hover:text-amber-400"
                       }`)}>
                       {isFav ? (
                           <Star size={10} className="fill-current" />
@@ -157,7 +157,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
             )}
           </div>
 
-          <span className="text-fg-2 font-normal block border-t border-border bg-bg-1 px-2 py-1 text-center text-[8px]"
+          <span className="text-(--text-primary)-2 font-normal block border-t border-border bg-bg-1 px-2 py-1 text-center text-[8px]"
           >
             {allModels.length} {t("models available")}
           </span>

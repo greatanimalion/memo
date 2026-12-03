@@ -30,17 +30,17 @@ export const AudioResult: React.FC<AudioResultProps> = ({
 }) => {
   const t = useT();
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-3">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
             <Volume2 size={14} className="text-primary" aria-hidden />
           </div>
           <div>
-            <span className="text-[12px] leading-4 text-fg-2 font-bold block">
+            <span className="text-[12px] leading-4 text-(--text-primary)-2 font-bold block">
               {voiceName} {t("Voice")}
             </span>
-            <span className="text-[12px] leading-5 text-fg-2 font-normal block">
+            <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal block">
               {(generatedAudio.size / 1024).toFixed(1)} KB
             </span>
           </div>
@@ -59,10 +59,10 @@ export const AudioResult: React.FC<AudioResultProps> = ({
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<FolderPlus size={12} aria-hidden />}</span>
           <span className="truncate">{t("Save to Media")}</span>
         </Button>
-        <Button type="text" size="small" onClick={onAddToTimeline} htmlType="button" aria-label={t("Add to Timeline")} title={t("Add to Timeline")} disabled={(isGenerating)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="text" size="small" onClick={onAddToTimeline} htmlType="button" aria-label={t("Add to Timeline")} title={t("Add to Timeline")} disabled={(isGenerating)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
           {<Plus size={12} aria-hidden />}
         </Button>
-        <Button type="text" size="small" onClick={onDownload} htmlType="button" aria-label={t("Download")} title={t("Download")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-fg-2 hover:bg-bg-3 hover:text-fg">
+        <Button type="text" size="small" onClick={onDownload} htmlType="button" aria-label={t("Download")} title={t("Download")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
           {<Download size={12} aria-hidden />}
         </Button>
       </div>

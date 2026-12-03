@@ -16,8 +16,8 @@ import { useT } from "@openreel/i18n/react";
 import { cn } from "@video-app/utils/cn";
 
 const LUT_EXTENSIONS = ["cube", "spi1d", "spi3d", "csp"];
-const select = "h-7 w-full min-w-0 rounded-[6px] border border-border bg-bg-1 px-2 text-[11px] text-fg";
-const label = "text-[10px] font-semibold uppercase tracking-wide text-fg-3";
+const select = "h-7 w-full min-w-0 rounded-[6px] border border-border bg-bg-1 px-2 text-[11px] text-(--text-primary)";
+const label = "text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-3";
 
 function relativePath(file: File, stripRoot: boolean): string {
   const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
@@ -195,12 +195,12 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   title={null}
   width={560}
   destroyOnHidden
-  className="max-h-[calc(100vh-2rem)] max-w-[560px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-fg"
+  className="max-h-[calc(100vh-2rem)] max-w-[560px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-(--text-primary)"
   open
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("OpenColorIO configuration")}</h3>
-          <p className="m-0 text-sm text-fg-2">
+          <p className="m-0 text-sm text-(--text-primary)-2">
             {t("Load an OCIO config and the LUT files it uses. Footage enters through the colour space you pick, compositing runs in the working space, and the picture leaves through the display and view. The config and LUTs are stored in the project.")}
           </p>
         </div>
@@ -258,11 +258,11 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </div>
 
           {draft?.configText ? (
-            <div className="text-[11px] text-fg-2" data-testid="ocio-loaded">
+            <div className="text-[11px] text-(--text-primary)-2" data-testid="ocio-loaded">
               {t("Loaded")} {draft.configName || t("config.ocio")} {t("with")} {Object.keys(draft.files).length} {t("LUT file")}{Object.keys(draft.files).length === 1 ? "" : "s"}.
             </div>
           ) : (
-            <div className="text-[11px] text-fg-3">{t("No config loaded.")}</div>
+            <div className="text-[11px] text-(--text-primary)-3">{t("No config loaded.")}</div>
           )}
           {error && (
             <div role="alert" className="rounded border border-red-500/40 p-2 text-[11px] text-red-400" data-testid="ocio-error">
@@ -283,7 +283,7 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
           {inspection && (
             <>
-              <div className="text-[11px] text-fg-2" data-testid="ocio-summary">
+              <div className="text-[11px] text-(--text-primary)-2" data-testid="ocio-summary">
                 {inspection.name || t("OCIO config")} {t("(profile")} {inspection.version}): {sceneSpaces.length} {t("of")} {inspection.spaces.filter((s) => !s.isData).length} {t("colour spaces can be read,")} {workingSpaces.length} {t("used as the working space,")}{" "}
                 {inspection.displays.reduce((n, d) => n + d.views.filter((v) => !v.problem).length, 0)} {t("views and")} {supportedLooks.length} {t("of")} {inspection.looks.length} {t("looks can be run.")}
               </div>
@@ -347,7 +347,7 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <div className="space-y-1">
                 <div className={label}>{t("Looks (applied in the working space, before the view)")}</div>
                 {supportedLooks.length === 0 ? (
-                  <div className="text-[11px] text-fg-3">{t("The config has no looks the runtime can run.")}</div>
+                  <div className="text-[11px] text-(--text-primary)-3">{t("The config has no looks the runtime can run.")}</div>
                 ) : (
                   <ul className="space-y-1" data-testid="ocio-looks">
                     {supportedLooks.map((l) => {
@@ -358,7 +358,7 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                             <input type="checkbox" data-testid={`ocio-look-${l.name}`} checked={!!on} onChange={(e) => toggleLook(l.name, e.target.checked)} />
                             {l.name}
                           </label>
-                          <label className="flex items-center gap-1 text-fg-3">
+                          <label className="flex items-center gap-1 text-(--text-primary)-3">
                             <input type="checkbox" disabled={!on} checked={!!on && on.startsWith("-")} onChange={(e) => reverseLook(l.name, e.target.checked)} />
                             {t("reverse")}
                           </label>
@@ -371,18 +371,18 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
               {(unsupportedSpaces.length > 0 || unsupportedViews.length > 0 || unsupportedLooks.length > 0) && (
                 <details className="rounded border border-border p-2" data-testid="ocio-unsupported">
-                  <summary className="cursor-pointer text-[11px] text-fg-2">
+                  <summary className="cursor-pointer text-[11px] text-(--text-primary)-2">
                     {t("Not supported by the runtime (")}{unsupportedSpaces.length} {t("colour spaces,")} {unsupportedViews.length} {t("views,")} {unsupportedLooks.length} {t("looks)")}
                   </summary>
-                  <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto text-[10px] text-fg-3" data-testid="ocio-unsupported-list">
+                  <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto text-[10px] text-(--text-primary)-3" data-testid="ocio-unsupported-list">
                     {unsupportedSpaces.map((s) => (
                       <li key={`s-${s.name}`}>
-                        <span className="text-fg-2">{s.name}</span>: {s.problem}
+                        <span className="text-(--text-primary)-2">{s.name}</span>: {s.problem}
                       </li>
                     ))}
                     {unsupportedViews.map((v) => (
                       <li key={`v-${v.display}-${v.name}`}>
-                        <span className="text-fg-2">
+                        <span className="text-(--text-primary)-2">
                           {v.display} / {v.name}
                         </span>
                         : {v.problem}
@@ -390,7 +390,7 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     ))}
                     {unsupportedLooks.map((l) => (
                       <li key={`l-${l.name}`}>
-                        <span className="text-fg-2">{t("Look")} {l.name}</span>: {l.problem}
+                        <span className="text-(--text-primary)-2">{t("Look")} {l.name}</span>: {l.problem}
                       </li>
                     ))}
                   </ul>

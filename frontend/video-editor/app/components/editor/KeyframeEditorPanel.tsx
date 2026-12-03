@@ -557,13 +557,13 @@ export function KeyframeEditorPanel({ clip, disabled = false, playheadTime = 0, 
   const toggleOverlay = (property: string) =>
     setOverlay(current => current.includes(property) ? current.filter(name => name !== property) : [...current, property]);
 
-  if (!clip) return <div className="grid h-full min-w-0 place-items-center p-4 text-sm text-fg-muted">{t("Select a clip with keyframes to edit")}</div>;
+  if (!clip) return <div className="grid h-full min-w-0 place-items-center p-4 text-sm text-(--text-primary)-muted">{t("Select a clip with keyframes to edit")}</div>;
   const pageCount = Math.max(1, Math.ceil((activeGroup?.keyframes.length ?? 0) / PAGE_SIZE));
   const visiblePage = Math.min(page, pageCount);
   const rows = activeGroup?.keyframes.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE) ?? [];
   const numericActive = Boolean(activeLayer);
   return (
-    <section aria-label={t("Keyframe editor")} className="flex h-full min-h-0 min-w-0 flex-col border-l border-border bg-bg-1 text-fg">
+    <section aria-label={t("Keyframe editor")} className="flex h-full min-h-0 min-w-0 flex-col border-l border-border bg-bg-1 text-(--text-primary)">
       <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
         <h2 className="text-[12px] font-semibold">{t("Keyframe Editor")}</h2>
         <Button type="text" size="small" onClick={onClose} aria-label={t("Close keyframe editor")}><X size={16}/></Button>
@@ -584,25 +584,25 @@ export function KeyframeEditorPanel({ clip, disabled = false, playheadTime = 0, 
         <Button type="text" size="small" onClick={() => pasteIntoActive && activeGroup ? onPasteKeyframes(clip.id, playheadTime, activeGroup.property) : onPasteKeyframes(clip.id, playheadTime)}
           disabled={disabled || !copiedKeyframes.length} aria-label={t("Paste")} title={t("Paste at the playhead")} className="h-7 gap-1 px-2 text-[11px]"><Clipboard size={13}/>{t("Paste")}</Button>
         <Button type="text" size="small" onClick={() => onDeleteKeyframes(selectedIds)} disabled={disabled || !selectedIds.length} aria-label={t("Delete")} className="h-7 gap-1 px-2 text-[11px] text-red-400"><Trash2 size={13}/>{t("Delete")}</Button>
-        <label className="flex items-center gap-1 text-[10px] text-fg-muted" title={t("Paste copied keys into the property shown in the graph")}>
+        <label className="flex items-center gap-1 text-[10px] text-(--text-primary)-muted" title={t("Paste copied keys into the property shown in the graph")}>
           <input type="checkbox" checked={pasteIntoActive} onChange={event => setPasteIntoActive(event.target.checked)} aria-label={t("Paste into active property")}/>{t("into")} {activeGroup?.property ?? t("property")}
         </label>
       </div>
       <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
       {propertyGroups.length > 0 && <div role="group" aria-label={t("Overlay properties")} className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border px-3 py-1.5">
-        <span className="mr-1 text-[10px] text-fg-muted">{t("Overlay")}</span>
+        <span className="mr-1 text-[10px] text-(--text-primary)-muted">{t("Overlay")}</span>
         {propertyGroups.map(group => {
           const isActive = group.property === activeGroup?.property, on = isActive || overlay.includes(group.property);
           return <button key={group.property} type="button" aria-pressed={on} aria-label={t("Show {property} curve", { property: group.property })} disabled={isActive}
             onClick={() => toggleOverlay(group.property)} title={isActive ? t("Active property (always shown)") : t("Overlay {property}", { property: String(group.property) })}
-            className={cn("inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px]", on ? "border-border bg-bg-3 text-fg" : "border-transparent text-fg-muted hover:bg-bg-2")}>
+            className={cn("inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px]", on ? "border-border bg-bg-3 text-(--text-primary)" : "border-transparent text-(--text-primary)-muted hover:bg-bg-2")}>
             <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: group.color, opacity: on ? 1 : 0.35 }}/>{group.property}
           </button>;
         })}
         <div className="ml-auto flex gap-1">
           {(["value", "speed"] as const).map(name => <button key={name} type="button" aria-pressed={mode === name} onClick={() => setMode(name)}
             aria-label={name === "value" ? t("Value graph") : t("Speed graph")}
-            className={cn("rounded border px-1.5 py-0.5 text-[10px]", mode === name ? "border-border bg-bg-3 text-fg" : "border-transparent text-fg-muted hover:bg-bg-2")}>{name === "value" ? t("Value") : t("Speed")}</button>)}
+            className={cn("rounded border px-1.5 py-0.5 text-[10px]", mode === name ? "border-border bg-bg-3 text-(--text-primary)" : "border-transparent text-(--text-primary)-muted hover:bg-bg-2")}>{name === "value" ? t("Value") : t("Speed")}</button>)}
         </div>
       </div>}
         <div className="p-3">
@@ -617,12 +617,12 @@ export function KeyframeEditorPanel({ clip, disabled = false, playheadTime = 0, 
           }}>
           <canvas ref={canvasRef} width={GRAPH_WIDTH} height={GRAPH_HEIGHT} data-graph-mode={mode} aria-label={t("Keyframe value graph")} className={cn("w-full touch-none rounded-md border border-border bg-bg-1", disabled ? "cursor-default" : "cursor-crosshair")} style={{ height: GRAPH_HEIGHT }} onPointerDown={startDrag} onPointerMove={moveDrag}/>
           </InterpolationMenu>
-          {!numericActive && <p className="mt-2 text-[11px] text-fg-muted">{activeGroup ? t("This property has no numeric curve.") : t("Add keyframes in the inspector to start animating.")}</p>}
-          {numericActive && mode === "value" && <p className="mt-2 text-[10px] text-fg-muted">{t("Select a keyframe to drag its Bézier handles; drag on empty space to box-select (Shift adds); drag a selected key to move the whole selection. Right-click for interpolation types.")} {layers.length > 1 ? t("Overlaid curves are each scaled to their own range.") : ""}</p>}
-          {mode === "speed" && <p className="mt-2 text-[10px] text-fg-muted">{t("Speed graph: rate of change per second. Select a keyframe, then drag its square handles: sideways sets the influence, up and down the speed. Each curve is scaled to its own peak.")}</p>}
+          {!numericActive && <p className="mt-2 text-[11px] text-(--text-primary)-muted">{activeGroup ? t("This property has no numeric curve.") : t("Add keyframes in the inspector to start animating.")}</p>}
+          {numericActive && mode === "value" && <p className="mt-2 text-[10px] text-(--text-primary)-muted">{t("Select a keyframe to drag its Bézier handles; drag on empty space to box-select (Shift adds); drag a selected key to move the whole selection. Right-click for interpolation types.")} {layers.length > 1 ? t("Overlaid curves are each scaled to their own range.") : ""}</p>}
+          {mode === "speed" && <p className="mt-2 text-[10px] text-(--text-primary)-muted">{t("Speed graph: rate of change per second. Select a keyframe, then drag its square handles: sideways sets the influence, up and down the speed. Each curve is scaled to its own peak.")}</p>}
         </div>
         {!!rows.length && <div className="border-t border-border px-2 py-1">
-          <div aria-hidden className="grid grid-cols-[1fr_1fr_2fr] gap-2 px-2 py-1 text-[10px] text-fg-muted"><span>{t("Time")}</span><span>{t("Value")}</span><span>{t("Easing")}</span></div>
+          <div aria-hidden className="grid grid-cols-[1fr_1fr_2fr] gap-2 px-2 py-1 text-[10px] text-(--text-primary)-muted"><span>{t("Time")}</span><span>{t("Value")}</span><span>{t("Easing")}</span></div>
           {rows.map(key => <InterpolationMenu key={key.id} disabled={disabled || !onApplyInterpolation} side={interpSide} typesOf={typesOf} spatial={spatialMenu} onApply={(ids, op) => onApplyInterpolation?.(ids, op, interpSide)} resolveIds={() => {
             if (!selectedIdSet.has(key.id)) onSelectKeyframe(key.id, false);
             return selectedIdSet.has(key.id) ? selectedIds : [key.id];
@@ -631,7 +631,7 @@ export function KeyframeEditorPanel({ clip, disabled = false, playheadTime = 0, 
           </Button></InterpolationMenu>)}
           {pageCount > 1 && <div className="flex items-center justify-between py-2">
             <Button type="text" size="small" aria-label={t("Previous keyframe page")} disabled={visiblePage === 1} onClick={() => setPage(visiblePage - 1)}><ChevronLeft size={14}/></Button>
-            <span className="text-[10px] text-fg-muted">{t("Page")} {visiblePage} {t("of")} {pageCount}</span>
+            <span className="text-[10px] text-(--text-primary)-muted">{t("Page")} {visiblePage} {t("of")} {pageCount}</span>
             <Button type="text" size="small" aria-label={t("Next keyframe page")} disabled={visiblePage === pageCount} onClick={() => setPage(visiblePage + 1)}><ChevronRight size={14}/></Button>
           </div>}
         </div>}
@@ -676,7 +676,7 @@ export function KeyframeEditorPanel({ clip, disabled = false, playheadTime = 0, 
             onClick={() => onUpdateKeyframes(selectedIds, { easing: EASE_PRESETS[preset.id].easing, bezierHandles: EASE_PRESETS[preset.id].bezierHandles })}
             className="h-7 px-2 text-[11px]">{t(preset.label)}</Button>)}
         </div>
-        <span className="ml-auto text-fg-muted">{selectedIds.length} {t("keyframe")}{selectedIds.length !== 1 ? "s" : ""} {t("selected")}</span>
+        <span className="ml-auto text-(--text-primary)-muted">{selectedIds.length} {t("keyframe")}{selectedIds.length !== 1 ? "s" : ""} {t("selected")}</span>
       </div>
     </section>
   );

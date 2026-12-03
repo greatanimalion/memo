@@ -31,7 +31,7 @@ export function PreviewFrameStatus({
     <div
       role="status"
       aria-live="polite"
-      className={`absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-border bg-bg-2 px-2.5 py-1.5 text-[11px] text-fg-2 shadow-sm ${failed && reason ? "w-max max-w-[min(92%,34rem)]" : "whitespace-nowrap"}`}
+      className={`absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-border bg-bg-2 px-2.5 py-1.5 text-[11px] text-(--text-primary)-2 shadow-sm ${failed && reason ? "w-max max-w-[min(92%,34rem)]" : "whitespace-nowrap"}`}
     >
       {failed ? (
         <>
@@ -47,7 +47,7 @@ export function PreviewFrameStatus({
         </>
       ) : (
         <>
-          <Spinner aria-hidden className="size-3 text-fg-muted" />
+          <Spinner aria-hidden className="size-3 text-(--text-primary)-muted" />
           <span>{t("Updating preview…")}</span>
         </>
       )}

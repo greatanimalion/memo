@@ -339,7 +339,7 @@ export function DesktopApp(): JSX.Element {
 
   return (
     <div
-      className="isolate flex h-screen w-screen flex-col overflow-hidden bg-bg text-fg"
+      className="isolate flex h-screen w-screen flex-col overflow-hidden bg-bg text-(--text-primary)"
       data-testid="desktop-app"
     >
       {!editorRoute && (

@@ -400,7 +400,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
               <ChevronDown
                 className={`size-3 shrink-0 transition-transform ${open ? "" : "-rotate-90"}`}
               />
-              <Volume2 className="size-3 shrink-0 text-fg-3" />
+              <Volume2 className="size-3 shrink-0 text-(--text-primary)-3" />
               {t("Noise Reduction")}
             </Button>
           <Switch
@@ -427,7 +427,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
         </div>
         {open ? <>
           <div className="space-y-3 border-t border-border px-3 py-3">
-            <p className="text-[11px] leading-relaxed text-fg-2">
+            <p className="text-[11px] leading-relaxed text-(--text-primary)-2">
               {t("Reduce white noise, wind, hum, room tone, and background music while keeping speech or the wanted audio in front.")}
             </p>
             <Radio.Group
@@ -455,7 +455,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
                     <span className="block text-[11px] font-medium">
                       {t(preset.label)}
                     </span>
-                    <span className="mt-1 block text-[10px] font-normal leading-relaxed text-fg-2">
+                    <span className="mt-1 block text-[10px] font-normal leading-relaxed text-(--text-primary)-2">
                       {t(preset.description)}
                     </span>
                   </span>
@@ -464,14 +464,14 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
             </Radio.Group>
             <div className="rounded-[7px] border border-border bg-bg-1 p-2.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] text-fg-2">
+                <p className="text-[11px] text-(--text-primary)-2">
                   {t("Current mode:")} {t(activePreset.label)}
                 </p>
                 <Tag bordered color="default" className="m-0 rounded-full text-[10px]">
                   {enabled ? t("Applied") : t("Off")}
                 </Tag>
               </div>
-              <p className="mt-1 text-[10px] leading-relaxed text-fg-3">
+              <p className="mt-1 text-[10px] leading-relaxed text-(--text-primary)-3">
                 {t(activePreset.description)}
               </p>
               {message && (
@@ -485,7 +485,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
             </div>
             {recommendation && recommendationPreset && (
               <Alert type="info" className="border-primary/30 bg-primary/5 p-3" showIcon description={<>
-                  <p className="font-medium text-fg">{t("Recommendation ready")}</p>
+                  <p className="font-medium text-(--text-primary)">{t("Recommendation ready")}</p>
                   <p>
                     {t("Detected noise best matches")}{" "}
                     {recommendationPreset.label.toLowerCase()}. Apply{" "}
@@ -518,7 +518,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
                   </>), disabled: !activeEffect || busy }
   ]}
 />
-              <p className="text-[10px] leading-relaxed text-fg-3">
+              <p className="text-[10px] leading-relaxed text-(--text-primary)-3">
                 {t("Preview only. Export still uses the cleaned audio effect chain.")}
               </p>
             </div>
@@ -588,7 +588,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
                 role="status"
                 className="space-y-2 rounded-[7px] border border-border bg-bg-1 p-2.5"
               >
-                <div className="flex justify-between gap-2 text-[11px] text-fg-2">
+                <div className="flex justify-between gap-2 text-[11px] text-(--text-primary)-2">
                   <span>{progress.message}</span>
                   <span className="font-mono tabular-nums">
                     {Math.round(progress.progress * 100)}%
@@ -606,7 +606,7 @@ function NoiseReductionControls({ scope }: { scope: NoiseReductionScope }) {
                 </>} />
             )}
             {config.profile && !recommendation && state !== "error" && (
-              <p className="text-center text-[10px] leading-relaxed text-fg-3">
+              <p className="text-center text-[10px] leading-relaxed text-(--text-primary)-3">
                 {t("Learned noise profile is active on this clip.")}
                 <br />
                 {t("Auto-tuned with")} {activePreset.label.toLowerCase()} {t("and reused for export cleanup.")}

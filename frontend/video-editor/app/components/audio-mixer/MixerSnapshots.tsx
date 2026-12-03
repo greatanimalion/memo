@@ -63,7 +63,7 @@ export default function MixerSnapshots(): React.ReactElement {
               }}
               placeholder={t("Snapshot name")}
               aria-label={t("Snapshot name")}
-              className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-0 px-2 text-xs text-fg"
+              className="h-7 min-w-0 flex-1 rounded border border-border bg-bg-0 px-2 text-xs text-(--text-primary)"
               data-testid="mixer-snapshot-name"
             />
             <Button type="primary" htmlType="button" size="small" className="h-7 px-2 text-xs" onClick={() => void save()} data-testid="mixer-snapshot-save">
@@ -71,7 +71,7 @@ export default function MixerSnapshots(): React.ReactElement {
             </Button>
           </div>
           {snapshots.length === 0 ? (
-            <p className="px-1 py-2 text-xs text-fg-muted">
+            <p className="px-1 py-2 text-xs text-(--text-primary)-muted">
               {t("Saves every fader, pan, mute, solo and effect rack. Recall it later in one undoable step.")}
             </p>
           ) : (

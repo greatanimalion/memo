@@ -22,15 +22,15 @@ export const MogrtImportReportPanel: React.FC<{
       aria-label={t("Motion Graphics Template import report")}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="font-medium text-fg" data-testid="mogrt-import-summary">
+        <p className="font-medium text-(--text-primary)" data-testid="mogrt-import-summary">
           {failure ?? report.summary}
         </p>
-        <button type="button" className="text-fg-muted hover:text-fg" onClick={onDismiss} aria-label={t("Dismiss import report")}>
+        <button type="button" className="text-(--text-primary)-muted hover:text-(--text-primary)" onClick={onDismiss} aria-label={t("Dismiss import report")}>
           {t("Close")}
         </button>
       </div>
       {!failure && (
-        <p className="text-fg-muted" data-testid="mogrt-import-counts">
+        <p className="text-(--text-primary)-muted" data-testid="mogrt-import-counts">
           {report.layersImported}/{report.layersTotal} {t("layers ·")} {report.controlsImported}/{report.controlsTotal} {t("controls")}
         </p>
       )}
@@ -40,13 +40,13 @@ export const MogrtImportReportPanel: React.FC<{
             <li key={`${item.feature}-${index}`} className="flex gap-1.5" data-severity={item.severity}>
               <span
                 className={`mt-px shrink-0 rounded-[3px] px-1 text-[10px] uppercase ${
-                  item.severity === "dropped" ? "bg-red-500/20 text-red-300" : item.severity === "approximated" ? "bg-amber-500/20 text-amber-300" : "bg-bg-3 text-fg-muted"
+                  item.severity === "dropped" ? "bg-red-500/20 text-red-300" : item.severity === "approximated" ? "bg-amber-500/20 text-amber-300" : "bg-bg-3 text-(--text-primary)-muted"
                 }`}
               >
                 {item.severity}
               </span>
-              <span className="min-w-0 text-fg-muted">
-                <span className="text-fg">{item.feature}</span>: {item.detail}
+              <span className="min-w-0 text-(--text-primary)-muted">
+                <span className="text-(--text-primary)">{item.feature}</span>: {item.detail}
               </span>
             </li>
           ))}

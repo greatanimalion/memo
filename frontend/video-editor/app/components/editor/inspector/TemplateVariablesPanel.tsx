@@ -74,7 +74,7 @@ const PlaceholderField = memo(function PlaceholderField({
           <label
             htmlFor={`${id}-value`}
             id={`${id}-label`}
-            className="text-[11px] font-medium text-fg"
+            className="text-[11px] font-medium text-(--text-primary)"
           >
             {placeholder.label}
           </label>
@@ -93,14 +93,14 @@ const PlaceholderField = memo(function PlaceholderField({
             title={t("Reset to default")}
             disabled={disabled}
             onClick={() => onClear(placeholder.id)}
-            className="h-7 w-7 shrink-0 text-fg-3"
+            className="h-7 w-7 shrink-0 text-(--text-primary)-3"
           >
             <Undo2 size={10} aria-hidden />
           </Button>
         )}
       </div>
       {placeholder.description && (
-        <p id={`${id}-description`} className="text-[9px] text-fg-2">
+        <p id={`${id}-description`} className="text-[9px] text-(--text-primary)-2">
           {placeholder.description}
         </p>
       )}
@@ -131,9 +131,9 @@ const PlaceholderField = memo(function PlaceholderField({
             aria-describedby={
               placeholder.description ? `${id}-description` : undefined
             }
-            className="min-h-[5.75rem] w-full resize-none rounded-lg border-border bg-bg-2 px-2 py-1.5 text-[11px] text-fg focus:border-primary"
+            className="min-h-[5.75rem] w-full resize-none rounded-lg border-border bg-bg-2 px-2 py-1.5 text-[11px] text-(--text-primary) focus:border-primary"
           />
-          <p className="text-[9px] text-fg-3">
+          <p className="text-[9px] text-(--text-primary)-3">
             {text.length} / {maxLength} {t("characters")}
           </p>
         </>
@@ -154,7 +154,7 @@ const PlaceholderField = memo(function PlaceholderField({
           aria-describedby={
             placeholder.description ? `${id}-description` : undefined
           }
-          className="h-8 w-full rounded-lg border-border bg-bg-2 px-2 py-1.5 text-[11px] text-fg focus:border-primary"
+          className="h-8 w-full rounded-lg border-border bg-bg-2 px-2 py-1.5 text-[11px] text-(--text-primary) focus:border-primary"
         />
       )}
     </div>
@@ -186,9 +186,9 @@ function MediaField({
   if (!available.length)
     return (
       <div className="rounded-lg border border-dashed border-border p-4 text-center">
-        <Upload size={16} className="mx-auto mb-2 text-fg-3" aria-hidden />
-        <p className="text-[10px] text-fg-2">{t("No media available")}</p>
-        <p className="mt-1 text-[9px] text-fg-2">{t("Import media to use here")}</p>
+        <Upload size={16} className="mx-auto mb-2 text-(--text-primary)-3" aria-hidden />
+        <p className="text-[10px] text-(--text-primary)-2">{t("No media available")}</p>
+        <p className="mt-1 text-[9px] text-(--text-primary)-2">{t("Import media to use here")}</p>
       </div>
     );
   return (
@@ -228,9 +228,9 @@ function MediaField({
             ) : (
               <span className="flex h-full w-full items-center justify-center">
                 {media.type === "video" ? (
-                  <Video size={14} className="text-fg-3" aria-hidden />
+                  <Video size={14} className="text-(--text-primary)-3" aria-hidden />
                 ) : (
-                  <Image size={14} className="text-fg-3" aria-hidden />
+                  <Image size={14} className="text-(--text-primary)-3" aria-hidden />
                 )}
               </span>
             )}
@@ -243,7 +243,7 @@ function MediaField({
         ))}
       </Radio.Group>
       {pages > 1 && (
-        <div className="flex items-center justify-between gap-2 text-[9px] text-fg-3">
+        <div className="flex items-center justify-between gap-2 text-[9px] text-(--text-primary)-3">
           <Button
             type="text"
             size="small"
@@ -321,10 +321,10 @@ export function TemplateVariablesPanel({
       <div className="p-4 text-center">
         <Settings2
           size={24}
-          className="mx-auto mb-2 text-fg-3 opacity-50"
+          className="mx-auto mb-2 text-(--text-primary)-3 opacity-50"
           aria-hidden
         />
-        <p className="text-[10px] text-fg-2">
+        <p className="text-[10px] text-(--text-primary)-2">
           {t("Select a template to edit variables")}
         </p>
       </div>
@@ -345,10 +345,10 @@ export function TemplateVariablesPanel({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Settings2 size={14} className="text-primary" aria-hidden />
-          <span className="text-[11px] font-medium text-fg">
+          <span className="text-[11px] font-medium text-(--text-primary)">
             {t("Template Variables")}
           </span>
-          <span className="rounded bg-bg-2 px-1.5 py-0.5 text-[9px] text-fg-3">
+          <span className="rounded bg-bg-2 px-1.5 py-0.5 text-[9px] text-(--text-primary)-3">
             {placeholders.length}
           </span>
         </div>
@@ -361,7 +361,7 @@ export function TemplateVariablesPanel({
               valuesRef.current = {};
               onChange({});
             }}
-            className="h-8 gap-1 px-3 text-[10px] text-fg-3"
+            className="h-8 gap-1 px-3 text-[10px] text-(--text-primary)-3"
           >
             <RotateCcw size={10} aria-hidden />
             {t("Reset All")}
@@ -369,7 +369,7 @@ export function TemplateVariablesPanel({
         )}
       </div>
       {!placeholders.length ? (
-        <p className="py-6 text-center text-[10px] text-fg-2">
+        <p className="py-6 text-center text-[10px] text-(--text-primary)-2">
           {t("This template has no editable variables")}
         </p>
       ) : (
@@ -387,7 +387,7 @@ export function TemplateVariablesPanel({
           ))
       )}
       {pages > 1 && (
-        <div className="flex items-center justify-between text-[10px] text-fg-3">
+        <div className="flex items-center justify-between text-[10px] text-(--text-primary)-3">
           <Button
             type="text"
             htmlType="button"

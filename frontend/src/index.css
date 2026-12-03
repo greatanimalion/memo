@@ -1,8 +1,63 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-fg: var(--text-color);
+  --color-fg-1: var(--text-primary);
+  --color-fg-2: var(--text-secondary);
+  --color-fg-3: var(--text-tertiary);
+  --color-fg-4: var(--text-muted);
+  --color-fg-muted: var(--text-muted);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-foreground: var(--text-color);
+  --color-primary: var(--accent-color);
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover: color-mix(in srgb, var(--accent-color) 85%, #000000);
+  --color-secondary: var(--bg-tertiary);
+  --color-secondary-foreground: var(--text-color);
+  --color-muted: var(--bg-tertiary);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--accent-color);
+  --color-accent-strong: color-mix(in srgb, var(--accent-color) 85%, #000000);
+  --color-accent-soft: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  --color-accent-fg: #ffffff;
+  --color-danger: var(--error-color);
+  --color-destructive: var(--error-color);
+  --color-success: var(--success-color);
+  --color-warning: var(--warning-color);
+  --color-error: var(--error-color);
+  --color-info: var(--info-color);
+  --color-status-success: var(--success-color);
+  --color-status-warning: var(--warning-color);
+  --color-status-error: var(--error-color);
+  --color-status-info: var(--info-color);
+  --color-bg: var(--bg-color);
+  --color-bg-0: var(--bg-color);
+  --color-bg-1: var(--bg-primary);
+  --color-bg-2: var(--bg-secondary);
+  --color-bg-3: var(--bg-tertiary);
+  --color-bg-elev: var(--bg-secondary);
+  --color-background: var(--bg-color);
+  --color-background-primary: var(--bg-primary);
+  --color-background-secondary: var(--bg-secondary);
+  --color-background-tertiary: var(--bg-tertiary);
+  --color-background-elevated: var(--bg-secondary);
+  --color-card: var(--bg-secondary);
+  --color-card-foreground: var(--text-color);
+  --color-popover: var(--bg-secondary);
+  --color-popover-foreground: var(--text-color);
+  --color-hover: var(--bg-hover);
+  --color-selected: var(--bg-active);
+  --color-border: var(--border-color);
+  --color-border-strong: var(--border-color);
+  --color-input: var(--border-color);
+  --color-ring: var(--accent-color);
+}
+
 @layer utilities {
   .border-b, .border, .border-l ,.border-t ,.border-r{
-    color:var(--border-color)
+    border-color:var(--border-color)
   }
 }
 

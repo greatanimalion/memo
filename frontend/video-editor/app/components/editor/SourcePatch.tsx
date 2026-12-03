@@ -48,7 +48,7 @@ function PatchSelect({
       <span
         aria-hidden
         className={`flex h-[18px] min-w-[18px] items-center justify-center rounded px-1 text-[9px] font-black leading-none ${
-          value === AUTO ? "border border-border text-fg-muted" : "bg-accent text-accent-fg"
+          value === AUTO ? "border border-border text-(--text-primary)-muted" : "bg-accent text-accent-fg"
         }`}
       >
         {letter}
@@ -96,7 +96,7 @@ function ChannelPatch({
         data-testid={`source-patch-channel-toggle-${channel}`}
         onClick={() => setChannelEnabled(channel, !enabled)}
         className={`flex h-[18px] min-w-[26px] items-center justify-center rounded px-1 text-[9px] font-black leading-none ${
-          !enabled ? "border border-dashed border-border text-fg-3 line-through" : value === AUTO ? "border border-border text-fg-muted" : "bg-accent text-accent-fg"
+          !enabled ? "border border-dashed border-border text-(--text-primary)-3 line-through" : value === AUTO ? "border border-border text-(--text-primary)-muted" : "bg-accent text-accent-fg"
         }`}
       >
         {name}
@@ -140,13 +140,13 @@ export function SourcePatch({
     return (
       <div className="flex w-full flex-col gap-1.5" role="group" aria-label={t("Source patch")} data-testid="source-patch" data-multichannel={groups.length}>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-fg-3">{t("Patch")}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-3">{t("Patch")}</span>
           {hasVideo && <PatchSelect kind="video" label={t("Patch source video to track")} tracks={videoTracks} />}
           <button
             type="button"
             data-testid="source-patch-channels"
             onClick={() => openSourceChannelsFor([media.id])}
-            className="rounded border border-border px-2 py-0.5 text-[11px] text-fg-2 hover:border-border-strong"
+            className="rounded border border-border px-2 py-0.5 text-[11px] text-(--text-primary)-2 hover:border-border-strong"
             title={t("Modify > Audio Channels: how this source's channels group into audio clips")}
           >
             {groups.length} {t("audio clips")}
@@ -162,7 +162,7 @@ export function SourcePatch({
   }
   return (
     <div className="flex items-center gap-3" role="group" aria-label={t("Source patch")} data-testid="source-patch">
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-fg-3">{t("Patch")}</span>
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-3">{t("Patch")}</span>
       {hasVideo && <PatchSelect kind="video" label={t("Patch source video to track")} tracks={videoTracks} />}
       {hasAudio && <PatchSelect kind="audio" label={t("Patch source audio to track")} tracks={audioTracks} />}
       {hasAudio && media && (
@@ -170,7 +170,7 @@ export function SourcePatch({
           type="button"
           data-testid="source-patch-channels"
           onClick={() => openSourceChannelsFor([media.id])}
-          className="rounded border border-border px-2 py-0.5 text-[11px] text-fg-2 hover:border-border-strong"
+          className="rounded border border-border px-2 py-0.5 text-[11px] text-(--text-primary)-2 hover:border-border-strong"
           title={t("Modify > Audio Channels: how this source's channels group into audio clips")}
         >
           {t("Channels")}

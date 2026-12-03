@@ -42,14 +42,14 @@ function PluginRow({ plugin }: { plugin: LoadedPlugin }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-sm font-semibold text-fg">{manifest.name}</span>
-            <span className="text-[11px] text-fg-2">v{manifest.version}</span>
-            <span className="text-[11px] text-fg-2">{manifest.category}</span>
+            <span className="text-sm font-semibold text-(--text-primary)">{manifest.name}</span>
+            <span className="text-[11px] text-(--text-primary)-2">v{manifest.version}</span>
+            <span className="text-[11px] text-(--text-primary)-2">{manifest.category}</span>
           </div>
           {manifest.description ? (
-            <p className="mt-1 text-xs leading-5 text-fg-2">{t(manifest.description)}</p>
+            <p className="mt-1 text-xs leading-5 text-(--text-primary)-2">{t(manifest.description)}</p>
           ) : null}
-          <p className="mt-1 text-[11px] text-fg-3">
+          <p className="mt-1 text-[11px] text-(--text-primary)-3">
             {manifest.id} · {implementationBadges(plugin)}
             {manifest.author ? ` · ${manifest.author}` : ""}
           </p>
@@ -57,7 +57,7 @@ function PluginRow({ plugin }: { plugin: LoadedPlugin }) {
             <p
               role="status"
               data-testid={`plugin-health-${manifest.id}`}
-              className="mt-2 whitespace-pre-wrap rounded-md border border-border bg-bg-1 p-2 text-[11px] leading-4 text-fg-2"
+              className="mt-2 whitespace-pre-wrap rounded-md border border-border bg-bg-1 p-2 text-[11px] leading-4 text-(--text-primary)-2"
             >
               {health.state === "failed"
                 ? `${health.tripped ? "Bypassed after repeated failures" : "Last frame failed"}: ${health.error ?? "unknown error"}`
@@ -153,7 +153,7 @@ export function ManagePluginsDialog() {
             <Plug size={18} className="text-primary" aria-hidden />
             {t("Manage Plugins")}
           </h3>
-          <p className={cn("m-0 text-sm text-fg-2", "text-xs leading-5 text-fg-2")}>
+          <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-xs leading-5 text-(--text-primary)-2")}>
             {t("Install effect plugins (.orplugin) built with the OpenReel plugin SDK. Installed plugins appear in the Effects panel and are saved by id and version in your projects.")}
           </p>
         </div>
@@ -194,12 +194,12 @@ export function ManagePluginsDialog() {
             role={report.kind === "error" ? "alert" : "status"}
             data-testid="plugin-install-report"
             className={`mx-5 mt-3 shrink-0 rounded-md border p-3 text-xs leading-5 ${
-              report.kind === "error" ? "border-red-500/40 bg-red-500/10 text-fg" : "border-border bg-bg-2 text-fg"
+              report.kind === "error" ? "border-red-500/40 bg-red-500/10 text-(--text-primary)" : "border-border bg-bg-2 text-(--text-primary)"
             }`}
           >
             <strong className="block">{t(report.title)}</strong>
             {report.lines.map((line, index) => (
-              <span key={index} className="block whitespace-pre-wrap text-fg-2">
+              <span key={index} className="block whitespace-pre-wrap text-(--text-primary)-2">
                 {line}
               </span>
             ))}
@@ -208,7 +208,7 @@ export function ManagePluginsDialog() {
         <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
           <div className="px-5 py-4">
             {plugins.length === 0 ? (
-              <p className="py-8 text-center text-xs text-fg-2" data-testid="plugin-empty">
+              <p className="py-8 text-center text-xs text-(--text-primary)-2" data-testid="plugin-empty">
                 {t("No plugins installed yet.")}
               </p>
             ) : (

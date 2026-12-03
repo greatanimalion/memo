@@ -71,7 +71,7 @@ export function AudioOutputSelect({ className, compact = false, testId = "audio-
           ...devices.filter((device) => !device.isDefault).map((device) => ({ value: device.deviceId, label: t(device.label) })),
         ]}
       />
-      <p id={statusId} role="status" className="text-[11px] leading-4 text-fg-2" data-testid={`${testId}-status`}>
+      <p id={statusId} role="status" className="text-[11px] leading-4 text-(--text-primary)-2" data-testid={`${testId}-status`}>
         {unsupported
           ? t("This browser can't choose an output device; audio plays on the system default.")
           : missing || fallbackActive

@@ -72,7 +72,7 @@ const PresetSelector: React.FC<{
   outDuration: number;
 }> = ({ value, onChange, source, inDuration, outDuration }) => (
   <div className="space-y-2">
-    <label className="block space-y-1.5 text-xs font-normal text-fg-2">
+    <label className="block space-y-1.5 text-xs font-normal text-(--text-primary)-2">
       <span>{translateNow("Animation Preset")}</span>
       <Select
   value={value}
@@ -84,7 +84,7 @@ const PresetSelector: React.FC<{
   ]}
 />
     </label>
-    <span className="text-fg-2 font-normal text-[9px]">
+    <span className="text-(--text-primary)-2 font-normal text-[9px]">
       {translateNow(ANIMATION_PRESETS.find((p) => p.value === value)?.description ?? "")}
     </span>
     <EffectPreviewProvider>
@@ -144,10 +144,10 @@ const TextAnimationPresetCard: React.FC<{
       >
         <EffectLivePreview def={def} active={active} />
       </span>
-      <span className="block truncate text-[9px] font-semibold text-fg">
+      <span className="block truncate text-[9px] font-semibold text-(--text-primary)">
         {t(preset.label)}
       </span>
-      <span className="block truncate text-[8px] text-fg-4">
+      <span className="block truncate text-[8px] text-(--text-primary)-4">
         {t(preset.description)}
       </span>
     </ShadcnButton>
@@ -168,7 +168,7 @@ const EasingSelector: React.FC<{
 
   return (
     <div className="space-y-1">
-      <label className="block space-y-1.5 text-xs font-normal text-fg-2">
+      <label className="block space-y-1.5 text-xs font-normal text-(--text-primary)-2">
         <span>{t("Easing")}</span>
         <Select
   value={value}
@@ -269,8 +269,8 @@ const TextAnimationEditor: React.FC<TextAnimationSectionProps> = ({ clipId }) =>
   if (!textClip) {
     return (
       <div className="p-4 text-center">
-        <Type size={24} className="mx-auto mb-2 text-fg-3" />
-        <span className="text-fg-2 font-normal text-[10px]">
+        <Type size={24} className="mx-auto mb-2 text-(--text-primary)-3" />
+        <span className="text-(--text-primary)-2 font-normal text-[10px]">
           {t("No text clip selected")}
         </span>
       </div>
@@ -289,10 +289,10 @@ const TextAnimationEditor: React.FC<TextAnimationSectionProps> = ({ clipId }) =>
 
       {currentPreset !== "none" && (
         <>
-          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-3">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-3">
             <div className="flex items-center gap-2 mb-2">
-              <Clock size={12} className="text-fg-3" />
-              <span className="text-fg-2 text-[10px] font-medium">
+              <Clock size={12} className="text-(--text-primary)-3" />
+              <span className="text-(--text-primary)-2 text-[10px] font-medium">
                 {t("Timing")}
               </span>
             </div>
@@ -318,18 +318,18 @@ const TextAnimationEditor: React.FC<TextAnimationSectionProps> = ({ clipId }) =>
             />
           </div>
 
-          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3">
+          <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3">
             <EasingSelector value={easing} onChange={handleEasingChange} />
           </div>
 
-          <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-fg p-3 border border-border">
+          <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-3 border border-border">
             <div className="flex items-center gap-2 mb-2">
-              <Play size={12} className="text-fg-3" />
-              <span className="text-fg-2 text-[10px] font-medium">
+              <Play size={12} className="text-(--text-primary)-3" />
+              <span className="text-(--text-primary)-2 text-[10px] font-medium">
                 {t("Preview")}
               </span>
             </div>
-            <span className="text-fg-2 font-normal text-[9px]">
+            <span className="text-(--text-primary)-2 font-normal text-[9px]">
               {t("Animation will play during preview and export. Total animation time:")} {(inDuration + outDuration).toFixed(1)}s
             </span>
           </div>
@@ -401,8 +401,8 @@ const FadeParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Fade Settings")}
       </span>
       <ParamSlider
@@ -449,8 +449,8 @@ const SlideParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Slide Settings")}
       </span>
       <ParamSlider
@@ -489,8 +489,8 @@ const ScaleParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Scale Settings")}
       </span>
       <ParamSlider
@@ -538,8 +538,8 @@ const BounceParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Bounce Settings")}
       </span>
       <ParamSlider
@@ -586,8 +586,8 @@ const RotateParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Rotate Settings")}
       </span>
       <ParamSlider
@@ -626,8 +626,8 @@ const WaveParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Wave Settings")}
       </span>
       <ParamSlider
@@ -675,8 +675,8 @@ const ShakeParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Shake Settings")}
       </span>
       <ParamSlider
@@ -723,8 +723,8 @@ const PopParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Pop Settings")}
       </span>
       <ParamSlider
@@ -763,8 +763,8 @@ const GlitchParams: React.FC<{
   };
 
   return (
-    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-fg p-3 space-y-2">
-      <span className="text-fg-2 text-[10px] font-medium">
+    <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-2">
+      <span className="text-(--text-primary)-2 text-[10px] font-medium">
         {t("Glitch Settings")}
       </span>
       <ParamSlider

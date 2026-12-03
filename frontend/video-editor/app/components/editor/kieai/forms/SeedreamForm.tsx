@@ -22,7 +22,7 @@ export function SeedreamForm({ value, onChange, onSubmit, isLoading }: Props) {
       <div className="space-y-1.5">
         <label
           htmlFor={`${id}-prompt`}
-          className="text-[12px] font-medium text-fg-2"
+          className="text-[12px] font-medium text-(--text-primary)-2"
         >
           {t("Prompt")}
         </label>
@@ -37,7 +37,7 @@ export function SeedreamForm({ value, onChange, onSubmit, isLoading }: Props) {
           placeholder={t("Describe the image you want to generate...")}
           maxLength={3000}
           rows={4}
-          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-fg placeholder:text-fg-3"
+          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-primary)-3"
         />
       </div>
 
@@ -45,7 +45,7 @@ export function SeedreamForm({ value, onChange, onSubmit, isLoading }: Props) {
         <div className="min-w-0 space-y-1.5">
           <label
             htmlFor={`${id}-aspect-ratio`}
-            className="text-[12px] font-medium text-fg-2"
+            className="text-[12px] font-medium text-(--text-primary)-2"
           >
             {t("Aspect Ratio")}
           </label>
@@ -71,7 +71,7 @@ export function SeedreamForm({ value, onChange, onSubmit, isLoading }: Props) {
         <div className="min-w-0 space-y-1.5">
           <label
             htmlFor={`${id}-quality`}
-            className="text-[12px] font-medium text-fg-2"
+            className="text-[12px] font-medium text-(--text-primary)-2"
           >
             {t("Quality")}
           </label>

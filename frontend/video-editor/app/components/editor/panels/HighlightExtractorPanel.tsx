@@ -138,7 +138,7 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
             disabled={false}
             style={{ width: 48 }}
             className={cn(
-              "h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 font-mono text-[13px] font-medium tabular-nums text-fg-2 md:text-[13px]",
+              "h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 font-mono text-[13px] font-medium tabular-nums text-(--text-primary)-2 md:text-[13px]",
               "h-7 text-[12px] md:text-[12px]",
               "w-12 px-1 py-0.5 text-[10px] bg-background-secondary border border-border rounded text-text-primary md:text-[10px]",
             )}
@@ -155,7 +155,7 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
             disabled={false}
             style={{ width: 48 }}
             className={cn(
-              "h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 font-mono text-[13px] font-medium tabular-nums text-fg-2 md:text-[13px]",
+              "h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 font-mono text-[13px] font-medium tabular-nums text-(--text-primary)-2 md:text-[13px]",
               "h-7 text-[12px] md:text-[12px]",
               "w-12 px-1 py-0.5 text-[10px] bg-background-secondary border border-border rounded text-text-primary md:text-[10px]",
             )}
@@ -210,7 +210,7 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
                   <Button type="text" size="small" onClick={(e) => {
                       e.stopPropagation();
                       handlePreview(highlight);
-                    }} htmlType="button" aria-label={t("Preview highlight")} title={t("Preview highlight")} className="inline-flex shrink-0 items-center justify-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:text-fg p-1 hover:bg-background-secondary rounded">
+                    }} htmlType="button" aria-label={t("Preview highlight")} title={t("Preview highlight")} className="inline-flex shrink-0 items-center justify-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:text-(--text-primary) p-1 hover:bg-background-secondary rounded">
                     {<Play size={10} className="text-text-muted" aria-hidden />}
                   </Button>
                   {selected.has(index) && (

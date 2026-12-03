@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { Tooltip } from "antd";
 import {
   HomeOutlined,
   SnippetsOutlined,
@@ -45,71 +46,61 @@ const Sidebar: React.FC = () => {
 
   return (
     <div
-      className="w-40 max-xl:w-16.5 transition-width transition-all duration-200 flex flex-col shrink-0"
+      className="w-14.5 transition-width transition-all duration-200 flex flex-col shrink-0"
       style={{ backgroundColor: 'var(--bg-primary)', borderRight: '1px solid var(--border-color)' }}
     >
       {/* 核心功能区 */}
-      <div className="flex-1 py-4">
-        <div className="px-4 mb-2 max-xl:hidden">
-          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            核心功能
-          </span>
-        </div>
-        <div className="px-3 space-y-0.5">
+      <div className="flex-1 py-3">
+        <div className="px-2 space-y-0.5">
           {menuItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleNavigate(item.id)}
-              className="cursor-pointer w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200 mb-1"
-              style={{
-                backgroundColor: currentView === item.id ? 'var(--bg-primary)' : 'transparent',
-                color: currentView === item.id ? 'var(--text-primary)' : 'var(--text-secondary)',
-                boxShadow: currentView === item.id ? 'var(--shadow-md)' : 'none',
-              }}
-              onMouseEnter={(e) => {
-                if (currentView !== item.id) e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
-              }}
-              onMouseLeave={(e) => {
-                if (currentView !== item.id) e.currentTarget.style.backgroundColor = 'transparent';
-              }}
-            >
-              <div className="flex items-center gap-3">
-                <span>{item.icon}</span>
-                <span className="font-medium text-sm max-xl:hidden">
-                  {item.label}
-                </span>
-              </div>
-            </button>
+            <Tooltip key={item.id} title={item.label} placement="right">
+              <button
+                onClick={() => handleNavigate(item.id)}
+                className="cursor-pointer w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200 mb-1"
+                style={{
+                  backgroundColor: currentView === item.id ? 'var(--bg-primary)' : 'transparent',
+                  color: currentView === item.id ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  boxShadow: currentView === item.id ? 'var(--shadow-md)' : 'none',
+                }}
+                onMouseEnter={(e) => {
+                  if (currentView !== item.id) e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+                }}
+                onMouseLeave={(e) => {
+                  if (currentView !== item.id) e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <span>{item.icon}</span>
+                  {/* <span className="font-medium text-sm max-xl:hidden">
+                    {item.label}
+                  </span> */}
+                </div>
+              </button>
+            </Tooltip>
           ))}
         </div>
       </div>
       {/* 个人区 */}
-      <div className="py-4" style={{ borderTop: '1px solid var(--border-color)' }}>
-        <div className="px-4 mb-2">
-          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            个人
-          </span>
-        </div>
-        <div className="px-3 space-y-0.5">
-          <button
-            onClick={() => handleNavigate("person")}
-            className="cursor-pointer w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200"
-            style={{
-              backgroundColor: currentView === "person" ? 'var(--accent-color)' : 'transparent',
-              color: currentView === "person" ? '#fff' : 'var(--text-secondary)',
-            }}
-            onMouseEnter={(e) => {
-              if (currentView !== "person") e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
-            }}
-            onMouseLeave={(e) => {
-              if (currentView !== "person") e.currentTarget.style.backgroundColor = 'transparent';
-            }}
-          >
-            <UserOutlined className="text-base" style={{ color: currentView === "person" ? '#fff' : 'var(--text-tertiary)' }} />
-            <span className="font-medium text-sm max-xl:hidden">
-              APIKey管理
-            </span>
-          </button>
+      <div className="py-2" style={{ borderTop: '1px solid var(--border-color)' }}>
+        <div className="px-2 space-y-0.5">
+          <Tooltip title="APIKey管理" placement="right">
+            <button
+              onClick={() => handleNavigate("person")}
+              className="cursor-pointer w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200"
+              style={{
+                backgroundColor: currentView === "person" ? 'var(--accent-color)' : 'transparent',
+                color: currentView === "person" ? '#fff' : 'var(--text-secondary)',
+              }}
+              onMouseEnter={(e) => {
+                if (currentView !== "person") e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+              }}
+              onMouseLeave={(e) => {
+                if (currentView !== "person") e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <UserOutlined className="text-base" style={{ color: currentView === "person" ? '#fff' : 'var(--text-tertiary)' }} />
+            </button>
+          </Tooltip>
         </div>
       </div>
     </div>

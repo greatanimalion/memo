@@ -39,7 +39,7 @@ function MatteFields({ mask, edit }: { mask: Mask; edit: EditMask }) {
   const options = useMemo(() => serialized.map(value => JSON.parse(value) as { id: string; label: string }), [serialized]);
   const missing = Boolean(mask.sourceClipId && !options.some(option => option.id === mask.sourceClipId));
   return <div className="space-y-2 rounded-md border border-primary/20 bg-primary/5 p-2">
-    <label className="block text-[11px] text-(--text-primary)-2">{t("Matte source")}</label>
+    <label className="block text-[11px] text-(--text-secondary)">{t("Matte source")}</label>
     <Select
   value={mask.sourceClipId || "unassigned"}
   disabled={!options.length}
@@ -55,10 +55,10 @@ function MatteFields({ mask, edit }: { mask: Mask; edit: EditMask }) {
     ...(options.map(option => ({ value: option.id, label: t(option.label) })))
   ]}
 />
-    <div className="space-y-1.5"><label className="block text-[11px] text-(--text-primary)-2">{t("Channel")}</label><div aria-label={t("Matte channel")} className="grid grid-cols-3 gap-1">{(["bounds", "alpha", "luminance"] as const).map(channel => <Button key={channel} value={channel} aria-label={channel} className="h-7 min-w-0 border border-border px-1 text-[10px] capitalize" type={(channel) === (mask.matteSource ?? "bounds") ? "primary" : "default"} onClick={() => (value => {
+    <div className="space-y-1.5"><label className="block text-[11px] text-(--text-secondary)">{t("Channel")}</label><div aria-label={t("Matte channel")} className="grid grid-cols-3 gap-1">{(["bounds", "alpha", "luminance"] as const).map(channel => <Button key={channel} value={channel} aria-label={channel} className="h-7 min-w-0 border border-border px-1 text-[10px] capitalize" type={(channel) === (mask.matteSource ?? "bounds") ? "primary" : "default"} onClick={() => (value => {
       if (value === "bounds" || value === "alpha" || value === "luminance") edit(current => ({ ...current, matteSource: value }));
     })(channel)} disabled>{channel}</Button>)}</div></div>
-    <p className="text-[10px] leading-4 text-(--text-primary)-2">{t("The chosen clip’s")} {mask.matteSource ?? t("bounds")} {t("drive the visible region of this clip. Animate the source clip’s transform to animate the mask.")}</p>
+    <p className="text-[10px] leading-4 text-(--text-secondary)">{t("The chosen clip’s")} {mask.matteSource ?? t("bounds")} {t("drive the visible region of this clip. Animate the source clip’s transform to animate the mask.")}</p>
   </div>;
 }
 function MaskItem({ mask, index, selected, expanded, select, toggle, edit, remove, duplicate }: {
@@ -77,27 +77,27 @@ function MaskItem({ mask, index, selected, expanded, select, toggle, edit, remov
     </div>
     <div inert={!expanded} aria-hidden={!expanded}>{expanded ? <>
       {mask.type === "drawn" && <div className="space-y-2 rounded-md border border-border bg-bg-1 p-2">
-        <div className="flex items-center justify-between gap-2"><label className="text-[11px] text-(--text-primary)-2">{t("Path points")}</label><Button htmlType="button" type="text" size="small" aria-label={t("Add path point")} onClick={() => edit(current => {
+        <div className="flex items-center justify-between gap-2"><label className="text-[11px] text-(--text-secondary)">{t("Path points")}</label><Button htmlType="button" type="text" size="small" aria-label={t("Add path point")} onClick={() => edit(current => {
           const last = current.path.points.at(-1) ?? { x: .5, y: .5 };
           return { ...current, path: { ...current.path, points: [...current.path.points, { x: Math.min(1, last.x + .05), y: Math.min(1, last.y + .05) }] } };
         })} className="h-7 gap-1 px-1.5 text-[10px]"><Plus size={12} aria-hidden />{t("Add point")}</Button></div>
         <div className="max-h-44 space-y-1.5 overflow-auto pr-0.5">{mask.path.points.map((point, pointIndex) => <div key={`${mask.id}:${pointIndex}`} className="grid grid-cols-[16px_minmax(0,1fr)_minmax(0,1fr)_24px] items-center gap-1">
-          <span className="text-[10px] text-(--text-primary)-3">{pointIndex + 1}</span>
+          <span className="text-[10px] text-(--text-tertiary)">{pointIndex + 1}</span>
           {(["x", "y"] as const).map(axis => <PathCoordinate key={axis} label={t("Point {value} {value2} percent", { value: pointIndex + 1, value2: axis.toUpperCase() })} value={point[axis]} onChange={value => edit(current => ({ ...current, path: { ...current.path, points: current.path.points.map((candidate, i) => i === pointIndex ? { ...candidate, [axis]: value } : candidate) } }))} />)}
           <Button htmlType="button" type="text" size="small" aria-label={t("Remove path point {value}", { value: pointIndex + 1 })} disabled={mask.path.points.length <= 3} onClick={() => edit(current => current.path.points.length <= 3 ? current : ({ ...current, path: { ...current.path, points: current.path.points.filter((_, i) => i !== pointIndex) } }))} className="h-6 w-6"><Minus size={12} aria-hidden /></Button>
-        </div>)}</div><p className="text-[10px] leading-4 text-(--text-primary)-2">{t("X and Y are composition percentages. Adjust points for precise custom cutouts.")}</p>
+        </div>)}</div><p className="text-[10px] leading-4 text-(--text-secondary)">{t("X and Y are composition percentages. Adjust points for precise custom cutouts.")}</p>
       </div>}
       {mask.type === "track-matte" ? <MatteFields mask={mask} edit={edit} /> : <MaskPathTools mask={mask} />}
       {mask.type !== "track-matte" && <MaskTrackingControls mask={mask} />}
       {mask.type !== "track-matte" && <MaskRemoveObjectControls mask={mask} />}
       <MaskTargetToggle mask={mask} edit={edit} />
-      {index > 0 && <div className="space-y-1.5"><label className="block text-[11px] text-(--text-primary)-2">{t("Combine with previous masks")}</label><div aria-label={t("Mask combine mode")} className="grid grid-cols-4 gap-1">{MASK_COMBINE_MODES.map(mode => <Button key={mode} value={mode} aria-label={t("Combine mode {mode}", { mode })} className="h-7 min-w-0 border border-border px-1 text-[10px] capitalize" type={(mode) === (mask.combine ?? "intersect") ? "primary" : "default"} onClick={() => (value => {
+      {index > 0 && <div className="space-y-1.5"><label className="block text-[11px] text-(--text-secondary)">{t("Combine with previous masks")}</label><div aria-label={t("Mask combine mode")} className="grid grid-cols-4 gap-1">{MASK_COMBINE_MODES.map(mode => <Button key={mode} value={mode} aria-label={t("Combine mode {mode}", { mode })} className="h-7 min-w-0 border border-border px-1 text-[10px] capitalize" type={(mode) === (mask.combine ?? "intersect") ? "primary" : "default"} onClick={() => (value => {
         if ((MASK_COMBINE_MODES as readonly string[]).includes(value)) edit(current => ({ ...current, combine: value as MaskCombineMode }));
       })(mode)}>{mode}</Button>)}</div></div>}
       <PropertySlider label={t("Feathering")} min={0} max={100} step={1} value={mask.feathering} onChange={value => edit(current => ({ ...current, feathering: value }))} formatValue={value => `${Math.round(value)}px`} />
       <PropertySlider label={t("Expansion")} min={-100} max={100} step={1} value={mask.expansion} onChange={value => edit(current => ({ ...current, expansion: value }))} formatValue={value => `${Math.round(value)}px`} />
       <PropertySlider label={t("Opacity")} min={0} max={100} step={1} value={mask.opacity * 100} onChange={value => edit(current => ({ ...current, opacity: value / 100 }))} formatValue={value => `${Math.round(value)}%`} />
-      <div className="flex items-center gap-2 border-t border-border pt-2"><Button htmlType="button" type="default" size="small" aria-pressed={mask.inverted} onClick={() => edit(current => ({ ...current, inverted: !current.inverted }))} className="h-7 flex-1 gap-1.5 text-[11px]">{mask.inverted ? <EyeOff size={12} aria-hidden /> : <Eye size={12} aria-hidden />}{mask.inverted ? t("Inverted") : t("Invert")}</Button><span className="text-[10px] text-(--text-primary)-3">{mask.keyframes.length ? t("{length} keyframes", { length: String(mask.keyframes.length) }) : t("No keyframes")}</span></div>
+      <div className="flex items-center gap-2 border-t border-border pt-2"><Button htmlType="button" type="default" size="small" aria-pressed={mask.inverted} onClick={() => edit(current => ({ ...current, inverted: !current.inverted }))} className="h-7 flex-1 gap-1.5 text-[11px]">{mask.inverted ? <EyeOff size={12} aria-hidden /> : <Eye size={12} aria-hidden />}{mask.inverted ? t("Inverted") : t("Invert")}</Button><span className="text-[10px] text-(--text-tertiary)">{mask.keyframes.length ? t("{length} keyframes", { length: String(mask.keyframes.length) }) : t("No keyframes")}</span></div>
     </> : null}</div>
   </div></div>;
 }
@@ -119,14 +119,14 @@ export function MaskSection({ clipId }: { clipId: string }) {
     if (await commit(current => [...current, mask])) reveal(mask.id);
   };
   return <fieldset disabled={locked || exporting || applying || busy} className="min-w-0 space-y-3 border-0 p-0">
-    <div className="flex items-center gap-2 rounded-md border-primary/30 bg-primary/10 p-2 shadow-none"><Square size={16} className="shrink-0 text-primary" aria-hidden /><div><h4 className="text-[12px] font-medium">{t("Masking")}</h4><p className="text-[11px] leading-4 text-(--text-primary)-2">{t("Control visible regions of clip")}</p></div></div>
-    <div className="space-y-2"><label className="block text-[11px] text-(--text-primary)-2">{t("Add Mask Shape")}</label><div className="grid grid-cols-5 gap-1">{SHAPES.map(({ kind, label, name, icon: Icon }) => <Button key={kind} htmlType="button" type="default" aria-label={name} onClick={() => { void add(kind); }} className="h-auto min-w-0 flex-col gap-1 whitespace-normal rounded-md bg-bg-2 px-1 py-2 text-[9px] leading-3 hover:border-primary/40"><Icon size={14} className="shrink-0 text-(--text-primary)-2" aria-hidden /><span>{label}</span></Button>)}</div><MaskPenLauncher clipId={clipId} /></div>
-    {masks.length ? <div className="space-y-2"><div className="flex items-center justify-between gap-2"><span className="text-[11px] text-(--text-primary)-2">{t("Masks (")}{masks.length})</span><Button htmlType="button" type="text" size="small" aria-label={t("Clear All")} onClick={() => { void commit(() => []); }} className="h-7 gap-1 px-1.5 text-[10px] text-red-400"><RefreshCw size={12} aria-hidden />{t("Clear All")}</Button></div>
+    <div className="flex items-center gap-2 rounded-md border-primary/30 bg-primary/10 p-2 shadow-none"><Square size={16} className="shrink-0 text-primary" aria-hidden /><div><h4 className="text-[12px] font-medium">{t("Masking")}</h4><p className="text-[11px] leading-4 text-(--text-secondary)">{t("Control visible regions of clip")}</p></div></div>
+    <div className="space-y-2"><label className="block text-[11px] text-(--text-secondary)">{t("Add Mask Shape")}</label><div className="grid grid-cols-5 gap-1">{SHAPES.map(({ kind, label, name, icon: Icon }) => <Button key={kind} htmlType="button" type="default" aria-label={name} onClick={() => { void add(kind); }} className="h-auto min-w-0 flex-col gap-1 whitespace-normal rounded-md bg-bg-2 px-1 py-2 text-[9px] leading-3 hover:border-primary/40"><Icon size={14} className="shrink-0 text-(--text-secondary)" aria-hidden /><span>{label}</span></Button>)}</div><MaskPenLauncher clipId={clipId} /></div>
+    {masks.length ? <div className="space-y-2"><div className="flex items-center justify-between gap-2"><span className="text-[11px] text-(--text-secondary)">{t("Masks (")}{masks.length})</span><Button htmlType="button" type="text" size="small" aria-label={t("Clear All")} onClick={() => { void commit(() => []); }} className="h-7 gap-1 px-1.5 text-[10px] text-red-400"><RefreshCw size={12} aria-hidden />{t("Clear All")}</Button></div>
       {masks.map((mask, index) => <MaskItem key={`${projectId}:${mask.id}`} mask={mask} index={index} selected={selected === mask.id} expanded={expanded.has(mask.id)} select={() => setSelected(mask.id)} toggle={open => { if (open) setSelected(mask.id); setExpanded(current => { const next = new Set(current); if (open) next.add(mask.id); else next.delete(mask.id); return next; }); }}
         edit={update => { void commit(current => current.map(candidate => candidate.id === mask.id ? update(candidate) : candidate)); }}
         remove={() => { void commit(current => current.filter(candidate => candidate.id !== mask.id)); }}
         duplicate={() => { let duplicateId = ""; void commit(current => { const original = current.find(candidate => candidate.id === mask.id); if (!original) return current; const copy = duplicateEditorMask(original); duplicateId = copy.id; return [...current, copy]; }).then(success => { if (success) reveal(duplicateId); }); }} />)}
-    </div> : <div className="py-4 text-center"><Square size={24} className="mx-auto mb-2 text-(--text-primary)-3 opacity-50" aria-hidden /><p className="text-[11px] text-(--text-primary)-2">{t("No masks on this clip")}</p><p className="mt-1 text-[10px] text-(--text-primary)-3">{t("Click a shape above to add a mask")}</p></div>}
-    <p className="border-t border-border pt-2 text-[10px] leading-4 text-(--text-primary)-2">{t("Masks control which parts of the clip are visible")}</p>
+    </div> : <div className="py-4 text-center"><Square size={24} className="mx-auto mb-2 text-(--text-tertiary) opacity-50" aria-hidden /><p className="text-[11px] text-(--text-secondary)">{t("No masks on this clip")}</p><p className="mt-1 text-[10px] text-(--text-tertiary)">{t("Click a shape above to add a mask")}</p></div>}
+    <p className="border-t border-border pt-2 text-[10px] leading-4 text-(--text-secondary)">{t("Masks control which parts of the clip are visible")}</p>
   </fieldset>;
 }

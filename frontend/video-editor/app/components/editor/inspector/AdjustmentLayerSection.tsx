@@ -372,7 +372,7 @@ function AdjustmentControls({
           <span className="block text-[11px] font-bold text-(--text-primary)">
             {t("Adjustment Layers")}
           </span>
-          <span className="block text-[9px] text-(--text-primary)-2">
+          <span className="block text-[9px] text-(--text-secondary)">
             {t("Non-destructive effects on clips below")}
           </span>
         </div>
@@ -389,7 +389,7 @@ function AdjustmentControls({
       </Button>
       {local.length > 0 && (
         <div className="space-y-2">
-          <span className="text-[12px] font-bold text-(--text-primary)-2">
+          <span className="text-[12px] font-bold text-(--text-secondary)">
             {t("Track Layers (")}{local.length})
           </span>
           <div className="space-y-1.5">{local.map(render)}</div>
@@ -397,11 +397,11 @@ function AdjustmentControls({
       )}
       {other.length > 0 && (
         <div className="space-y-2 border-t border-border pt-2">
-          <span className="text-[12px] font-bold text-(--text-primary)-2">{t("Other Layers")}</span>
+          <span className="text-[12px] font-bold text-(--text-secondary)">{t("Other Layers")}</span>
           <div className="space-y-1.5">{other.map(render)}</div>
         </div>
       )}
-      <p className="border-t border-border pt-2 text-center text-[9px] text-(--text-primary)-2">
+      <p className="border-t border-border pt-2 text-center text-[9px] text-(--text-secondary)">
         {t("Apply color, effects to all clips below")}
       </p>
     </div>
@@ -533,7 +533,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
             />
           </div>
           <div className="space-y-1.5">
-            <span className="flex items-center gap-1 text-[10px] text-(--text-primary)-2">
+            <span className="flex items-center gap-1 text-[10px] text-(--text-secondary)">
               <Palette size={10} aria-hidden />
               {t("Blend Mode")}
             </span>
@@ -550,7 +550,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
             />
           </div>
           <div className="space-y-1.5">
-            <span className="flex items-center gap-1 text-[10px] text-(--text-primary)-2">
+            <span className="flex items-center gap-1 text-[10px] text-(--text-secondary)">
               <Droplet size={10} aria-hidden />
               {t("Effects (")}{layer.effects.length})
             </span>
@@ -674,7 +674,7 @@ const AdjustmentCard = memo(function AdjustmentCard({
                       {t("Effect")}
                     </span>
                   </span>
-                  <span className="text-[9px] text-(--text-primary)-2">+ {preset.name}</span>
+                  <span className="text-[9px] text-(--text-secondary)">+ {preset.name}</span>
                 </Button>
               ))}
             </div>

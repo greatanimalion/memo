@@ -145,7 +145,7 @@ const DuckingSlider: React.FC<DuckingSliderProps> = ({
       onChange={onChange}
       formatValue={formatValue}
     />
-    <span className="text-(--text-primary)-2 font-normal text-[8px]">
+    <span className="text-(--text-secondary) font-normal text-[8px]">
       {description}
     </span>
   </div>
@@ -315,7 +315,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
           <span className="text-(--text-primary) font-bold block text-[11px]">
             {t("Audio Ducking")}
           </span>
-          <span className="text-(--text-primary)-2 font-normal block text-[9px]">
+          <span className="text-(--text-secondary) font-normal block text-[9px]">
             {t("Auto-lower music when speech plays")}
           </span>
         </div>
@@ -343,7 +343,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
       {showControls && (
         <>
           <div className="space-y-2">
-            <span className="text-[12px] leading-5 text-(--text-primary)-2 font-bold flex items-center gap-2"
+            <span className="text-[12px] leading-5 text-(--text-secondary) font-bold flex items-center gap-2"
             >
               <Mic size={12} aria-hidden />
               {t("Trigger Source (Voice Track)")}
@@ -355,7 +355,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                   .map((track) => (
                   <Button type="text" key={track.id} onClick={() => updateSetting("sourceTrackId", track.id)} htmlType="button" aria-label={t("Use {getTrackLabel} as ducking trigger", { getTrackLabel: getTrackLabel(track) })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (settings.sourceTrackId === track.id ? "" : "border-transparent bg-bg-2 hover:bg-bg-3"), "p-2", "w-full border border-transparent")}>
                     <div className="flex items-center gap-2">
-                      <Volume2 size={12} className="text-(--text-primary)-3" aria-hidden />
+                      <Volume2 size={12} className="text-(--text-tertiary)" aria-hidden />
                       <span className="text-(--text-primary) font-normal flex-1 text-[10px]"
                       >
                         {getTrackLabel(track)}
@@ -371,10 +371,10 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
               <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 text-center">
                 <Mic
                   size={16}
-                  className="mx-auto mb-1 text-(--text-primary)-3 opacity-50"
+                  className="mx-auto mb-1 text-(--text-tertiary) opacity-50"
                   aria-hidden
                 />
-                <span className="text-(--text-primary)-2 font-normal text-[10px]">
+                <span className="text-(--text-secondary) font-normal text-[10px]">
                   {t("Add another audio or video track with speech to use as trigger")}
                 </span>
               </div>
@@ -384,14 +384,14 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
           {settings.sourceTrackId && (
             <>
               <div className="space-y-2">
-                <span className="text-[12px] leading-5 text-(--text-primary)-2 font-bold flex items-center gap-2"
+                <span className="text-[12px] leading-5 text-(--text-secondary) font-bold flex items-center gap-2"
                 >
                   <Music size={12} aria-hidden />
                   {t("Ducking Presets")}
                 </span>
                 <div className="grid grid-cols-2 gap-1">
                   {PRESET_CONFIGS.map((preset) => (
-                    <Button type="primary" key={preset.id} onClick={() => applyPreset(preset.id)} htmlType="button" aria-label={(preset.name).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full text-[9px]">
+                    <Button type="primary" key={preset.id} onClick={() => applyPreset(preset.id)} htmlType="button" aria-label={(preset.name).trim() || undefined} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) w-full text-[9px]">
                       {(preset.name) ? <span className="truncate">{preset.name}</span> : null}
                     </Button>
                   ))}
@@ -422,7 +422,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                 />
               </div>
 
-              <Button type="primary" onClick={() => setShowAdvanced(!showAdvanced)} htmlType="button" aria-label={t("Timing Controls")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary) w-full justify-start">
+              <Button type="primary" onClick={() => setShowAdvanced(!showAdvanced)} htmlType="button" aria-label={t("Timing Controls")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-secondary) hover:bg-bg-2 hover:text-(--text-primary) w-full justify-start">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{showAdvanced ? (
                     <ChevronDown size={12} aria-hidden />
                   ) : (
@@ -487,7 +487,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <Button type="primary" onClick={handleApplyDucking} htmlType="button" aria-label={(isApplying ? "Updating..." : "Update").trim() || undefined} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
+                    <Button type="primary" onClick={handleApplyDucking} htmlType="button" aria-label={(isApplying ? "Updating..." : "Update").trim() || undefined} disabled={(isApplying)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">
                       {(isApplying) ? <span aria-hidden className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent opacity-80" /> : <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RefreshCw
                           size={10}
                           className={isApplying ? "animate-spin" : undefined}
@@ -517,7 +517,7 @@ export const AudioDuckingSection: React.FC<AudioDuckingSectionProps> = ({
       )}
 
       <div className="pt-2 border-t border-border">
-        <span className="text-(--text-primary)-2 font-normal block text-[9px] text-center">
+        <span className="text-(--text-secondary) font-normal block text-[9px] text-center">
           {t("Automatically reduces music volume when voice is detected")}
         </span>
       </div>

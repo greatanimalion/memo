@@ -99,21 +99,21 @@ export function CaptionQcPanel() {
 />
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" data-testid="caption-qc-summary">
-          <span className={report.errorCount ? "font-medium text-status-error" : "text-(--text-primary)-3"}>
+          <span className={report.errorCount ? "font-medium text-status-error" : "text-(--text-tertiary)"}>
             {report.errorCount} {t("error")}{report.errorCount === 1 ? "" : "s"}
           </span>
-          <span className={report.warningCount ? "font-medium text-status-warning" : "text-(--text-primary)-3"}>
+          <span className={report.warningCount ? "font-medium text-status-warning" : "text-(--text-tertiary)"}>
             {report.warningCount} {t("warning")}{report.warningCount === 1 ? "" : "s"}
           </span>
-          <span className="text-(--text-primary)-3">
+          <span className="text-(--text-tertiary)">
             {report.cueCount} {t("caption")}{report.cueCount === 1 ? "" : "s"} {t("· avg")} {report.averageCps} {t("cps · worst")} {report.worstCps}
           </span>
         </div>
         <details className="group">
-          <summary className="cursor-pointer select-none text-[11px] text-(--text-primary)-2 hover:text-(--text-primary)">{t("Limits")}</summary>
+          <summary className="cursor-pointer select-none text-[11px] text-(--text-secondary) hover:text-(--text-primary)">{t("Limits")}</summary>
           <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5">
             {LIMITS.map(({ key, label, step }) => (
-              <label key={key} className="flex min-w-0 flex-col gap-0.5 text-[10px] text-(--text-primary)-3">
+              <label key={key} className="flex min-w-0 flex-col gap-0.5 text-[10px] text-(--text-tertiary)">
                 <span className="truncate">{label}</span>
                 <Input
                   type="number"
@@ -131,7 +131,7 @@ export function CaptionQcPanel() {
           </div>
         </details>
         {report.issues.length > 0 && (
-          <label className="flex items-center gap-1.5 text-[11px] text-(--text-primary)-2">
+          <label className="flex items-center gap-1.5 text-[11px] text-(--text-secondary)">
             <input
               type="checkbox"
               checked={errorsOnly}
@@ -144,11 +144,11 @@ export function CaptionQcPanel() {
       </div>
       <div className={cn("relative overflow-auto", "min-h-0 flex-1")}>
         {!report.cueCount ? (
-          <p className="px-3 py-6 text-center text-[11px] text-(--text-primary)-3">
+          <p className="px-3 py-6 text-center text-[11px] text-(--text-tertiary)">
             {t("No captions to check. Generate or import captions first.")}
           </p>
         ) : !visible.length ? (
-          <p className="px-3 py-6 text-center text-[11px] text-(--text-primary)-3" data-testid="caption-qc-clear">
+          <p className="px-3 py-6 text-center text-[11px] text-(--text-tertiary)" data-testid="caption-qc-clear">
             {report.issues.length ? t("No errors.") : t("All {cueCount} captions pass.", { cueCount: String(report.cueCount) })}
           </p>
         ) : (
@@ -174,14 +174,14 @@ export function CaptionQcPanel() {
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-2">
+                      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-(--text-secondary)">
                         {CODE_LABEL[issue.code]}
                       </span>
-                      <span className="shrink-0 font-mono text-[10px] text-(--text-primary)-3">
+                      <span className="shrink-0 font-mono text-[10px] text-(--text-tertiary)">
                         {formatFrameTimecode(issue.time, frameRate)}
                       </span>
                     </span>
-                    <span className="block break-words text-[11px] leading-snug text-(--text-primary)-2">{issue.message}</span>
+                    <span className="block break-words text-[11px] leading-snug text-(--text-secondary)">{issue.message}</span>
                   </span>
                 </button>
               </li>

@@ -52,7 +52,6 @@ import { previewProxyCache, usePreviewProxyStore } from "../../stores/preview-pr
 import { useTimelineStore } from "../../stores/timeline-store";
 import { useScrubAudio } from "../../hooks/useScrubAudio";
 import { useUIStore } from "../../stores/ui-store";
-import { useThemeStore } from "../../stores/theme-store";
 import { getRenderBridge } from "../../bridges/render-bridge";
 import { renderCacheService } from "../../services/render-cache-service";
 import { getEffectsBridge } from "../../bridges/effects-bridge";
@@ -1140,7 +1139,8 @@ export const Preview: React.FC = () => {
     { label: "200%", value: 2 },
   ];
 
-  const isDark = useThemeStore((state) => state.isDark);
+  // 预览底色优先使用 --screen-bg（已映射到主应用主题），这里仅提供兜底值
+  const isDark = true;
 
   // The preview canvas background / letterbox bars. A project "color" canvas
   // fill overrides the theme stage so the preview matches the exported video;
@@ -8855,21 +8855,21 @@ export const Preview: React.FC = () => {
         <PreviewTransportControls duration={actualEndTime} frameRate={settings.frameRate} playing={isPlaying}
           lockedReason={playbackLockedReason} exporting={exportState.isExporting} onTogglePlayback={togglePlayback} />
         <div data-preview-tools className="flex gap-1.5 items-center">
-          <ShadcnButton type="text" size="small" title={t("Loop {frameTimecode} to {frameTimecode2} • I: mark start • O: mark end • Shift+L: toggle", { frameTimecode: formatFrameTimecode(previewLoopRange?.start ?? 0, settings.frameRate), frameTimecode2: formatFrameTimecode(previewLoopRange?.end ?? 0, settings.frameRate) })} aria-pressed={loopEnabled} onClick={handleToggleLoop} htmlType="button" aria-label={loopEnabled ? t("Disable preview loop") : t("Enable preview loop")} disabled={(actualEndTime <= 0 || exportState.isExporting)} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${loopEnabled ? "bg-accent/15 text-accent" : "bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"}`)}>
+          <ShadcnButton type="text" size="small" title={t("Loop {frameTimecode} to {frameTimecode2} • I: mark start • O: mark end • Shift+L: toggle", { frameTimecode: formatFrameTimecode(previewLoopRange?.start ?? 0, settings.frameRate), frameTimecode2: formatFrameTimecode(previewLoopRange?.end ?? 0, settings.frameRate) })} aria-pressed={loopEnabled} onClick={handleToggleLoop} htmlType="button" aria-label={loopEnabled ? t("Disable preview loop") : t("Enable preview loop")} disabled={(actualEndTime <= 0 || exportState.isExporting)} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-muted) hover:bg-bg-2 hover:text-(--text-primary)", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${loopEnabled ? "bg-accent/15 text-accent" : "bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"}`)}>
             {<PreviewTransportIcon name="loop" size={16} strokeWidth={1.8} />}
           </ShadcnButton>
-          <ShadcnButton type="text" size="small" onClick={() => setIsMuted(!userMuted)} htmlType="button" aria-label={isMuted ? t("Unmute") : t("Mute")} title={isMuted ? t("Unmute") : t("Mute")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
+          <ShadcnButton type="text" size="small" onClick={() => setIsMuted(!userMuted)} htmlType="button" aria-label={isMuted ? t("Unmute") : t("Mute")} title={isMuted ? t("Unmute") : t("Mute")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-muted) hover:bg-bg-2 hover:text-(--text-primary)", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
               isMuted
                 ? "bg-bg-2 text-status-error"
-                : "bg-bg-2 text-(--text-primary)-2 hover:text-(--text-primary) hover:bg-bg-3"
+                : "bg-bg-2 text-(--text-secondary) hover:text-(--text-primary) hover:bg-bg-3"
             }`)}>
             {isMuted ? <VolumeX size={16} /> : <PreviewTransportIcon name="volume" size={16} strokeWidth={1.8} />}
           </ShadcnButton>
 
-          <ShadcnButton type="text" size="small" data-preview-fullscreen aria-pressed={isFullscreen} onClick={handleFullscreen} htmlType="button" aria-label={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} title={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
+          <ShadcnButton type="text" size="small" data-preview-fullscreen aria-pressed={isFullscreen} onClick={handleFullscreen} htmlType="button" aria-label={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} title={isFullscreen ? t("Exit Full Screen") : t("Full Screen")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-muted) hover:bg-bg-2 hover:text-(--text-primary)", `w-[34px] h-[34px] grid place-items-center rounded-[7px] transition-colors ${
               isFullscreen
                 ? "bg-accent-soft text-accent"
-                : "bg-bg-2 text-(--text-primary)-2 hover:text-(--text-primary) hover:bg-bg-3"
+                : "bg-bg-2 text-(--text-secondary) hover:text-(--text-primary) hover:bg-bg-3"
             }`)}>
             {<PreviewTransportIcon name="fullscreen" size={16} strokeWidth={1.8} />}
           </ShadcnButton>
@@ -8996,7 +8996,7 @@ export const Preview: React.FC = () => {
           )}
 
           {decoderLimitHit && (
-            <div role="status" aria-live="polite" data-testid="decoder-limit-notice" className="absolute left-1/2 top-3 z-30 w-max max-w-[min(92%,34rem)] -translate-x-1/2 rounded-md border border-border bg-bg-2 px-2.5 py-1.5 text-[11px] text-(--text-primary)-2 shadow-sm">
+            <div role="status" aria-live="polite" data-testid="decoder-limit-notice" className="absolute left-1/2 top-3 z-30 w-max max-w-[min(92%,34rem)] -translate-x-1/2 rounded-md border border-border bg-bg-2 px-2.5 py-1.5 text-[11px] text-(--text-secondary) shadow-sm">
               {decoderLimitMessage(decoderFallback)}
             </div>
           )}

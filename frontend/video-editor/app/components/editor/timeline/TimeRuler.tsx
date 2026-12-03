@@ -260,7 +260,7 @@ export const TimeRuler: React.FC<TimeRulerProps> = ({
         tick.showLabel && tick.time >= 0 ? (
           <span
             key={`tick-${tick.time}`}
-            className="absolute top-[4px] text-[10px] font-medium text-(--text-primary)-muted whitespace-nowrap pointer-events-none"
+            className="absolute top-[4px] text-[10px] font-medium text-(--text-muted) whitespace-nowrap pointer-events-none"
             style={{ left: `${tick.time * safePixelsPerSecond + 6}px` }}
           >
             {formatTimecode(Math.max(0, tick.time), frameRate)}

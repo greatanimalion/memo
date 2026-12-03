@@ -56,8 +56,8 @@
 }
 
 @layer utilities {
-  .border-b, .border, .border-l ,.border-t ,.border-r{
-    border-color:var(--border-color)
+  .border-b, .border, .border-l, .border-t, .border-r, .border-x, .border-y {
+    border-color: var(--border-color)
   }
 }
 

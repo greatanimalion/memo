@@ -36,7 +36,7 @@ function summary(status: OpenReelWatchFolderStatus): string {
 }
 
 const fieldClass = "h-7 min-w-0 rounded-md border border-border bg-background px-2 text-xs text-(--text-primary) outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const iconButton = "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-(--text-primary)-2 outline-none transition-colors hover:bg-bg-2 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring";
+const iconButton = "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-(--text-secondary) outline-none transition-colors hover:bg-bg-2 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring";
 
 function IngestOptions({ config, onPatch }: { config: OpenReelWatchFolderConfig; onPatch: (patch: WatchPatch) => void }) {
   const t = useT();
@@ -44,7 +44,7 @@ function IngestOptions({ config, onPatch }: { config: OpenReelWatchFolderConfig;
   useEffect(() => setBin(config.bin), [config.bin]);
   return (
     <div className="mt-2 space-y-2">
-      <label className="flex items-center gap-2 text-xs text-(--text-primary)-2">
+      <label className="flex items-center gap-2 text-xs text-(--text-secondary)">
         <span className="w-24 shrink-0">{t("Import into bin")}</span>
         <input
           value={bin}
@@ -56,7 +56,7 @@ function IngestOptions({ config, onPatch }: { config: OpenReelWatchFolderConfig;
           className={`${fieldClass} flex-1`}
         />
       </label>
-      <div className="flex items-center justify-between gap-3 text-xs text-(--text-primary)-2">
+      <div className="flex items-center justify-between gap-3 text-xs text-(--text-secondary)">
         <span>{t("Create preview proxies for imported media")}</span>
         <Switch aria-label={t("Create proxies")} checked={config.createProxies} onChange={(createProxies) => onPatch({ createProxies })} />
       </div>
@@ -81,11 +81,11 @@ function FolderCard({ config, status, items, bridge }: { config: OpenReelWatchFo
   return (
     <li className="rounded-lg border border-border bg-bg-1 p-3" data-testid="watch-folder" data-kind={config.kind} data-state={status.state}>
       <div className="flex items-center gap-2">
-        <Icon size={16} className="shrink-0 text-(--text-primary)-2" aria-hidden />
+        <Icon size={16} className="shrink-0 text-(--text-secondary)" aria-hidden />
         <code className="min-w-0 flex-1 truncate font-mono text-xs text-(--text-primary)" title={config.path}>
           {config.path}
         </code>
-        <span className="shrink-0 rounded bg-bg-3 px-1.5 text-[11px] font-semibold uppercase tracking-wide text-(--text-primary)-muted" data-testid="watch-folder-state">
+        <span className="shrink-0 rounded bg-bg-3 px-1.5 text-[11px] font-semibold uppercase tracking-wide text-(--text-muted)" data-testid="watch-folder-state">
           {STATE_LABEL[status.state]}
         </span>
         <button type="button" className={iconButton} aria-label={config.paused ? t("Resume {path}", { path: String(config.path) }) : t("Pause {path}", { path: String(config.path) })} title={config.paused ? t("Resume") : t("Pause")} onClick={() => patch({ paused: !config.paused })}>
@@ -95,7 +95,7 @@ function FolderCard({ config, status, items, bridge }: { config: OpenReelWatchFo
           <Trash2 size={14} aria-hidden />
         </button>
       </div>
-      <p className="mt-1 text-xs text-(--text-primary)-2">
+      <p className="mt-1 text-xs text-(--text-secondary)">
         {config.kind === "ingest" ? t("New media is imported into the open project.") : t("Media dropped here is rendered to the output folder; the source moves to done/ or failed/.")}
         {status.message ? ` ${status.message}` : ""}
       </p>
@@ -103,7 +103,7 @@ function FolderCard({ config, status, items, bridge }: { config: OpenReelWatchFo
         <IngestOptions config={config} onPatch={patch} />
       ) : (
         <div className="mt-2 space-y-2">
-          <label className="flex items-center gap-2 text-xs text-(--text-primary)-2">
+          <label className="flex items-center gap-2 text-xs text-(--text-secondary)">
             <span className="w-24 shrink-0">{t("Export preset")}</span>
             <select value={config.presetId} onChange={(e) => patch({ presetId: e.target.value })} aria-label={t("Export preset")} className={`${fieldClass} flex-1`}>
               {WATCH_EXPORT_PRESETS.map((preset) => (
@@ -113,7 +113,7 @@ function FolderCard({ config, status, items, bridge }: { config: OpenReelWatchFo
               ))}
             </select>
           </label>
-          <div className="flex items-center gap-2 text-xs text-(--text-primary)-2">
+          <div className="flex items-center gap-2 text-xs text-(--text-secondary)">
             <span className="w-24 shrink-0">{t("Output folder")}</span>
             <code className="min-w-0 flex-1 truncate font-mono" title={config.outputDir}>
               {config.outputDir}
@@ -122,13 +122,13 @@ function FolderCard({ config, status, items, bridge }: { config: OpenReelWatchFo
               {t("Change")}
             </Button>
           </div>
-          <div className="flex items-center justify-between gap-3 text-xs text-(--text-primary)-2">
+          <div className="flex items-center justify-between gap-3 text-xs text-(--text-secondary)">
             <span className="max-w-sm">{t("Also render .oreel project files (opens each in the editor; the project open now is saved first)")}</span>
             <Switch aria-label={t("Render project files")} checked={config.includeProjects} onChange={(includeProjects) => patch({ includeProjects })} />
           </div>
         </div>
       )}
-      <div className="mt-2 flex items-center gap-2 text-xs text-(--text-primary)-2">
+      <div className="mt-2 flex items-center gap-2 text-xs text-(--text-secondary)">
         <span data-testid="watch-folder-summary">{summary(status) || t("Nothing yet")}</span>
         {failed.length > 0 && (
           <Button htmlType="button" type="text" className="ml-auto h-6 gap-1 px-1.5 text-xs" onClick={() => void run(() => Promise.all(failed.map((item) => bridge.retry(item.id))))}>
@@ -177,39 +177,39 @@ export const WatchFoldersPanel: React.FC = () => {
     [bridge],
   );
 
-  if (!bridge) return <p className="text-xs text-(--text-primary)-2">{t("Watch folders are available in the OpenReel desktop app.")}</p>;
+  if (!bridge) return <p className="text-xs text-(--text-secondary)">{t("Watch folders are available in the OpenReel desktop app.")}</p>;
   const folders = snapshot?.folders ?? [];
   return (
     <div className="space-y-4" data-testid="watch-folders-panel">
       <div>
         <span className="block text-sm font-medium text-(--text-primary)">{t("Watch folders")}</span>
-        <span className="mt-0.5 block text-xs text-(--text-primary)-2">
+        <span className="mt-0.5 block text-xs text-(--text-secondary)">
           {t("An ingest folder imports media dropped into it into the open project. An export folder renders media dropped into it with a preset. Files are picked up once they stop growing, duplicates are skipped, and watching resumes when OpenReel starts. Progress shows in the background tasks panel.")}
         </span>
       </div>
       <ul className="space-y-2" aria-label={t("Watch folders")}>
-        {snapshot === null && <li className="text-xs text-(--text-primary)-2">{t("Loading…")}</li>}
-        {snapshot !== null && folders.length === 0 && <li className="text-xs text-(--text-primary)-2">{t("No watch folders yet.")}</li>}
+        {snapshot === null && <li className="text-xs text-(--text-secondary)">{t("Loading…")}</li>}
+        {snapshot !== null && folders.length === 0 && <li className="text-xs text-(--text-secondary)">{t("No watch folders yet.")}</li>}
         {folders.map(({ config, status }) => (
           <FolderCard key={config.id} config={config} status={status} items={(snapshot?.items ?? []).filter((item) => item.folderId === config.id)} bridge={bridge} />
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="primary" htmlType="button" onClick={() => void add("ingest")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
+        <Button type="primary" htmlType="button" onClick={() => void add("ingest")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">
           <Plus size={14} aria-hidden />
           {t("Add ingest folder")}
         </Button>
-        <Button type="primary" htmlType="button" onClick={() => void add("export")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
+        <Button type="primary" htmlType="button" onClick={() => void add("export")} className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">
           <Plus size={14} aria-hidden />
           {t("Add export folder")}
         </Button>
         {snapshot?.items.some((item) => ["done", "failed", "duplicate", "cancelled"].includes(item.state)) && (
-          <Button htmlType="button" type="text" className="h-7 px-2 text-xs text-(--text-primary)-2 hover:text-(--text-primary)" onClick={() => void bridge.clearFinished()}>
+          <Button htmlType="button" type="text" className="h-7 px-2 text-xs text-(--text-secondary) hover:text-(--text-primary)" onClick={() => void bridge.clearFinished()}>
             {t("Clear finished")}
           </Button>
         )}
       </div>
-      <p className="text-xs text-(--text-primary)-2">{t("Files already in a folder when you add it are skipped; only files that arrive afterwards are processed.")}</p>
+      <p className="text-xs text-(--text-secondary)">{t("Files already in a folder when you add it are skipped; only files that arrive afterwards are processed.")}</p>
       {error && (
         <p role="alert" className="text-xs text-status-error">
           {error}

@@ -20,7 +20,6 @@ import { toast } from "../../../stores/notification-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import { useEditorWorkspaceStore } from "../../../stores/editor-workspace-store";
 import { useSourceMonitorStore } from "../../../stores/source-monitor-store";
-import { useCompactEditor } from "../../../hooks/useCompactEditor";
 import { getTrackInfo } from "./utils";
 import { getTrackBadge } from "./track-badge";
 import { translateNow } from "@openreel/i18n/translate";
@@ -48,7 +47,6 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
   audioDivider = false,
 }) {
   const t = useT();
-  const compact = useCompactEditor();
   const {
     lockTrack,
     hideTrack,
@@ -107,7 +105,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
   );
   const trackHeight = useTimelineStore((state) => {
     const height = state.getTrackHeight(track.id, track.type, track.name);
-    return compact ? Math.max(48, height) : height;
+    return height;
   });
 
   // Premiere-style source patching: which track Insert/Overwrite place onto.
@@ -241,7 +239,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
         data-header-audio={track.type === "audio" ? "true" : undefined}
         data-audio-divider={audioDivider ? "true" : undefined}
         data-active={active ? "true" : undefined}
-        draggable={!compact && !isRenaming}
+        draggable={!isRenaming}
         onDragStart={(e) => onDragStart(e, track.id)}
         onDragOver={onDragOver}
         onDrop={(e) => onDrop(e, track.id)}
@@ -295,7 +293,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
             )}
             {(outputBus || sendCount > 0) && (
               <span
-                className="block truncate text-[10px] leading-tight text-(--text-primary)-muted"
+                className="block truncate text-[10px] leading-tight text-(--text-muted)"
                 data-testid={`track-output-badge-${track.id}`}
                 title={(sendCount ? (sendCount === 1 ? t("Output: {value}, {sendCount} send", { value: outputBus?.name ?? "Master", sendCount: String(sendCount) }) : t("Output: {value}, {sendCount} sends", { value: outputBus?.name ?? "Master", sendCount: String(sendCount) })) : t("Output: {value}", { value: outputBus?.name ?? "Master" }))}
               >
@@ -304,18 +302,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
             )}
           </div>
 
-          {compact && <Dropdown
-  trigger={["click"]}
-  menu={{ items: [...(targetKind ? [{ label: (<>{t(isTarget ? "Clear source patch" : "Patch source to this track")}</>), onClick: () => (toggleTarget)({ preventDefault() {}, stopPropagation() {} } as any) }] : []), ...(targetKind ? [{ label: (<>{t(isTargeted ? "Untarget track" : "Target track")}</>), onClick: () => (() => toggleTrackTargeted(track.id))({ preventDefault() {}, stopPropagation() {} } as any) }] : []), ({ key: "k0", label: (<>{t(syncLocked ? "Turn off Sync Lock" : "Turn on Sync Lock")}</>), onClick: () => (toggleSyncLock)({ preventDefault() {}, stopPropagation() {} } as any) }), ...(isVisual ? [{ label: (<>{t(track.hidden ? "Show track" : "Hide track")}</>), onClick: () => (() => void hideTrack(track.id, !track.hidden))({ preventDefault() {}, stopPropagation() {} } as any) }] : []), ...(isAudio ? [
-                { label: (<>{t(track.muted ? "Unmute track" : "Mute track")}</>), onClick: () => (() => void muteTrack(track.id, !track.muted))({ preventDefault() {}, stopPropagation() {} } as any) },
-                { label: (<>{t(track.solo ? "Clear solo" : "Solo track")}</>), onClick: () => (() => void soloTrack(track.id, !track.solo))({ preventDefault() {}, stopPropagation() {} } as any) },
-                { label: (<>{t(track.soloSafe === true ? "Turn off Solo Safe" : "Turn on Solo Safe")}</>), onClick: () => (() => void setTrackSoloSafe(track.id, track.soloSafe !== true))({ preventDefault() {}, stopPropagation() {} } as any) },
-              ] : []), ({ key: "k1", label: (<>{t(track.locked ? "Unlock track" : "Lock track")}</>), onClick: () => (() => void lockTrack(track.id, !track.locked))({ preventDefault() {}, stopPropagation() {} } as any) })], className: "w-[220px] [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:text-xs" }}
-  placement="bottomRight"
->
-  <Button type="text" size="small" aria-label={t("Options for {value}", { value: track.name || trackInfo.label })}><MoreHorizontal size={18} aria-hidden /></Button>
-</Dropdown>}
-          <div hidden={compact} className="workspace-track-controls flex items-center gap-2.5 shrink-0">
+          <div className="workspace-track-controls flex items-center gap-2.5 shrink-0">
             {track.groupId && (
               <Link2
                 size={13}
@@ -340,7 +327,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
                     aria-label={t("Source patch {name}", { name: track.name })}
                     title={patchedChannel >= 0 ? t("Source {value} is patched to this track", { value: String(patchLabel(patchedChannel)) }) : t("Patch a source audio channel (A1..An) to this track")}
                     className={`flex h-[18px] min-w-[18px] items-center justify-center rounded px-1 py-0 text-[9px] leading-[1.4] font-black transition-colors ${
-                      patchedChannel >= 0 ? "bg-accent text-accent-fg" : "text-(--text-primary)-muted hover:bg-hover hover:text-(--text-primary)-2"
+                      patchedChannel >= 0 ? "bg-accent text-accent-fg" : "text-(--text-muted) hover:bg-hover hover:text-(--text-secondary)"
                     }`}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -358,7 +345,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
                   ? (isTarget ? t("Source monitor audio goes to this track. Click to clear.") : t("Patch source audio to this track"))
                   : (isTarget ? t("Source monitor video goes to this track. Click to clear.") : t("Patch source video to this track"))}
                 className={`flex h-[18px] min-w-[18px] items-center justify-center rounded px-1 py-0 text-[9px] leading-[1.4] font-black transition-colors ${
-                  isTarget ? "bg-accent text-accent-fg" : "text-(--text-primary)-muted hover:bg-hover hover:text-(--text-primary)-2"
+                  isTarget ? "bg-accent text-accent-fg" : "text-(--text-muted) hover:bg-hover hover:text-(--text-secondary)"
                 }`}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -372,7 +359,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
               <Button type="text" size="small"
                 htmlType="button"
                 aria-label={track.hidden ? t("Show track") : t("Hide track")}
-                className="h-auto w-auto p-0 text-xs font-normal leading-[1.4] text-(--text-primary)-muted hover:text-(--text-primary)-2 transition-colors [&_svg]:size-[11px]"
+                className="h-auto w-auto p-0 text-xs font-normal leading-[1.4] text-(--text-muted) hover:text-(--text-secondary) transition-colors [&_svg]:size-[11px]"
                 onClick={(e) => {
                   e.stopPropagation();
                   hideTrack(track.id, !track.hidden);
@@ -389,7 +376,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
                   aria-pressed={track.muted}
                   title={track.muted ? t("Unmute track") : t("Mute track")}
                   className={`h-auto w-auto p-0 text-xs font-normal leading-[1.4] transition-colors ${
-                    track.muted ? "text-destructive" : "text-(--text-primary)-muted hover:text-(--text-primary)-2"
+                    track.muted ? "text-destructive" : "text-(--text-muted) hover:text-(--text-secondary)"
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -406,7 +393,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
                   className={`flex h-[18px] min-w-[18px] items-center justify-center rounded px-1 py-0 text-[9px] leading-[1.4] font-black transition-colors ${
                     track.solo
                       ? "bg-status-warning text-black"
-                      : "text-(--text-primary)-muted hover:bg-hover hover:text-(--text-primary)-2"
+                      : "text-(--text-muted) hover:bg-hover hover:text-(--text-secondary)"
                   }`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -424,7 +411,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
               aria-pressed={syncLocked}
               title={syncLocked ? t("Sync Lock on: ripple edits keep this track in sync. Click to turn off (Shift+Y)") : t("Sync Lock off: ripple edits leave this track in place. Click to turn on (Shift+Y)")}
               className={`h-auto w-auto p-0 text-xs font-normal leading-[1.4] transition-colors ${
-                syncLocked ? "text-accent" : "text-(--text-primary)-muted opacity-60 hover:text-(--text-primary)-2"
+                syncLocked ? "text-accent" : "text-(--text-muted) opacity-60 hover:text-(--text-secondary)"
               } [&_svg]:size-[11px]`}
               onClick={(e) => {
                 e.stopPropagation();
@@ -437,7 +424,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
               htmlType="button"
               aria-label={track.locked ? t("Unlock") : t("Lock")}
               className={`h-auto w-auto p-0 text-xs font-normal leading-[1.4] transition-colors ${
-                track.locked ? "text-(--text-primary)-2" : "text-(--text-primary)-muted hover:text-(--text-primary)-2"
+                track.locked ? "text-(--text-secondary)" : "text-(--text-muted) hover:text-(--text-secondary)"
               }`}
               onClick={(e) => {
                 e.stopPropagation();

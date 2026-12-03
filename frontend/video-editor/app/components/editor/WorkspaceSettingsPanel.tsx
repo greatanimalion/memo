@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { Button, Switch, Progress, Select } from "antd";
 
 import { useProjectStore } from "../../stores/project-store";
-import { useThemeStore } from "../../stores/theme-store";
 import { useSettingsStore } from "../../stores/settings-store";
 import { useUIStore } from "../../stores/ui-store";
 import { useTimelineStore } from "../../stores/timeline-store";
@@ -56,7 +55,6 @@ export function WorkspaceSettingsPanel() {
   const projectSettings = useProjectStore((s) => s.project.settings);
   const backgroundColor = useProjectStore((s) => s.project.timeline.layoutBackgroundColor);
   const update = useProjectStore((s) => s.updateSettings);
-  const theme = useThemeStore();
   const autoSave = useSettingsStore((s) => s.autoSave);
   const autoSaveInterval = useSettingsStore((s) => s.autoSaveInterval);
   const waveforms = useUIStore((s) => s.showWaveforms);
@@ -194,27 +192,6 @@ export function WorkspaceSettingsPanel() {
                 <span>{t("Language")}</span>
                 <EditorLanguageSelect />
               </div>
-              <div className="workspace-setting-row workspace-theme-row">
-                <span>{t("Theme")}</span>
-                <div className="workspace-theme-options">
-                  {(
-                    [
-                      ["dark", "Dark"],
-                      ["light", "Light"],
-                      ["auto", "System"],
-                    ] as const
-                  ).map(([v, label]) => (
-                    <Button
-                      key={v}
-                      type="text"
-                      aria-pressed={theme.mode === v}
-                      onClick={() => theme.setMode(v)}
-                    >
-                      {t(label)}
-                    </Button>
-                  ))}
-                </div>
-              </div>
               <label className="workspace-switch-row">
                 <span>{t("Auto-save every")} {autoSaveInterval === 1 ? t("minute") : t("{count} minutes", { count: autoSaveInterval })}</span>
                 <Switch
@@ -292,7 +269,7 @@ export function WorkspaceSettingsPanel() {
                   ? t("KEYBOARD SHORTCUTS")
                   : t("ACCOUNT & CONNECTIONS")}
               </h3>
-              <p className="text-(--text-primary)-3 text-xs mb-4">
+              <p className="text-(--text-tertiary) text-xs mb-4">
                 {tab === "shortcuts"
                   ? t("Customize the shortcuts for your editing workflow.")
                   : t("Manage your AI providers, models and API keys.")}

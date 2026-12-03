@@ -28,15 +28,15 @@ import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
 import { cn } from "@video-app/utils/cn";
 
-const controlClass = "flex h-7 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2 py-1 text-[12px] font-medium text-(--text-primary)-2 outline-none transition-colors focus:border-accent";
+const controlClass = "flex h-7 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2 py-1 text-[12px] font-medium text-(--text-secondary) outline-none transition-colors focus:border-accent";
 const iconButtonClass = "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
 const activeClass = "bg-accent text-accent-fg hover:bg-accent/90";
-const inactiveClass = "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)";
+const inactiveClass = "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)";
 const wordButtonClass = "h-7 rounded-[7px] px-2 text-[11px] font-medium";
 
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <div className="flex items-center justify-between gap-2">
-    <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">{label}</span>
+    <span className="text-[12px] leading-5 text-(--text-secondary) font-normal">{label}</span>
     <div className="flex max-w-[190px] items-center">{children}</div>
   </div>
 );
@@ -55,7 +55,7 @@ const Num: React.FC<{
         <Input {...input} id={id} type="number" inputMode="decimal" min={min} max={max} step={step}
           placeholder={mixed ? t("Mixed") : undefined}
           className={cn(controlClass, "font-mono tabular-nums", unit && "pr-8")} />
-        {unit && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-(--text-primary)-muted">{unit}</span>}
+        {unit && <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-(--text-muted)">{unit}</span>}
       </div>
     </div>
   );
@@ -202,7 +202,7 @@ const RichTextSection: React.FC<RichTextSectionProps> = ({ clipId, clip }) => {
       <div className="space-y-2 rounded-[7px] bg-bg-2 p-3">
         <div className="flex items-center justify-between">
           <span className="text-[12px] leading-5 text-(--text-primary) font-medium">{t("Character")}</span>
-          <span className="text-[11px] text-(--text-primary)-muted" data-testid="rich-text-range">
+          <span className="text-[11px] text-(--text-muted)" data-testid="rich-text-range">
             {hasSelection ? t("Selected {value}–{end} ({value2})", { value: String(start + 1), end: String(end), value2: String(end - start) }) : t("Whole text")}
           </span>
         </div>

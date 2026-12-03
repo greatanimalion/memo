@@ -44,7 +44,7 @@ const RackPluginsButton = memo(function RackPluginsButton({ target, label }: { t
       placement="rightTop"
       content={
         <div className="max-h-[70vh] w-80 overflow-y-auto">
-          <Suspense fallback={<p className="text-[11px] text-(--text-primary)-muted">{t("Loading plugins…")}</p>}>
+          <Suspense fallback={<p className="text-[11px] text-(--text-muted)">{t("Loading plugins…")}</p>}>
             <RackPluginsPanel target={target} label={label} />
           </Suspense>
         </div>
@@ -138,9 +138,9 @@ const RackEffectParams = memo(function RackEffectParams({
   return (
     <div className="flex flex-col gap-3" data-testid={`rack-params-${effect.id}`}>
       <span className="text-xs font-semibold text-(--text-primary)">{t(definition.label)}</span>
-      {t(definition.description ?? "") && <p className="text-[11px] text-(--text-primary)-muted">{t(definition.description ?? "")}</p>}
+      {t(definition.description ?? "") && <p className="text-[11px] text-(--text-muted)">{t(definition.description ?? "")}</p>}
       {effect.type === "compressor" && (
-        <label className="flex flex-col gap-1 text-xs text-(--text-primary)-muted">
+        <label className="flex flex-col gap-1 text-xs text-(--text-muted)">
           <span>{t("Sidechain key")}</span>
           <select
             className="h-7 rounded border border-border bg-bg-1 px-1 text-xs text-(--text-primary)"
@@ -167,7 +167,7 @@ const RackEffectParams = memo(function RackEffectParams({
         const value = Number(draft[spec.key] ?? spec.default);
         if (spec.options) {
           return (
-            <label key={spec.key} className="flex flex-col gap-1 text-xs text-(--text-primary)-muted">
+            <label key={spec.key} className="flex flex-col gap-1 text-xs text-(--text-muted)">
               <span>{t(spec.label)}</span>
               <select
                 className="h-7 rounded border border-border bg-bg-1 px-1 text-xs text-(--text-primary)"
@@ -186,7 +186,7 @@ const RackEffectParams = memo(function RackEffectParams({
         }
         if (spec.toggle) {
           return (
-            <label key={spec.key} className="flex items-center justify-between text-xs text-(--text-primary)-muted">
+            <label key={spec.key} className="flex items-center justify-between text-xs text-(--text-muted)">
               <span>{t(spec.label)}</span>
               <input
                 type="checkbox"
@@ -199,7 +199,7 @@ const RackEffectParams = memo(function RackEffectParams({
         }
         return (
           <div key={spec.key} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-xs text-(--text-primary)-muted">
+            <div className="flex items-center justify-between text-xs text-(--text-muted)">
               <span>{t(spec.label)}</span>
               <span className="font-mono">{formatValue(value, spec.step, spec.unit)}</span>
             </div>
@@ -270,12 +270,12 @@ export const AudioRackSection = memo(function AudioRackSection({
       data-testid={`audio-rack-${target}`}
     >
       <div className="flex items-center justify-between gap-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">
           {t("Effects")} {effects.length}/{maxEffects}
         </span>
         {rackLatencyMs > 0 && (
           <span
-            className="shrink-0 text-[9px] tabular-nums text-(--text-primary)-muted"
+            className="shrink-0 text-[9px] tabular-nums text-(--text-muted)"
             title={t("This rack adds {value} ms of latency. It is compensated automatically so the audio stays in sync with the picture and with the other tracks.", { value: rackLatencyMs.toFixed(1) })}
             data-testid={`rack-latency-${target}`}
           >
@@ -303,7 +303,7 @@ export const AudioRackSection = memo(function AudioRackSection({
               size="small"
               className={cn(
                 "size-5 shrink-0",
-                effect.bypassed ? "text-(--text-primary)-muted" : "text-accent",
+                effect.bypassed ? "text-(--text-muted)" : "text-accent",
               )}
               aria-label={effect.bypassed ? t("Enable {label} on {label2}", { label: definition.label, label2: label }) : t("Bypass {label} on {label2}", { label: definition.label, label2: label })}
               aria-pressed={!effect.bypassed}
@@ -317,7 +317,7 @@ export const AudioRackSection = memo(function AudioRackSection({
               content={
                 <div className="w-64">
                   {latencyMs > 0 && (
-                    <p className="mb-2 text-[11px] text-(--text-primary)-muted" data-testid={`rack-latency-${target}-${index}`}>
+                    <p className="mb-2 text-[11px] text-(--text-muted)" data-testid={`rack-latency-${target}-${index}`}>
                       {t("Latency")} {latencyMs.toFixed(1)} {t("ms, compensated automatically")}
                     </p>
                   )}
@@ -368,7 +368,7 @@ export const AudioRackSection = memo(function AudioRackSection({
               htmlType="button"
               type="text"
               size="small"
-              className="size-4 shrink-0 text-(--text-primary)-muted hover:text-status-error"
+              className="size-4 shrink-0 text-(--text-muted) hover:text-status-error"
               aria-label={t("Remove {label} from {label2}", { label: definition.label, label2: label })}
               onClick={() => remove(effect.id)}
             >

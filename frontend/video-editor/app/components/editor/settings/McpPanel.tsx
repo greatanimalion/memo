@@ -84,15 +84,15 @@ const AllowedRootsEditor: React.FC = () => {
     <div className="space-y-3">
       <div>
         <span className="block text-(--text-primary) text-sm font-medium">{t("Allowed folders")}</span>
-        <span className="block text-(--text-primary)-2 font-normal mt-0.5 text-xs">
+        <span className="block text-(--text-secondary) font-normal mt-0.5 text-xs">
           {t("Agents can only read media from and write exports to these folders (and the open project's folder). Anything else is refused with OUTSIDE_ALLOWED_ROOTS.")}
         </span>
       </div>
       <ul className="space-y-1.5" aria-label={t("Allowed folders")}>
-        {policy === null && <li className="text-xs text-(--text-primary)-2">{t("Loading…")}</li>}
+        {policy === null && <li className="text-xs text-(--text-secondary)">{t("Loading…")}</li>}
         {roots.map((root) => (
           <li key={root} className="flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5">
-            <code className="flex-1 truncate font-mono text-xs text-(--text-primary)-2" title={root}>
+            <code className="flex-1 truncate font-mono text-xs text-(--text-secondary)" title={root}>
               {root}
             </code>
             <button
@@ -100,7 +100,7 @@ const AllowedRootsEditor: React.FC = () => {
               aria-label={t("Remove {root}", { root })}
               title={t("Remove")}
               onClick={() => void save(roots.filter((r) => r !== root))}
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-(--text-primary)-2 outline-none transition-colors hover:bg-bg-2 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-(--text-secondary) outline-none transition-colors hover:bg-bg-2 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X size={12} aria-hidden />
             </button>
@@ -124,7 +124,7 @@ const AllowedRootsEditor: React.FC = () => {
         />
         <Button type="primary"
           htmlType="submit"
-          className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
+          className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"
         >
           <Plus size={14} aria-hidden />
           {t("Add folder")}
@@ -134,17 +134,17 @@ const AllowedRootsEditor: React.FC = () => {
             htmlType="button"
             type="text"
             onClick={() => void save([])}
-            className="h-7 px-2 text-[12px] text-(--text-primary)-2 hover:text-(--text-primary)"
+            className="h-7 px-2 text-[12px] text-(--text-secondary) hover:text-(--text-primary)"
           >
             {t("Reset to defaults")}
           </Button>
         )}
       </form>
       {usingDefaults && (
-        <p className="text-xs text-(--text-primary)-2">{t("Using the default folders. Adding one makes this a custom list.")}</p>
+        <p className="text-xs text-(--text-secondary)">{t("Using the default folders. Adding one makes this a custom list.")}</p>
       )}
       {error && (
-        <p role="alert" className="text-xs text-(--text-primary)-2">
+        <p role="alert" className="text-xs text-(--text-secondary)">
           {error}
         </p>
       )}
@@ -204,7 +204,7 @@ export const McpPanel: React.FC = () => {
         <span className="block text-(--text-primary) text-sm font-medium">
           {t("Desktop only")}
         </span>
-        <span className="block text-(--text-primary)-2 font-normal mt-1 max-w-sm text-xs">
+        <span className="block text-(--text-secondary) font-normal mt-1 max-w-sm text-xs">
           {t("The MCP server runs inside the OpenReel desktop app, letting external AI clients (Claude Desktop, Cursor, Cline) edit your project. Open OpenReel on desktop to configure it.")}
         </span>
       </div>
@@ -224,16 +224,16 @@ export const McpPanel: React.FC = () => {
           <span className="block text-(--text-primary) text-sm font-medium">
             {t("MCP Server")}
           </span>
-          <span className="block text-(--text-primary)-2 font-normal mt-0.5 text-xs">
+          <span className="block text-(--text-secondary) font-normal mt-0.5 text-xs">
             {t("A local Model Context Protocol server lets AI clients drive this editor through the same tools as the built-in chat. It listens on loopback only and requires the bearer token below.")}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-(--text-primary)-2 font-normal w-20 shrink-0 text-xs">
+          <span className="text-(--text-secondary) font-normal w-20 shrink-0 text-xs">
             {t("Status")}
           </span>
-          <span className={cn("text-[12px] leading-5", "text-(--text-primary)-2", "font-normal", `inline-flex items-center gap-1.5 text-xs font-medium ${
+          <span className={cn("text-[12px] leading-5", "text-(--text-secondary)", "font-normal", `inline-flex items-center gap-1.5 text-xs font-medium ${
               status?.running ? "text-status-success" : "text-text-muted"
             }`)}
           >
@@ -249,7 +249,7 @@ export const McpPanel: React.FC = () => {
 
         {startError && (
           <div role="alert" className="flex gap-2 rounded-md border border-border bg-background px-3 py-2.5 text-xs text-(--text-primary)">
-            <TriangleAlert size={14} className="mt-0.5 shrink-0 text-(--text-primary)-2" aria-hidden />
+            <TriangleAlert size={14} className="mt-0.5 shrink-0 text-(--text-secondary)" aria-hidden />
             <span>
               {t("The server could not start:")} <span className="font-mono">{startError}</span>. Quit and reopen OpenReel, or set
               OPENREEL_MCP_PORT to a free port.
@@ -258,19 +258,19 @@ export const McpPanel: React.FC = () => {
         )}
 
         <div className="flex items-center gap-2">
-          <span className="text-(--text-primary)-2 font-normal w-20 shrink-0 text-xs">
+          <span className="text-(--text-secondary) font-normal w-20 shrink-0 text-xs">
             {t("Client")}
           </span>
-          <span role="status" aria-live="polite" data-testid="mcp-connection-indicator" className="text-(--text-primary)-2 font-normal text-xs">
+          <span role="status" aria-live="polite" data-testid="mcp-connection-indicator" className="text-(--text-secondary) font-normal text-xs">
             {connection.text}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-(--text-primary)-2 font-normal w-20 shrink-0 text-xs">
+          <span className="text-(--text-secondary) font-normal w-20 shrink-0 text-xs">
             {t("Tools")}
           </span>
-          <span className="text-(--text-primary)-2 font-normal text-xs">
+          <span className="text-(--text-secondary) font-normal text-xs">
             {toolCount === null
               ? status?.running
                 ? t("Checking catalog…")
@@ -280,7 +280,7 @@ export const McpPanel: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-(--text-primary)-2 font-normal w-20 shrink-0 text-xs">
+          <span className="text-(--text-secondary) font-normal w-20 shrink-0 text-xs">
             URL
           </span>
           <code className="flex-1 font-mono text-xs bg-background rounded px-3 py-2 text-text-secondary truncate">
@@ -292,7 +292,7 @@ export const McpPanel: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-(--text-primary)-2 font-normal w-20 shrink-0 text-xs">
+          <span className="text-(--text-secondary) font-normal w-20 shrink-0 text-xs">
             {t("Token")}
           </span>
           <code className="flex-1 font-mono text-xs bg-background rounded px-3 py-2 text-text-secondary truncate">
@@ -309,7 +309,7 @@ export const McpPanel: React.FC = () => {
           </Button>
         </div>
 
-        <Button type="primary" onClick={handleTest} htmlType="button" aria-label={(testing ? "Testing..." : "Test connection").trim() || undefined} disabled={(testing)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
+        <Button type="primary" onClick={handleTest} htmlType="button" aria-label={(testing ? "Testing..." : "Test connection").trim() || undefined} disabled={(testing)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Wifi size={14} aria-hidden />}</span>
           <span className="truncate">{testing ? t("Testing...") : t("Test connection")}</span>
         </Button>
@@ -322,7 +322,7 @@ export const McpPanel: React.FC = () => {
           <span className="block text-(--text-primary) text-sm font-medium">
             {t("Available Workflows")}
           </span>
-          <span className="block text-(--text-primary)-2 font-normal mt-0.5 text-xs">
+          <span className="block text-(--text-secondary) font-normal mt-0.5 text-xs">
             {t("The live catalog includes focused tools for each desktop workspace.")}
           </span>
         </div>
@@ -337,7 +337,7 @@ export const McpPanel: React.FC = () => {
               <span className="block text-(--text-primary) text-xs font-medium">
                 {label}
               </span>
-              <span className="block text-(--text-primary)-2 font-normal mt-1 text-[11px] leading-4">
+              <span className="block text-(--text-secondary) font-normal mt-1 text-[11px] leading-4">
                 {description}
               </span>
             </div>
@@ -352,7 +352,7 @@ export const McpPanel: React.FC = () => {
           <span className="block text-(--text-primary) text-sm font-medium">
             {t("Client Setup")}
           </span>
-          <span className="block text-(--text-primary)-2 font-normal mt-0.5 text-xs">
+          <span className="block text-(--text-secondary) font-normal mt-0.5 text-xs">
             {t("Pick your client. The shim connects to the running app automatically and survives token rotation and app restarts. OpenReel does not need to be open in front.")}
           </span>
         </div>
@@ -371,10 +371,10 @@ export const McpPanel: React.FC = () => {
         </span>
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-(--text-primary)-2 font-normal text-sm">
+            <span className="text-(--text-secondary) font-normal text-sm">
               {t("Allow agents to delete and export without asking")}
             </span>
-            <span className="block text-(--text-primary)-2 font-normal mt-0.5 max-w-md text-xs">
+            <span className="block text-(--text-secondary) font-normal mt-0.5 max-w-md text-xs">
               {t("When off, destructive or expensive tool calls over MCP are refused with a confirmation-required notice. Turn on only if you trust every connected local client.")}
             </span>
           </div>

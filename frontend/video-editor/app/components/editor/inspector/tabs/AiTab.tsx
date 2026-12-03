@@ -76,7 +76,7 @@ export const AiTab: React.FC<AiTabProps> = ({
                 onChange={(event) => { void handleSRTImport(event); }}
                 className="hidden"
               />
-              <Button type="primary" onClick={() => srtInputRef.current?.click()} htmlType="button" aria-label={t("Import SRT / VTT as Text")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
+              <Button type="primary" onClick={() => srtInputRef.current?.click()} htmlType="button" aria-label={t("Import SRT / VTT as Text")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Upload size={13} aria-hidden />}</span>
                 <span className="truncate">{t("Import SRT / VTT as Text")}</span>
               </Button>
@@ -115,14 +115,14 @@ export const AiTab: React.FC<AiTabProps> = ({
           defaultOpen={false}
         >
           <div className="space-y-2">
-            <p className="text-[11px] text-(--text-primary)-3">
+            <p className="text-[11px] text-(--text-tertiary)">
               {t("Find hard cuts in this clip, then split it or add markers.")}
             </p>
             <Button type="primary"
               htmlType="button"
               aria-label={t("Detect Scene Edits")}
               onClick={() => useSceneDetectionDialogStore.getState().open(clipId)}
-              className="inline-flex h-7 w-full min-w-0 items-center justify-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 outline-none transition-colors hover:bg-bg-3 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-7 w-full min-w-0 items-center justify-center gap-1.5 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) outline-none transition-colors hover:bg-bg-3 hover:text-(--text-primary) focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Film size={13} aria-hidden />
               <span className="truncate">{t("Detect Scene Edits…")}</span>
@@ -162,9 +162,9 @@ export const AiTab: React.FC<AiTabProps> = ({
           </div>
           <div className="space-y-2">
             {showVideoControls && (
-              <Button type="primary" onClick={handleRemoveBackground} htmlType="button" aria-label={t("Remove Background")} disabled={(isApplyingSelectedClipEffect)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)", `w-full justify-center ${
+              <Button type="primary" onClick={handleRemoveBackground} htmlType="button" aria-label={t("Remove Background")} disabled={(isApplyingSelectedClipEffect)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)", `w-full justify-center ${
                   isApplyingSelectedClipEffect
-                    ? "bg-bg-2 border-border text-(--text-primary)-3"
+                    ? "bg-bg-2 border-border text-(--text-tertiary)"
                     : "bg-bg-2 hover:bg-primary hover:text-white border-border hover:border-primary"
                 }`)}>
                 <span className="truncate">{t("Remove Background")}</span>
@@ -175,11 +175,11 @@ export const AiTab: React.FC<AiTabProps> = ({
                     ? "Cleaning up..."
                     : audioEnhanced
                       ? "Noise Reduced"
-                      : "Quick Dialogue Cleanup").trim() || undefined} disabled={(isEnhancingAudio || isApplyingSelectedClipEffect)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)", `w-full justify-center ${
+                      : "Quick Dialogue Cleanup").trim() || undefined} disabled={(isEnhancingAudio || isApplyingSelectedClipEffect)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)", `w-full justify-center ${
                   audioEnhanced
                     ? "bg-green-500/20 border-green-500 text-green-400"
                     : isEnhancingAudio || isApplyingSelectedClipEffect
-                      ? "bg-bg-2 border-border text-(--text-primary)-3"
+                      ? "bg-bg-2 border-border text-(--text-tertiary)"
                       : "bg-bg-2 hover:bg-primary hover:text-white border-border hover:border-primary"
                 }`)}>
                 {(isEnhancingAudio ? <Loader2 size={12} className="animate-spin" aria-hidden /> : undefined) ? <span className="flex h-4 w-4 shrink-0 items-center justify-center">{isEnhancingAudio ? <Loader2 size={12} className="animate-spin" aria-hidden /> : undefined}</span> : null}
@@ -191,9 +191,9 @@ export const AiTab: React.FC<AiTabProps> = ({
               </Button>
             )}
             {showVideoEffects && (
-              <Button type="primary" onClick={handleAutoColor} htmlType="button" aria-label={(isApplyingSelectedClipEffect ? "Applying..." : "Auto-Color").trim() || undefined} disabled={(isApplyingSelectedClipEffect)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)", `w-full justify-center ${
+              <Button type="primary" onClick={handleAutoColor} htmlType="button" aria-label={(isApplyingSelectedClipEffect ? "Applying..." : "Auto-Color").trim() || undefined} disabled={(isApplyingSelectedClipEffect)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)", `w-full justify-center ${
                   isApplyingSelectedClipEffect
-                    ? "bg-bg-2 border-border text-(--text-primary)-3"
+                    ? "bg-bg-2 border-border text-(--text-tertiary)"
                     : "bg-bg-2 hover:bg-primary hover:text-white border-border hover:border-primary"
                 }`)}>
                 <span className="truncate">{isApplyingSelectedClipEffect ? t("Applying...") : t("Auto-Color")}</span>

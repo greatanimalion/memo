@@ -11,7 +11,7 @@ export function AIConnectionPanel({ disabled = false }: { disabled?: boolean }) 
   return (
     <div className="space-y-4 text-xs">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-(--text-primary)-2">{t("Provider")}
+        <label className="block text-(--text-secondary)">{t("Provider")}
           <Select
   disabled={disabled}
   value={connection.provider}
@@ -25,12 +25,12 @@ export function AIConnectionPanel({ disabled = false }: { disabled?: boolean }) 
   ]}
 />
         </label>
-        <label className="block text-(--text-primary)-2">{t("Model ID")}<Input aria-label={t("AI model ID")} className={inputClass} disabled={disabled} value={connection.model} onChange={(e) => connection.configure({ model: e.target.value })} spellCheck={false} /></label>
+        <label className="block text-(--text-secondary)">{t("Model ID")}<Input aria-label={t("AI model ID")} className={inputClass} disabled={disabled} value={connection.model} onChange={(e) => connection.configure({ model: e.target.value })} spellCheck={false} /></label>
       </div>
-        <label className="block text-(--text-primary)-2">{t("Base URL")}<Input aria-label={t("AI base URL")} className={inputClass} disabled={disabled} value={connection.baseUrl} onChange={(e) => connection.configure({ baseUrl: e.target.value })} spellCheck={false} /></label>
-        <label className="block text-(--text-primary)-2">{t("Session API key")}<Input aria-label={t("Session API key")} type="password" autoComplete="off" className={inputClass} disabled={disabled} value={connection.apiKey} onChange={(e) => connection.configure({ apiKey: e.target.value })} /></label>
+        <label className="block text-(--text-secondary)">{t("Base URL")}<Input aria-label={t("AI base URL")} className={inputClass} disabled={disabled} value={connection.baseUrl} onChange={(e) => connection.configure({ baseUrl: e.target.value })} spellCheck={false} /></label>
+        <label className="block text-(--text-secondary)">{t("Session API key")}<Input aria-label={t("Session API key")} type="password" autoComplete="off" className={inputClass} disabled={disabled} value={connection.apiKey} onChange={(e) => connection.configure({ apiKey: e.target.value })} /></label>
         {connection.apiKey && <Button type="link" size="small" htmlType="button" disabled={disabled} className="h-auto p-0 text-[length:inherit] text-accent underline" onClick={connection.forgetKey}>{t("Forget key")}</Button>}
-        <p className="text-[11px] leading-relaxed text-(--text-primary)-muted">{t("Your key stays in this tab and clears on reload. Edit requests and requested preview frames go directly to your provider. Local endpoints can work without a key.")}</p>
+        <p className="text-[11px] leading-relaxed text-(--text-muted)">{t("Your key stays in this tab and clears on reload. Edit requests and requested preview frames go directly to your provider. Local endpoints can work without a key.")}</p>
     </div>
   );
 }

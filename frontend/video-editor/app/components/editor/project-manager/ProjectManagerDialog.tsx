@@ -32,7 +32,7 @@ function Check({ id, checked, onChange, disabled, label, hint }: { id: string; c
       <input id={id} type="checkbox" className="mt-0.5 h-3.5 w-3.5 accent-primary" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
       <span>
         <span className="text-(--text-primary)">{label}</span>
-        {hint ? <span className="block text-[11px] leading-4 text-(--text-primary)-3">{hint}</span> : null}
+        {hint ? <span className="block text-[11px] leading-4 text-(--text-tertiary)">{hint}</span> : null}
       </span>
     </label>
   );
@@ -134,7 +134,7 @@ export function ProjectManagerDialog() {
             <Package size={18} className="text-primary" aria-hidden />
             {t("Project Manager")}
           </h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-xs leading-5 text-(--text-primary)-2")}>
+          <p className={cn("m-0 text-sm text-(--text-secondary)", "text-xs leading-5 text-(--text-secondary)")}>
             {t("Copy the chosen sequences and their media into a new, self-contained project folder. Your original media and project are never changed.")}
           </p>
         </div>
@@ -156,18 +156,18 @@ export function ProjectManagerDialog() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-1.5 text-[11px] text-(--text-primary)-3">{t("Sequences nested in a chosen sequence come along.")}</p>
+              <p className="mt-1.5 text-[11px] text-(--text-tertiary)">{t("Sequences nested in a chosen sequence come along.")}</p>
             </section>
 
             <section aria-label={t("Action")} className="space-y-2">
               <h3 className="text-xs font-semibold text-(--text-primary)">{t("Resulting project")}</h3>
               <label className="flex items-start gap-2 text-xs">
                 <input type="radio" name="pm-mode" className="mt-0.5 accent-primary" checked={!consolidate} disabled={running} onChange={() => set("mode", "collect")} />
-                <span><span className="text-(--text-primary)">{t("Collect Files and Copy to New Location")}</span><span className="block text-[11px] text-(--text-primary)-3">{t("Copies each file as it is.")}</span></span>
+                <span><span className="text-(--text-primary)">{t("Collect Files and Copy to New Location")}</span><span className="block text-[11px] text-(--text-tertiary)">{t("Copies each file as it is.")}</span></span>
               </label>
               <label className="flex items-start gap-2 text-xs">
                 <input type="radio" name="pm-mode" className="mt-0.5 accent-primary" checked={consolidate} disabled={running} onChange={() => set("mode", "consolidate")} />
-                <span><span className="text-(--text-primary)">{t("Consolidate and Transcode")}</span><span className="block text-[11px] text-(--text-primary)-3">{t("Converts the media to one format, optionally keeping only the parts you use.")}</span></span>
+                <span><span className="text-(--text-primary)">{t("Consolidate and Transcode")}</span><span className="block text-[11px] text-(--text-tertiary)">{t("Converts the media to one format, optionally keeping only the parts you use.")}</span></span>
               </label>
               {consolidate ? (
                 <div className="ml-6 space-y-2 rounded-md border border-border bg-bg-2 p-3">
@@ -203,7 +203,7 @@ export function ProjectManagerDialog() {
               <h3 className="text-xs font-semibold text-(--text-primary)">{t("Destination")}</h3>
               <div className="flex items-center gap-2">
                 <Button size="small" type="default" disabled={running} onClick={() => void chooseFolder()}>{t("Browse…")}</Button>
-                <span data-testid="pm-destination" className="min-w-0 truncate text-xs text-(--text-primary)-2">{destParent ?? t("Choose a folder; the project gets a folder of its own inside it.")}</span>
+                <span data-testid="pm-destination" className="min-w-0 truncate text-xs text-(--text-secondary)">{destParent ?? t("Choose a folder; the project gets a folder of its own inside it.")}</span>
               </div>
             </section>
 
@@ -213,16 +213,16 @@ export function ProjectManagerDialog() {
                 <>
                   <p className="text-(--text-primary)">
                     <span data-testid="pm-estimate-total">{formatBytes(estimate.totalBytes)}</span> {t("needed")}
-                    {estimate.freeBytes !== null ? <span className="text-(--text-primary)-2"> · {formatBytes(estimate.freeBytes)} {t("free")}</span> : null}
-                    {estimating ? <span className="text-(--text-primary)-3"> {t("· updating…")}</span> : null}
+                    {estimate.freeBytes !== null ? <span className="text-(--text-secondary)"> · {formatBytes(estimate.freeBytes)} {t("free")}</span> : null}
+                    {estimating ? <span className="text-(--text-tertiary)"> {t("· updating…")}</span> : null}
                   </p>
-                  <p className="text-[11px] text-(--text-primary)-3">
+                  <p className="text-[11px] text-(--text-tertiary)">
                     {t("Media")} {formatBytes(estimate.mediaBytes)}{estimate.proxyBytes ? t(" · proxies {value}", { value: String(formatBytes(estimate.proxyBytes)) }) : ""}{estimate.renderBytes ? t(" · render files {value}", { value: String(formatBytes(estimate.renderBytes)) }) : ""}
                     {estimate.droppedCount ? t(" · {droppedCount} unused left out", { droppedCount: String(estimate.droppedCount) }) : ""}
                   </p>
                   {notEnoughRoom ? <p role="alert" className="mt-1 text-red-400">{t("Not enough free space at the destination.")}</p> : null}
                   {estimate.warnings.map((warning) => <p key={warning} className="mt-1 text-[11px] text-amber-400">{warning}</p>)}
-                  <ul className="mt-2 max-h-32 space-y-0.5 overflow-auto text-[11px] text-(--text-primary)-2">
+                  <ul className="mt-2 max-h-32 space-y-0.5 overflow-auto text-[11px] text-(--text-secondary)">
                     {estimate.items.map((item) => (
                       <li key={item.mediaId} className="flex justify-between gap-3">
                         <span className="min-w-0 truncate">{item.name}</span>
@@ -231,7 +231,7 @@ export function ProjectManagerDialog() {
                     ))}
                   </ul>
                 </>
-              ) : <p className="text-(--text-primary)-3">{estimating ? t("Reading the media…") : t("Choose a sequence to see the size.")}</p>}
+              ) : <p className="text-(--text-tertiary)">{estimating ? t("Reading the media…") : t("Choose a sequence to see the size.")}</p>}
             </section>
           </div>
         </div>
@@ -239,7 +239,7 @@ export function ProjectManagerDialog() {
           {job ? (
             <div className="mb-3 space-y-1.5" data-testid="pm-progress" data-phase={job.phase}>
               <Progress percent={Math.round(job.fraction * 100)} aria-label={t("Project Manager progress")} />
-              <p className="text-[11px] text-(--text-primary)-2">
+              <p className="text-[11px] text-(--text-secondary)">
                 {job.phase === "error" ? t("Failed: {error}", { error: String(job.error) }) : job.phase === "cancelled" ? t("Cancelled. Nothing was kept.") : job.phase === "done" ? t("Done: {value} files, {value2}", { value: String(job.summary?.files ?? 0), value2: String(formatBytes(job.summary?.bytes ?? 0)) }) : `${job.label}${job.itemCount ? ` (${job.itemIndex} of ${job.itemCount})` : ""}`}
               </p>
               {job.phase === "done" && job.summary?.warnings.length ? job.summary.warnings.map((w) => <p key={w} className="text-[11px] text-amber-400">{w}</p>) : null}

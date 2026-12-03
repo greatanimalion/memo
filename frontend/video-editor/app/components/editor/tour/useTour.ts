@@ -55,8 +55,8 @@ function writeTourCompleted(): void {
  * Help > Editor tour. The web build keeps auto-starting it for first-time visitors.
  */
 export function shouldAutoStartTour(): boolean {
-  if (typeof window !== "undefined" && window.openreel?.platform === "desktop") return false;
-  return !readTourCompleted();
+  // 内嵌宿主中不再自动启动引导，只在 Help 菜单手动打开
+  return false;
 }
 
 export function startTour() {

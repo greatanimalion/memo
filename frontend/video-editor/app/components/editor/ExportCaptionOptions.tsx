@@ -80,7 +80,7 @@ export function ExportCaptionOptions({
     return (
       <section className="rounded-[10px] border border-border bg-bg-1 p-4" data-testid="export-captions">
         <h4 className="text-[12px] font-semibold text-(--text-primary)">{t("Captions")}</h4>
-        <p className="mt-1 text-[10px] text-(--text-primary)-muted">
+        <p className="mt-1 text-[10px] text-(--text-muted)">
           {t("This project has no captions. Add or import captions to burn them in, write sidecar files or embed them.")}
         </p>
       </section>
@@ -90,7 +90,7 @@ export function ExportCaptionOptions({
   return (
     <section className="rounded-[10px] border border-border bg-bg-1 p-4" data-testid="export-captions">
       <h4 className="text-[12px] font-semibold text-(--text-primary)">{t("Captions")}</h4>
-      <p className="mt-1 text-[10px] text-(--text-primary)-muted">
+      <p className="mt-1 text-[10px] text-(--text-muted)">
         {t("Per caption track: draw it into the picture, write a sidecar file next to the video, or embed a subtitle track.")}
       </p>
       <div className="mt-3 space-y-3">
@@ -107,13 +107,13 @@ export function ExportCaptionOptions({
                 <span className="min-w-0 truncate text-[11px] font-medium text-(--text-primary)">
                   {trackName(track.id, track.language)}
                 </span>
-                <span className="shrink-0 text-[10px] text-(--text-primary)-muted">
+                <span className="shrink-0 text-[10px] text-(--text-muted)">
                   {track.cueCount} {t("caption")}{track.cueCount === 1 ? "" : "s"}
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-start sm:justify-start">
-                  <label htmlFor={`caption-burn-${key}`} className="text-[10px] text-(--text-primary)-muted">
+                  <label htmlFor={`caption-burn-${key}`} className="text-[10px] text-(--text-muted)">
                     {hiddenTracks.has(track.id) ? t("Burn in (hidden)") : t("Burn in")}
                   </label>
                   <Switch
@@ -126,7 +126,7 @@ export function ExportCaptionOptions({
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <label className="text-[10px] text-(--text-primary)-muted">{t("Sidecar file")}</label>
+                  <label className="text-[10px] text-(--text-muted)">{t("Sidecar file")}</label>
                   <Select
   value={settings.sidecar}
   onChange={(sidecar) =>
@@ -143,7 +143,7 @@ export function ExportCaptionOptions({
 />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <label className="text-[10px] text-(--text-primary)-muted">{t("Embedded")}</label>
+                  <label className="text-[10px] text-(--text-muted)">{t("Embedded")}</label>
                   <Select
   value={settings.embedded}
   onChange={(embedded) =>
@@ -164,7 +164,7 @@ export function ExportCaptionOptions({
         })}
       </div>
       {embeddedInBrowser && warnings.length === 0 && (
-        <p className="mt-2 text-[10px] text-(--text-primary)-muted" data-testid="export-caption-browser-note">
+        <p className="mt-2 text-[10px] text-(--text-muted)" data-testid="export-caption-browser-note">
           {t("Browser exports embed a WebVTT track in the MP4. Some tools (including ffmpeg) list it as a data track; use the desktop app for a tx3g or CEA-608 track.")}
         </p>
       )}

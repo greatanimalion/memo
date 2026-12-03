@@ -35,7 +35,7 @@ const ToastItem = React.memo(function ToastItem({ notification, onRemove }: {
             {t(notification.title)}
           </div>
           {notification.message && (
-            <div className="text-xs leading-relaxed text-(--text-primary)-muted">
+            <div className="text-xs leading-relaxed text-(--text-muted)">
               {notification.message}
             </div>
           )}

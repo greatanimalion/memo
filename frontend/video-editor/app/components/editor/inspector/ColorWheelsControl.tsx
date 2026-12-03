@@ -135,7 +135,7 @@ const ColorWheel: React.FC<ColorWheelProps> = ({
 
   return (
     <div className="flex min-w-0 flex-col items-center gap-2">
-      <span className="max-w-full truncate text-(--text-primary)-2 text-[10px] uppercase tracking-wider font-medium">
+      <span className="max-w-full truncate text-(--text-secondary) text-[10px] uppercase tracking-wider font-medium">
         {label}
       </span>
       <div
@@ -259,7 +259,7 @@ export const ColorWheelsControl: React.FC<ColorWheelsControlProps> = ({
       {/* Reset All Button */}
       {onReset && (
         <div className="flex justify-end">
-          <Button type="primary" onClick={onReset} htmlType="button" aria-label={t("Reset")} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-1 text-[10px] text-(--text-primary)-3 hover:text-(--text-primary) transition-colors">
+          <Button type="primary" onClick={onReset} htmlType="button" aria-label={t("Reset")} className="min-w-0 justify-center rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 bg-transparent hover:bg-bg-2 flex items-center gap-1 px-2 py-1 text-[10px] text-(--text-tertiary) hover:text-(--text-primary) transition-colors">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<RotateCcw size={10} />}</span>
             <span className="truncate">{t("Reset")}</span>
           </Button>

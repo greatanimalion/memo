@@ -86,10 +86,10 @@ function ShaderTile({
       }`}
     >
       <ShaderPreviewCanvas def={def} sample={sample} text={text} source={source} active={active} />
-      <span className="mt-1.5 block truncate text-[11px] font-medium text-(--text-primary)-2">
+      <span className="mt-1.5 block truncate text-[11px] font-medium text-(--text-secondary)">
         {def.name}
       </span>
-      <span className="block truncate text-[9px] text-(--text-primary)-4">
+      <span className="block truncate text-[9px] text-(--text-muted)">
         {def.collection ?? t("Built-in")} · {def.category}
       </span>
     </Button>
@@ -161,8 +161,8 @@ export function ShaderPreviewBrowser({
   return (
     <div className="space-y-2" aria-label={label}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold text-(--text-primary)-2">{label}</span>
-        <span className="text-[10px] tabular-nums text-(--text-primary)-4">
+        <span className="text-[11px] font-semibold text-(--text-secondary)">{label}</span>
+        <span className="text-[10px] tabular-nums text-(--text-muted)">
           {visibleDefs.length}/{defs.length}
         </span>
       </div>
@@ -174,7 +174,7 @@ export function ShaderPreviewBrowser({
           sample === "effect" ? t("Search effects") : t("Search materials")
         }
         aria-label={t("Search {value}", { value: label.toLowerCase() })}
-        className="h-8 w-full rounded-[7px] border border-border bg-bg-2 px-2.5 py-0 text-xs text-(--text-primary) outline-none transition-colors placeholder:text-(--text-primary)-4 focus:border-accent md:text-xs"
+        className="h-8 w-full rounded-[7px] border border-border bg-bg-2 px-2.5 py-0 text-xs text-(--text-primary) outline-none transition-colors placeholder:text-(--text-muted) focus:border-accent md:text-xs"
       />
       {collections.length > 2 ? (
         <div
@@ -199,7 +199,7 @@ export function ShaderPreviewBrowser({
                 className={`h-6 shrink-0 rounded-md border px-2 text-[10px] font-medium transition-colors ${
                   collection === entry
                     ? "border-accent bg-accent/10 text-accent"
-                    : "border-border bg-bg-2 text-(--text-primary)-3 hover:border-accent/50 hover:text-(--text-primary)"
+                    : "border-border bg-bg-2 text-(--text-tertiary) hover:border-accent/50 hover:text-(--text-primary)"
                 }`}
               >
                 {entry} · {count}
@@ -226,7 +226,7 @@ export function ShaderPreviewBrowser({
         </div>
       </EffectPreviewProvider>
       {visibleDefs.length === 0 ? (
-        <div className="rounded-[8px] border border-dashed border-border px-3 py-5 text-center text-[11px] text-(--text-primary)-4">
+        <div className="rounded-[8px] border border-dashed border-border px-3 py-5 text-center text-[11px] text-(--text-muted)">
           {t("No")} {sample === "effect" ? t("effects") : t("materials")} {t("match “")}{query}”.
         </div>
       ) : null}

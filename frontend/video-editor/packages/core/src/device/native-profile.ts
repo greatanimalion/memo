@@ -102,7 +102,7 @@ export function buildProfileFromNativeSpecs(
     gpu,
     encoding,
     benchmark,
-    platform: { os: osLabel(info.platform), browser: "Electron", isMobile: false },
+    platform: { os: osLabel(info.platform), browser: "Chromium" },
     overallTier: calculateOverallTier(cpu, memory, gpu),
   };
 }

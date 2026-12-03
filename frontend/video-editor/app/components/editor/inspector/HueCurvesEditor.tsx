@@ -177,7 +177,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
       {!enabled && (
         <div
           role="status"
-          className="rounded-[7px] border border-border bg-bg-1 p-2 text-[10px] leading-snug text-(--text-primary)-2"
+          className="rounded-[7px] border border-border bg-bg-1 p-2 text-[10px] leading-snug text-(--text-secondary)"
         >
           {t("Hue curves are part of the Premiere-order color pipeline. This clip still uses the classic order, so its current look is unchanged and the curves are off.")}
           <Button
@@ -185,7 +185,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
             type="text"
             onClick={onEnable}
             aria-label={t("Switch this clip to the Premiere-order pipeline")}
-            className="mt-2 h-7 w-full rounded-[7px] border border-border bg-bg-2 text-[10px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
+            className="mt-2 h-7 w-full rounded-[7px] border border-border bg-bg-2 text-[10px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"
           >
             {t("Switch this clip to Premiere order")}
           </Button>
@@ -208,7 +208,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
             className={`h-7 rounded-[7px] border text-[10px] font-semibold ${
               candidate === kind
                 ? "border-primary bg-primary text-white"
-                : "border-border bg-bg-2 text-(--text-primary)-2 hover:text-(--text-primary)"
+                : "border-border bg-bg-2 text-(--text-secondary) hover:text-(--text-primary)"
             }`}
           >
             {HUE_CURVE_INFO[candidate].label}
@@ -216,7 +216,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
         ))}
       </div>
 
-      <p className="text-[10px] leading-snug text-(--text-primary)-3">{t(info.description)}</p>
+      <p className="text-[10px] leading-snug text-(--text-tertiary)">{t(info.description)}</p>
 
       <div
         className={`relative mx-auto w-full max-w-[240px] overflow-hidden rounded-[7px] border border-border ${
@@ -273,7 +273,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
       </div>
 
       {keyframing && sorted.length > 0 && (
-        <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-primary)-2" data-testid="hue-curve-keyframe-row">
+        <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-secondary)" data-testid="hue-curve-keyframe-row">
           <span>
             {t("Point")} {Math.min(selected, sorted.length - 1) + 1} {t("of")} {sorted.length}
             {keyframing.isAnimated(kind, Math.min(selected, sorted.length - 1)) ? t(" (animated)") : ""}
@@ -288,7 +288,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-primary)-3">
+      <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-tertiary)">
         <span>{t("Click to add a point. Double-click or Delete removes it.")}</span>
         <div className="flex shrink-0 items-center gap-1">
           <Button
@@ -297,7 +297,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
             onClick={resetCurrent}
             disabled={!enabled}
             aria-label={t("Reset {label} curve", { label: info.label })}
-            className="h-6 rounded-[7px] px-2 text-[10px] text-(--text-primary)-3 hover:text-(--text-primary)"
+            className="h-6 rounded-[7px] px-2 text-[10px] text-(--text-tertiary) hover:text-(--text-primary)"
           >
             {t("Reset curve")}
           </Button>
@@ -309,7 +309,7 @@ export const HueCurvesEditor: React.FC<HueCurvesEditorProps> = ({
             disabled={!enabled}
             aria-label={t("Reset all hue curves")}
             title={t("Reset all hue curves")}
-            className="h-6 w-6 rounded-[7px] text-(--text-primary)-3 hover:text-(--text-primary)"
+            className="h-6 w-6 rounded-[7px] text-(--text-tertiary) hover:text-(--text-primary)"
           >
             <RotateCcw size={10} />
           </Button>

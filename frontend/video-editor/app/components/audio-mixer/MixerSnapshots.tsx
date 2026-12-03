@@ -71,7 +71,7 @@ export default function MixerSnapshots(): React.ReactElement {
             </Button>
           </div>
           {snapshots.length === 0 ? (
-            <p className="px-1 py-2 text-xs text-(--text-primary)-muted">
+            <p className="px-1 py-2 text-xs text-(--text-muted)">
               {t("Saves every fader, pan, mute, solo and effect rack. Recall it later in one undoable step.")}
             </p>
           ) : (

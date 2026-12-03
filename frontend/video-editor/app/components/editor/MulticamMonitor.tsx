@@ -124,10 +124,10 @@ function AngleTile({
           className="h-full w-full object-contain"
         />
       ) : (
-        <span className="grid h-full w-full place-items-center text-[11px] text-(--text-primary)-3">{t("Media offline")}</span>
+        <span className="grid h-full w-full place-items-center text-[11px] text-(--text-tertiary)">{t("Media offline")}</span>
       )}
       {url && mediaTime !== null && !inRange && (
-        <span className="absolute inset-0 grid place-items-center bg-black/70 text-[11px] text-(--text-primary)-3">{t("No footage here")}</span>
+        <span className="absolute inset-0 grid place-items-center bg-black/70 text-[11px] text-(--text-tertiary)">{t("No footage here")}</span>
       )}
       <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">
         <span className="grid h-4 min-w-4 place-items-center rounded-sm px-1 text-[10px] font-black text-black" style={{ background: angle.color }}>
@@ -315,7 +315,7 @@ export function MulticamMonitor() {
             ))}
           </div>
           {clipsOfSource.length === 0 && (
-            <p className="px-3 pb-1 text-[11px] text-(--text-primary)-3" data-testid="multicam-hint">
+            <p className="px-3 pb-1 text-[11px] text-(--text-tertiary)" data-testid="multicam-hint">
               {t("Place this source on the timeline to cut between angles with the number keys 1-")}{source.angles.length}.
             </p>
           )}
@@ -323,7 +323,7 @@ export function MulticamMonitor() {
       ) : (
         <div className="grid flex-1 place-items-center p-6 text-center">
           <div className="max-w-sm space-y-3">
-            <p className="text-sm text-(--text-primary)-2">{t("No multi-camera source yet. Sync two to nine camera clips to cut between them.")}</p>
+            <p className="text-sm text-(--text-secondary)">{t("No multi-camera source yet. Sync two to nine camera clips to cut between them.")}</p>
             <Button type="primary" htmlType="button" size="small" onClick={() => useEditorWorkspaceStore.getState().setMulticamSourceOpen(true)}>
               {t("Create multi-camera source…")}
             </Button>

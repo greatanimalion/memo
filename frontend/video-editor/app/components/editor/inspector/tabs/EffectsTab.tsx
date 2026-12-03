@@ -141,7 +141,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                       >
                         {application.name}
                       </span>
-                      <span className="text-(--text-primary)-2 font-normal shrink-0 text-[9px] capitalize"
+                      <span className="text-(--text-secondary) font-normal shrink-0 text-[9px] capitalize"
                       >
                         {application.category?.replace(/-/g, " ") || t("recipe")}
                       </span>
@@ -154,7 +154,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                               application.templateId,
                               application.controlValues,
                             )
-                          } htmlType="button" aria-label={t("Edit")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (isExpanded ? "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)" : "bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)"), isExpanded ? "bg-primary/15 text-primary" : "text-(--text-primary)-3")}>
+                          } htmlType="button" aria-label={t("Edit")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (isExpanded ? "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)" : "bg-transparent text-(--text-secondary) hover:bg-bg-2 hover:text-(--text-primary)"), isExpanded ? "bg-primary/15 text-primary" : "text-(--text-tertiary)")}>
                           <span className="truncate">{t("Edit")}</span>
                         </Button>
                       )}
@@ -175,7 +175,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                           if (expandedRecipeApplicationId === application.applicationId) {
                             setExpandedRecipeApplicationId(null);
                           }
-                        }} htmlType="button" aria-label={t("Remove recipe")} title={t("Remove recipe")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-(--text-primary)-3 hover:text-red-400">
+                        }} htmlType="button" aria-label={t("Remove recipe")} title={t("Remove recipe")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-(--text-tertiary) hover:text-red-400">
                         {<Trash2 size={11} aria-hidden />}
                       </Button>
                     </div>
@@ -201,7 +201,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                               application.templateId,
                               application.controlValues,
                             )
-                          } htmlType="button" aria-label={t("Reset")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
+                          } htmlType="button" aria-label={t("Reset")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">
                           <span className="truncate">{t("Reset")}</span>
                         </Button>
                         <Button type="primary" onClick={() =>
@@ -234,7 +234,7 @@ export const EffectsTab: React.FC<EffectsTabProps> = ({
                       {effect.type.replace(/-/g, " ")}
                     </span>
                   </div>
-                  <span className={cn("text-[12px] leading-5", (effect.enabled !== false ? "text-accent" : "text-(--text-primary)-2"), "font-normal", `text-[9px] font-medium ${
+                  <span className={cn("text-[12px] leading-5", (effect.enabled !== false ? "text-accent" : "text-(--text-secondary)"), "font-normal", `text-[9px] font-medium ${
                       effect.enabled !== false ? "text-green-400" : ""
                     }`)}
                   >

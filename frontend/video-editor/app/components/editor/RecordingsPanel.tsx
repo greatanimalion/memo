@@ -89,9 +89,9 @@ export function RecordingsPanel({
           ))}
         </div>
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-6 pb-8 text-center text-[12px] text-(--text-primary)-muted">
+        <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-6 pb-8 text-center text-[12px] text-(--text-muted)">
           <Film size={20} aria-hidden />
-          <strong className="text-(--text-primary)-2">{t("No recordings yet")}</strong>
+          <strong className="text-(--text-secondary)">{t("No recordings yet")}</strong>
           <span>{t("Voice-over, screen and camera takes appear here.")}</span>
         </div>
       )}

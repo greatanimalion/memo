@@ -17,7 +17,7 @@ import { cn } from "@video-app/utils/cn";
 
 const LUT_EXTENSIONS = ["cube", "spi1d", "spi3d", "csp"];
 const select = "h-7 w-full min-w-0 rounded-[6px] border border-border bg-bg-1 px-2 text-[11px] text-(--text-primary)";
-const label = "text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-3";
+const label = "text-[10px] font-semibold uppercase tracking-wide text-(--text-tertiary)";
 
 function relativePath(file: File, stripRoot: boolean): string {
   const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
@@ -189,236 +189,235 @@ export const OcioDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   return (
     <Modal
-  open={true}
-  onCancel={() => ((open) => !open && onClose())(false)}
-  footer={null}
-  title={null}
-  width={560}
-  destroyOnHidden
-  className="max-h-[calc(100vh-2rem)] max-w-[560px] overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-(--text-primary)"
-  open
->
-        <div className="mb-4 flex flex-col space-y-1.5 text-left">
-          <h3 className="m-0 text-lg font-semibold">{t("OpenColorIO configuration")}</h3>
-          <p className="m-0 text-sm text-(--text-primary)-2">
-            {t("Load an OCIO config and the LUT files it uses. Footage enters through the colour space you pick, compositing runs in the working space, and the picture leaves through the display and view. The config and LUTs are stored in the project.")}
-          </p>
+      open={true}
+      onCancel={() => ((open) => !open && onClose())(false)}
+      footer={null}
+      title={null}
+      width={560}
+      destroyOnHidden
+      className="max-h-[calc(100vh-2rem)] max-w-140 overflow-y-auto overflow-x-hidden border-border bg-bg-1 text-(--text-primary)"
+    >
+      <div className="mb-4 flex flex-col space-y-1.5 text-left">
+        <h3 className="m-0 text-lg font-semibold">{t("OpenColorIO configuration")}</h3>
+        <p className="m-0 text-sm text-(--text-secondary)">
+          {t("Load an OCIO config and the LUT files it uses. Footage enters through the colour space you pick, compositing runs in the working space, and the picture leaves through the display and view. The config and LUTs are stored in the project.")}
+        </p>
+      </div>
+
+      <div className="space-y-3 text-xs">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <label className="space-y-1">
+            <span className={label}>{t("Config (.ocio)")}</span>
+            <input
+              type="file"
+              accept=".ocio"
+              data-testid="ocio-config-input"
+              className="block w-full text-[11px]"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                void readFiles([file], draft ? { ...draft, configText: "", configName: "" } : null, false);
+              }}
+            />
+          </label>
+          <label className="space-y-1">
+            <span className={label}>{t("LUT files (.cube .spi1d .spi3d .csp)")}</span>
+            <input
+              type="file"
+              multiple
+              accept=".cube,.spi1d,.spi3d,.csp"
+              data-testid="ocio-lut-input"
+              className="block w-full text-[11px]"
+              onChange={(e) => {
+                const input = e.target;
+                void readFiles(Array.from(input.files ?? []), draft, false).then(() => {
+                  input.value = "";
+                });
+              }}
+            />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span className={label}>{t("Or a config folder (config and LUTs together)")}</span>
+            <input
+              type="file"
+              multiple
+              // @ts-expect-error webkitdirectory is not in the React typings
+              webkitdirectory=""
+              data-testid="ocio-folder-input"
+              className="block w-full text-[11px]"
+              onChange={(e) => {
+                const input = e.target;
+                void readFiles(Array.from(input.files ?? []), draft, true).then(() => {
+                  input.value = "";
+                });
+              }}
+            />
+          </label>
         </div>
 
-        <div className="space-y-3 text-xs">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <label className="space-y-1">
-              <span className={label}>{t("Config (.ocio)")}</span>
-              <input
-                type="file"
-                accept=".ocio"
-                data-testid="ocio-config-input"
-                className="block w-full text-[11px]"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!file) return;
-                  void readFiles([file], draft ? { ...draft, configText: "", configName: "" } : null, false);
-                }}
-              />
-            </label>
-            <label className="space-y-1">
-              <span className={label}>{t("LUT files (.cube .spi1d .spi3d .csp)")}</span>
-              <input
-                type="file"
-                multiple
-                accept=".cube,.spi1d,.spi3d,.csp"
-                data-testid="ocio-lut-input"
-                className="block w-full text-[11px]"
-                onChange={(e) => {
-                  const input = e.target;
-                  void readFiles(Array.from(input.files ?? []), draft, false).then(() => {
-                    input.value = "";
-                  });
-                }}
-              />
-            </label>
-            <label className="space-y-1 sm:col-span-2">
-              <span className={label}>{t("Or a config folder (config and LUTs together)")}</span>
-              <input
-                type="file"
-                multiple
-                // @ts-expect-error webkitdirectory is not in the React typings
-                webkitdirectory=""
-                data-testid="ocio-folder-input"
-                className="block w-full text-[11px]"
-                onChange={(e) => {
-                  const input = e.target;
-                  void readFiles(Array.from(input.files ?? []), draft, true).then(() => {
-                    input.value = "";
-                  });
-                }}
-              />
-            </label>
+        {draft?.configText ? (
+          <div className="text-[11px] text-(--text-secondary)" data-testid="ocio-loaded">
+            {t("Loaded")} {draft.configName || t("config.ocio")} {t("with")} {Object.keys(draft.files).length} {t("LUT file")}{Object.keys(draft.files).length === 1 ? "" : "s"}.
           </div>
+        ) : (
+          <div className="text-[11px] text-(--text-tertiary)">{t("No config loaded.")}</div>
+        )}
+        {error && (
+          <div role="alert" className="rounded border border-red-500/40 p-2 text-[11px] text-red-400" data-testid="ocio-error">
+            {error}
+          </div>
+        )}
+        {draft && draft.ignored.length > 0 && (
+          <div className="text-[10px] text-amber-500" data-testid="ocio-ignored">
+            {t("Not used:")} {draft.ignored.join("; ")}
+          </div>
+        )}
+        {inspection && inspection.missingFiles.length > 0 && (
+          <div className="rounded border border-amber-500/40 p-2 text-[11px] text-amber-500" data-testid="ocio-missing">
+            {t("LUT files the config names that were not provided:")} {inspection.missingFiles.join(", ")}. Colour spaces and looks that need them
+            are listed as unsupported until you add them.
+          </div>
+        )}
 
-          {draft?.configText ? (
-            <div className="text-[11px] text-(--text-primary)-2" data-testid="ocio-loaded">
-              {t("Loaded")} {draft.configName || t("config.ocio")} {t("with")} {Object.keys(draft.files).length} {t("LUT file")}{Object.keys(draft.files).length === 1 ? "" : "s"}.
+        {inspection && (
+          <>
+            <div className="text-[11px] text-(--text-secondary)" data-testid="ocio-summary">
+              {inspection.name || t("OCIO config")} {t("(profile")} {inspection.version}): {sceneSpaces.length} {t("of")} {inspection.spaces.filter((s) => !s.isData).length} {t("colour spaces can be read,")} {workingSpaces.length} {t("used as the working space,")}{" "}
+              {inspection.displays.reduce((n, d) => n + d.views.filter((v) => !v.problem).length, 0)} {t("views and")} {supportedLooks.length} {t("of")} {inspection.looks.length} {t("looks can be run.")}
             </div>
-          ) : (
-            <div className="text-[11px] text-(--text-primary)-3">{t("No config loaded.")}</div>
-          )}
-          {error && (
-            <div role="alert" className="rounded border border-red-500/40 p-2 text-[11px] text-red-400" data-testid="ocio-error">
-              {error}
-            </div>
-          )}
-          {draft && draft.ignored.length > 0 && (
-            <div className="text-[10px] text-amber-500" data-testid="ocio-ignored">
-              {t("Not used:")} {draft.ignored.join("; ")}
-            </div>
-          )}
-          {inspection && inspection.missingFiles.length > 0 && (
-            <div className="rounded border border-amber-500/40 p-2 text-[11px] text-amber-500" data-testid="ocio-missing">
-              {t("LUT files the config names that were not provided:")} {inspection.missingFiles.join(", ")}. Colour spaces and looks that need them
-              are listed as unsupported until you add them.
-            </div>
-          )}
-
-          {inspection && (
-            <>
-              <div className="text-[11px] text-(--text-primary)-2" data-testid="ocio-summary">
-                {inspection.name || t("OCIO config")} {t("(profile")} {inspection.version}): {sceneSpaces.length} {t("of")} {inspection.spaces.filter((s) => !s.isData).length} {t("colour spaces can be read,")} {workingSpaces.length} {t("used as the working space,")}{" "}
-                {inspection.displays.reduce((n, d) => n + d.views.filter((v) => !v.problem).length, 0)} {t("views and")} {supportedLooks.length} {t("of")} {inspection.looks.length} {t("looks can be run.")}
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <label className="space-y-1">
-                  <span className={label}>{t("Working space (blending happens here)")}</span>
-                  <select aria-label={t("OCIO working space")} className={select} data-testid="ocio-working-select" value={choice.working} onChange={(e) => setChoice((c) => ({ ...c, working: e.target.value }))}>
-                    {workingSpaces.map((s) => (
-                      <option key={s.name} value={s.name}>
-                        {s.name}
-                        {/scene-linear/i.test(s.encoding) ? "" : t(" (not scene-linear)")}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="space-y-1">
+                <span className={label}>{t("Working space (blending happens here)")}</span>
+                <select aria-label={t("OCIO working space")} className={select} data-testid="ocio-working-select" value={choice.working} onChange={(e) => setChoice((c) => ({ ...c, working: e.target.value }))}>
+                  {workingSpaces.map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name}
+                      {/scene-linear/i.test(s.encoding) ? "" : t(" (not scene-linear)")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className={label}>{t("Default input space (clips and graphics)")}</span>
+                <select aria-label={t("OCIO default input space")} className={select} data-testid="ocio-input-select" value={choice.input} onChange={(e) => setChoice((c) => ({ ...c, input: e.target.value }))}>
+                  {sceneSpaces.map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className={label}>{t("Display")}</span>
+                <select
+                  aria-label={t("OCIO display")}
+                  className={select}
+                  data-testid="ocio-display-select"
+                  value={choice.display}
+                  onChange={(e) => {
+                    const d = inspection.displays.find((x) => x.name === e.target.value);
+                    setChoice((c) => ({ ...c, display: e.target.value, view: d?.views.find((v) => !v.problem)?.name ?? "" }));
+                  }}
+                >
+                  {inspection.displays
+                    .filter((d) => d.views.some((v) => !v.problem))
+                    .map((d) => (
+                      <option key={d.name} value={d.name}>
+                        {d.name}
                       </option>
                     ))}
-                  </select>
-                </label>
-                <label className="space-y-1">
-                  <span className={label}>{t("Default input space (clips and graphics)")}</span>
-                  <select aria-label={t("OCIO default input space")} className={select} data-testid="ocio-input-select" value={choice.input} onChange={(e) => setChoice((c) => ({ ...c, input: e.target.value }))}>
-                    {sceneSpaces.map((s) => (
-                      <option key={s.name} value={s.name}>
-                        {s.name}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className={label}>{t("View")}</span>
+                <select aria-label={t("OCIO view")} className={select} data-testid="ocio-view-select" value={choice.view} onChange={(e) => setChoice((c) => ({ ...c, view: e.target.value }))}>
+                  {(display?.views ?? [])
+                    .filter((v) => !v.problem)
+                    .map((v) => (
+                      <option key={v.name} value={v.name}>
+                        {v.name}
                       </option>
                     ))}
-                  </select>
-                </label>
-                <label className="space-y-1">
-                  <span className={label}>{t("Display")}</span>
-                  <select
-                    aria-label={t("OCIO display")}
-                    className={select}
-                    data-testid="ocio-display-select"
-                    value={choice.display}
-                    onChange={(e) => {
-                      const d = inspection.displays.find((x) => x.name === e.target.value);
-                      setChoice((c) => ({ ...c, display: e.target.value, view: d?.views.find((v) => !v.problem)?.name ?? "" }));
-                    }}
-                  >
-                    {inspection.displays
-                      .filter((d) => d.views.some((v) => !v.problem))
-                      .map((d) => (
-                        <option key={d.name} value={d.name}>
-                          {d.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label className="space-y-1">
-                  <span className={label}>{t("View")}</span>
-                  <select aria-label={t("OCIO view")} className={select} data-testid="ocio-view-select" value={choice.view} onChange={(e) => setChoice((c) => ({ ...c, view: e.target.value }))}>
-                    {(display?.views ?? [])
-                      .filter((v) => !v.problem)
-                      .map((v) => (
-                        <option key={v.name} value={v.name}>
-                          {v.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              </div>
+                </select>
+              </label>
+            </div>
 
-              <div className="space-y-1">
-                <div className={label}>{t("Looks (applied in the working space, before the view)")}</div>
-                {supportedLooks.length === 0 ? (
-                  <div className="text-[11px] text-(--text-primary)-3">{t("The config has no looks the runtime can run.")}</div>
-                ) : (
-                  <ul className="space-y-1" data-testid="ocio-looks">
-                    {supportedLooks.map((l) => {
-                      const on = choice.looks.find((x) => x.replace(/^-/, "") === l.name);
-                      return (
-                        <li key={l.name} className="flex items-center gap-2 text-[11px]">
-                          <label className="flex items-center gap-1">
-                            <input type="checkbox" data-testid={`ocio-look-${l.name}`} checked={!!on} onChange={(e) => toggleLook(l.name, e.target.checked)} />
-                            {l.name}
-                          </label>
-                          <label className="flex items-center gap-1 text-(--text-primary)-3">
-                            <input type="checkbox" disabled={!on} checked={!!on && on.startsWith("-")} onChange={(e) => reverseLook(l.name, e.target.checked)} />
-                            {t("reverse")}
-                          </label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-
-              {(unsupportedSpaces.length > 0 || unsupportedViews.length > 0 || unsupportedLooks.length > 0) && (
-                <details className="rounded border border-border p-2" data-testid="ocio-unsupported">
-                  <summary className="cursor-pointer text-[11px] text-(--text-primary)-2">
-                    {t("Not supported by the runtime (")}{unsupportedSpaces.length} {t("colour spaces,")} {unsupportedViews.length} {t("views,")} {unsupportedLooks.length} {t("looks)")}
-                  </summary>
-                  <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto text-[10px] text-(--text-primary)-3" data-testid="ocio-unsupported-list">
-                    {unsupportedSpaces.map((s) => (
-                      <li key={`s-${s.name}`}>
-                        <span className="text-(--text-primary)-2">{s.name}</span>: {s.problem}
+            <div className="space-y-1">
+              <div className={label}>{t("Looks (applied in the working space, before the view)")}</div>
+              {supportedLooks.length === 0 ? (
+                <div className="text-[11px] text-(--text-tertiary)">{t("The config has no looks the runtime can run.")}</div>
+              ) : (
+                <ul className="space-y-1" data-testid="ocio-looks">
+                  {supportedLooks.map((l) => {
+                    const on = choice.looks.find((x) => x.replace(/^-/, "") === l.name);
+                    return (
+                      <li key={l.name} className="flex items-center gap-2 text-[11px]">
+                        <label className="flex items-center gap-1">
+                          <input type="checkbox" data-testid={`ocio-look-${l.name}`} checked={!!on} onChange={(e) => toggleLook(l.name, e.target.checked)} />
+                          {l.name}
+                        </label>
+                        <label className="flex items-center gap-1 text-(--text-tertiary)">
+                          <input type="checkbox" disabled={!on} checked={!!on && on.startsWith("-")} onChange={(e) => reverseLook(l.name, e.target.checked)} />
+                          {t("reverse")}
+                        </label>
                       </li>
-                    ))}
-                    {unsupportedViews.map((v) => (
-                      <li key={`v-${v.display}-${v.name}`}>
-                        <span className="text-(--text-primary)-2">
-                          {v.display} / {v.name}
-                        </span>
-                        : {v.problem}
-                      </li>
-                    ))}
-                    {unsupportedLooks.map((l) => (
-                      <li key={`l-${l.name}`}>
-                        <span className="text-(--text-primary)-2">{t("Look")} {l.name}</span>: {l.problem}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
+                    );
+                  })}
+                </ul>
               )}
-              {buildError && (
-                <div role="alert" className="rounded border border-red-500/40 p-2 text-[11px] text-red-400" data-testid="ocio-build-error">
-                  {buildError}
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            </div>
 
-        <div className={cn("mt-4 flex flex-row justify-end gap-2", "gap-2")}>
-          {stored && (
-            <Button type="text" onClick={remove} data-testid="ocio-remove">
-              {t("Remove OCIO")}
-            </Button>
-          )}
-          <Button type="default" onClick={onClose}>
-            {t("Cancel")}
+            {(unsupportedSpaces.length > 0 || unsupportedViews.length > 0 || unsupportedLooks.length > 0) && (
+              <details className="rounded border border-border p-2" data-testid="ocio-unsupported">
+                <summary className="cursor-pointer text-[11px] text-(--text-secondary)">
+                  {t("Not supported by the runtime (")}{unsupportedSpaces.length} {t("colour spaces,")} {unsupportedViews.length} {t("views,")} {unsupportedLooks.length} {t("looks)")}
+                </summary>
+                <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto text-[10px] text-(--text-tertiary)" data-testid="ocio-unsupported-list">
+                  {unsupportedSpaces.map((s) => (
+                    <li key={`s-${s.name}`}>
+                      <span className="text-(--text-secondary)">{s.name}</span>: {s.problem}
+                    </li>
+                  ))}
+                  {unsupportedViews.map((v) => (
+                    <li key={`v-${v.display}-${v.name}`}>
+                      <span className="text-(--text-secondary)">
+                        {v.display} / {v.name}
+                      </span>
+                      : {v.problem}
+                    </li>
+                  ))}
+                  {unsupportedLooks.map((l) => (
+                    <li key={`l-${l.name}`}>
+                      <span className="text-(--text-secondary)">{t("Look")} {l.name}</span>: {l.problem}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {buildError && (
+              <div role="alert" className="rounded border border-red-500/40 p-2 text-[11px] text-red-400" data-testid="ocio-build-error">
+                {buildError}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className={cn("mt-4 flex flex-row justify-end gap-2", "gap-2")}>
+        {stored && (
+          <Button type="text" onClick={remove} data-testid="ocio-remove">
+            {t("Remove OCIO")}
           </Button>
-          <Button type="primary" onClick={apply} disabled={!candidate || !!buildError} data-testid="ocio-apply">
-            {t("Apply")}
-          </Button>
-        </div>
-      </Modal>
+        )}
+        <Button type="default" onClick={onClose}>
+          {t("Cancel")}
+        </Button>
+        <Button type="primary" onClick={apply} disabled={!candidate || !!buildError} data-testid="ocio-apply">
+          {t("Apply")}
+        </Button>
+      </div>
+    </Modal>
   );
 };
 

@@ -101,9 +101,9 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
   return (
     <fieldset disabled={isProcessing} className="space-y-4 min-w-0">
-      <div className="flex items-center gap-2 text-(--text-primary)-2">
+      <div className="flex items-center gap-2 text-(--text-secondary)">
         <Music size={14} aria-hidden />
-        <span className="text-(--text-primary)-2 font-normal text-[10px]">
+        <span className="text-(--text-secondary) font-normal text-[10px]">
           {t("Trim and arrange video clips in order so each cut lands on a music beat.")}
         </span>
       </div>
@@ -129,7 +129,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                 </span>
               </div>
               <div className="min-w-0 space-y-1.5">
-                <div className="text-right font-mono text-[11px] font-medium text-(--text-primary)-muted">
+                <div className="text-right font-mono text-[11px] font-medium text-(--text-muted)">
                   {Math.round(progress.percent)}%
                 </div>
                 <Progress
@@ -151,7 +151,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
           <div className="min-w-0 rounded-[7px] shadow-none bg-status-success/10 text-(--text-primary) p-3 flex items-center justify-between border border-primary/30"
           >
             <div>
-              <span className="text-(--text-primary)-2 font-normal block text-[10px]">
+              <span className="text-(--text-secondary) font-normal block text-[10px]">
                 {t("BPM Detected")}
               </span>
               <span className="text-(--text-primary) font-bold text-lg">
@@ -159,7 +159,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
               </span>
             </div>
             <div className="text-right">
-              <span className="text-(--text-primary)-2 font-normal block text-[10px]">
+              <span className="text-(--text-secondary) font-normal block text-[10px]">
                 {t("Beats")}
               </span>
               <span className="text-(--text-primary) font-bold text-sm">
@@ -169,13 +169,13 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
           </div>
 
           <div className="space-y-2">
-            <span className="text-(--text-primary)-2 font-normal block text-[10px]">
+            <span className="text-(--text-secondary) font-normal block text-[10px]">
               {t("Select tracks to sync to beats:")}
             </span>
 
             {availableTracks.length === 0 ? (
               <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3">
-                <span className="text-(--text-primary)-2 font-normal text-[10px]">
+                <span className="text-(--text-secondary) font-normal text-[10px]">
                   {t("No unlocked tracks with eligible clips found. Add video clips to the timeline first.")}
                 </span>
               </div>
@@ -194,7 +194,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                           {track.name}
                         </span>
                       </div>
-                      <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                      <span className="text-(--text-secondary) font-normal text-[9px]">
                         {track.clipCount} {track.clipCount === 1 ? t("clip") : t("clips")}
                       </span>
                     </div>
@@ -206,17 +206,17 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
           {config.syncMode === "cut-to-beats" && (
             <div className="space-y-2">
-              <span className="text-(--text-primary)-2 font-normal block text-[10px]">
+              <span className="text-(--text-secondary) font-normal block text-[10px]">
                 {t("Cut every")}
               </span>
               <div className="flex gap-1">
                 {([1, 2, 4, 8] as const).map((beats) => (
-                  <Button type="primary" key={beats} onClick={() => handleUpdateConfig({ beatsPerClip: beats })} htmlType="button" aria-label={(`${beats} ${beats === 1 ? "beat" : "beats"}`).trim() || undefined} disabled={(isProcessing)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", ((config.beatsPerClip ?? 4) === beats ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"))}>
+                  <Button type="primary" key={beats} onClick={() => handleUpdateConfig({ beatsPerClip: beats })} htmlType="button" aria-label={(`${beats} ${beats === 1 ? "beat" : "beats"}`).trim() || undefined} disabled={(isProcessing)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", ((config.beatsPerClip ?? 4) === beats ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"))}>
                     <span className="truncate">{`${beats} ${beats === 1 ? "beat" : "beats"}`}</span>
                   </Button>
                 ))}
               </div>
-              <span className="text-(--text-primary)-2 font-normal block text-[10px]">
+              <span className="text-(--text-secondary) font-normal block text-[10px]">
                 {t("Uses each video clip once, starting at its current in point. Music stays in place. Choose at least two video clips for a sequence. Undo restores the original timing.")}
               </span>
             </div>
@@ -224,14 +224,14 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
           {clipsToSync.length > 0 && (
             <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-2">
-              <span className="text-(--text-primary)-2 font-normal text-[9px]">
+              <span className="text-(--text-secondary) font-normal text-[9px]">
                 {clipsToSync.length} {t("clips will be synced to")} {beatAnalysis.beats.length} {t("beats")}
               </span>
             </div>
           )}
 
           <div className="border-t border-border pt-3">
-            <Button type="primary" onClick={() => setShowSettings(!showSettings)} htmlType="button" aria-label={t("Sync Settings")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary) mb-3">
+            <Button type="primary" onClick={() => setShowSettings(!showSettings)} htmlType="button" aria-label={t("Sync Settings")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-secondary) hover:bg-bg-2 hover:text-(--text-primary) mb-3">
               <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Settings2 size={12} aria-hidden />}</span>
               <span className="truncate">{t("Sync Settings")}</span>
             </Button>
@@ -239,7 +239,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
             {showSettings && (
               <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-3">
                 <div>
-                  <span className="text-(--text-primary)-2 font-normal block mb-2 text-[10px]">
+                  <span className="text-(--text-secondary) font-normal block mb-2 text-[10px]">
                     {t("Sync Mode")}
                   </span>
                   <div className="space-y-1">
@@ -257,7 +257,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                         <span className="text-(--text-primary) font-normal block text-[10px]">
                           {t(mode.label)}
                         </span>
-                        <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                        <span className="text-(--text-secondary) font-normal text-[9px]">
                           {mode.desc}
                         </span>
                       </Button>
@@ -266,12 +266,12 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                 </div>
 
                 {config.syncMode !== "cut-to-beats" && <div className="flex items-center justify-between gap-2">
-                  <span className="text-(--text-primary)-2 font-normal text-[10px]">
+                  <span className="text-(--text-secondary) font-normal text-[10px]">
                     {t("Beat Subdivision")}
                   </span>
                   <div className="flex gap-1">
                     {([1, 2, 4] as const).map((sub) => (
-                      <Button type="primary" key={sub} onClick={() => handleUpdateConfig({ beatSubdivision: sub })} htmlType="button" aria-label={(`1/${sub}`).trim() || undefined} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (config.beatSubdivision === sub ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"))}>
+                      <Button type="primary" key={sub} onClick={() => handleUpdateConfig({ beatSubdivision: sub })} htmlType="button" aria-label={(`1/${sub}`).trim() || undefined} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (config.beatSubdivision === sub ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"))}>
                         <span className="truncate">{`1/${sub}`}</span>
                       </Button>
                     ))}
@@ -289,14 +289,14 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                 />
 
                 {config.syncMode !== "cut-to-beats" && <div className="flex items-center justify-between gap-2">
-                  <span className="text-(--text-primary)-2 font-normal text-[10px]">
+                  <span className="text-(--text-secondary) font-normal text-[10px]">
                     {t("Downbeats Only")}
                   </span>
                   <div className="flex gap-1">
-                    <Button type="primary" onClick={() => handleUpdateConfig({ snapToDownbeats: false })} htmlType="button" aria-label={t("All Beats")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (!config.snapToDownbeats ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"))}>
+                    <Button type="primary" onClick={() => handleUpdateConfig({ snapToDownbeats: false })} htmlType="button" aria-label={t("All Beats")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (!config.snapToDownbeats ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"))}>
                       <span className="truncate">{t("All Beats")}</span>
                     </Button>
-                    <Button type="primary" onClick={() => handleUpdateConfig({ snapToDownbeats: true })} htmlType="button" aria-label={t("Downbeats")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (config.snapToDownbeats ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"))}>
+                    <Button type="primary" onClick={() => handleUpdateConfig({ snapToDownbeats: true })} htmlType="button" aria-label={t("Downbeats")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (config.snapToDownbeats ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"))}>
                       <span className="truncate">{t("Downbeats")}</span>
                     </Button>
                   </div>
@@ -307,7 +307,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
 
           {previewTimings.length > 0 && (
             <div className="space-y-2">
-              <span className="text-(--text-primary)-2 font-normal text-[9px]">
+              <span className="text-(--text-secondary) font-normal text-[9px]">
                 {t("Preview:")}
               </span>
               <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-2 max-h-24 overflow-y-auto space-y-1">
@@ -316,7 +316,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                     key={timing.clipId}
                     className="flex items-center justify-between text-[9px]"
                   >
-                    <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                    <span className="text-(--text-secondary) font-normal text-[9px]">
                       {t("Clip")} {idx + 1}
                     </span>
                     <span className="text-(--text-primary) font-normal text-[9px]">
@@ -325,7 +325,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                   </div>
                 ))}
                 {previewTimings.length > 5 && (
-                  <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                  <span className="text-(--text-secondary) font-normal text-[9px]">
                     ...and {previewTimings.length - 5} {t("more")}
                   </span>
                 )}
@@ -360,7 +360,7 @@ export const AudioTextSyncPanel: React.FC<BeatSyncPanelProps> = ({ clipId }) => 
                   : t("Sync {length} Clips to Beats", { length: String(previewTimings.length) })}</span>
           </Button>
 
-          <Button type="primary" onClick={handleAnalyzeBeats} htmlType="button" aria-label={t("Re-analyze Beats")} disabled={(isProcessing)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full">
+          <Button type="primary" onClick={handleAnalyzeBeats} htmlType="button" aria-label={t("Re-analyze Beats")} disabled={(isProcessing)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) w-full">
             <span className="truncate">{t("Re-analyze Beats")}</span>
           </Button>
         </div>

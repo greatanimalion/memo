@@ -31,7 +31,7 @@ export const WhichProjectDialog: React.FC<WhichProjectDialogProps> = ({ fileCoun
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Which project?")}</h3>
-          <p className="m-0 text-sm text-(--text-primary)-2">
+          <p className="m-0 text-sm text-(--text-secondary)">
             {t("No project is open. Choose the project to import {target} into.", {
               target:
                 fileCount === 1

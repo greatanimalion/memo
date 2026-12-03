@@ -158,7 +158,7 @@ export function ExportPresetManager({
         </Button>
       </div>
       {!settingsValid && (
-        <p className="w-full text-[11px] text-(--text-primary)-muted">
+        <p className="w-full text-[11px] text-(--text-muted)">
           {t("Complete the export settings (for example the bitrate) to save them.")}
         </p>
       )}
@@ -257,7 +257,7 @@ export function ExportPresetManager({
       </div>
       )}
       {message && (
-        <p role="status" className="w-full text-[11px] text-(--text-primary)-muted">
+        <p role="status" className="w-full text-[11px] text-(--text-muted)">
           {message}
         </p>
       )}

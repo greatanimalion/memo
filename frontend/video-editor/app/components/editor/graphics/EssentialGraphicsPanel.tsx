@@ -111,7 +111,7 @@ const NumberField: React.FC<{ label: string; value: number; onCommit: (value: nu
   const shown = String(Math.round(value * 100) / 100);
   React.useEffect(() => setDraft(shown), [shown]);
   return (
-    <label className="flex items-center gap-1 text-[11px] text-(--text-primary)-muted">
+    <label className="flex items-center gap-1 text-[11px] text-(--text-muted)">
       {label}
       <Input
         aria-label={label}
@@ -174,7 +174,7 @@ const BrowseTab: React.FC = () => {
             type="text"
             size="small"
             aria-pressed={category === item.id}
-            className={`h-6 px-2 text-[11px] ${category === item.id ? "bg-bg-3 text-(--text-primary)" : "text-(--text-primary)-muted"}`}
+            className={`h-6 px-2 text-[11px] ${category === item.id ? "bg-bg-3 text-(--text-primary)" : "text-(--text-muted)"}`}
             onClick={() => setCategory(item.id)}
           >
             {item.name}
@@ -195,7 +195,7 @@ const BrowseTab: React.FC = () => {
               >
                 <GraphicTemplateThumb template={template} wide={template.category === "lower-third"} />
                 <span className="mt-1 block truncate text-[11px] font-medium text-(--text-primary)">{template.name}</span>
-                <span className="block truncate text-[10px] text-(--text-primary)-muted">
+                <span className="block truncate text-[10px] text-(--text-muted)">
                   {templateCaption(template)}
                 </span>
               </button>
@@ -225,7 +225,7 @@ const BrowseTab: React.FC = () => {
           );
         })}
       </div>
-      {shown.length === 0 && <p className="text-xs text-(--text-primary)-muted">{t("No templates in this category yet.")}</p>}
+      {shown.length === 0 && <p className="text-xs text-(--text-muted)">{t("No templates in this category yet.")}</p>}
       <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
         <Button
           type="default"
@@ -251,7 +251,7 @@ const BrowseTab: React.FC = () => {
         <Button type="default" size="small" className="justify-start gap-1.5" onClick={() => fileInput.current?.click()}>
           <Upload size={13} aria-hidden /> {t("Import template…")}
         </Button>
-        <p className="text-[10px] text-(--text-primary)-muted">{t("OpenReel templates (.openreel-template) and Premiere Motion Graphics Templates (.mogrt).")}</p>
+        <p className="text-[10px] text-(--text-muted)">{t("OpenReel templates (.openreel-template) and Premiere Motion Graphics Templates (.mogrt).")}</p>
         {mogrt && <MogrtImportReportPanel report={mogrt.report} failure={mogrt.failure} onDismiss={() => setMogrt(null)} />}
       </div>
     </div>
@@ -349,14 +349,14 @@ export const GraphicTemplateEditor: React.FC<{
     <div className="flex flex-col gap-4" data-testid="graphic-edit">
       <header className="flex flex-col gap-0.5">
         <h3 className="text-sm font-semibold text-(--text-primary) truncate">{title}</h3>
-        <p className="text-[11px] text-(--text-primary)-muted" data-testid="graphic-protection">
+        <p className="text-[11px] text-(--text-muted)" data-testid="graphic-protection">
           {t("Intro")} {Math.round(intro * 100) / 100}{t("s and outro")} {Math.round(outro * 100) / 100}{t("s are protected. Shortest length")} {minDuration}s.
         </p>
       </header>
 
       <section aria-label={t("Layers")} className="flex flex-col gap-1">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Layers")}</h4>
-        <p className="text-[10px] text-(--text-primary)-muted">
+        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{t("Layers")}</h4>
+        <p className="text-[10px] text-(--text-muted)">
           {t("Text draws above shapes and SVG art; order applies within each kind. Shift-click to select several.")}
         </p>
         <ul className="flex flex-col gap-0.5" data-testid="graphic-layer-list">
@@ -383,7 +383,7 @@ export const GraphicTemplateEditor: React.FC<{
                   className="min-w-0 flex-1 truncate text-left text-xs text-(--text-primary)"
                   onClick={(event) => toggleSelect(item.id, event.shiftKey || event.metaKey || event.ctrlKey)}
                 >
-                  {item.name} <span className="text-[10px] text-(--text-primary)-muted">{item.kind}</span>
+                  {item.name} <span className="text-[10px] text-(--text-muted)">{item.kind}</span>
                 </button>
                 <Button
                   
@@ -435,7 +435,7 @@ export const GraphicTemplateEditor: React.FC<{
       </section>
 
       <section aria-label={t("Align and distribute")} className="flex flex-col gap-1.5">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Align and distribute")}</h4>
+        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{t("Align and distribute")}</h4>
         <div className="flex flex-wrap gap-1">
           {ALIGN_ACTIONS.map((action) => (
             <Button
@@ -477,7 +477,7 @@ export const GraphicTemplateEditor: React.FC<{
       {layer ? (
         <>
           <section aria-label={t("Layer geometry")} className="flex flex-col gap-1.5">
-            <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{layer.name}</h4>
+            <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{layer.name}</h4>
             <div className="flex flex-wrap gap-x-3 gap-y-1">
               {/* Pinned layers show where the pin puts them; typing a position releases that axis' pin. */}
               <NumberField
@@ -496,13 +496,13 @@ export const GraphicTemplateEditor: React.FC<{
           </section>
 
           <section aria-label={t("Responsive design")} className="flex flex-col gap-1.5" data-testid="graphic-pins">
-            <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Responsive design")}</h4>
+            <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{t("Responsive design")}</h4>
             {(["horizontal", "vertical"] as const).map((axis) => {
               const edge = pinValue(axis);
               const pin = layer.pin?.[axis];
               return (
                 <div key={axis} className="flex flex-wrap items-center gap-1.5">
-                  <span className="w-[4.25rem] text-[11px] text-(--text-primary)-muted">{t("Pin")} {axis === "horizontal" ? t("horizontal") : t("vertical")}</span>
+                  <span className="w-[4.25rem] text-[11px] text-(--text-muted)">{t("Pin")} {axis === "horizontal" ? t("horizontal") : t("vertical")}</span>
                   <Select
   value={edge}
   onChange={(next) => {
@@ -544,7 +544,7 @@ export const GraphicTemplateEditor: React.FC<{
           </section>
 
           <section aria-label={t("Expose controls")} className="flex flex-col gap-1.5">
-            <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Expose as control")}</h4>
+            <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{t("Expose as control")}</h4>
             <Input
               aria-label={t("Control name")}
               placeholder={t("Control name (optional)")}
@@ -574,12 +574,12 @@ export const GraphicTemplateEditor: React.FC<{
           </section>
         </>
       ) : (
-        <p className="text-[11px] text-(--text-primary)-muted">{t("Select a layer to edit its position, pinning and exposed controls.")}</p>
+        <p className="text-[11px] text-(--text-muted)">{t("Select a layer to edit its position, pinning and exposed controls.")}</p>
       )}
 
       <section aria-label={t("Controls")} className="flex flex-col gap-1.5" data-testid="graphic-param-list">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Exposed controls")}</h4>
-        {template.parameters.length === 0 && <p className="text-[11px] text-(--text-primary)-muted">{t("Nothing exposed yet.")}</p>}
+        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{t("Exposed controls")}</h4>
+        {template.parameters.length === 0 && <p className="text-[11px] text-(--text-muted)">{t("Nothing exposed yet.")}</p>}
         {template.parameters.map((parameter) => (
           <div key={parameter.id} className="flex items-center gap-1" data-param-row={parameter.id}>
             <Input
@@ -652,7 +652,7 @@ export const EssentialGraphicsPanel: React.FC = () => {
         ) : instance ? (
           <EditTab key={instance.id} instance={instance} />
         ) : (
-          <p className="text-xs text-(--text-primary)-muted" data-testid="graphic-edit-empty">
+          <p className="text-xs text-(--text-muted)" data-testid="graphic-edit-empty">
             {t("Select a graphic on the timeline to edit its layers, align and pin them, and choose which properties become controls.")}
           </p>
         )}

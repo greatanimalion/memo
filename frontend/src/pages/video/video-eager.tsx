@@ -30,7 +30,12 @@ function initVideoEditor() {
       useProjectStore.getState().createNewProject("未命名项目");
       return true;
     }
-    if (route === "editor" || route === "welcome" || route === "templates" || route === "recent") {
+    if (route === "welcome") {
+      // 编辑器内的「Back to home」返回主应用首页
+      window.location.hash = "#/";
+      return true;
+    }
+    if (route === "editor" || route === "templates" || route === "recent") {
       return true;
     }
     return false;

@@ -24,7 +24,7 @@ export const ChatMessage = memo(function ChatMessage({
       {!isUser && (
         <div
           className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md ${
-            isUser ? "bg-bg-2 text-(--text-primary)-2" : "bg-accent-soft text-accent"
+            isUser ? "bg-bg-2 text-(--text-secondary)" : "bg-accent-soft text-accent"
           }`}
         >
           <AssistantIcon />
@@ -44,7 +44,7 @@ export const ChatMessage = memo(function ChatMessage({
           !message.text &&
           message.toolCalls.length === 0 && (
             <div
-              className="flex items-center gap-1.5 py-1 text-[12px] text-(--text-primary)-muted"
+              className="flex items-center gap-1.5 py-1 text-[12px] text-(--text-muted)"
               role="status"
             >
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
@@ -59,7 +59,7 @@ export const ChatMessage = memo(function ChatMessage({
           </div>
         )}
         {!isUser && message.notice && (
-          <div className="rounded-md border border-border bg-bg-2/70 px-2.5 py-2 text-[11px] leading-relaxed text-(--text-primary)-2">
+          <div className="rounded-md border border-border bg-bg-2/70 px-2.5 py-2 text-[11px] leading-relaxed text-(--text-secondary)">
             {message.notice}
           </div>
         )}

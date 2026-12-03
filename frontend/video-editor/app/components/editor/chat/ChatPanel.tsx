@@ -58,7 +58,7 @@ function EmptyState({
       </div>
       <div className="text-[13px] font-medium text-(--text-primary)">{t("Edit by chatting")}</div>
       <p
-        className="mt-1 max-w-[14rem] text-[11px] leading-relaxed text-(--text-primary)-muted"
+        className="mt-1 max-w-[14rem] text-[11px] leading-relaxed text-(--text-muted)"
       >
         {hasOpenProject
           ? t("Describe an edit in plain language and the AI will perform it on your timeline.")
@@ -72,7 +72,7 @@ function EmptyState({
           onClick={() =>
             useEditorWorkspaceStore.getState().setAIConnectionOpen(true)
           }
-          className="mt-4 h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
+          className="mt-4 h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"
         >
           {t("Connect a model")}
         </ShadcnButton>
@@ -86,7 +86,7 @@ function EmptyState({
               type="text"
               size="small"
               onClick={() => void send(s)}
-              className="h-7 w-full min-w-0 rounded-md border border-border bg-bg-1/60 px-2.5 py-1.5 text-left text-[11px] font-semibold text-(--text-primary)-2 transition-colors hover:border-accent/50 hover:bg-hover hover:text-(--text-primary)"
+              className="h-7 w-full min-w-0 rounded-md border border-border bg-bg-1/60 px-2.5 py-1.5 text-left text-[11px] font-semibold text-(--text-secondary) transition-colors hover:border-accent/50 hover:bg-hover hover:text-(--text-primary)"
             >
               <span className="truncate">{t(s)}</span>
             </ShadcnButton>
@@ -177,7 +177,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
               ...(totalTokens > 0
                 ? [{
                     label: (
-                      <span className="text-[11px] font-normal text-(--text-primary)-muted">
+                      <span className="text-[11px] font-normal text-(--text-muted)">
                         {t("{label} tokens · {input} in · {output} out", {
                           label: tokenLabel,
                           input: usage.inputTokens,
@@ -200,7 +200,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
       <ChatMessage key={message.id} message={message} pending={busy && index === messages.length - 1 && message.role === "assistant"}/>
     )}
     {keepGoing && <ShadcnButton htmlType="button" type="default" size="small" disabled={busy} onClick={() => void useChatStore.getState().send("Continue where you left off.")}
-      className="mt-2 h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">{t("Keep going")}</ShadcnButton>}
+      className="mt-2 h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">{t("Keep going")}</ShadcnButton>}
     {pendingConfirm && <InlineConfirmCard call={pendingConfirm.call}/>}
     {error && <ChatErrorCard error={error} onDismiss={clearError} onOpenSettings={openSettings} onNewChat={() => { newChat(); setDraft(""); setHistoryOpen(false); }}/>}
   </>;

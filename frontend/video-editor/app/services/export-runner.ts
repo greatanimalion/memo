@@ -336,49 +336,6 @@ export async function createDownloadWritable(
   const ext = filename.split(".").pop() || "mp4";
   if (options?.delivery === "download") return createFallbackWritable(filename, mime);
 
-  if (typeof window.openreel?.fs?.showSaveDialog === "function") {
-    const chosen = await window.openreel.fs.showSaveDialog({
-      defaultPath: filename,
-      filters: [{ name: "Media file", extensions: [ext] }],
-    });
-    if (!chosen) {
-      throw new DOMException("User cancelled", "AbortError");
-    }
-    (window as { __openreelExportPath?: string }).__openreelExportPath = chosen;
-    const handleId = await window.openreel.fs.openWrite(chosen);
-    let cursor = 0;
-    return {
-      async seek(position: number) {
-        cursor = position;
-      },
-      async write(data: unknown) {
-        let bytes: ArrayBuffer | Uint8Array;
-        if (data instanceof ArrayBuffer) {
-          bytes = data;
-        } else if (data instanceof Uint8Array) {
-          bytes = data;
-        } else if (ArrayBuffer.isView(data)) {
-          bytes = new Uint8Array(
-            data.buffer as ArrayBuffer,
-            data.byteOffset,
-            data.byteLength,
-          );
-        } else {
-          return;
-        }
-        await window.openreel!.fs.writeChunk(handleId, bytes, cursor);
-        cursor += bytes.byteLength;
-      },
-      async close() {
-        await window.openreel!.fs.closeWrite(handleId);
-      },
-      async abort() {
-        await window.openreel!.fs.abortWrite(handleId);
-      },
-      async truncate() {},
-    } as unknown as FileSystemWritableFileStream;
-  }
-
   if ("showSaveFilePicker" in window) {
     let destinationChosen = false;
     try {
@@ -582,7 +539,7 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
           const sourceMedia = finalResult.stats?.sourceMedia;
           const lightLevel = finalResult.stats?.hdrLightLevel;
           const lightNote = lightLevel ? `Measured from the rendered frames: MaxCLL ${lightLevel.maxCll} nits, MaxFALL ${lightLevel.maxFall} nits.` : "";
-          const note = [smartRender?.summary, sourceMedia ? describeExportSource(sourceMedia, window.openreel?.platform === "desktop") : "", lightNote].filter(Boolean).join(" ");
+          const note = [smartRender?.summary, sourceMedia ? describeExportSource(sourceMedia, false) : "", lightNote].filter(Boolean).join(" ");
           if (note) toast.info(translateNow("Export finished"), note);
           reportExportLoudness(finalResult.stats?.loudness);
           activeWritable.current = null;
@@ -636,60 +593,6 @@ export function useExportRunner(options: ExportRunnerOptions): UseExportRunner {
       opts?: { streamToFile?: boolean; delivery?: ExportDeliveryMode },
     ): Promise<FileSystemWritableFileStream> => {
       const mime = mimeForExt(ext);
-
-      if (typeof window.openreel?.fs?.showSaveDialog === "function") {
-        const chosen = await window.openreel.fs.showSaveDialog({
-          defaultPath: filename,
-          filters: [{ name: "Media file", extensions: [ext] }],
-        });
-        if (!chosen) {
-          throw new DOMException("User cancelled", "AbortError");
-        }
-        (window as { __openreelExportPath?: string }).__openreelExportPath = chosen;
-
-        // The WAV path and any WebCodecs export (streamToFile) mux directly to
-        // disk through the fs bridge. The native ffmpeg video path writes the
-        // file itself via __openreelExportPath, so it gets the no-op stub below.
-        if (ext === "wav" || ext === "ac3" || ext === "ec3" || opts?.streamToFile === true) {
-          const handleId = await window.openreel.fs.openWrite(chosen);
-          let cursor = 0;
-          return {
-            async seek(position: number) {
-              cursor = position;
-            },
-            async write(data: unknown) {
-              let bytes: ArrayBuffer | Uint8Array;
-              if (data instanceof ArrayBuffer) {
-                bytes = data;
-              } else if (data instanceof Uint8Array) {
-                bytes = data;
-              } else if (ArrayBuffer.isView(data)) {
-                bytes = new Uint8Array(data.buffer as ArrayBuffer, data.byteOffset, data.byteLength);
-              } else {
-                return;
-              }
-              await window.openreel!.fs.writeChunk(handleId, bytes, cursor);
-              cursor += bytes.byteLength;
-            },
-            async close() {
-              await window.openreel!.fs.closeWrite(handleId);
-            },
-            async abort() {
-              await window.openreel!.fs.abortWrite(handleId);
-            },
-            async truncate() {},
-          } as unknown as FileSystemWritableFileStream;
-        }
-
-        return {
-          async seek() {},
-          async write() {},
-          async close() {},
-          async abort() {},
-          async truncate() {},
-        } as unknown as FileSystemWritableFileStream;
-      }
-
       return createDownloadWritable(filename, mime, { delivery: opts?.delivery });
     },
     [],

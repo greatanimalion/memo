@@ -26,19 +26,19 @@ export const RawSourceSection: React.FC<{ clipId: string }> = ({ clipId }) => {
       <div className="space-y-2 text-xs" data-testid="inspector-raw-source">
         {settings ? (
           <dl className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-1">
-            <dt className="text-(--text-primary)-3">{t("White balance")}</dt>
+            <dt className="text-(--text-tertiary)">{t("White balance")}</dt>
             <dd>{settings.temperature} {t("K, tint")} {settings.tint > 0 ? `+${settings.tint}` : settings.tint}</dd>
-            <dt className="text-(--text-primary)-3">{t("Exposure")}</dt>
+            <dt className="text-(--text-tertiary)">{t("Exposure")}</dt>
             <dd>{settings.exposure > 0 ? "+" : ""}{settings.exposure.toFixed(2)} EV</dd>
-            <dt className="text-(--text-primary)-3">{t("Highlights")}</dt>
+            <dt className="text-(--text-tertiary)">{t("Highlights")}</dt>
             <dd>{Math.round(settings.highlightRecovery * 100)}% recovery</dd>
-            <dt className="text-(--text-primary)-3">{t("Demosaic")}</dt>
+            <dt className="text-(--text-tertiary)">{t("Demosaic")}</dt>
             <dd>{settings.demosaic}</dd>
-            <dt className="text-(--text-primary)-3">{t("Output")}</dt>
+            <dt className="text-(--text-tertiary)">{t("Output")}</dt>
             <dd>{settings.outputColorSpace}</dd>
           </dl>
         ) : (
-          <p className="text-(--text-primary)-3">{t("Developed when it was imported (")}{media.raw.format.toUpperCase()}).</p>
+          <p className="text-(--text-tertiary)">{t("Developed when it was imported (")}{media.raw.format.toUpperCase()}).</p>
         )}
         <Button type="default" size="small" onClick={() => setOpen(true)} data-testid="inspector-raw-open">
           {t("RAW Source Settings…")}

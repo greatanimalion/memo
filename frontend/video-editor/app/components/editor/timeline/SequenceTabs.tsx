@@ -118,7 +118,7 @@ export const NewSequenceDialog: React.FC<{ open: boolean; onOpenChange: (open: b
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("New sequence")}</h3>
-          <p className="m-0 text-sm text-(--text-primary)-2">{t("Opens in its own tab. It starts empty with a video and an audio track.")}</p>
+          <p className="m-0 text-sm text-(--text-secondary)">{t("Opens in its own tab. It starts empty with a video and an audio track.")}</p>
         </div>
         <div className="flex flex-col gap-2.5 text-xs">
           <label className="flex flex-col gap-1">
@@ -238,10 +238,10 @@ export const SequenceTabs: React.FC = React.memo(function SequenceTabs() {
                 className={`group flex max-w-47.5 shrink-0 cursor-pointer select-none items-center gap-1.5 border-x border-t px-2 text-[11.5px] transition-colors ${
                   active
                     ? "border-border border-b-transparent bg-tl-bg text-(--text-primary) shadow-[inset_0_2px_0_0_var(--accent,#10b981)]"
-                    : "border-transparent text-(--text-primary)-3 hover:bg-bg-2 hover:text-(--text-primary)"
+                    : "border-transparent text-(--text-tertiary) hover:bg-bg-2 hover:text-(--text-primary)"
                 } ${dragOver === sequence.id ? "ring-1 ring-inset ring-accent/70" : ""}`}
               >
-                <Layers size={12} aria-hidden className={active ? "text-accent" : "text-(--text-primary)-muted"} />
+                <Layers size={12} aria-hidden className={active ? "text-accent" : "text-(--text-muted)"} />
                 {renamingId === sequence.id ? (
                   <SequenceNameEditor sequence={sequence} onDone={() => setRenamingId(null)} />
                 ) : (
@@ -256,7 +256,7 @@ export const SequenceTabs: React.FC = React.memo(function SequenceTabs() {
                       event.stopPropagation();
                       void closeSequenceTabCommand(sequence.id);
                     }}
-                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] text-(--text-primary)-muted opacity-60 hover:bg-bg-3 hover:text-(--text-primary) group-hover:opacity-100"
+                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] text-(--text-muted) opacity-60 hover:bg-bg-3 hover:text-(--text-primary) group-hover:opacity-100"
                   >
                     <X size={10} aria-hidden />
                   </button>
@@ -274,7 +274,7 @@ export const SequenceTabs: React.FC = React.memo(function SequenceTabs() {
             type="button"
             aria-label={t("New sequence")}
             data-testid="sequence-tab-new"
-            className="my-auto ml-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] text-(--text-primary)-3 hover:bg-bg-2 hover:text-(--text-primary)"
+            className="my-auto ml-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] text-(--text-tertiary) hover:bg-bg-2 hover:text-(--text-primary)"
           >
             <Plus size={12} aria-hidden />
           </button>

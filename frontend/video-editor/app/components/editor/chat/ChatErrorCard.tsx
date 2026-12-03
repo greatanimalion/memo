@@ -169,7 +169,7 @@ export function ChatErrorCard({
           <div className="text-[12px] font-semibold text-(--text-primary)">
             {presentation.title}
           </div>
-          <div className="mt-1 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-(--text-primary)-2">
+          <div className="mt-1 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-(--text-secondary)">
             {presentation.message}
           </div>
         </div>
@@ -180,7 +180,7 @@ export function ChatErrorCard({
           size="small"
           type="text"
           onClick={onDismiss}
-          className="-mr-1 -mt-1 h-7 w-7 shrink-0 p-0 text-(--text-primary)-muted transition-colors hover:text-(--text-primary)"
+          className="-mr-1 -mt-1 h-7 w-7 shrink-0 p-0 text-(--text-muted) transition-colors hover:text-(--text-primary)"
         ><X size={13} aria-hidden /></Button>
       </div>
 
@@ -188,9 +188,9 @@ export function ChatErrorCard({
         <Collapse
   ghost
   className="mt-2 rounded-lg bg-bg-2/70 px-2.5 py-2"
-  items={[{ key: "item", label: (<Button htmlType="button" type="text" size="small" className="group flex h-auto w-full select-none items-center justify-between gap-2 whitespace-normal p-0 text-left text-[10px] font-medium leading-[inherit] text-(--text-primary)-muted hover:bg-transparent hover:text-(--text-primary)-2 [&_svg]:size-3">
+  items={[{ key: "item", label: (<Button htmlType="button" type="text" size="small" className="group flex h-auto w-full select-none items-center justify-between gap-2 whitespace-normal p-0 text-left text-[10px] font-medium leading-[inherit] text-(--text-muted) hover:bg-transparent hover:text-(--text-secondary) [&_svg]:size-3">
             <span className="min-w-0">{t("Technical details")}</span><ChevronRight size={12} aria-hidden className="shrink-0 transition-transform group-data-[state=open]:rotate-90" />
-          </Button>), children: (<><pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-(--text-primary)-muted">
+          </Button>), children: (<><pre className="mt-2 max-h-28 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-(--text-muted)">
             {presentation.details}
           </pre></>), showArrow: false }]}
 />
@@ -206,7 +206,7 @@ export function ChatErrorCard({
             if (action === "new-chat") onNewChat();
             else if (action) onOpenSettings(action);
           }}
-          className="mt-2.5 h-7 w-full rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
+          className="mt-2.5 h-7 w-full rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"
         >{presentation.actionLabel ?? t("Fix issue")}</Button>
       )}
     </div>

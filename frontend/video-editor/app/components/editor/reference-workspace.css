@@ -1,14 +1,5 @@
 /* new-screens is authored at 2×: the canonical viewport is 1440 × 900. */
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 100 800;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
-    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* 不再内置 JetBrains Mono 字体文件，直接使用系统等宽字体回退。 */
 :root {
   --topbar-h: 44px;
   --media-w: 300px;
@@ -24,51 +15,36 @@
   --c-audio-waveform: #62d6a6;
   --c-music-waveform: #e8be62;
 }
-[data-theme="dark"],
-.dark {
-  --bg: #111214;
-  --bg-1: #141518;
-  --bg-2: #1a1b1f;
-  --bg-3: #2a2c31;
-  --bg-elev: #1a1b1f;
-  --border: #222428;
-  --border-strong: #33363c;
-  --fg: #e8e9ec;
-  --fg-2: #c4c6cc;
-  --fg-3: #a1a4ac;
-  --fg-muted: #858992;
-  --hover: #24262b;
-  --selected: #1e2a25;
-  --track-bg: #111214;
-  --tl-bg: #0e0f11;
-  --stage-bg: #0a0a0c;
-  --screen-bg: #0a0a0c;
-  --accent: #2bd49a;
-  --accent-strong: #16b88a;
-  --accent-soft: #1e2a25;
-  --accent-fg: #062a1d;
+/* 编辑器不再维护独立主题：全部映射到主应用的主题变量，跟随 8 套主题切换。 */
+:root {
+  --bg: var(--bg-color);
+  --bg-1: var(--bg-primary);
+  --bg-2: var(--bg-secondary);
+  --bg-3: var(--bg-tertiary);
+  --bg-elev: var(--bg-secondary);
+  --border: var(--border-color);
+  --border-strong: var(--border-color);
+  --fg: var(--text-color);
+  --fg-2: var(--text-secondary);
+  --fg-3: var(--text-tertiary);
+  --fg-muted: var(--text-muted);
+  --hover: var(--bg-hover);
+  --selected: var(--bg-active);
+  --track-bg: var(--bg-primary);
+  --tl-bg: var(--bg-primary);
+  --stage-bg: var(--bg-secondary);
+  --screen-bg: var(--bg-secondary);
+  --accent: var(--accent-color);
+  --accent-strong: var(--accent-color);
+  --accent-soft: var(--bg-active);
+  --accent-fg: #ffffff;
   --accent-glow: transparent;
-  --background: 225 6% 7%;
-  --foreground: 228 11% 91%;
-  --card: 220 7% 8%;
-  --card-foreground: 228 11% 91%;
-  --popover: 225 7% 11%;
-  --popover-foreground: 228 11% 91%;
-  --primary: 159.4 66.3% 50%;
-  --primary-foreground: 160 75% 9%;
-  --secondary: 225 7% 11%;
-  --secondary-foreground: 228 11% 91%;
-  --muted: 225 7% 11%;
-  --muted-foreground: 225 7% 65%;
-  --input: 223 7.7% 17.8%;
-  --ai-selected-bg: #2d2545;
-  --ai-selected-fg: #dcd0ff;
-  --chip-selected-bg: #26282d;
-  --control-bg: #0f1012;
-  --text-button-bg: #1c1d21;
-  --ring: 159.4 66.3% 50%;
+  --ai-selected-bg: var(--bg-active);
+  --ai-selected-fg: var(--accent-color);
+  --chip-selected-bg: var(--bg-active);
+  --control-bg: var(--bg-primary);
+  --text-button-bg: var(--bg-tertiary);
   --radius: 0.5rem;
-  color-scheme: dark;
 }
 .editor-shell {
   font-size: 12px;
@@ -344,8 +320,8 @@
 }
 .workspace-export[data-export-state="error"] {
   max-width: 180px;
-  background: hsl(var(--destructive));
-  color: hsl(var(--destructive-foreground));
+  background: var(--error-color);
+  color: #ffffff;
 }
 .workspace-export .editor-export-state-icon {
   width: 12px;
@@ -1241,7 +1217,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
   flex: 1;
-  border: 1px solid hsl(var(--input));
+  border: 1px solid var(--border-color);
   border-radius: 6px;
   padding: 2px;
   background: var(--control-bg, var(--bg));
@@ -1329,18 +1305,6 @@
 }
 .workspace-formats > label[data-selected="true"]:hover {
   background: var(--accent-soft);
-}
-.workspace-native-darwin {
-  padding-left: 84px;
-}
-.workspace-topbar[class*="workspace-native"] > * {
-  -webkit-app-region: no-drag;
-}
-.workspace-topbar[class*="workspace-native"] .workspace-project {
-  -webkit-app-region: drag;
-}
-.workspace-topbar[class*="workspace-native"] input {
-  -webkit-app-region: no-drag;
 }
 .workspace-timeline-toolbar {
   display: flex;
@@ -3825,7 +3789,7 @@ button.workspace-track-badge:hover {
   width: 104px;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid hsl(var(--input));
+  border: 1px solid var(--border-color);
   border-radius: 5px;
   background: var(--control-bg);
   color: var(--fg);

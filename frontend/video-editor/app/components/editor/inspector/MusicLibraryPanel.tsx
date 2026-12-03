@@ -729,7 +729,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
               ))}
             </div>
           ) : libraryStatus === "error" ? (
-            <p role="alert" className="p-6 text-center text-xs text-(--text-primary)-muted">
+            <p role="alert" className="p-6 text-center text-xs text-(--text-muted)">
               {t("Sound library unavailable. Reload the editor to try again.")}
             </p>
           ) : sounds.length ? (
@@ -768,7 +768,7 @@ export const MusicLibraryPanel: React.FC<{ source?: "music" | "sfx" }> = ({
               />
             ))
           ) : (
-            <div className="p-6 text-center text-xs text-(--text-primary)-3">
+            <div className="p-6 text-center text-xs text-(--text-tertiary)">
               <Volume2 className="mx-auto mb-2" />
               {t("No sounds found")}
               <br />

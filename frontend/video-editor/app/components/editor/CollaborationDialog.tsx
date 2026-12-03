@@ -18,7 +18,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
   const t = useT();
   return (
     <div className="flex items-center gap-2" data-testid={`collab-invite-${label.toLowerCase()}`}>
-      <span className="w-14 shrink-0 text-xs text-(--text-primary)-2">{label}</span>
+      <span className="w-14 shrink-0 text-xs text-(--text-secondary)">{label}</span>
       <Input aria-label={t("{label} invite link", { label })} readOnly value={value} onFocus={(event) => event.currentTarget.select()} />
       <Button htmlType="button" size="small" type="default" onClick={() => void navigator.clipboard.writeText(value).then(() => toast.success(t("Invite link copied")), () => toast.error(t("Could not copy the link")))}>{t("Copy")}</Button>
     </div>
@@ -43,13 +43,13 @@ function LockList() {
   const mine = (clientId: string) => clientId === snapshot.clientId;
   return (
     <section aria-label={t("Soft locks")} className="space-y-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-primary)-2">{t("Soft locks")}</h3>
-      <p className="text-xs text-(--text-primary)-muted">{t("Lock a bin or the active sequence while you work in it. Others can still look, but their edits to it are refused until you release it (locks also expire after two idle minutes).")}</p>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">{t("Soft locks")}</h3>
+      <p className="text-xs text-(--text-muted)">{t("Lock a bin or the active sequence while you work in it. Others can still look, but their edits to it are refused until you release it (locks also expire after two idle minutes).")}</p>
       <ul className="space-y-1" data-testid="collab-locks">
-        {snapshot.locks.length === 0 && <li className="text-xs text-(--text-primary)-muted">{t("Nothing is locked.")}</li>}
+        {snapshot.locks.length === 0 && <li className="text-xs text-(--text-muted)">{t("Nothing is locked.")}</li>}
         {snapshot.locks.map((lock) => (
           <li key={lock.resource} className="flex items-center gap-2 text-sm">
-            <span className="min-w-0 flex-1 truncate">{label(lock.resource)} <span className="text-(--text-primary)-2">{t("held by")} {mine(lock.clientId) ? t("you") : lock.user.name}</span></span>
+            <span className="min-w-0 flex-1 truncate">{label(lock.resource)} <span className="text-(--text-secondary)">{t("held by")} {mine(lock.clientId) ? t("you") : lock.user.name}</span></span>
             {mine(lock.clientId)
               ? <Button htmlType="button" size="small" type="default" onClick={() => void act(lock.resource, false)}>{t("Release")}</Button>
               : <Button htmlType="button" size="small" type="default" onClick={() => void act(lock.resource, true, true)}>{t("Take over")}</Button>}
@@ -145,7 +145,7 @@ export function CollaborationDialog() {
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Collaborate")}</h3>
-          <p className="m-0 text-sm text-(--text-primary)-2">{t("Edit this project together in real time. Media files are not uploaded: each person links their own copy of the footage.")}</p>
+          <p className="m-0 text-sm text-(--text-secondary)">{t("Edit this project together in real time. Media files are not uploaded: each person links their own copy of the footage.")}</p>
         </div>
 
         {error && <p role="alert" className="rounded-md border border-border bg-status-warning/10 px-3 py-2 text-xs" data-testid="collab-error">{error}</p>}
@@ -155,16 +155,16 @@ export function CollaborationDialog() {
             <div className="flex items-center gap-2 text-sm" data-testid="collab-status" data-connection={connection}>
               <span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: connection === "live" ? "var(--status-success, #30a46c)" : connection === "offline" ? "var(--status-warning, #f76b15)" : "var(--fg-muted, #888)" }} />
               <span>{connection === "live" ? t("Connected") : connection === "offline" ? t("Offline: your edits are kept and will merge when you reconnect") : t("Connecting…")}</span>
-              {snapshot && snapshot.pending > 0 && <span className="text-(--text-primary)-2">· {snapshot.pending} {t("waiting to sync")}</span>}
+              {snapshot && snapshot.pending > 0 && <span className="text-(--text-secondary)">· {snapshot.pending} {t("waiting to sync")}</span>}
               {snapshot?.role === "viewer" && <span className="rounded bg-bg-2 px-1.5 py-0.5 text-xs">{t("View only")}</span>}
             </div>
             <CollaboratorAvatars />
             {sessionInfo.invites && (
               <section aria-label={t("Invite people")} className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-primary)-2">{t("Invite people")}</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">{t("Invite people")}</h3>
                 <CopyField label={t("Editor")} value={sessionInfo.invites.editor} />
                 <CopyField label={t("Viewer")} value={sessionInfo.invites.viewer} />
-                <p className="text-xs text-(--text-primary)-muted">{t("Anyone with a link can join, so share it only with people you trust. The key lives after the # and is never sent to a web server.")}</p>
+                <p className="text-xs text-(--text-muted)">{t("Anyone with a link can join, so share it only with people you trust. The key lives after the # and is never sent to a web server.")}</p>
               </section>
             )}
             <LockList />
@@ -175,7 +175,7 @@ export function CollaborationDialog() {
         ) : (
           <div className="space-y-4">
             <label className="block space-y-1 text-sm">
-              <span className="text-xs text-(--text-primary)-2">{t("Your name")}</span>
+              <span className="text-xs text-(--text-secondary)">{t("Your name")}</span>
               <Input aria-label={t("Your name")} placeholder={t("Shown to collaborators")} value={resolvedName} onChange={(event) => setDisplayName(event.target.value)} maxLength={40} />
             </label>
 
@@ -195,16 +195,16 @@ export function CollaborationDialog() {
             ) : (
               <>
                 <section className="space-y-2" aria-label={t("Start session")}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-primary)-2">{t("Share this project")}</h3>
-                  <p className="text-xs text-(--text-primary)-muted">{t("Starts a room from the open project. You get an editor link and a view-only link.")}</p>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">{t("Share this project")}</h3>
+                  <p className="text-xs text-(--text-muted)">{t("Starts a room from the open project. You get an editor link and a view-only link.")}</p>
                   <div className="flex items-center justify-between gap-2">
-                    <button type="button" className="text-xs text-(--text-primary)-2 underline" onClick={() => setAdvanced((v) => !v)}>{advanced ? t("Hide server") : t("Server…")}</button>
+                    <button type="button" className="text-xs text-(--text-secondary) underline" onClick={() => setAdvanced((v) => !v)}>{advanced ? t("Hide server") : t("Server…")}</button>
                     <Button type="primary" htmlType="button" disabled={busy} onClick={() => void start()}>{t("Start session")}</Button>
                   </div>
                   {advanced && <Input aria-label={t("Collaboration server")} placeholder={OPENREEL_CLOUD_URL} value={server} onChange={(event) => setServer(event.target.value)} />}
                 </section>
                 <section className="space-y-2" aria-label={t("Join session")}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-primary)-2">{t("Join with an invite link")}</h3>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-(--text-secondary)">{t("Join with an invite link")}</h3>
                   <Input aria-label={t("Invite link")} placeholder={t("Paste an invite link")} value={link} onChange={(event) => setLink(event.target.value)} />
                   <div className="flex justify-end">
                     <Button htmlType="button" type="default" disabled={busy || !invite} onClick={() => void join()}>{t("Join session")}</Button>

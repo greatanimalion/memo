@@ -66,7 +66,7 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
               {<Play size={20} className="text-white" aria-hidden />}
             </Button>
           ) : (
-            <Button type="text" size="small" onClick={onPause} htmlType="button" aria-label={t("Pause recording")} title={t("Pause recording")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 w-9 border border-border text-(--text-primary)-2 hover:text-(--text-primary) p-3 bg-warning/20 hover:bg-warning/30 rounded-xl transition-colors">
+            <Button type="text" size="small" onClick={onPause} htmlType="button" aria-label={t("Pause recording")} title={t("Pause recording")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 w-9 border border-border text-(--text-secondary) hover:text-(--text-primary) p-3 bg-warning/20 hover:bg-warning/30 rounded-xl transition-colors">
               {<Pause size={20} className="text-warning" aria-hidden />}
             </Button>
           )}
@@ -75,7 +75,7 @@ export const RecordingControls: React.FC<RecordingControlsProps> = ({
             {<Square size={20} className="text-white fill-white" aria-hidden />}
           </Button>
 
-          <Button type="text" size="small" onClick={onCancel} htmlType="button" aria-label={t("Cancel recording")} title={t("Cancel recording")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 w-9 text-(--text-primary)-muted hover:text-(--text-primary) p-3 bg-background-tertiary hover:bg-background-elevated rounded-xl transition-colors">
+          <Button type="text" size="small" onClick={onCancel} htmlType="button" aria-label={t("Cancel recording")} title={t("Cancel recording")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-9 w-9 text-(--text-muted) hover:text-(--text-primary) p-3 bg-background-tertiary hover:bg-background-elevated rounded-xl transition-colors">
             {<X size={20} className="text-text-muted" aria-hidden />}
           </Button>
         </div>

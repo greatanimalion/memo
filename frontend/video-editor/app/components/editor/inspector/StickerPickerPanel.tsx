@@ -55,7 +55,7 @@ const CategoryChip: React.FC<{ id: string; name: string; selected: boolean; onSe
       onClick={onSelect}
       className={cn(
         "inline-flex h-7 w-8 shrink-0 items-center justify-center rounded-[7px] p-0 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-        selected ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)",
+        selected ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)",
       )}
     >
       <Icon size={14} aria-hidden />
@@ -107,9 +107,9 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, onAdd }) => {
         className="h-10 w-10 object-contain"
       />
     ) : (
-      <ImageIcon size={24} className="text-(--text-primary)-muted" aria-hidden />
+      <ImageIcon size={24} className="text-(--text-muted)" aria-hidden />
     )}
-    <span className="line-clamp-2 max-w-full text-center text-(--text-primary)-2 font-normal text-[10px] leading-tight">
+    <span className="line-clamp-2 max-w-full text-center text-(--text-secondary) font-normal text-[10px] leading-tight">
       {sticker.name}
     </span>
   </Button>
@@ -249,25 +249,25 @@ export const StickerPickerPanel: React.FC = () => {
   return (
     <div className="space-y-3">
       <div className="flex gap-1">
-        <Button type="primary" onClick={() => setActiveTab("emojis")} htmlType="button" aria-label={t("Emojis")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "emojis" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"), "flex-1")}>
+        <Button type="primary" onClick={() => setActiveTab("emojis")} htmlType="button" aria-label={t("Emojis")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "emojis" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"), "flex-1")}>
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Smile size={12} aria-hidden />}</span>
           <span className="truncate">{t("Emojis")}</span>
         </Button>
-        <Button type="primary" onClick={() => setActiveTab("stickers")} htmlType="button" aria-label={t("Stickers")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "stickers" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"), "flex-1")}>
+        <Button type="primary" onClick={() => setActiveTab("stickers")} htmlType="button" aria-label={t("Stickers")} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (activeTab === "stickers" ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"), "flex-1")}>
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Sticker size={12} aria-hidden />}</span>
           <span className="truncate">{t("Stickers")}</span>
         </Button>
       </div>
 
       <div className="relative">
-        <div className="relative min-w-0 flex-1"><span aria-hidden className="pointer-events-none absolute left-2 top-1/2 flex -translate-y-1/2 items-center text-(--text-primary)-muted">{<Search size={14} aria-hidden />}</span><Input placeholder={
+        <div className="relative min-w-0 flex-1"><span aria-hidden className="pointer-events-none absolute left-2 top-1/2 flex -translate-y-1/2 items-center text-(--text-muted)">{<Search size={14} aria-hidden />}</span><Input placeholder={
             activeTab === "emojis" ? t("Search emojis...") : t("Search stickers...")
           }
 value={searchQuery}
 aria-label={activeTab === "emojis" ? t("Search emojis") : t("Search stickers")}
 onChange={(event) => setSearchQuery(event.currentTarget.value)}
 style={{ width: "100%" }}
-className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50", "h-7 text-[12px]", "pl-8")} /></div>
+className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-secondary) outline-none transition-colors placeholder:text-(--text-muted) focus:border-accent disabled:cursor-not-allowed disabled:opacity-50", "h-7 text-[12px]", "pl-8")} /></div>
       </div>
 
       {activeTab === "emojis" && !searchQuery && (
@@ -293,10 +293,10 @@ className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-
             <div className="col-span-6 text-center py-4">
               <Smile
                 size={24}
-                className="mx-auto mb-2 text-(--text-primary)-3 opacity-50"
+                className="mx-auto mb-2 text-(--text-tertiary) opacity-50"
                 aria-hidden
               />
-              <span className="text-(--text-primary)-2 font-normal text-[10px]">
+              <span className="text-(--text-secondary) font-normal text-[10px]">
                 {t("No emojis found")}
               </span>
             </div>
@@ -318,13 +318,13 @@ className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-
             <div className="text-center py-4">
               <Sticker
                 size={24}
-                className="mx-auto mb-2 text-(--text-primary)-3 opacity-50"
+                className="mx-auto mb-2 text-(--text-tertiary) opacity-50"
                 aria-hidden
               />
-              <span className="text-(--text-primary)-2 font-normal block text-[10px]">
+              <span className="text-(--text-secondary) font-normal block text-[10px]">
                 {searchQuery ? t("No stickers found") : t("No stickers yet")}
               </span>
-              <span className="text-(--text-primary)-2 font-normal block text-[9px] mt-1">
+              <span className="text-(--text-secondary) font-normal block text-[9px] mt-1">
                 {searchQuery ? t("Try a different search.") : t("Import custom stickers below.")}
               </span>
             </div>
@@ -353,7 +353,7 @@ className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-
             void handleImportSticker(event.currentTarget.files?.[0])
           }
         />
-        <Button type="primary" onClick={() => fileInputRef.current?.click()} htmlType="button" aria-label={(isImporting ? "Importing sticker…" : "Import & Add Sticker").trim() || undefined} disabled={(isImporting)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full">
+        <Button type="primary" onClick={() => fileInputRef.current?.click()} htmlType="button" aria-label={(isImporting ? "Importing sticker…" : "Import & Add Sticker").trim() || undefined} disabled={(isImporting)} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) w-full">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Plus size={12} aria-hidden />}</span>
           <span className="truncate">{isImporting ? t("Importing sticker…") : t("Import & Add Sticker")}</span>
         </Button>
@@ -371,7 +371,7 @@ className={cn("flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-
         ) : null}
       </div>
 
-      <span className="text-(--text-primary)-2 font-normal block text-[9px] text-center">
+      <span className="text-(--text-secondary) font-normal block text-[9px] text-center">
         {activeTab === "emojis"
           ? t("{length} emojis available", { length: String(stickerLibrary.getAllEmojis().length) })
           : t("{length} stickers available", { length: String(allStickers.length) })}

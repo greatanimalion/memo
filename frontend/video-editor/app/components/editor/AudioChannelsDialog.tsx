@@ -147,21 +147,21 @@ export function AudioChannelsDialog() {
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Modify clip: Audio channels")}</h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "truncate")}>{title}{targets.length === 1 ? t(" · {sourceChannels}-channel source", { sourceChannels: String(sourceChannels) }) : t(" · up to {sourceChannels} source channels", { sourceChannels: String(sourceChannels) })}</p>
+          <p className={cn("m-0 text-sm text-(--text-secondary)", "truncate")}>{title}{targets.length === 1 ? t(" · {sourceChannels}-channel source", { sourceChannels: String(sourceChannels) }) : t(" · up to {sourceChannels} source channels", { sourceChannels: String(sourceChannels) })}</p>
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs font-medium text-(--text-primary)-2" id="audio-channels-preset-label">{t("Preset")}</div>
+          <div className="text-xs font-medium text-(--text-secondary)" id="audio-channels-preset-label">{t("Preset")}</div>
           <div aria-labelledby="audio-channels-preset-label" className="justify-start">
             {CHANNEL_PRESETS.map((name) => (
               <Button key={name} value={name} data-testid={`audio-channels-preset-${name}`} className="h-8 px-3 text-xs" type={(name) === (preset ?? "") ? "primary" : "default"} onClick={() => ((value) => { if (value) applyPreset(value as ChannelPreset); })(name)}>{CHANNEL_PRESET_LABELS[name]}</Button>
             ))}
           </div>
-          {preset === null && <p className="text-[11px] text-(--text-primary)-muted" data-testid="audio-channels-custom">{t("Custom mapping")}</p>}
+          {preset === null && <p className="text-[11px] text-(--text-muted)" data-testid="audio-channels-custom">{t("Custom mapping")}</p>}
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs font-medium text-(--text-primary)-2" id="audio-channels-format-label">{t("Clip channel format")}</div>
+          <div className="text-xs font-medium text-(--text-secondary)" id="audio-channels-format-label">{t("Clip channel format")}</div>
           <div aria-labelledby="audio-channels-format-label" className="justify-start">
             {CLIP_CHANNEL_FORMATS.map((format) => (
               <Button key={format} value={format} data-testid={`audio-channels-format-${format}`} className="h-8 px-3 text-xs" type={(format) === (draft.format) ? "primary" : "default"} onClick={() => ((value) => { if (value) setDraft((map) => withFormat(map, value as ClipChannelFormat, sourceChannels)); })(format)}>{format === "mono" ? t("Mono") : format === "stereo" ? t("Stereo") : "5.1"}</Button>
@@ -171,7 +171,7 @@ export function AudioChannelsDialog() {
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <div className="text-xs font-medium text-(--text-primary)-2">{t("Source channel for each clip channel")}</div>
+            <div className="text-xs font-medium text-(--text-secondary)">{t("Source channel for each clip channel")}</div>
             {sourceChannels >= 2 && draft.format !== "5.1" && (
               <div className="flex gap-1">
                 <Button htmlType="button" type="default" size="small" className="h-7 px-2 text-[11px]" data-testid="audio-channels-left-only" onClick={() => setDraft({ format: "mono", sources: [0] })}>{t("Left only")}</Button>
@@ -181,7 +181,7 @@ export function AudioChannelsDialog() {
             )}
           </div>
           <div role="grid" aria-label={t("Channel mapping")} className="overflow-x-auto rounded-md border border-border bg-bg-2" data-testid="audio-channels-grid">
-            <div role="row" className="grid items-center border-b border-border text-[10px] uppercase tracking-wide text-(--text-primary)-muted" style={{ gridTemplateColumns: `minmax(64px,auto) repeat(${columns.length}, minmax(34px,1fr))` }}>
+            <div role="row" className="grid items-center border-b border-border text-[10px] uppercase tracking-wide text-(--text-muted)" style={{ gridTemplateColumns: `minmax(64px,auto) repeat(${columns.length}, minmax(34px,1fr))` }}>
               <div role="columnheader" className="px-2 py-1.5">{t("Clip")}</div>
               {columns.map((column) => <div key={column.key} role="columnheader" className="px-1 py-1.5 text-center">{t(column.label)}</div>)}
             </div>
@@ -207,10 +207,10 @@ export function AudioChannelsDialog() {
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-(--text-primary)-muted" data-testid="audio-channels-summary">
+          <p className="text-[11px] text-(--text-muted)" data-testid="audio-channels-summary">
             {matrix.map((row, index) => `${outputNames[index]}: ${row.every((gain) => gain === 0) ? "silent" : row.every((gain) => gain === row[0]) && row.length > 1 ? "mix of all channels" : row.map((gain, source) => (gain > 0 ? sourceChannelName(source, sourceChannels) : null)).filter(Boolean).join(" + ")}`).join("  ·  ")}
           </p>
-          {draft.format === "5.1" && sourceChannels < 6 && <p className="text-[11px] text-(--text-primary)-muted">{t("This source has")} {sourceChannels} {t("channel")}{sourceChannels === 1 ? "" : "s"}{t("; the other 5.1 channels stay silent.")}</p>}
+          {draft.format === "5.1" && sourceChannels < 6 && <p className="text-[11px] text-(--text-muted)">{t("This source has")} {sourceChannels} {t("channel")}{sourceChannels === 1 ? "" : "s"}{t("; the other 5.1 channels stay silent.")}</p>}
         </div>
 
         <div className={cn("mt-4 flex flex-row justify-end gap-2", "flex-col gap-2 sm:flex-row sm:items-center sm:justify-between")}>

@@ -11,7 +11,6 @@ import { useTimelineStore } from "../../stores/timeline-store";
 import { useUIStore } from "../../stores/ui-store";
 import { useSettingsStore } from "../../stores/settings-store";
 import { usePluginManagerStore } from "../../stores/plugin-manager-store";
-import { useProjectManagerStore } from "../../stores/project-manager-store";
 import {
   useEditorWorkspaceStore,
   type AssetSection,
@@ -22,8 +21,6 @@ import { useSourceMonitorStore } from "../../stores/source-monitor-store";
 import { flattenMulticamCommand } from "../../services/multicam-controller";
 import { useRouter } from "../../hooks/use-router";
 import { launchEditorTour, launchMoGraphTour } from "./tour/tour-launch";
-import { DOCS_URL, ISSUES_URL } from "./about-links";
-import { useOnboardingStore } from "../../stores/onboarding-store";
 import { openAudioChannelsForSelection } from "../../services/audio-channels";
 import { runEnhanceSpeechCommand } from "../../services/enhance-speech";
 import { canResetClipTransform, resetClipTransform } from "../../services/reset-clip-transform";
@@ -124,7 +121,6 @@ export function EditorMenuBar({
           action: () => onQuickExport(preset.id),
         })),
       }] : []),
-      ...(window.openreel?.projectManager ? [{ label: t("Project Manager…"), description: t("Collect or consolidate the project and its media into a new folder"), disabled: exporting || applying, action: () => useProjectManagerStore.getState().setOpen(true) }] : []),
       { label: t("Collaborate…"), description: t("Edit this project live with other people"), action: command("collab.open"), shortcut: "⇧⌘J" },
       { label: t("Compress video…"), action: onCompress },
       { label: t("Import captions…"), description: t("SRT, WebVTT, SBV, TTML / DFXP / iTT, SCC, MCC or EBU-STL as caption cues (one undo step); anything a format carries that OpenReel cannot show is listed"), disabled: exporting || applying || playbackLocked, action: () => { void import("../../services/caption-file-import").then((module) => module.openCaptionImport()); } },
@@ -371,34 +367,8 @@ export function EditorMenuBar({
       },
       { label: t("Editor tour"), action: launchEditorTour },
       { label: t("Animation & effects tour"), action: launchMoGraphTour },
-      // The lessons sheet is hosted by the desktop shell only; the web build has no host for it.
-      ...(window.openreel?.platform === "desktop"
-        ? [{ label: t("Learn OpenReel…"), action: () => useOnboardingStore.getState().showSheet("lessons") }]
-        : []),
-      { label: t("Documentation"), action: () => { window.open(DOCS_URL, "_blank", "noopener,noreferrer"); } },
-      { label: t("Report an issue"), action: () => { window.open(ISSUES_URL, "_blank", "noopener,noreferrer"); } },
       null,
-      { label: t("About OpenReel"), action: () => setAboutOpen(true) },
-      ...(window.openreel?.platform === "desktop"
-        ? [
-            null,
-            {
-              label: t("Welcome & Setup…"),
-              action: () => {
-                useOnboardingStore.getState().reopenBand();
-                window.location.hash = "#/welcome";
-              },
-            },
-            { label: t("Connect an AI Agent…"), action: () => useOnboardingStore.getState().showSheet("agent") },
-            {
-              label: t("Reset onboarding"),
-              action: () => {
-                useOnboardingStore.getState().reset();
-                window.location.hash = "#/welcome";
-              },
-            },
-          ]
-        : []),
+      { label: t("About 多功能记事本"), action: () => setAboutOpen(true) },
     ],
   };
   // 把内部 Entry 结构翻译成 antd Dropdown 的 items：说明文字放在第二行，快捷键右对齐。

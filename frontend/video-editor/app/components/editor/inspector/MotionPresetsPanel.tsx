@@ -104,7 +104,7 @@ const PresetCard = memo(function PresetCard({
         <span className="block truncate text-[10px] font-medium text-(--text-primary)">
           {preset.name}
         </span>
-        <span className="text-[8px] font-normal text-(--text-primary)-2">
+        <span className="text-[8px] font-normal text-(--text-secondary)">
           {Number(duration.toFixed(2))}s
         </span>
       </div>
@@ -162,8 +162,8 @@ export const MotionPresetsPanel: React.FC<MotionPresetsPanelProps> = ({
   if (!targetId || !clip)
     return (
       <div className="p-4 text-center">
-        <Zap size={24} aria-hidden className="mx-auto mb-2 text-(--text-primary)-3" />
-        <span className="text-[10px] font-normal text-(--text-primary)-2">
+        <Zap size={24} aria-hidden className="mx-auto mb-2 text-(--text-tertiary)" />
+        <span className="text-[10px] font-normal text-(--text-secondary)">
           {targetId
             ? t("Clip not found")
             : t("Select a clip to apply motion presets")}
@@ -368,7 +368,7 @@ function MotionPresetControls({
     <div className="space-y-4">
       {CATEGORY_CONFIG.some((item) => applied[item.id]) && (
         <div className="space-y-1 rounded-[7px] border-border bg-bg-2 p-2 shadow-none">
-          <span className="text-[10px] font-medium text-(--text-primary)-2">
+          <span className="text-[10px] font-medium text-(--text-secondary)">
             {t("Applied Animations")}
           </span>
           <div className="flex flex-wrap gap-1">

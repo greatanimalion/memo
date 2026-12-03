@@ -36,7 +36,7 @@ export const TrackAutomationHeaderRows = memo(function TrackAutomationHeaderRows
         <div
           key={lane}
           data-automation-header-lane={lane}
-          className="flex items-center justify-between gap-2 border-b border-border bg-bg-1 px-4 text-[10px] font-medium uppercase tracking-wide text-(--text-primary)-muted"
+          className="flex items-center justify-between gap-2 border-b border-border bg-bg-1 px-4 text-[10px] font-medium uppercase tracking-wide text-(--text-muted)"
           style={{ height: AUTOMATION_LANE_HEIGHT }}
         >
           <span>{LANE_LABEL[lane]}</span>
@@ -174,7 +174,7 @@ function AutomationLaneImpl({ track, lane, pixelsPerSecond, width, locked, onCom
       data-automation-track={track.id}
       role="group"
       aria-label={t("{name} {value} automation", { name: track.name, value: LANE_LABEL[lane] })}
-      className="relative border-b border-border/50 bg-background-secondary/10 text-(--text-primary)-muted"
+      className="relative border-b border-border/50 bg-background-secondary/10 text-(--text-muted)"
       style={{ height, width, cursor: locked ? "not-allowed" : "crosshair", touchAction: "none" }}
       onPointerDown={pressSurface}
       onDragOver={(e) => e.stopPropagation()}

@@ -1,4 +1,4 @@
-﻿// @ts-nocheck
+// @ts-nocheck
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, Checkbox, Input, Progress, Select, Collapse, Alert } from "antd";
 
@@ -28,7 +28,7 @@ export function RegionInput({ label, value, onChange, min, max, disabled }: {
   const id = useId();
   const input = useNumericDraft({ value, onChange, min, max, step: 1, live: false });
   return <div className="min-w-0 space-y-1.5">
-    <label htmlFor={id} className="text-xs font-medium text-(--text-primary)-2">{label}</label>
+    <label htmlFor={id} className="text-xs font-medium text-(--text-secondary)">{label}</label>
     <Input {...input} id={id} type="text" inputMode="decimal" role="spinbutton" aria-valuenow={value}
       aria-valuemin={min} aria-valuemax={max} disabled={disabled}
       className="h-[30px] min-w-0 rounded-md bg-bg-2 px-2 text-xs md:text-xs" />
@@ -181,10 +181,10 @@ function MotionTrackingControls({ clipId }: { clipId: string }) {
 
   return <div className="min-w-0 space-y-3">
     <div className="flex items-center gap-2 rounded-md border-primary/30 bg-primary/10 p-2 shadow-none">
-      <Target size={16} className="shrink-0 text-primary" aria-hidden /><div className="min-w-0"><p className="text-xs font-medium">{t("Motion Tracking")}</p><p className="text-[10px] text-(--text-primary)-2">{t("Follow a region and attach clips or graphics.")}</p></div>
+      <Target size={16} className="shrink-0 text-primary" aria-hidden /><div className="min-w-0"><p className="text-xs font-medium">{t("Motion Tracking")}</p><p className="text-[10px] text-(--text-secondary)">{t("Follow a region and attach clips or graphics.")}</p></div>
     </div>
     <fieldset disabled={disabled || state.isTracking} className="min-w-0 space-y-3">
-      <p className="text-[11px] text-(--text-primary)-2">{t("Source pixels ·")} {width} × {height} · {Math.max(1, Math.ceil((source?.duration ?? 0) * project.settings.frameRate))} {t("frames at")} {project.settings.frameRate} fps</p>
+      <p className="text-[11px] text-(--text-secondary)">{t("Source pixels ·")} {width} × {height} · {Math.max(1, Math.ceil((source?.duration ?? 0) * project.settings.frameRate))} {t("frames at")} {project.settings.frameRate} fps</p>
       <div className="grid grid-cols-2 gap-2">
         <RegionInput label={t("X Position")} value={region.x} min={0} max={Math.max(0, width - 1)} onChange={x => setRegion(previous => ({ ...previous, x }))} />
         <RegionInput label={t("Y Position")} value={region.y} min={0} max={Math.max(0, height - 1)} onChange={y => setRegion(previous => ({ ...previous, y }))} />
@@ -205,7 +205,7 @@ function MotionTrackingControls({ clipId }: { clipId: string }) {
   options={[
     ...(ALGORITHMS.map(item => ({ value: item.id, label: item.name })))
   ]}
-/><p className="text-[10px] text-(--text-primary)-2">{ALGORITHMS.find(item => item.id === algorithm)?.description}</p>
+/><p className="text-[10px] text-(--text-secondary)">{ALGORITHMS.find(item => item.id === algorithm)?.description}</p>
           </div>
           <PropertySlider label={t("Confidence Threshold")} min={30} max={95} step={5} value={confidenceThreshold} onChange={setConfidenceThreshold} formatValue={value => `${value}%`} isDisabled={disabled || state.isTracking} />
         </div></div></>), showArrow: false }]}
@@ -216,7 +216,7 @@ function MotionTrackingControls({ clipId }: { clipId: string }) {
           <Button value="forward" className="h-[30px] px-1 text-[11px]" type={("forward") === (range) ? "primary" : "default"} onClick={() => (value => { if (value) setRange(value as typeof range); })("forward")}>{t("Forward ▸")}</Button>
           <Button value="backward" className="h-[30px] px-1 text-[11px]" type={("backward") === (range) ? "primary" : "default"} onClick={() => (value => { if (value) setRange(value as typeof range); })("backward")}>{t("◂ Backward")}</Button>
         </div>
-        {range !== "clip" && <p className="text-[10px] text-(--text-primary)-2">{t("The region above is the target at frame")} {frame} {t("(playhead).")}</p>}
+        {range !== "clip" && <p className="text-[10px] text-(--text-secondary)">{t("The region above is the target at frame")} {frame} {t("(playhead).")}</p>}
       </div>
       <Button type="primary" htmlType="button" onClick={start} disabled={disabled || state.isTracking} className="h-8 w-full text-xs"><Target size={14} aria-hidden />{data ? t("Re-track with Different Settings") : t("Start Tracking")}</Button>
     </fieldset>
@@ -228,7 +228,7 @@ function MotionTrackingControls({ clipId }: { clipId: string }) {
     {(error || state.error) && <Alert type="info" showIcon message={<>{t("Tracking Failed")}</>} description={<>{error ?? state.error}<AlertTriangle size={14} aria-hidden /></>} />}
     {data && !state.isTracking && <div className="space-y-3">
       <div role="status" className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 p-2"><Check size={14} className="text-primary" aria-hidden /><p className="text-xs">{t("Tracking Complete ·")} {data.keyframes.length} {t("samples")}{data.lostFrames.length ? t(" · {length} frames lost", { length: String(data.lostFrames.length) }) : ""}</p></div>
-      {data.stats && <p className="text-[10px] text-(--text-primary)-2" data-testid="motion-track-stats">{t("Tracked")} {data.stats.frames} {t("frames in")} {(data.stats.elapsedMs / 1000).toFixed(1)} s · {data.stats.framesPerSecond.toFixed(0)} {t("frames/s")}</p>}
+      {data.stats && <p className="text-[10px] text-(--text-secondary)" data-testid="motion-track-stats">{t("Tracked")} {data.stats.frames} {t("frames in")} {(data.stats.elapsedMs / 1000).toFixed(1)} s · {data.stats.framesPerSecond.toFixed(0)} {t("frames/s")}</p>}
       <MotionTrackQualityStrip data={data} frameCount={frameCount} selectedFrame={frame} threshold={confidenceThreshold / 100}
         onSelect={next => useTimelineStore.getState().seekTo((source?.startTime ?? 0) + next / fps)} />
       {here && <div className="space-y-2 rounded-md bg-bg-2 p-2" data-testid="motion-track-frame">

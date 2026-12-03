@@ -116,9 +116,9 @@ export function useProxyRows(): ProxyRow[] {
 }
 
 const STATE_TONE: Record<ProxyDisplayState, string> = {
-  none: "text-(--text-primary)-muted",
+  none: "text-(--text-muted)",
   ready: "text-accent",
-  building: "text-(--text-primary)-2",
+  building: "text-(--text-secondary)",
   failed: "text-status-warning",
   "missing-proxy": "text-status-warning",
   "missing-full": "text-status-warning",
@@ -137,7 +137,7 @@ function pickFiles(multiple: boolean): Promise<File[]> {
   });
 }
 
-const smallButton = "h-7 min-w-0 rounded border border-border px-2 text-[11px] text-(--text-primary)-2";
+const smallButton = "h-7 min-w-0 rounded border border-border px-2 text-[11px] text-(--text-secondary)";
 
 export const ProxyIngestPanel: React.FC = () => {
   const t = useT();
@@ -241,13 +241,13 @@ export const ProxyIngestPanel: React.FC = () => {
           <dl className="grid grid-cols-4 gap-1 text-center" data-testid="proxy-counts" aria-label={t("Proxy state counts")}>
             {([["Ready", counts.ready, "ready"], ["Building", counts.building, "building"], ["Missing", counts.missing, "missing"], ["Failed", counts.failed, "failed"]] as const).map(([label, value, key]) => (
               <div key={key} className="min-w-0 rounded border border-border bg-bg-1 px-1 py-1" data-testid={`proxy-count-${key}`}>
-                <dd className={`text-[13px] font-semibold ${key === "failed" && value ? "text-status-warning" : key === "missing" && value ? "text-status-warning" : "text-(--text-primary)-2"}`}>{value}</dd>
-                <dt className="truncate text-[10px] text-(--text-primary)-muted">{label}</dt>
+                <dd className={`text-[13px] font-semibold ${key === "failed" && value ? "text-status-warning" : key === "missing" && value ? "text-status-warning" : "text-(--text-secondary)"}`}>{value}</dd>
+                <dt className="truncate text-[10px] text-(--text-muted)">{label}</dt>
               </div>
             ))}
           </dl>
           <div className="grid grid-cols-2 gap-2">
-            <label className="min-w-0 text-(--text-primary)-muted">
+            <label className="min-w-0 text-(--text-muted)">
               {t("Ingest preset")}
               <Select
   value={!desktop && (mode === "copy" || mode === "copy-proxies") ? "none" : mode}
@@ -259,7 +259,7 @@ export const ProxyIngestPanel: React.FC = () => {
   ]}
 />
             </label>
-            <label className="min-w-0 text-(--text-primary)-muted">
+            <label className="min-w-0 text-(--text-muted)">
               {t("This import")}
               <Select
   value={override ?? "default"}
@@ -275,7 +275,7 @@ export const ProxyIngestPanel: React.FC = () => {
           </div>
           {desktop ? (
             <div className="space-y-2" data-testid="desktop-ingest-settings">
-              <label className="block min-w-0 text-(--text-primary)-muted">
+              <label className="block min-w-0 text-(--text-muted)">
                 {t("Proxy preset")}
                 <Select
   value={matched?.id ?? "custom"}
@@ -292,10 +292,10 @@ export const ProxyIngestPanel: React.FC = () => {
 />
               </label>
               <div className="flex min-w-0 items-center gap-1.5">
-                <span className="min-w-0 flex-1 truncate text-(--text-primary)-muted" data-testid="proxy-profile-summary" title={describeDesktopProxyProfile(profile)}>{describeDesktopProxyProfile(profile)}</span>
+                <span className="min-w-0 flex-1 truncate text-(--text-muted)" data-testid="proxy-profile-summary" title={describeDesktopProxyProfile(profile)}>{describeDesktopProxyProfile(profile)}</span>
                 <Button htmlType="button" type="default" className={smallButton} onClick={() => setManagerOpen(true)} aria-label={t("Manage proxy presets")}>{t("Manage presets…")}</Button>
               </div>
-              <label className="block min-w-0 text-(--text-primary)-muted">
+              <label className="block min-w-0 text-(--text-muted)">
                 {t("Copy checksum")}
                 <Select
   value={checksum}
@@ -311,7 +311,7 @@ export const ProxyIngestPanel: React.FC = () => {
                 type="button"
                 aria-expanded={moreOpen}
                 onClick={() => setMoreOpen(!moreOpen)}
-                className="flex w-full min-w-0 items-center gap-1 text-left text-(--text-primary)-muted"
+                className="flex w-full min-w-0 items-center gap-1 text-left text-(--text-muted)"
                 data-testid="proxy-more-settings"
               >
                 {moreOpen ? <ChevronDown size={11} aria-hidden /> : <ChevronRight size={11} aria-hidden />}
@@ -320,7 +320,7 @@ export const ProxyIngestPanel: React.FC = () => {
               </button>
               {moreOpen && (<>
               <div className="grid grid-cols-1 gap-2">
-                <label className="min-w-0 text-(--text-primary)-muted">
+                <label className="min-w-0 text-(--text-muted)">
                   {t("Build at once")}
                   <Select
   value={String(concurrency)}
@@ -338,21 +338,21 @@ export const ProxyIngestPanel: React.FC = () => {
                 const dir = kind === "proxy" ? folders?.proxyDir : folders?.mediaDir;
                 return (
                   <div key={kind} className="min-w-0" data-testid={`${kind}-folder`}>
-                    <div className="text-(--text-primary)-muted">{kind === "proxy" ? t("Proxies folder") : t("Media folder (copy to project)")}</div>
+                    <div className="text-(--text-muted)">{kind === "proxy" ? t("Proxies folder") : t("Media folder (copy to project)")}</div>
                     <div className="mt-1 flex min-w-0 items-center gap-1">
-                      <span className="min-w-0 flex-1 truncate rounded border border-border bg-bg-1 px-1.5 py-1 text-(--text-primary)-2" title={dir ?? ""}>{dir ?? t("Next to the project")}</span>
+                      <span className="min-w-0 flex-1 truncate rounded border border-border bg-bg-1 px-1.5 py-1 text-(--text-secondary)" title={dir ?? ""}>{dir ?? t("Next to the project")}</span>
                       <Button htmlType="button" type="default" className={smallButton} onClick={() => void chooseIngestFolder(kind)} aria-label={kind === "proxy" ? t("Choose proxies folder") : t("Choose media folder")}>{t("Choose…")}</Button>
                       <Button htmlType="button" type="default" className={smallButton} onClick={() => revealIngestFolder(kind)} aria-label={kind === "proxy" ? t("Reveal proxies folder") : t("Reveal media folder")}>{t("Reveal")}</Button>
                     </div>
                   </div>
                 );
               })}
-              {folders && !folders.projectSaved && <p className="leading-snug text-(--text-primary)-muted">{t("Save the project to keep these folders beside it. Until then they live in the app's data folder, and Copy to project waits.")}</p>}
+              {folders && !folders.projectSaved && <p className="leading-snug text-(--text-muted)">{t("Save the project to keep these folders beside it. Until then they live in the app's data folder, and Copy to project waits.")}</p>}
               </>)}
-              {copyingCount > 0 && <p className="text-(--text-primary)-2" data-testid="copy-progress">{t("Copying")} {copyingCount} {t("file")}{copyingCount === 1 ? "" : "s"} {t("to the project…")} {Math.round((Object.values(copying)[0] ?? 0) * 100)}%</p>}
+              {copyingCount > 0 && <p className="text-(--text-secondary)" data-testid="copy-progress">{t("Copying")} {copyingCount} {t("file")}{copyingCount === 1 ? "" : "s"} {t("to the project…")} {Math.round((Object.values(copying)[0] ?? 0) * 100)}%</p>}
             </div>
           ) : (
-            <label className="block text-(--text-primary)-muted">
+            <label className="block text-(--text-muted)">
               {t("Proxy size")}
               <Select
   value={quality}
@@ -390,12 +390,12 @@ export const ProxyIngestPanel: React.FC = () => {
             </Button>
           </div>
           {desktop && (
-            <label className="block min-w-0 text-(--text-primary)-muted">
+            <label className="block min-w-0 text-(--text-muted)">
               {t("Existing proxies are named")}
               <input
                 aria-label={t("Proxy name pattern")}
                 data-testid="proxy-pattern"
-                className="mt-1 h-8 w-full min-w-0 rounded border border-border bg-bg-1 px-2 text-[11px] text-(--text-primary)-2"
+                className="mt-1 h-8 w-full min-w-0 rounded border border-border bg-bg-1 px-2 text-[11px] text-(--text-secondary)"
                 placeholder={t("{name}_proxy  (blank: _proxy, -prx, _lowres)")}
                 value={pattern}
                 onChange={(event) => setPattern(event.target.value)}
@@ -406,14 +406,14 @@ export const ProxyIngestPanel: React.FC = () => {
           )}
           {desktop && lastRelink?.kind === "proxy" && (
             <div className="min-w-0 space-y-1 rounded border border-border bg-bg-1 p-1.5" data-testid="attach-report">
-              <div className="text-(--text-primary)-2">
+              <div className="text-(--text-secondary)">
                 {lastRelink.linked.length} {t("attached")}{lastRelink.mismatched.length ? t(" · {length} mismatched", { length: String(lastRelink.mismatched.length) }) : ""}{lastRelink.ambiguous.length ? t(" · {length} ambiguous", { length: String(lastRelink.ambiguous.length) }) : ""}{lastRelink.notFound.length ? t(" · {length} not found", { length: String(lastRelink.notFound.length) }) : ""}
               </div>
               {lastRelink.mismatched.map((entry) => (
                 <p key={`${entry.name}:${entry.file}`} className="break-words text-status-warning" data-testid="attach-mismatch"><strong>{entry.name}</strong> / {entry.file}: {entry.reasons.join(" ")}</p>
               ))}
               {lastRelink.ambiguous.map((entry) => <p key={entry.name} className="break-words text-status-warning">{entry.name}: {entry.candidates.length} {t("files fit equally well. Nothing was attached.")}</p>)}
-              {lastRelink.notFound.length > 0 && <p className="break-words text-(--text-primary)-muted">{t("Not found:")} {lastRelink.notFound.slice(0, 6).join(", ")}{lastRelink.notFound.length > 6 ? ", ..." : ""}</p>}
+              {lastRelink.notFound.length > 0 && <p className="break-words text-(--text-muted)">{t("Not found:")} {lastRelink.notFound.slice(0, 6).join(", ")}{lastRelink.notFound.length > 6 ? ", ..." : ""}</p>}
             </div>
           )}
           {desktop && copyJobList.length > 0 && (
@@ -423,8 +423,8 @@ export const ProxyIngestPanel: React.FC = () => {
                 return (
                   <li key={job.id} data-testid="copy-row" data-state={job.status} className="min-w-0 rounded border border-border bg-bg-1 p-1.5">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="min-w-0 flex-1 truncate text-(--text-primary)-2" title={name}>{t("Copy:")} {name}</span>
-                      <span className="shrink-0 text-(--text-primary)-muted">{job.status === "running" ? `${Math.round(job.progress * 100)}%` : job.status === "failed" ? t("Failed") : t("Waiting")}</span>
+                      <span className="min-w-0 flex-1 truncate text-(--text-secondary)" title={name}>{t("Copy:")} {name}</span>
+                      <span className="shrink-0 text-(--text-muted)">{job.status === "running" ? `${Math.round(job.progress * 100)}%` : job.status === "failed" ? t("Failed") : t("Waiting")}</span>
                     </div>
                     {job.status === "running" && <Progress aria-label={t("Copy progress for {name}", { name })} percent={job.progress * 100} className="mt-1 h-1.5" />}
                     {job.error && <p className="mt-1 break-words text-status-warning">{job.error}</p>}
@@ -439,8 +439,8 @@ export const ProxyIngestPanel: React.FC = () => {
           )}
           {desktop && lastCopy && (lastCopy.copied.length > 0 || lastCopy.skipped.length > 0) && copyJobList.length === 0 && (
             <div className="min-w-0 space-y-1 rounded border border-border bg-bg-1 p-1.5" data-testid="copy-report">
-              <div className="text-(--text-primary)-2">{lastCopy.copied.length} {t("copied")}{lastCopy.copied[0] ? t(" and verified ({value})", { value: String(describeChecksum(lastCopy.copied[0].algorithm)) }) : ""}{lastCopy.skipped.length ? t(" · {length} not copied", { length: String(lastCopy.skipped.length) }) : ""}</div>
-              {lastCopy.copied.slice(0, 8).map((entry) => <p key={entry.mediaId} className="break-all font-mono text-[10px] text-(--text-primary)-muted" title={entry.path}>{entry.name} {entry.checksum.slice(0, 16)}</p>)}
+              <div className="text-(--text-secondary)">{lastCopy.copied.length} {t("copied")}{lastCopy.copied[0] ? t(" and verified ({value})", { value: String(describeChecksum(lastCopy.copied[0].algorithm)) }) : ""}{lastCopy.skipped.length ? t(" · {length} not copied", { length: String(lastCopy.skipped.length) }) : ""}</div>
+              {lastCopy.copied.slice(0, 8).map((entry) => <p key={entry.mediaId} className="break-all font-mono text-[10px] text-(--text-muted)" title={entry.path}>{entry.name} {entry.checksum.slice(0, 16)}</p>)}
               {lastCopy.skipped.map((entry) => <p key={entry.name} className="break-words text-status-warning">{entry.name}: {entry.reason}</p>)}
             </div>
           )}
@@ -452,7 +452,7 @@ export const ProxyIngestPanel: React.FC = () => {
               <Button htmlType="button" type="default" className={smallButton} onClick={() => void relinkFromFolder("full")} aria-label={t("Reconnect full resolution from a folder")}>{t("Reconnect full resolution…")}</Button>
             </div>
           )}
-          <p className="leading-snug text-(--text-primary)-muted">
+          <p className="leading-snug text-(--text-muted)">
             {t("Proxies are for editing only. Exports and interchange always read the full-resolution media")}{desktop ? t(" (the desktop export report says so)") : ""}.
           </p>
           {attention.length > 0 && (
@@ -460,7 +460,7 @@ export const ProxyIngestPanel: React.FC = () => {
               {attention.map(({ item, state, progress, error, external }) => (
                 <li key={item.id} data-testid="proxy-row" data-state={state} data-external={external ? "true" : undefined} className="min-w-0 rounded border border-border bg-bg-1 p-1.5">
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="min-w-0 flex-1 truncate text-(--text-primary)-2" title={item.name}>{item.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-(--text-secondary)" title={item.name}>{item.name}</span>
                     <span className={`shrink-0 ${STATE_TONE[state]}`}>{state === "building" ? `${Math.round(progress * 100)}%` : PROXY_STATE_LABEL[state]}</span>
                   </div>
                   {state === "building" && (
@@ -469,7 +469,7 @@ export const ProxyIngestPanel: React.FC = () => {
                       <Button htmlType="button" type="default" className={smallButton} onClick={() => cancelJob(item.id)} aria-label={t("Cancel proxy for {name}", { name: item.name })}>{t("Cancel")}</Button>
                     </div>
                   )}
-                  {external && state === "ready" && <p className="mt-1 break-words text-(--text-primary)-muted">{t("The proxy file is on disk for other editing tools. This player cannot decode ProRes, so preview uses the original.")}</p>}
+                  {external && state === "ready" && <p className="mt-1 break-words text-(--text-muted)">{t("The proxy file is on disk for other editing tools. This player cannot decode ProRes, so preview uses the original.")}</p>}
                   {error && state !== "building" && <p className="mt-1 break-words text-status-warning">{error}</p>}
                   {(state === "failed" || state === "missing-proxy") && (
                     <div className="mt-1 flex flex-wrap gap-1">
@@ -495,12 +495,12 @@ export const ProxyIngestPanel: React.FC = () => {
         aria-expanded={open}
         aria-haspopup="dialog"
         title={t("Proxy and ingest settings")}
-        className={`flex w-full min-w-0 items-center gap-1.5 px-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${quiet ? "h-5 text-(--text-primary)-muted hover:text-(--text-primary)-2" : "h-7 text-(--text-primary)-2"}`}
+        className={`flex w-full min-w-0 items-center gap-1.5 px-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${quiet ? "h-5 text-(--text-muted) hover:text-(--text-secondary)" : "h-7 text-(--text-secondary)"}`}
         data-quiet={quiet || undefined}
       >
         <ChevronRight size={12} aria-hidden />
         <span className="font-semibold">{t("Proxies")}</span>
-        <span className="min-w-0 flex-1 truncate text-(--text-primary)-muted" data-testid="proxy-summary">{summary}</span>
+        <span className="min-w-0 flex-1 truncate text-(--text-muted)" data-testid="proxy-summary">{summary}</span>
         {attention.length > 0 && <span className="shrink-0 rounded bg-yellow-500/20 px-1 text-[10px] text-yellow-500" data-testid="proxy-attention">{attention.length} {t("need attention")}</span>}
         {offlineCount > 0 && <span className="shrink-0 rounded bg-yellow-500/20 px-1 text-[10px] text-yellow-500" data-testid="offline-count">{offlineCount} {t("offline")}</span>}
         {mode === "proxies" && <span className="shrink-0 rounded bg-accent-soft px-1 text-[10px] text-accent">{t("Ingest on")}</span>}

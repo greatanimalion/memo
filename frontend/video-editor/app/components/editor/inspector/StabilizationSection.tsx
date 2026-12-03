@@ -45,7 +45,7 @@ function Choice<T extends string>({ label, value, values, labels, onChange, disa
   disabled?: boolean;
 }) {
   return (
-    <label className="block space-y-1.5 text-xs font-normal text-(--text-primary)-2">
+    <label className="block space-y-1.5 text-xs font-normal text-(--text-secondary)">
       <span>{label}</span>
       <Select
   value={value}
@@ -95,13 +95,13 @@ export const StabilizationSection: React.FC<StabilizationSectionProps> = ({ clip
           className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-2 space-y-1"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-(--text-primary)-2 font-normal text-xs">
+            <span className="text-(--text-secondary) font-normal text-xs">
               {job.status === "analysing" ? t("Analysing in background (step 1 of 2) {percent}%", { percent: String(percent) }) : t("Stabilizing (step 2 of 2)")}
             </span>
             <Button type="primary"
               htmlType="button"
               aria-label={t("Cancel stabilizer analysis")}
-              className="inline-flex h-6 items-center gap-1 rounded-[6px] border border-border bg-bg-2 px-2 text-[11px] text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
+              className="inline-flex h-6 items-center gap-1 rounded-[6px] border border-border bg-bg-2 px-2 text-[11px] text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"
               onClick={() => cancelWarpAnalysis(clip.id)}
             >
               <X className="h-3 w-3" />
@@ -122,11 +122,11 @@ export const StabilizationSection: React.FC<StabilizationSectionProps> = ({ clip
 
       {stale && !busy && (
         <div className="min-w-0 rounded-[7px] shadow-none text-(--text-primary) p-2 flex items-center justify-between gap-2 border border-border/60 bg-muted/40">
-          <span className="text-(--text-primary)-2 font-normal text-[11px]">{t("The trim changed since the analysis.")}</span>
+          <span className="text-(--text-secondary) font-normal text-[11px]">{t("The trim changed since the analysis.")}</span>
           <Button type="primary"
             htmlType="button"
             aria-label={t("Analyse again")}
-            className="h-6 rounded-[6px] border border-border bg-bg-2 px-2 text-[11px] text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
+            className="h-6 rounded-[6px] border border-border bg-bg-2 px-2 text-[11px] text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"
             onClick={() => void startWarpStabilizer(clip.id)}
           >
             {t("Analyse again")}
@@ -170,7 +170,7 @@ export const StabilizationSection: React.FC<StabilizationSectionProps> = ({ clip
             labels={ROLLING_SHUTTER_LABELS}
             onChange={(rollingShutter) => set({ rollingShutter })}
           />
-          <p className="text-[10px] text-(--text-primary)-3">
+          <p className="text-[10px] text-(--text-tertiary)">
             {warp.framing === "synthesizeEdges"
               ? t("Fills the empty borders with picture from neighbouring frames.")
               : cropping

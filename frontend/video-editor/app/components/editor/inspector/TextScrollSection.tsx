@@ -45,7 +45,7 @@ export function TextScrollSection({ clipId }: { clipId: string }) {
               }
             }}
             className={`flex flex-col items-center gap-1 rounded-[7px] border px-1.5 py-2 text-[11px] transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
-              mode === value ? "border-accent bg-selected text-(--text-primary)" : "border-border bg-bg-1 text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary)"
+              mode === value ? "border-accent bg-selected text-(--text-primary)" : "border-border bg-bg-1 text-(--text-secondary) hover:bg-bg-2 hover:text-(--text-primary)"
             }`}
           >
             <ScrollModeGlyph
@@ -59,7 +59,7 @@ export function TextScrollSection({ clipId }: { clipId: string }) {
       </div>
       {scroll && (
         <>
-          <label className="flex items-center justify-between gap-2 text-xs font-normal text-(--text-primary)-2">
+          <label className="flex items-center justify-between gap-2 text-xs font-normal text-(--text-secondary)">
             <span>{t("Direction")}</span>
             <Select
   value={scroll.direction ?? DIRECTIONS[scroll.mode][0].value}
@@ -71,17 +71,17 @@ export function TextScrollSection({ clipId }: { clipId: string }) {
   ]}
 />
           </label>
-          <label className="flex items-center justify-between gap-2 text-xs font-normal text-(--text-primary)-2">
+          <label className="flex items-center justify-between gap-2 text-xs font-normal text-(--text-secondary)">
             <span>{t("Start off-screen")}</span>
             <Switch aria-label={t("Start off-screen")} checked={scroll.startOffscreen}
               onChange={(startOffscreen) => void commit({ ...scroll, startOffscreen })} />
           </label>
-          <label className="flex items-center justify-between gap-2 text-xs font-normal text-(--text-primary)-2">
+          <label className="flex items-center justify-between gap-2 text-xs font-normal text-(--text-secondary)">
             <span>{t("End off-screen")}</span>
             <Switch aria-label={t("End off-screen")} checked={scroll.endOffscreen}
               onChange={(endOffscreen) => void commit({ ...scroll, endOffscreen })} />
           </label>
-          <p className="text-[10px] text-(--text-primary)-3">{t("Moves across the whole clip duration. Not applied to 3D titles.")}</p>
+          <p className="text-[10px] text-(--text-tertiary)">{t("Moves across the whole clip duration. Not applied to 3D titles.")}</p>
         </>
       )}
     </div>

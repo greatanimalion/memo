@@ -266,7 +266,7 @@ export const EffectLivePreviewCard: React.FC<{ def: PreviewEffectDef; active: bo
         className="absolute inset-0 h-full w-full object-cover"
       />
       {failed ? (
-        <span className="absolute inset-0 flex items-center justify-center bg-bg-3 px-2 text-center text-[9px] text-(--text-primary)-3">
+        <span className="absolute inset-0 flex items-center justify-center bg-bg-3 px-2 text-center text-[9px] text-(--text-tertiary)">
           {t("Preview unavailable")}
         </span>
       ) : null}

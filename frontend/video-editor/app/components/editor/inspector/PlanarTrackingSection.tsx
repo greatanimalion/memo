@@ -110,10 +110,10 @@ function PlanarTrackingControls({ clipId }: { clipId: string }) {
 
   return <div className="min-w-0 space-y-3" data-testid="planar-tracking">
     <div className="flex items-center gap-2 rounded-md border-primary/30 bg-primary/10 p-2 shadow-none">
-      <Target size={16} className="shrink-0 text-primary" aria-hidden /><div className="min-w-0"><p className="text-xs font-medium">{t("Planar Tracking")}</p><p className="text-[10px] text-(--text-primary)-2">{t("Track a flat surface by its four corners and pin a clip to it.")}</p></div>
+      <Target size={16} className="shrink-0 text-primary" aria-hidden /><div className="min-w-0"><p className="text-xs font-medium">{t("Planar Tracking")}</p><p className="text-[10px] text-(--text-secondary)">{t("Track a flat surface by its four corners and pin a clip to it.")}</p></div>
     </div>
     <fieldset disabled={disabled || state.isTracking} className="min-w-0 space-y-3">
-      <p className="text-[11px] text-(--text-primary)-2">{t("Drag the corners on the Program monitor onto the surface at frame")} {frame}{t(", or type them (source pixels,")} {width} × {height}).</p>
+      <p className="text-[11px] text-(--text-secondary)">{t("Drag the corners on the Program monitor onto the surface at frame")} {frame}{t(", or type them (source pixels,")} {width} × {height}).</p>
       <div className="grid grid-cols-2 gap-2">
         {CORNERS.map((name, i) => <div key={name} className="contents">
           <RegionInput label={`${name} X`} value={Math.round(corners[i * 2] * 10) / 10} min={0} max={width} onChange={v => setCorners(c => c.map((n, j) => j === i * 2 ? v : n))} />
@@ -163,7 +163,7 @@ function PlanarTrackingControls({ clipId }: { clipId: string }) {
     ...(choices.map(choice => ({ value: choice.id, disabled: choice.locked, label: t(choice.label) })))
   ]}
 />
-          <p className="text-[10px] text-(--text-primary)-2">{modeInfo.hint}</p>
+          <p className="text-[10px] text-(--text-secondary)">{modeInfo.hint}</p>
         </div>
         <PropertySlider label={t("Path Smoothing")} min={0} max={10} step={1} value={smoothing} onChange={setSmoothing} isDisabled={disabled || targetLocked} />
         <Button type="primary" htmlType="button" className="h-8 w-full text-xs" disabled={disabled || targetLocked} onClick={() => void guarded(() => applyPlanarTrack(clipId, target, { smoothing, mode }), "Could not apply the track")}>{busy ? t("Applying…") : applied && appliedMode === mode ? (mode === "corner-pin" ? t("Update Pin") : t("Update")) : modeInfo.apply}</Button>

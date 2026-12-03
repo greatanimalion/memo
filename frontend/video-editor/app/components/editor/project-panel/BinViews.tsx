@@ -157,11 +157,11 @@ export const BinTile: React.FC<{ bin: MediaBin; itemCount: number }> = ({ bin, i
             drop.isOver ? "border-accent bg-accent-soft ring-1 ring-accent/50" : selected ? "border-accent ring-1 ring-accent/40" : "border-border hover:border-border-strong"
           }`}
         >
-          <Folder size={34} className="text-(--text-primary)-3" fill="currentColor" fillOpacity={0.18} style={{ color: getMediaLabel(bin.label)?.color }} aria-hidden />
+          <Folder size={34} className="text-(--text-tertiary)" fill="currentColor" fillOpacity={0.18} style={{ color: getMediaLabel(bin.label)?.color }} aria-hidden />
           {bin.label && <LabelChip label={bin.label} className="absolute left-1.5 top-1.5" />}
           <span className="workspace-media-duration">{itemCount} {itemCount === 1 ? t("item") : t("items")}</span>
         </div>
-        <div className="workspace-media-filename truncate text-(--text-primary)-2" title={bin.name}>
+        <div className="workspace-media-filename truncate text-(--text-secondary)" title={bin.name}>
           {renaming ? <BinNameEditor bin={bin} className="w-full" /> : bin.name}
         </div>
       </div>

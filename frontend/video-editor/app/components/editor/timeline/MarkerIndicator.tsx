@@ -308,7 +308,7 @@ export const MarkerIndicator: React.FC<MarkerIndicatorProps> = ({
               <span>{marker.label}</span>
             )}
             {isHovered && onRemove && (
-              <Button type="text" size="small" onClick={handleRemove} htmlType="button" aria-label={t("Remove marker")} title={t("Remove marker")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary) ml-1">
+              <Button type="text" size="small" onClick={handleRemove} htmlType="button" aria-label={t("Remove marker")} title={t("Remove marker")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-muted) hover:bg-bg-2 hover:text-(--text-primary) ml-1">
                 {<X size={10} aria-hidden />}
               </Button>
             )}

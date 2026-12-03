@@ -270,12 +270,12 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
 
             aria-label={t("Close dialog")}
             onClick={close}
-            className="h-7 w-7 text-(--text-primary)-2"
+            className="h-7 w-7 text-(--text-secondary)"
           >
             <X size={16} aria-hidden />
           </Button>
         </div>
-        <p className={cn("m-0 text-sm text-(--text-primary)-2", "sr-only")}>
+        <p className={cn("m-0 text-sm text-(--text-secondary)", "sr-only")}>
           {t("Create an image with your chosen model, using the source as a reference when supported.")}
         </p>
       </div>
@@ -289,14 +289,14 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
             />
           ) : (
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-bg-3">
-              <ImageIcon size={20} className="text-(--text-primary)-3" aria-hidden />
+              <ImageIcon size={20} className="text-(--text-tertiary)" aria-hidden />
             </div>
           )}
           <div className="min-w-0">
             <p className="truncate text-[12px] font-semibold">
               {sourceFile.name}
             </p>
-            <p className="text-[11px] text-(--text-primary)-3">{t("Source image")}</p>
+            <p className="text-[11px] text-(--text-tertiary)">{t("Source image")}</p>
           </div>
         </div>
         {step === "pick" && (
@@ -374,13 +374,13 @@ function ImageDialogSession({ onClose, sourceFile, previewUrl }: Props) {
               className="mx-auto animate-spin text-accent"
               aria-hidden
             />
-            <p role="status" className="text-[13px] text-(--text-primary)-2">
+            <p role="status" className="text-[13px] text-(--text-secondary)">
               {phase === "upload"
                 ? t("Uploading source image…")
                 : t("Submitting generation…")}
             </p>
             {phase === "request" && (
-              <p className="text-[12px] leading-5 text-(--text-primary)-3">
+              <p className="text-[12px] leading-5 text-(--text-tertiary)">
                 {t("Accepted generations continue in the media library.")}
               </p>
             )}

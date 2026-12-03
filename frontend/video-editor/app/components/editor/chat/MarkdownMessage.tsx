@@ -41,7 +41,7 @@ function CodeBlock({ children }: ComponentPropsWithoutRef<"pre">): JSX.Element {
         htmlType="button"
         onClick={() => void copy()}
         aria-label={copied ? t("Copied code") : t("Copy code")}
-        className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-md border p-0 [&_svg]:size-[11px] border-border bg-bg-1/90 text-(--text-primary)-muted opacity-0 shadow-sm transition hover:text-(--text-primary) focus:opacity-100 group-hover/code:opacity-100"
+        className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-md border p-0 [&_svg]:size-[11px] border-border bg-bg-1/90 text-(--text-muted) opacity-0 shadow-sm transition hover:text-(--text-primary) focus:opacity-100 group-hover/code:opacity-100"
       >
         {copied ? <Check size={11} /> : <Copy size={11} />}
       </ShadcnButton>
@@ -54,11 +54,11 @@ const components: Components = {
   h1: ({ children }) => <h1 className="mb-1.5 mt-3 text-[15px] font-semibold text-(--text-primary)">{children}</h1>,
   h2: ({ children }) => <h2 className="mb-1.5 mt-3 text-[14px] font-semibold text-(--text-primary)">{children}</h2>,
   h3: ({ children }) => <h3 className="mb-1 mt-2.5 text-[13px] font-semibold text-(--text-primary)">{children}</h3>,
-  ul: ({ children }) => <ul className="my-1.5 list-disc space-y-1 pl-5 marker:text-(--text-primary)-muted">{children}</ul>,
-  ol: ({ children }) => <ol className="my-1.5 list-decimal space-y-1 pl-5 marker:text-(--text-primary)-muted">{children}</ol>,
+  ul: ({ children }) => <ul className="my-1.5 list-disc space-y-1 pl-5 marker:text-(--text-muted)">{children}</ul>,
+  ol: ({ children }) => <ol className="my-1.5 list-decimal space-y-1 pl-5 marker:text-(--text-muted)">{children}</ol>,
   li: ({ children }) => <li className="pl-0.5">{children}</li>,
   blockquote: ({ children }) => (
-    <blockquote className="my-2 border-l-2 border-accent/50 pl-3 text-(--text-primary)-2">{children}</blockquote>
+    <blockquote className="my-2 border-l-2 border-accent/50 pl-3 text-(--text-secondary)">{children}</blockquote>
   ),
   a: ({ children, href, title }) => (
     <a

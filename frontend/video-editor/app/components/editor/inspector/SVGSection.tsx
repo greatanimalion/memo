@@ -16,7 +16,7 @@ export const SVGSection: React.FC<{ clipId: string }> = ({ clipId }) => {
   const exporting = useUIStore(state => state.exportState.isExporting);
   const operationLocked = useTimelineStore(state => Boolean(state.playbackLockedReason));
   const svgClip = getSVGClipById(clipId);
-  if (!svgClip) return <span className="py-8 text-center text-xs text-(--text-primary)-2">{t("No SVG clip selected")}</span>;
+  if (!svgClip) return <span className="py-8 text-center text-xs text-(--text-secondary)">{t("No SVG clip selected")}</span>;
   const colorStyle = svgClip.colorStyle ?? { colorMode: "none" as const, tintColor: "#ffffff", tintOpacity: 1 };
   const disabled = exporting || operationLocked || !project.timeline.tracks.some(track => track.id === svgClip.trackId && !track.locked);
   const update = (updates: Parameters<ReturnType<typeof useProjectStore.getState>["updateSVGClip"]>[1]) => {
@@ -39,14 +39,14 @@ export const SVGSection: React.FC<{ clipId: string }> = ({ clipId }) => {
   return <fieldset key={`${project.id}:${clipId}`} disabled={disabled} className="min-w-0 space-y-4 border-0 p-0">
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-(--text-primary)-2">{t("Mode")}</span>
+        <span className="text-xs text-(--text-secondary)">{t("Mode")}</span>
         <div aria-label={t("SVG color mode")}>
           {(["none", "tint", "replace"] as const).map(mode => <Button key={mode} value={mode} className="h-[30px] px-2 text-xs capitalize" type={(mode) === (colorStyle.colorMode) ? "primary" : "default"} onClick={() => (mode => { if (mode === "none" || mode === "tint" || mode === "replace") updateColor({ colorMode: mode }); })(mode)}>{mode}</Button>)}
         </div>
       </div>
       {colorStyle.colorMode !== "none" && <>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-(--text-primary)-2">{t("Color")}</span>
+          <span className="text-xs text-(--text-secondary)">{t("Color")}</span>
           <div className="max-w-[170px]"><ColorSelector label={t("Select color")} value={colorStyle.tintColor ?? "#ffffff"} onChange={tintColor => updateColor({ tintColor })} /></div>
         </div>
         <PropertySlider label={t("Opacity")} value={colorStyle.tintOpacity ?? 1} onChange={tintOpacity => updateColor({ tintOpacity })}
@@ -57,7 +57,7 @@ export const SVGSection: React.FC<{ clipId: string }> = ({ clipId }) => {
       const animation = side === "entry" ? svgClip.entryAnimation : svgClip.exitAnimation;
       const label = side === "entry" ? "Entry Animation" : "Exit Animation";
       return <div key={side} className="space-y-3">
-        <label className="block space-y-1.5 text-xs font-normal text-(--text-primary)-2">
+        <label className="block space-y-1.5 text-xs font-normal text-(--text-secondary)">
           <span>{label}</span>
           <Select
   value={animation?.type ?? "none"}

@@ -161,11 +161,11 @@ export default function CoachMarks(): JSX.Element | null {
         }}
       />
       <div className="text-[13px] font-semibold leading-snug text-(--text-primary)">{t(copy.title)}</div>
-      <p className="mt-1 text-xs leading-relaxed text-(--text-primary)-2">{copy.body}</p>
+      <p className="mt-1 text-xs leading-relaxed text-(--text-secondary)">{copy.body}</p>
       <div className="mt-3 flex items-center justify-between">
         <button
           type="button"
-          className="rounded text-xs text-(--text-primary)-3 hover:text-(--text-primary) focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          className="rounded text-xs text-(--text-tertiary) hover:text-(--text-primary) focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           onClick={() => useCoachStore.getState().finish()}
         >
           {t("Skip tips")}

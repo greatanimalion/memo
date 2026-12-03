@@ -22,17 +22,17 @@ export function AISettingsPanel() {
     <div className="space-y-5 pb-1">
       <div>
         <h3 className="text-sm font-medium text-(--text-primary)">{t("Model connection")}</h3>
-        <p className="mt-1 text-xs text-(--text-primary)-muted">{t("Choose the model that helps edit your timeline.")}</p>
+        <p className="mt-1 text-xs text-(--text-muted)">{t("Choose the model that helps edit your timeline.")}</p>
       </div>
-      {busy && <p role="status" className="text-xs text-(--text-primary)-muted">{t("You can change these settings when the current edit finishes.")}</p>}
+      {busy && <p role="status" className="text-xs text-(--text-muted)">{t("You can change these settings when the current edit finishes.")}</p>}
       <AIConnectionPanel disabled={busy} />
       <div className="space-y-3 border-t border-border pt-4">
         <div className="flex items-center justify-between gap-3">
-          <div><label htmlFor={dryRunId} className="text-xs">{t("Preview edits only")}</label><p id={`${dryRunId}-description`} className="mt-1 text-[11px] leading-4 text-(--text-primary)-2">{t("Plan changes without applying them to the timeline.")}</p></div>
+          <div><label htmlFor={dryRunId} className="text-xs">{t("Preview edits only")}</label><p id={`${dryRunId}-description`} className="mt-1 text-[11px] leading-4 text-(--text-secondary)">{t("Plan changes without applying them to the timeline.")}</p></div>
           <Switch id={dryRunId} aria-describedby={`${dryRunId}-description`} checked={dryRun} disabled={busy} onChange={value => { if (!["running", "awaiting_confirm"].includes(useChatStore.getState().status)) setDryRun(value); }} />
         </div>
         <div className="flex items-center justify-between gap-3">
-          <div><label htmlFor={autoConfirmId} className="text-xs">{t("Auto-approve edits")}</label><p id={`${autoConfirmId}-description`} className="mt-1 text-[11px] leading-4 text-(--text-primary)-2">{t("Run actions such as deleting clips without asking for confirmation.")}</p></div>
+          <div><label htmlFor={autoConfirmId} className="text-xs">{t("Auto-approve edits")}</label><p id={`${autoConfirmId}-description`} className="mt-1 text-[11px] leading-4 text-(--text-secondary)">{t("Run actions such as deleting clips without asking for confirmation.")}</p></div>
           <Switch id={autoConfirmId} aria-describedby={`${autoConfirmId}-description`} checked={autoConfirm} disabled={busy} onChange={value => { if (!["running", "awaiting_confirm"].includes(useChatStore.getState().status)) setAutoConfirm(value); }} />
         </div>
       </div>

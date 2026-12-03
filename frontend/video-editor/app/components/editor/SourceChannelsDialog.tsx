@@ -119,17 +119,17 @@ export function SourceChannelsDialog() {
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Modify clip: Audio channels")}</h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "truncate")}>{title} · {detail}</p>
+          <p className={cn("m-0 text-sm text-(--text-secondary)", "truncate")}>{title} · {detail}</p>
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs font-medium text-(--text-primary)-2" id="source-channels-preset-label">{t("Preset")}</div>
+          <div className="text-xs font-medium text-(--text-secondary)" id="source-channels-preset-label">{t("Preset")}</div>
           <div aria-labelledby="source-channels-preset-label" className="flex-wrap justify-start">
             {SOURCE_LAYOUT_PRESETS.map((name) => (
               <Button key={name} value={name} data-testid={`source-channels-preset-${name}`} className="h-8 px-3 text-xs" type={(name) === (shownPreset ?? "") ? "primary" : "default"} onClick={() => ((value) => { if (value) pick(value as SourceLayoutPreset); })(name)}>{SOURCE_LAYOUT_PRESET_LABELS[name]}</Button>
             ))}
           </div>
-          <p className="text-[11px] text-(--text-primary)-muted" data-testid="source-channels-summary">
+          <p className="text-[11px] text-(--text-muted)" data-testid="source-channels-summary">
             {single
               ? shownPreset === null
                 ? (draft.length === 1 ? t("Custom: {length} audio clip", { length: String(draft.length) }) : t("Custom: {length} audio clips", { length: String(draft.length) }))
@@ -140,7 +140,7 @@ export function SourceChannelsDialog() {
 
         {single && (
           <div className="space-y-2" data-testid="source-channels-groups">
-            <div className="text-xs font-medium text-(--text-primary)-2">{t("Audio clips")}</div>
+            <div className="text-xs font-medium text-(--text-secondary)">{t("Audio clips")}</div>
             {draft.map((group, index) => (
               <div key={index} className="space-y-1.5 rounded-md border border-border bg-bg-2 p-2" data-testid={`source-channels-group-${index}`}>
                 <div className="flex flex-wrap items-center gap-2">
@@ -166,7 +166,7 @@ export function SourceChannelsDialog() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {group.map.sources.map((entry, output) => (
-                    <label key={output} className="flex items-center gap-1.5 text-[11px] text-(--text-primary)-2">
+                    <label key={output} className="flex items-center gap-1.5 text-[11px] text-(--text-secondary)">
                       <span className="min-w-[28px]">{FORMAT_CHANNEL_NAMES[group.map.format][output]}</span>
                       <Select
   value={String(entry)}

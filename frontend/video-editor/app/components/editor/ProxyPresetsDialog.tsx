@@ -33,7 +33,7 @@ const DESTINATIONS: Array<{ id: DesktopProxyDestinationMode; label: string }> = 
   { id: "custom", label: "A folder I choose" },
 ];
 
-const fieldLabel = "block min-w-0 text-[11px] text-(--text-primary)-muted";
+const fieldLabel = "block min-w-0 text-[11px] text-(--text-muted)";
 const triggerClass = "mt-1 h-8 min-w-0 text-[11px]";
 
 /** Manage proxy presets: built-ins are read-only (duplicate one to change it); your own presets can be created, edited, renamed and deleted. */
@@ -114,7 +114,7 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Proxy presets")}</h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-xs text-(--text-primary)-muted")}>
+          <p className={cn("m-0 text-sm text-(--text-secondary)", "text-xs text-(--text-muted)")}>
             {t("A preset names a proxy format, size, audio, burn-in and destination. Your presets are kept in the app settings and shared by every project. Frame rate is always kept.")}
           </p>
         </div>
@@ -131,7 +131,7 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
                     className={cn("flex w-full min-w-0 items-center gap-1 rounded border border-border bg-bg-1 px-2 py-1.5 text-left text-[11px] hover:bg-bg-2", preset.id === selected.id && "border-accent bg-selected")}
                   >
                     <span className="min-w-0 flex-1 truncate">{preset.name}</span>
-                    {preset.builtIn && <span className="shrink-0 text-[10px] text-(--text-primary)-muted">{t("Built-in")}</span>}
+                    {preset.builtIn && <span className="shrink-0 text-[10px] text-(--text-muted)">{t("Built-in")}</span>}
                   </button>
                 </li>
               ))}
@@ -143,7 +143,7 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
               {t("Name")}
               <Input aria-label={t("Preset name")} className="mt-1 h-8 text-[11px]" value={name} disabled={readOnly} onChange={(event) => setName(event.target.value)} maxLength={60} />
             </label>
-            {readOnly && <p className="text-[10px] leading-snug text-(--text-primary)-muted">{t("Built-in presets cannot be changed. Duplicate it to make your own.")}</p>}
+            {readOnly && <p className="text-[10px] leading-snug text-(--text-muted)">{t("Built-in presets cannot be changed. Duplicate it to make your own.")}</p>}
             <div className="grid grid-cols-2 gap-2">
               <label className={fieldLabel}>
                 {t("Format")}
@@ -197,7 +197,7 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
             <div className="grid grid-cols-2 gap-2">
               <div className={fieldLabel}>
                 {t("Frame rate")}
-                <div className="mt-1 flex h-8 items-center rounded border border-border bg-bg-1 px-2 text-(--text-primary)-2">{t("Keep source")}</div>
+                <div className="mt-1 flex h-8 items-center rounded border border-border bg-bg-1 px-2 text-(--text-secondary)">{t("Keep source")}</div>
               </div>
               <label className={fieldLabel}>
                 {t("Audio")}
@@ -214,7 +214,7 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
 />
               </label>
             </div>
-            <fieldset className="space-y-1 text-[11px] text-(--text-primary)-muted" disabled={readOnly}>
+            <fieldset className="space-y-1 text-[11px] text-(--text-muted)" disabled={readOnly}>
               <legend>{t("Burn-in (a viewing copy, not for delivery)")}</legend>
               <label className="flex items-center gap-1.5"><input type="checkbox" aria-label={t("Burn in clip name")} checked={Boolean(burn.clipName)} onChange={(event) => patch({ burnIn: { ...burn, clipName: event.target.checked } })} /> {t("Clip name")}</label>
               <label className="flex items-center gap-1.5"><input type="checkbox" aria-label={t("Burn in timecode")} checked={Boolean(burn.timecode)} onChange={(event) => patch({ burnIn: { ...burn, timecode: event.target.checked } })} /> {t("Timecode")}</label>
@@ -238,12 +238,12 @@ export const ProxyPresetsDialog: React.FC<ProxyPresetsDialogProps> = ({ open, on
             </label>
             {destination === "custom" && (
               <div className="flex min-w-0 items-center gap-1">
-                <span className="min-w-0 flex-1 truncate rounded border border-border bg-bg-1 px-1.5 py-1 text-[11px] text-(--text-primary)-2" title={profile.destination?.folder}>{profile.destination?.folder ?? t("No folder chosen")}</span>
+                <span className="min-w-0 flex-1 truncate rounded border border-border bg-bg-1 px-1.5 py-1 text-[11px] text-(--text-secondary)" title={profile.destination?.folder}>{profile.destination?.folder ?? t("No folder chosen")}</span>
                 <Button htmlType="button" type="default" className="h-7 text-[11px]" disabled={readOnly} onClick={() => void chooseFolder()}>{t("Choose…")}</Button>
               </div>
             )}
-            <p className="text-[10px] leading-snug text-(--text-primary)-muted" data-testid="preset-summary">{describeDesktopProxyProfile(profile)}</p>
-            {message && <p role="status" className="text-[11px] text-(--text-primary)-2" data-testid="preset-message">{message}</p>}
+            <p className="text-[10px] leading-snug text-(--text-muted)" data-testid="preset-summary">{describeDesktopProxyProfile(profile)}</p>
+            {message && <p role="status" className="text-[11px] text-(--text-secondary)" data-testid="preset-message">{message}</p>}
           </div>
         </div>
         <div className={cn("mt-4 flex flex-row justify-end gap-2", "gap-1")}>

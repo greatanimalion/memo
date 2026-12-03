@@ -264,7 +264,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
         {analysisResult && (
           <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
+              <span className="text-[12px] leading-5 text-(--text-secondary) font-normal">
                 {t("Silent Sections Found")}
               </span>
               <span className="text-[13px] leading-5 text-(--text-primary) font-bold">
@@ -272,7 +272,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal">
+              <span className="text-[12px] leading-5 text-(--text-secondary) font-normal">
                 {t("Total Silence")}
               </span>
               <span className="text-[12px] leading-5 text-(--text-primary) font-normal">
@@ -292,10 +292,10 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
         {(isAnalyzing || isCutting) && (
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-(--text-primary)-2 font-normal text-[9px]">
+              <span className="text-(--text-secondary) font-normal text-[9px]">
                 {progressMessage}
               </span>
-              <span className="text-(--text-primary)-2 font-normal text-[9px]">
+              <span className="text-(--text-secondary) font-normal text-[9px]">
                 {progress}%
               </span>
             </div>
@@ -312,7 +312,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
                 ? "Analyzing..."
                 : analysisResult
                   ? "Re-analyze"
-                  : "Analyze").trim() || undefined} disabled={(isAnalyzing || isCutting)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (analysisResult ? "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)" : "bg-accent text-accent-fg hover:bg-accent/90"), `flex-1 py-2 rounded text-[11px] font-medium transition-colors flex items-center justify-center gap-2 ${
+                  : "Analyze").trim() || undefined} disabled={(isAnalyzing || isCutting)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (analysisResult ? "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)" : "bg-accent text-accent-fg hover:bg-accent/90"), `flex-1 py-2 rounded text-[11px] font-medium transition-colors flex items-center justify-center gap-2 ${
               analysisResult
                 ? "bg-bg-1 hover:bg-background-primary border border-border text-(--text-primary)"
                 : "bg-primary hover:bg-primary-hover disabled:bg-primary/50 text-white"
@@ -345,7 +345,7 @@ export const AutoCutSilenceSection: React.FC<AutoCutSilenceSectionProps> = ({
           )}
         </div>
 
-        <span className="text-(--text-primary)-2 font-normal text-center text-[9px]"
+        <span className="text-(--text-secondary) font-normal text-center text-[9px]"
         >
           {t("Tip: Use Ctrl+Z to undo all cuts at once")}
         </span>

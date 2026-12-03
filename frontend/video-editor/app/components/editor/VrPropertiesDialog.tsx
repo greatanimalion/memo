@@ -67,59 +67,58 @@ export const VrPropertiesDialog: React.FC<{
 
   return (
     <Modal
-  open={true}
-  onCancel={() => ((open) => !open && onClose())(false)}
-  footer={null}
-  title={null}
-  width={440}
-  destroyOnHidden
-  className="max-w-[440px] border-border bg-bg-1 text-(--text-primary)"
-  open
->
-        <div className="mb-4 flex flex-col space-y-1.5 text-left">
-          <h3 className="m-0 text-lg font-semibold">{title}</h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "truncate")}>{subtitle ?? t("Immersive video (360 / VR) properties")}</p>
-        </div>
-        {detected ? (
-          <p className="text-xs text-(--text-primary)-3" data-testid="vr-detected">
-            {detected.source === "metadata" ? t("Detected from the file's spherical metadata") : t("This picture is 2:1, which is typical of equirectangular 360 video")}:{" "}
-            {describeVrProperties(detected)}.{" "}
-            <button type="button" className="underline" onClick={useDetected} data-testid="vr-use-detected">
-              {t("Use detected")}
-            </button>
-          </p>
-        ) : null}
-        <div className="grid grid-cols-[130px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
-          <label htmlFor="vr-projection" className="text-(--text-primary)-3">{t("Projection")}</label>
-          <select id="vr-projection" data-testid="vr-projection" value={projection} onChange={(e) => setProjection(e.target.value as VrProjection)} className="h-7 w-full rounded border border-border bg-bg-2 px-1">
-            <option value="none">{t("None (flat)")}</option>
-            <option value="equirectangular">{t("Equirectangular")}</option>
-          </select>
-          <label htmlFor="vr-layout" className="text-(--text-primary)-3">{t("Layout")}</label>
-          <select id="vr-layout" data-testid="vr-layout" disabled={off} value={layout} onChange={(e) => setLayout(e.target.value as VrFrameLayout)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50">
-            {VR_LAYOUTS.map((l) => (
-              <option key={l} value={l}>{LAYOUT_LABELS[l]}</option>
-            ))}
-          </select>
-          <label htmlFor="vr-hfov" className="text-(--text-primary)-3">{t("Captured view (horizontal)")}</label>
-          <input id="vr-hfov" data-testid="vr-hfov" disabled={off} inputMode="decimal" value={hFov} onChange={(e) => setHFov(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
-          <label htmlFor="vr-vfov" className="text-(--text-primary)-3">{t("Captured view (vertical)")}</label>
-          <input id="vr-vfov" data-testid="vr-vfov" disabled={off} inputMode="decimal" value={vFov} onChange={(e) => setVFov(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
-          <label htmlFor="vr-heading" className="text-(--text-primary)-3">{t("Initial view heading")}</label>
-          <input id="vr-heading" data-testid="vr-heading" disabled={off} inputMode="decimal" value={heading} onChange={(e) => setHeading(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
-          <label htmlFor="vr-pitch" className="text-(--text-primary)-3">{t("Initial view pitch")}</label>
-          <input id="vr-pitch" data-testid="vr-pitch" disabled={off} inputMode="decimal" value={pitch} onChange={(e) => setPitch(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
-          <label htmlFor="vr-roll" className="text-(--text-primary)-3">{t("Initial view roll")}</label>
-          <input id="vr-roll" data-testid="vr-roll" disabled={off} inputMode="decimal" value={roll} onChange={(e) => setRoll(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
-        </div>
-        {error ? <p role="alert" className="text-xs text-red-400">{error}</p> : null}
-        <p className="text-[11px] text-(--text-primary)-3">
-          {t("A VR sequence exports with spherical metadata (MP4 / MOV, V2 and V1) so YouTube and 360 players recognise it; the initial view is where a player first looks. The VR view in the Program and Source monitors never changes the export.")}
+      open={true}
+      onCancel={() => ((open) => !open && onClose())(false)}
+      footer={null}
+      title={null}
+      width={440}
+      destroyOnHidden
+      className="max-w-110 border-border bg-bg-1 text-(--text-primary)"
+    >
+      <div className="mb-4 flex flex-col space-y-1.5 text-left">
+        <h3 className="m-0 text-lg font-semibold">{title}</h3>
+        <p className={cn("m-0 text-sm text-(--text-secondary)", "truncate")}>{subtitle ?? t("Immersive video (360 / VR) properties")}</p>
+      </div>
+      {detected ? (
+        <p className="text-xs text-(--text-tertiary)" data-testid="vr-detected">
+          {detected.source === "metadata" ? t("Detected from the file's spherical metadata") : t("This picture is 2:1, which is typical of equirectangular 360 video")}:{" "}
+          {describeVrProperties(detected)}.{" "}
+          <button type="button" className="underline" onClick={useDetected} data-testid="vr-use-detected">
+            {t("Use detected")}
+          </button>
         </p>
-        <div className="mt-4 flex flex-row justify-end gap-2">
-          <Button type="text" onClick={onClose}>{t("Cancel")}</Button>
-          <Button type="primary" onClick={apply} disabled={Boolean(error)} data-testid="vr-apply">{t("Apply")}</Button>
-        </div>
-      </Modal>
+      ) : null}
+      <div className="grid grid-cols-[130px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-xs">
+        <label htmlFor="vr-projection" className="text-(--text-tertiary)">{t("Projection")}</label>
+        <select id="vr-projection" data-testid="vr-projection" value={projection} onChange={(e) => setProjection(e.target.value as VrProjection)} className="h-7 w-full rounded border border-border bg-bg-2 px-1">
+          <option value="none">{t("None (flat)")}</option>
+          <option value="equirectangular">{t("Equirectangular")}</option>
+        </select>
+        <label htmlFor="vr-layout" className="text-(--text-tertiary)">{t("Layout")}</label>
+        <select id="vr-layout" data-testid="vr-layout" disabled={off} value={layout} onChange={(e) => setLayout(e.target.value as VrFrameLayout)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50">
+          {VR_LAYOUTS.map((l) => (
+            <option key={l} value={l}>{LAYOUT_LABELS[l]}</option>
+          ))}
+        </select>
+        <label htmlFor="vr-hfov" className="text-(--text-tertiary)">{t("Captured view (horizontal)")}</label>
+        <input id="vr-hfov" data-testid="vr-hfov" disabled={off} inputMode="decimal" value={hFov} onChange={(e) => setHFov(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
+        <label htmlFor="vr-vfov" className="text-(--text-tertiary)">{t("Captured view (vertical)")}</label>
+        <input id="vr-vfov" data-testid="vr-vfov" disabled={off} inputMode="decimal" value={vFov} onChange={(e) => setVFov(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
+        <label htmlFor="vr-heading" className="text-(--text-tertiary)">{t("Initial view heading")}</label>
+        <input id="vr-heading" data-testid="vr-heading" disabled={off} inputMode="decimal" value={heading} onChange={(e) => setHeading(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
+        <label htmlFor="vr-pitch" className="text-(--text-tertiary)">{t("Initial view pitch")}</label>
+        <input id="vr-pitch" data-testid="vr-pitch" disabled={off} inputMode="decimal" value={pitch} onChange={(e) => setPitch(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
+        <label htmlFor="vr-roll" className="text-(--text-tertiary)">{t("Initial view roll")}</label>
+        <input id="vr-roll" data-testid="vr-roll" disabled={off} inputMode="decimal" value={roll} onChange={(e) => setRoll(e.target.value)} className="h-7 w-full rounded border border-border bg-bg-2 px-1 disabled:opacity-50" />
+      </div>
+      {error ? <p role="alert" className="text-xs text-red-400">{error}</p> : null}
+      <p className="text-[11px] text-(--text-tertiary)">
+        {t("A VR sequence exports with spherical metadata (MP4 / MOV, V2 and V1) so YouTube and 360 players recognise it; the initial view is where a player first looks. The VR view in the Program and Source monitors never changes the export.")}
+      </p>
+      <div className="mt-4 flex flex-row justify-end gap-2">
+        <Button type="text" onClick={onClose}>{t("Cancel")}</Button>
+        <Button type="primary" onClick={apply} disabled={Boolean(error)} data-testid="vr-apply">{t("Apply")}</Button>
+      </div>
+    </Modal>
   );
 };

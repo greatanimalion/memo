@@ -87,7 +87,7 @@ export const LookCard: React.FC<LookCardProps> = ({
         </span>
         <span className="block border-t border-border px-2 py-1.5">
           <span className="block truncate text-[10.5px] font-bold leading-tight text-(--text-primary)">{label}</span>
-          {detail ? <span className="mt-0.5 line-clamp-2 text-[9.5px] leading-tight text-(--text-primary)-2">{detail}</span> : null}
+          {detail ? <span className="mt-0.5 line-clamp-2 text-[9.5px] leading-tight text-(--text-secondary)">{detail}</span> : null}
         </span>
       </button>
       {actions ? (

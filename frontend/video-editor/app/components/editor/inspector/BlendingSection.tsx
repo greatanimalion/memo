@@ -66,7 +66,7 @@ export const BlendingSection: React.FC<BlendingSectionProps> = ({ clipId }) => {
 
   if (!clip) {
     return (
-      <span className="text-(--text-primary)-2 font-normal py-8 text-center text-xs"
+      <span className="text-(--text-secondary) font-normal py-8 text-center text-xs"
       >
         {t("No clip selected")}
       </span>
@@ -86,7 +86,7 @@ export const BlendingSection: React.FC<BlendingSectionProps> = ({ clipId }) => {
               handleBlendModeChange(value as BlendMode)
             }
             aria-label={t("Blend mode")}
-            className="h-auto w-full rounded-[7px] border border-border bg-transparent px-[10px] py-[8px] text-[13px] font-medium text-(--text-primary)-2 outline-none focus:border-accent [&>svg]:size-[11px]"
+            className="h-auto w-full rounded-[7px] border border-border bg-transparent px-[10px] py-[8px] text-[13px] font-medium text-(--text-secondary) outline-none focus:border-accent [&>svg]:size-[11px]"
             options={blendModeOptions}
           />
         </div>
@@ -94,7 +94,7 @@ export const BlendingSection: React.FC<BlendingSectionProps> = ({ clipId }) => {
 
       {blendMode !== "normal" && (
         <div className="flex items-center">
-          <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-primary)-3">
+          <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-tertiary)">
             {t("Blend Opacity")}
           </span>
           <InlineSlider

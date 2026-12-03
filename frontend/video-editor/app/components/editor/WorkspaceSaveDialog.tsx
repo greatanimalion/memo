@@ -43,7 +43,7 @@ export function WorkspaceSaveDialog() {
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Save workspace")}</h3>
-          <p className="m-0 text-sm text-(--text-primary)-2" id="workspace-save-hint">
+          <p className="m-0 text-sm text-(--text-secondary)" id="workspace-save-hint">
             {t("Keeps the panel sizes, timeline height and open browser section so you can come back to this layout.")}
           </p>
         </div>
@@ -62,7 +62,7 @@ export function WorkspaceSaveDialog() {
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
-          {error ? <p role="alert" className="text-xs text-status-error">{error}</p> : overwrites ? <p className="text-xs text-(--text-primary)-muted">{t("A workspace with this name exists and will be replaced.")}</p> : null}
+          {error ? <p role="alert" className="text-xs text-status-error">{error}</p> : overwrites ? <p className="text-xs text-(--text-muted)">{t("A workspace with this name exists and will be replaced.")}</p> : null}
           <div className="mt-4 flex flex-row justify-end gap-2">
             <Button htmlType="button" type="text" onClick={() => setOpen(false)}>{t("Cancel")}</Button>
             <Button type="primary" htmlType="submit" disabled={!clean || builtInClash}>{overwrites ? t("Replace") : t("Save")}</Button>

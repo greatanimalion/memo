@@ -33,7 +33,7 @@ export function CollaboratorAvatars({ compact = false }: { compact?: boolean }) 
         <li key={peer.clientId} className="flex items-center gap-2 text-sm">
           <span className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold text-white" style={{ background: peer.user.color }}>{initials(peer.user.name)}</span>
           <span className="min-w-0 flex-1 truncate">{peer.user.name}{peer.clientId === snapshot.clientId ? t(" (you)") : ""}</span>
-          {peer.role === "viewer" && <span className="text-xs text-(--text-primary)-2">{t("viewing")}</span>}
+          {peer.role === "viewer" && <span className="text-xs text-(--text-secondary)">{t("viewing")}</span>}
         </li>
       ))}
     </ul>

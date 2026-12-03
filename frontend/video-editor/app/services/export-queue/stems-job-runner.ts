@@ -13,9 +13,7 @@ import {
 } from "@openreel/core";
 import { createBrowserOutputSink } from "./export-queue-storage";
 import type { RunJobHooks } from "./export-queue-runner";
-import { ExportJobCancelled, createDiskWritable } from "./export-queue-runner";
-
-const isDesktop = (): boolean => typeof window !== "undefined" && window.openreel?.platform === "desktop";
+import { ExportJobCancelled } from "./export-queue-runner";
 
 let activeAbort: AbortController | null = null;
 /** Lets the queue's Cancel reach a stems job that is rendering. */
@@ -52,25 +50,11 @@ export async function runStemsJob(job: ExportJob, project: Project, hooks: RunJo
   activeAbort = controller;
   const renderer = createCachedMixdownRenderer(getAudioEngine());
   const bitDepth = job.stems?.bitDepth ?? 24;
-  const desktop = isDesktop();
 
-  let writable: FileSystemWritableFileStream;
-  let finish: () => Promise<RunStemsResult["output"]>;
-  let discard: () => Promise<void>;
-  if (desktop) {
-    const fs = window.openreel!.fs;
-    const path = await fs.tempFilePath("zip", true);
-    writable = await createDiskWritable(path);
-    finish = async () => ({ filename: job.outputName, bytes: 0, storage: "disk", path });
-    discard = async () => {
-      await fs.releaseTemp?.(path).catch(() => undefined);
-    };
-  } else {
-    const sink = await createBrowserOutputSink(job.id, "zip", "application/zip");
-    writable = sink.writable;
-    finish = async () => ({ filename: job.outputName, bytes: await sink.finish(), storage: "browser" });
-    discard = () => sink.discard();
-  }
+  const sink = await createBrowserOutputSink(job.id, "zip", "application/zip");
+  const writable: FileSystemWritableFileStream = sink.writable;
+  const finish = async (): Promise<RunStemsResult["output"]> => ({ filename: job.outputName, bytes: await sink.finish(), storage: "browser" });
+  const discard = () => sink.discard();
 
   const zip = new ZipWriter(async (chunk: Uint8Array) => {
     await writable.write(chunk as unknown as Parameters<FileSystemWritableFileStream["write"]>[0]);
@@ -106,7 +90,7 @@ export async function runStemsJob(job: ExportJob, project: Project, hooks: RunJo
     await zip.finish();
     await writable.close();
     const output = await finish();
-    return { output: desktop ? { ...output, bytes: zip.bytesWritten } : output, stemOutputs };
+    return { output, stemOutputs };
   } catch (error) {
     await writable.abort().catch(() => undefined);
     await discard();

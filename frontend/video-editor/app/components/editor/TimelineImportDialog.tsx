@@ -62,7 +62,7 @@ export function TimelineImportDialog() {
     >
       <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "border-b border-border px-5 py-4 text-left")}>
         <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold text-(--text-primary)")}>{t("Import timeline")}</h3>
-        <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-[12px] text-(--text-primary)-muted")} id="timeline-import-desc">
+        <p className={cn("m-0 text-sm text-(--text-secondary)", "text-[12px] text-(--text-muted)")} id="timeline-import-desc">
           {preview.filename} · {FORMAT_NAMES[result.format]} · {result.sequenceName}
         </p>
       </div>
@@ -75,7 +75,7 @@ export function TimelineImportDialog() {
         {result.unmatched.length > 0 && (
           <div role="alert" className="rounded-md border border-border bg-bg-2 p-3" data-testid="import-unmatched">
             <p className="font-medium">{result.unmatched.length} {t("media files not in the bin")}</p>
-            <p className="mt-1 text-[12px] text-(--text-primary)-muted">
+            <p className="mt-1 text-[12px] text-(--text-muted)">
               {t("They are added as offline placeholders; relink them from the media panel.")}
             </p>
             <ul className="mt-2 list-disc pl-5 text-[12px]">
@@ -110,7 +110,7 @@ export function TimelineImportDialog() {
               {report.dropped} {t("dropped,")} {report.approximated} {t("approximated")}
             </p>
             {report.items.length > 0 && (
-              <ul className="max-h-40 list-disc space-y-0.5 overflow-y-auto pl-5 text-[12px] text-(--text-primary)-muted">
+              <ul className="max-h-40 list-disc space-y-0.5 overflow-y-auto pl-5 text-[12px] text-(--text-muted)">
                 {report.items.map((item, i) => (
                   <li key={`${i}-${item.feature}-${item.clipName ?? ""}`}>
                     <span className="text-(--text-primary)">[{item.severity}] {item.feature}</span>
@@ -120,7 +120,7 @@ export function TimelineImportDialog() {
               </ul>
             )}
             {report.notes.length > 0 && (
-              <ul className="list-disc pl-5 text-[12px] text-(--text-primary)-muted">
+              <ul className="list-disc pl-5 text-[12px] text-(--text-muted)">
                 {report.notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -129,7 +129,7 @@ export function TimelineImportDialog() {
           </div>
         ) : null}
         {result.warnings.length > 0 && (
-          <ul className="list-disc pl-5 text-[12px] text-(--text-primary)-muted">
+          <ul className="list-disc pl-5 text-[12px] text-(--text-muted)">
             {result.warnings.map((w, i) => (
               <li key={`${i}-${w}`}>{w}</li>
             ))}
@@ -148,7 +148,7 @@ export function TimelineImportDialog() {
               />
               <span>
                 {m.label}
-                <span className="block text-[12px] text-(--text-primary)-muted">{m.hint}</span>
+                <span className="block text-[12px] text-(--text-muted)">{m.hint}</span>
               </span>
             </label>
           ))}

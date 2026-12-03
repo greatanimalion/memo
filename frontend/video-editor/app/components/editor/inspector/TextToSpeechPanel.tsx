@@ -1,4 +1,4 @@
-﻿
+
 import { Button, Input } from "antd";
 const Textarea = Input.TextArea;
 
@@ -117,12 +117,12 @@ export const TextToSpeechPanel: React.FC = () => {
             <span className="text-(--text-primary) font-bold block text-[11px]">
               {t("Text to Speech")}
             </span>
-            <span className="text-(--text-primary)-2 font-normal block text-[9px]">
+            <span className="text-(--text-secondary) font-normal block text-[9px]">
               {t("User-keyed ElevenLabs voice generation")}
             </span>
           </div>
         </div>
-        <Button type="text" size="small" onClick={() => openSettings("api-keys")} htmlType="button" aria-label={t("API Key Settings")} title={t("API Key Settings")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-(--text-primary)-3 hover:text-(--text-primary)">
+        <Button type="text" size="small" onClick={() => openSettings("api-keys")} htmlType="button" aria-label={t("API Key Settings")} title={t("API Key Settings")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent hover:bg-bg-2 text-(--text-tertiary) hover:text-(--text-primary)">
           {<Settings size={14} aria-hidden />}
         </Button>
       </div>
@@ -157,7 +157,7 @@ export const TextToSpeechPanel: React.FC = () => {
             }}
             style={{ width: "100%" }}
             className={cn(
-              "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
+              "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-secondary) outline-none transition-colors placeholder:text-(--text-muted) focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
               "min-h-[5.75rem] resize-y leading-5",
             )}
           />
@@ -169,13 +169,13 @@ export const TextToSpeechPanel: React.FC = () => {
               checked={enhanceText}
               onChange={setEnhanceText}
             />
-            <span onClick={() => setEnhanceText(!enhanceText)} className="text-(--text-primary)-2 font-normal flex items-center gap-1 text-[9px] cursor-pointer"
+            <span onClick={() => setEnhanceText(!enhanceText)} className="text-(--text-secondary) font-normal flex items-center gap-1 text-[9px] cursor-pointer"
             >
               <Sparkles size={10} className={enhanceText ? "text-amber-400" : ""} aria-hidden />
               {t("Enhance for TTS")}
             </span>
           </div>
-          <span className={cn("text-[12px] leading-5", "text-(--text-primary)-2", "font-normal", `text-[9px] ${charCount > maxChars * 0.9 ? "text-red-400" : "text-(--text-primary)-3"}`)}
+          <span className={cn("text-[12px] leading-5", "text-(--text-secondary)", "font-normal", `text-[9px] ${charCount > maxChars * 0.9 ? "text-red-400" : "text-(--text-tertiary)"}`)}
           >
             {charCount}/{maxChars}
           </span>
@@ -204,7 +204,7 @@ export const TextToSpeechPanel: React.FC = () => {
             {error}
           </span>
           {(error.includes("API key") || error.includes("Session locked") || error.includes("Unlock")) && (
-            <Button type="primary" onClick={() => openSettings("api-keys")} htmlType="button" aria-label={t("Open Settings")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) shrink-0 text-[9px]">
+            <Button type="primary" onClick={() => openSettings("api-keys")} htmlType="button" aria-label={t("Open Settings")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) shrink-0 text-[9px]">
               <span className="truncate">{t("Open Settings")}</span>
             </Button>
           )}
@@ -262,7 +262,7 @@ export const TextToSpeechPanel: React.FC = () => {
         />
       )}
 
-      <span className="text-(--text-primary)-2 font-normal block text-[9px] text-center">
+      <span className="text-(--text-secondary) font-normal block text-[9px] text-center">
         {t("Powered by ElevenLabs ·")} {getSelectedModelName()}
       </span>
     </div>

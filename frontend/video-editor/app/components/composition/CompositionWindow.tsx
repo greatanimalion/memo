@@ -122,7 +122,7 @@ export const CompositionWindow: React.FC<{ compositionId: string; transport?: Li
 
   if (status === "connecting") {
     return (
-      <div className="flex h-screen items-center justify-center bg-bg text-sm text-(--text-primary)-muted" data-testid="composition-window" data-status={status}>
+      <div className="flex h-screen items-center justify-center bg-bg text-sm text-(--text-muted)" data-testid="composition-window" data-status={status}>
         {t("Connecting to the editor…")}
       </div>
     );
@@ -133,7 +133,7 @@ export const CompositionWindow: React.FC<{ compositionId: string; transport?: Li
         <p className="text-sm font-medium text-(--text-primary)">
           {status === "gone" ? t("This composition no longer exists.") : t("The editor window could not be reached.")}
         </p>
-        <p className="max-w-sm text-xs text-(--text-primary)-muted">
+        <p className="max-w-sm text-xs text-(--text-muted)">
           {status === "gone"
             ? t("It was removed or the project was closed. Close this window.")
             : t("Keep the OpenReel editor open with the same project, then open the composition again from its Clip menu.")}
@@ -147,9 +147,9 @@ export const CompositionWindow: React.FC<{ compositionId: string; transport?: Li
       <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2">
         <div className="min-w-0">
           <h1 className="truncate text-sm font-semibold" data-testid="composition-name">{name}</h1>
-          <p className="text-[11px] text-(--text-primary)-muted">{t("Live: every change appears on the timeline immediately. Undo in the editor window also undoes it here.")}</p>
+          <p className="text-[11px] text-(--text-muted)">{t("Live: every change appears on the timeline immediately. Undo in the editor window also undoes it here.")}</p>
         </div>
-        <span className="shrink-0 rounded bg-bg-2 px-2 py-0.5 text-[11px] text-(--text-primary)-muted">{t("Revision")} {revision}</span>
+        <span className="shrink-0 rounded bg-bg-2 px-2 py-0.5 text-[11px] text-(--text-muted)">{t("Revision")} {revision}</span>
       </header>
       {notice && (
         <p role="alert" className="border-b border-border/60 bg-warning/10 px-4 py-1.5 text-xs text-(--text-primary)" data-testid="composition-notice">{notice}</p>

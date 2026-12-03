@@ -20,7 +20,7 @@ export function MaskTargetToggle({ mask, edit }: { mask: Mask; edit: (update: (m
   const value: MaskTarget = mask.appliesTo ?? "visibility";
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11px] text-(--text-primary)-2">{t("Mask controls")}</label>
+      <label className="block text-[11px] text-(--text-secondary)">{t("Mask controls")}</label>
       <div
         aria-label={t("Mask controls")}
         className="grid grid-cols-2 gap-1"
@@ -32,7 +32,7 @@ export function MaskTargetToggle({ mask, edit }: { mask: Mask; edit: (update: (m
           if (next === "visibility" || next === "effects") edit((current) => ({ ...current, appliesTo: next }));
         })("effects")}>{t("Effects only")}</Button>
       </div>
-      <p className="text-[10px] leading-4 text-(--text-primary)-2">
+      <p className="text-[10px] leading-4 text-(--text-secondary)">
         {value === "effects"
           ? (mask.inverted ? t("The clip stays fully visible. Its effects and color grade show outside the mask only.") : t("The clip stays fully visible. Its effects and color grade show inside the mask only."))
           : t("Only the part of the clip inside the mask is visible.")}
@@ -72,11 +72,11 @@ export function MaskTrackingControls({ mask }: { mask: Mask }) {
   };
   return (
     <div className="space-y-1.5 rounded-md border border-border bg-bg-1 p-2">
-      <label className="block text-[11px] text-(--text-primary)-2">{t("Track mask from the playhead")}</label>
+      <label className="block text-[11px] text-(--text-secondary)">{t("Track mask from the playhead")}</label>
       {mine ? (
         <div className="space-y-1.5" data-testid="object-mask-tracking">
           <Progress percent={tracking.progress} aria-label={t("Tracking progress")} />
-          <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-primary)-2">
+          <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-secondary)">
             <span>{t("Tracking")} {tracking.direction}… {Math.round(tracking.progress)}%</span>
             <Button htmlType="button" type="text" size="small" aria-label={t("Cancel tracking")} onClick={() => controller.current?.abort()} className="h-6 gap-1 px-1.5 text-[10px]"><X size={12} aria-hidden />{t("Cancel")}</Button>
           </div>
@@ -88,7 +88,7 @@ export function MaskTrackingControls({ mask }: { mask: Mask }) {
         </div>
       )}
       <PropertySlider label={t("Keyframe tolerance")} min={0} max={5} step={0.25} value={tolerance} onChange={(value) => useObjectMaskStore.getState().setSimplifyTolerance(value)} formatValue={(value) => (value === 0 ? "every frame" : `${value.toFixed(2)}px`)} />
-      <p className="text-[10px] leading-4 text-(--text-primary)-2">{t("Move the playhead to a frame where the mask fits, then track. Only the keyframes the motion needs are kept, within the tolerance. Fix a frame by dragging its points, then track again from there.")}</p>
+      <p className="text-[10px] leading-4 text-(--text-secondary)">{t("Move the playhead to a frame where the mask fits, then track. Only the keyframes the motion needs are kept, within the tolerance. Fix a frame by dragging its points, then track again from there.")}</p>
     </div>
   );
 }
@@ -123,11 +123,11 @@ export function MaskRemoveObjectControls({ mask }: { mask: Mask }) {
   };
   return (
     <div className="space-y-1.5 rounded-md border border-border bg-bg-1 p-2" data-testid="remove-object-controls">
-      <label className="block text-[11px] text-(--text-primary)-2">{t("Remove object")}</label>
+      <label className="block text-[11px] text-(--text-secondary)">{t("Remove object")}</label>
       {mine ? (
         <div className="space-y-1.5" data-testid="remove-object-progress">
           <Progress percent={removing.progress} aria-label={t("Remove Object progress")} />
-          <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-primary)-2">
+          <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-secondary)">
             <span>{t("Analysing…")} {Math.round(removing.progress)}%</span>
             <Button htmlType="button" type="text" size="small" aria-label={t("Cancel Remove Object")} onClick={() => controller.current?.abort()} className="h-6 gap-1 px-1.5 text-[10px]"><X size={12} aria-hidden />{t("Cancel")}</Button>
           </div>
@@ -146,7 +146,7 @@ export function MaskRemoveObjectControls({ mask }: { mask: Mask }) {
         </>
       )}
       {active?.enabled && stale && <p className="text-[10px] leading-4 text-amber-400" data-testid="remove-object-stale">{t("The mask or clip changed since the last analysis. Analyse again to update the fill.")}</p>}
-      <p className="text-[10px] leading-4 text-(--text-primary)-2">{t("Track the mask over the object first. While this is on, the mask only marks what is removed. Background other frames show is used first, the rest is filled from its surroundings. Grow and Edge blend are per 1000 px of picture width.")}</p>
+      <p className="text-[10px] leading-4 text-(--text-secondary)">{t("Track the mask over the object first. While this is on, the mask only marks what is removed. Background other frames show is used first, the rest is filled from its surroundings. Grow and Edge blend are per 1000 px of picture width.")}</p>
     </div>
   );
 }

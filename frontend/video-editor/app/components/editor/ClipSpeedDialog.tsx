@@ -116,7 +116,7 @@ export function ClipSpeedDialog() {
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Clip speed / duration")}</h3>
-          <p className="m-0 text-sm text-(--text-primary)-2">
+          <p className="m-0 text-sm text-(--text-secondary)">
             {clips.length > 1
               ? t("Applies to {length} selected clips, including linked audio, as one undo step.", { length: String(clips.length) })
               : t("Change how fast the clip plays. Linked audio follows.")}
@@ -129,7 +129,7 @@ export function ClipSpeedDialog() {
           }}
           className="space-y-3"
         >
-          <label className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs text-(--text-primary)-2">
+          <label className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs text-(--text-secondary)">
             {t("Speed (%)")}
             <Input
               autoFocus
@@ -140,7 +140,7 @@ export function ClipSpeedDialog() {
               onChange={(event) => onSpeed(event.target.value)}
             />
           </label>
-          <label className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs text-(--text-primary)-2">
+          <label className="grid grid-cols-[110px_1fr] items-center gap-2 text-xs text-(--text-secondary)">
             {clips.length > 1 ? t("Total duration") : t("Duration")}
             <Input
               aria-label={t("Duration")}
@@ -149,7 +149,7 @@ export function ClipSpeedDialog() {
             />
           </label>
           {error ? <p role="alert" className="text-xs text-status-error">{error}</p> : null}
-          <div className="space-y-1.5 text-xs text-(--text-primary)-2">
+          <div className="space-y-1.5 text-xs text-(--text-secondary)">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={reverse} onChange={(event) => { setReverse(event.target.checked); setReverseTouched(true); }} />
               {t("Reverse speed")}

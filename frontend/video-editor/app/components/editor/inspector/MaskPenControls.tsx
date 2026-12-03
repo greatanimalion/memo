@@ -71,7 +71,7 @@ export function MaskPathTools({ mask }: { mask: Mask }) {
   return (
     <div className="space-y-2 rounded-md border border-border bg-bg-1 p-2" data-testid="mask-path-tools">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] text-(--text-primary)-2">{t("Path ·")} {shown.points.length} {t("points")}</span>
+        <span className="text-[11px] text-(--text-secondary)">{t("Path ·")} {shown.points.length} {t("points")}</span>
         <Button
           htmlType="button"
           type={editing ? "primary" : "primary"}
@@ -152,7 +152,7 @@ export function MaskPathTools({ mask }: { mask: Mask }) {
           {t("Remove")}
         </Button>
       </div>
-      <p className="text-[10px] leading-4 text-(--text-primary)-3" data-testid="mask-keyframe-summary">
+      <p className="text-[10px] leading-4 text-(--text-tertiary)" data-testid="mask-keyframe-summary">
         {times.length
           ? (times.length === 1 ? t("{length} path keyframe at {value2}. Edits at the playhead write a keyframe.", { length: String(times.length), value2: String(times.map((t) => `${t.toFixed(2)}s`).join(", ")) }) : t("{length} path keyframes at {value2}. Edits at the playhead write a keyframe.", { length: String(times.length), value2: String(times.map((t) => `${t.toFixed(2)}s`).join(", ")) }))
           : t("No path keyframes. Move the playhead and press Keyframe path to animate the shape.")}

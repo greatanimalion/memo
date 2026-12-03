@@ -124,13 +124,13 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
 
   return (
     <div className="space-y-2">
-      <span className="font-medium text-[10px] text-(--text-primary)-2">
+      <span className="font-medium text-[10px] text-(--text-secondary)">
         {t("Voice")}
       </span>
       <div className="space-y-2">
         {favoriteVoices.length > 0 && (
           <div className="space-y-1.5">
-            <span className="text-[9px] text-(--text-primary)-3 flex items-center gap-1">
+            <span className="text-[9px] text-(--text-tertiary) flex items-center gap-1">
               <Star size={9} className="text-amber-400 fill-amber-400" /> {t("Favorites")}
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -138,7 +138,7 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
                 <div key={fav.voiceId} data-selected={selectedVoice === fav.voiceId ? "true" : undefined} className={cn("shadow-none", cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", (selectedVoice === fav.voiceId ? "border-status-success/25 bg-status-success/10 text-(--text-primary) hover:bg-status-success/15" : "border-transparent bg-bg-2 text-(--text-primary) hover:bg-bg-3"), (selectedVoice === fav.voiceId) && "border-accent bg-selected shadow-[0_0_0_1px_var(--accent)]", "p-2", `flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] transition-colors ${
                     selectedVoice === fav.voiceId
                       ? "bg-primary text-white font-medium"
-                      : "bg-bg-2 text-(--text-primary)-2 hover:text-(--text-primary) border border-border"
+                      : "bg-bg-2 text-(--text-secondary) hover:text-(--text-primary) border border-border"
                   }`), "relative w-fit max-w-full")}>
                   <Button type="text" htmlType="button" aria-label={fav.name} role="checkbox" aria-checked={selectedVoice === fav.voiceId} onClick={() => onSelectVoice(fav.voiceId)} className="absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] rounded-[inherit] bg-transparent p-0 hover:bg-transparent" />
                   <Star size={8} className="text-amber-400 fill-amber-400" />
@@ -147,7 +147,7 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
                     <Button type="text" size="small" onClick={(e) => {
                         e.stopPropagation();
                         previewVoice(fav.previewUrl, fav.voiceId);
-                      }} htmlType="button" aria-label={t("Preview voice")} title={t("Preview voice")} className="relative z-10 inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary) ml-0.5 opacity-60 hover:opacity-100">
+                      }} htmlType="button" aria-label={t("Preview voice")} title={t("Preview voice")} className="relative z-10 inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-muted) hover:bg-bg-2 hover:text-(--text-primary) ml-0.5 opacity-60 hover:opacity-100">
                       {previewingVoice === fav.voiceId ? (
                           <Pause size={8} />
                         ) : (
@@ -161,7 +161,7 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
           </div>
         )}
 
-        <Button type="primary" onClick={() => setShowAllVoices(!showAllVoices)} htmlType="button" aria-label={(showAllVoices ? "Hide voice browser" : "Browse and search voices").trim() || undefined} className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 bg-transparent hover:bg-bg-2 w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[10px] border border-dashed border-border text-(--text-primary)-3 hover:text-(--text-primary) hover:border-primary/50 transition-colors"
+        <Button type="primary" onClick={() => setShowAllVoices(!showAllVoices)} htmlType="button" aria-label={(showAllVoices ? "Hide voice browser" : "Browse and search voices").trim() || undefined} className="min-w-0 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 bg-transparent hover:bg-bg-2 w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[10px] border border-dashed border-border text-(--text-tertiary) hover:text-(--text-primary) hover:border-primary/50 transition-colors"
         >
           <Search size={10} />
           {showAllVoices ? t("Hide voice browser") : t("Browse & search voices")}
@@ -171,7 +171,7 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
         {showAllVoices && (
           <div className="border border-border rounded-lg overflow-hidden">
             <div className="flex items-center gap-2 px-2 py-1.5 border-b border-border bg-bg-1">
-              <Search size={12} className="text-(--text-primary)-3 shrink-0" />
+              <Search size={12} className="text-(--text-tertiary) shrink-0" />
               <ShadcnInput
                 value={voiceSearch}
                 placeholder={t("Search by name, accent, gender...")}
@@ -179,16 +179,16 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
                 onChange={(event) => setVoiceSearch(event.currentTarget.value)}
                 autoFocus={true}
                 className={cn(
-                  "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
-                  "flex-1 bg-transparent text-[10px] text-(--text-primary) placeholder:text-(--text-primary)-3 focus:outline-none md:text-[10px]",
+                  "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-secondary) outline-none transition-colors placeholder:text-(--text-muted) focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
+                  "flex-1 bg-transparent text-[10px] text-(--text-primary) placeholder:text-(--text-tertiary) focus:outline-none md:text-[10px]",
                 )}
               />
-              {isLoadingVoices && <Loader2 size={12} className="animate-spin text-(--text-primary)-3" />}
+              {isLoadingVoices && <Loader2 size={12} className="animate-spin text-(--text-tertiary)" />}
             </div>
 
             <div className="max-h-48 overflow-y-auto">
               {filteredVoices.length === 0 ? (
-                <div className="p-3 text-center text-[10px] text-(--text-primary)-3">
+                <div className="p-3 text-center text-[10px] text-(--text-tertiary)">
                   {isLoadingVoices ? t("Loading voices...") : allVoices.length === 0 ? (
                     <Button type="primary" onClick={() => openSettings("api-keys")} htmlType="button" aria-label={t("Unlock session to browse voices")} className="min-w-0 justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 text-[12px] hover:text-(--text-primary) inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500/25 transition-colors font-medium">
                       <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Settings size={12} />}</span>
@@ -224,7 +224,7 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="text-[8px] text-(--text-primary)-3">
+                        <div className="text-[8px] text-(--text-tertiary)">
                           {[gender, accent, voice.category].filter(Boolean).join(" · ")}
                         </div>
                       </div>
@@ -234,7 +234,7 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
                           <Button type="text" size="small" onClick={(e) => {
                               e.stopPropagation();
                               previewVoice(voice.preview_url, voice.voice_id);
-                            }} htmlType="button" aria-label={t("Preview")} title={t("Preview")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1 rounded hover:bg-bg-elev text-(--text-primary)-3 hover:text-(--text-primary) transition-colors">
+                            }} htmlType="button" aria-label={t("Preview")} title={t("Preview")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1 rounded hover:bg-bg-elev text-(--text-tertiary) hover:text-(--text-primary) transition-colors">
                             {previewingVoice === voice.voice_id ? (
                                 <Pause size={10} />
                               ) : (
@@ -245,8 +245,8 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
                         <Button type="text" size="small" onClick={(e) => {
                             e.stopPropagation();
                             toggleFavoriteVoice(voice);
-                          }} htmlType="button" aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")} title={isFav ? t("Remove from favorites") : t("Add to favorites")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary)", `p-1 rounded hover:bg-bg-elev transition-colors ${
-                            isFav ? "text-amber-400" : "text-(--text-primary)-3 hover:text-amber-400"
+                          }} htmlType="button" aria-label={isFav ? t("Remove from favorites") : t("Add to favorites")} title={isFav ? t("Remove from favorites") : t("Add to favorites")} className={cn("inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 w-7", "bg-transparent text-(--text-muted) hover:bg-bg-2 hover:text-(--text-primary)", `p-1 rounded hover:bg-bg-elev transition-colors ${
+                            isFav ? "text-amber-400" : "text-(--text-tertiary) hover:text-amber-400"
                           }`)}>
                           {isFav ? (
                               <Star size={10} className="fill-current" />
@@ -261,7 +261,7 @@ export const VoiceBrowser: React.FC<VoiceBrowserProps> = ({
               )}
             </div>
 
-            <div className="px-2 py-1 border-t border-border bg-bg-1 text-[8px] text-(--text-primary)-3 text-center">
+            <div className="px-2 py-1 border-t border-border bg-bg-1 text-[8px] text-(--text-tertiary) text-center">
               {filteredVoices.length} {t("of")} {allVoices.length} {t("voices")}
             </div>
           </div>

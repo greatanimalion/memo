@@ -62,7 +62,7 @@ function SourceHistory({ current }: { current: MediaItem | undefined }) {
   menu={{ items: [...(entries.map((item) => (
           ({ key: item.id, label: (<><span className="flex min-w-0 flex-col">
               <span className="truncate">{item.name}</span>
-              <span className="truncate font-mono text-[10px] text-(--text-primary)-muted" data-testid="source-history-detail">
+              <span className="truncate font-mono text-[10px] text-(--text-muted)" data-testid="source-history-detail">
                 {historyDetail(
                   marks[item.id],
                   item.id === loadedId ? livePosition : positions[item.id],
@@ -416,7 +416,7 @@ export function SourceMonitor() {
             onMouseDown={noFocusSteal}
             disabled={!mediaIsVr}
             onClick={() => setVrViewOn(!vrViewOn)}
-            className={vrViewOn && mediaIsVr ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-primary)-3"}
+            className={vrViewOn && mediaIsVr ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-tertiary)"}
           >
             {t("VR view")}
           </Button>
@@ -429,19 +429,19 @@ export function SourceMonitor() {
             title={t("Transcript: select words to set In/Out, then Insert or Overwrite. Search every transcribed clip.")}
             onMouseDown={noFocusSteal}
             onClick={() => useSourceMonitorStore.getState().setTranscriptOpen(!transcriptOpen)}
-            className={transcriptOpen ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-primary)-3"}
+            className={transcriptOpen ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-tertiary)"}
           >
             {t("Transcript")}
           </Button>
           <Button htmlType="button" type="text" size="small" data-testid="reverse-match-frame" title={t("Reverse Match Frame (Shift+F)")} onMouseDown={noFocusSteal} disabled={!media} onClick={() => runWithToast("Reverse match frame", reverseMatchFrame)}>{t("Find in sequence")}</Button>
-          <span className="font-mono text-[11px] tabular-nums text-(--text-primary)-3" data-testid="source-duration">
+          <span className="font-mono text-[11px] tabular-nums text-(--text-tertiary)" data-testid="source-duration">
             {media ? t("Dur {value}", { value: String(tc(rangeLength)) }) : ""}
           </span>
         </div>
       </div>
 
       {external && (
-        <div data-testid="source-external-banner" className="flex items-center gap-3 border-b border-border bg-bg-2 px-3 py-1.5 text-[11px] text-(--text-primary)-2">
+        <div data-testid="source-external-banner" className="flex items-center gap-3 border-b border-border bg-bg-2 px-3 py-1.5 text-[11px] text-(--text-secondary)">
           <span className="rounded bg-accent/20 px-1.5 py-0.5 font-medium text-accent">{t("Preview")}</span>
           <span className="min-w-0 truncate">{external.name} {t("is not in the project yet")}{external.note ? ` (${external.note})` : ""}.</span>
           <span className="ml-auto flex gap-2">
@@ -452,11 +452,11 @@ export function SourceMonitor() {
       )}
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4">
         {!media ? (
-          <p className="text-sm text-(--text-primary)-3">
+          <p className="text-sm text-(--text-tertiary)">
             {t("Double-click a clip in the media bin to load it here.")}
           </p>
         ) : !url ? (
-          <p className="text-sm text-(--text-primary)-3">{t("This media is offline. Relink it to preview.")}</p>
+          <p className="text-sm text-(--text-tertiary)">{t("This media is offline. Relink it to preview.")}</p>
         ) : media.type === "image" ? (
           <img
             src={url}
@@ -482,7 +482,7 @@ export function SourceMonitor() {
                 markOut={marks?.out}
               />
             ) : (
-              <p className="text-sm text-(--text-primary)-3" data-testid="source-waveform-missing">
+              <p className="text-sm text-(--text-tertiary)" data-testid="source-waveform-missing">
                 {t("Waveform unavailable")}
               </p>
             )}
@@ -510,7 +510,7 @@ export function SourceMonitor() {
 
       {transcriptOpen && (
         <div data-testid="source-transcript-pane" className="flex h-[42%] min-h-[150px] shrink-0 flex-col border-t border-border bg-bg-1">
-          <Suspense fallback={<p className="p-3 text-[11px] text-(--text-primary)-3">{t("Loading transcript…")}</p>}>
+          <Suspense fallback={<p className="p-3 text-[11px] text-(--text-tertiary)">{t("Loading transcript…")}</p>}>
             <SourceTranscriptPanel />
           </Suspense>
         </div>
@@ -565,10 +565,10 @@ export function SourceMonitor() {
             <Button htmlType="button" type="text"  aria-label={t("Go to source out")} title={t("Go to Out")} disabled={!media} onClick={() => goToSourceMark("out")}><PreviewTransportIcon name="end" /></Button>
             <Button htmlType="button" type="text"  aria-label={t("Mark source out")} title={t("Mark Out (O)")} disabled={!media} onClick={() => markSource("out")}><PreviewTransportIcon name="out" /></Button>
           </div>
-          <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-(--text-primary)-2">
+          <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-(--text-secondary)">
             <span data-testid="source-timecode" aria-label={t("Source timecode")}>{tc(position)}</span>
-            <span className="text-(--text-primary)-3">{t("In")} <span data-testid="source-in">{marks?.in !== undefined ? tc(marks.in) : "--:--:--:--"}</span></span>
-            <span className="text-(--text-primary)-3">{t("Out")} <span data-testid="source-out">{marks?.out !== undefined ? tc(marks.out) : "--:--:--:--"}</span></span>
+            <span className="text-(--text-tertiary)">{t("In")} <span data-testid="source-in">{marks?.in !== undefined ? tc(marks.in) : "--:--:--:--"}</span></span>
+            <span className="text-(--text-tertiary)">{t("Out")} <span data-testid="source-out">{marks?.out !== undefined ? tc(marks.out) : "--:--:--:--"}</span></span>
             {rate !== 0 && <span className="text-accent" data-testid="source-rate">{rate}x</span>}
           </div>
           {media && <SourcePatch hasVideo={hasVideo} hasAudio={hasAudio} media={media} />}
@@ -584,7 +584,7 @@ export function SourceMonitor() {
                 title={t("Drag video only to the timeline")}
                 data-testid="drag-video-only"
                 onDragStart={onDragStart("video")}
-                className="cursor-grab rounded border border-border px-2 py-1 text-[11px] text-(--text-primary)-2 hover:border-border-strong"
+                className="cursor-grab rounded border border-border px-2 py-1 text-[11px] text-(--text-secondary) hover:border-border-strong"
               >
                 {t("Video only")}
               </span>
@@ -598,7 +598,7 @@ export function SourceMonitor() {
                 title={t("Drag audio only to the timeline")}
                 data-testid="drag-audio-only"
                 onDragStart={onDragStart("audio")}
-                className="cursor-grab rounded border border-border px-2 py-1 text-[11px] text-(--text-primary)-2 hover:border-border-strong"
+                className="cursor-grab rounded border border-border px-2 py-1 text-[11px] text-(--text-secondary) hover:border-border-strong"
               >
                 {t("Audio only")}
               </span>
@@ -614,7 +614,7 @@ export function SourceMonitor() {
                   title={t("Restrict trims on clips of the new subclip to its In/Out")}
                   onMouseDown={noFocusSteal}
                   onClick={() => setRestrictSubclip((value) => !value)}
-                  className={restrictSubclip ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-primary)-3"}
+                  className={restrictSubclip ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-tertiary)"}
                 >
                   {t("Restrict")}
                 </Button>
@@ -660,7 +660,7 @@ export function SourceMonitor() {
               onMouseDown={noFocusSteal}
               disabled={!media}
               onClick={() => useSourceMonitorStore.getState().setReplaceKeepsAttributes(!replaceKeeps)}
-              className={replaceKeeps ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-primary)-3"}
+              className={replaceKeeps ? "bg-[#26282d] text-(--text-primary)" : "text-(--text-tertiary)"}
             >
               {t("Keep FX")}
             </Button>

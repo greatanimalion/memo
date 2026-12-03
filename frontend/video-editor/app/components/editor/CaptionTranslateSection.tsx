@@ -91,7 +91,7 @@ export function CaptionTranslateSection({ trackId, trackLanguage, cueCount, onTr
 
   return (
     <section aria-label={t("Caption translation")} className="space-y-1.5 rounded-md border border-border bg-bg-1 p-2">
-      <div className="flex items-center gap-1.5 text-[11px] text-(--text-primary)-2">
+      <div className="flex items-center gap-1.5 text-[11px] text-(--text-secondary)">
         <Input
           aria-label={t("Source language")}
           placeholder={t("From (en…)")}
@@ -117,16 +117,16 @@ export function CaptionTranslateSection({ trackId, trackLanguage, cueCount, onTr
 />
       </div>
       {unavailable ? (
-        <p role="status" data-testid="translate-unavailable" className="text-[11px] text-(--text-primary)-3">
+        <p role="status" data-testid="translate-unavailable" className="text-[11px] text-(--text-tertiary)">
           {unavailable}
         </p>
       ) : (
-        <p className="text-[10px] text-(--text-primary)-3" data-testid="translate-engine">
+        <p className="text-[10px] text-(--text-tertiary)" data-testid="translate-engine">
           {availability && availability.state !== "unavailable" ? t("Translator: {value} · {label}", { value: String(availability.engine === "ai" ? "AI model" : "Browser"), label: String(availability.label) }) : t("Checking translators…")}
         </p>
       )}
       {!unavailable && availability && availability.state !== "unavailable" ? (
-        <p className="text-[10px] text-(--text-primary)-3" data-testid="translate-privacy">
+        <p className="text-[10px] text-(--text-tertiary)" data-testid="translate-privacy">
           {availability.engine === "ai"
             ? t("Pressing Translate sends this track's caption text to your connected AI provider. Nothing is sent before that.")
             : t("Runs on this device. No caption text leaves it.")}
@@ -137,7 +137,7 @@ export function CaptionTranslateSection({ trackId, trackLanguage, cueCount, onTr
           <div className="h-1.5 overflow-hidden rounded-full bg-bg-3" aria-hidden>
             <div className="h-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
           </div>
-          <div className="flex items-center justify-between text-[10px] text-(--text-primary)-3">
+          <div className="flex items-center justify-between text-[10px] text-(--text-tertiary)">
             <span data-testid="translate-progress">
               {download !== null && download < 1
                 ? t("Downloading language pack {value}%", { value: String(Math.round(download * 100)) })

@@ -37,10 +37,10 @@ export const AudioResult: React.FC<AudioResultProps> = ({
             <Volume2 size={14} className="text-primary" aria-hidden />
           </div>
           <div>
-            <span className="text-[12px] leading-4 text-(--text-primary)-2 font-bold block">
+            <span className="text-[12px] leading-4 text-(--text-secondary) font-bold block">
               {voiceName} {t("Voice")}
             </span>
-            <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal block">
+            <span className="text-[12px] leading-5 text-(--text-secondary) font-normal block">
               {(generatedAudio.size / 1024).toFixed(1)} KB
             </span>
           </div>
@@ -59,10 +59,10 @@ export const AudioResult: React.FC<AudioResultProps> = ({
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<FolderPlus size={12} aria-hidden />}</span>
           <span className="truncate">{t("Save to Media")}</span>
         </Button>
-        <Button type="text" size="small" onClick={onAddToTimeline} htmlType="button" aria-label={t("Add to Timeline")} title={t("Add to Timeline")} disabled={(isGenerating)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
+        <Button type="text" size="small" onClick={onAddToTimeline} htmlType="button" aria-label={t("Add to Timeline")} title={t("Add to Timeline")} disabled={(isGenerating)} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">
           {<Plus size={12} aria-hidden />}
         </Button>
-        <Button type="text" size="small" onClick={onDownload} htmlType="button" aria-label={t("Download")} title={t("Download")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)">
+        <Button type="text" size="small" onClick={onDownload} htmlType="button" aria-label={t("Download")} title={t("Download")} className="inline-flex shrink-0 items-center justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)">
           {<Download size={12} aria-hidden />}
         </Button>
       </div>

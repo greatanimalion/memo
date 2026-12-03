@@ -4,7 +4,7 @@ import { InterchangeExportReportDialog } from "./InterchangeExportReportDialog";
 import { InterchangeExportDialog } from "./InterchangeExportDialog";
 import "./reference-workspace.css";
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { Button, Button as ShadcnButton, Modal } from "antd";
+import { Button, Modal } from "antd";
 
 
 import { BackgroundTasksIndicator } from "./BackgroundTasksPanel";
@@ -35,10 +35,8 @@ import { useTimelineStore } from "../../stores/timeline-store";
 import { applySpatialInterpolationToClip } from "../../services/spatial-path-edit";
 import type { SpatialInterpolationOp } from "@openreel/core";
 import { copyKeyframeSet, pasteKeyframeSet, retargetCopiedKeyframes, applyKeyframeInterpolation, refreshSmoothKeyframesAfterEdit, type KeyframeInterpolationOp, type KeyframeInterpolationSide } from "@openreel/core";
-import { useInspectorNavigationStore } from "../../stores/inspector-navigation-store";
 import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts";
 import { useEditorInitialization } from "../../hooks/useEditorInitialization";
-import { useCompactEditor } from "../../hooks/useCompactEditor";
 import { usePreviewProxyPreference } from "../../hooks/use-preview-proxy-preference";
 import { startProxyIngest } from "../../services/proxy-ingest";
 import { useMediaWaveforms } from "../../hooks/use-media-waveforms";
@@ -169,10 +167,9 @@ registerSmoothKeyframeRefresh(refreshSmoothKeyframesAfterEdit);
 
 export const EditorInterface: React.FC = () => {
   const t = useT();
-  const compact = useCompactEditor();
   const tourRequested = useTourHostRequested();
-  const tourHostWanted = tourRequested || (typeof window !== "undefined" && window.openreel?.platform !== "desktop");
-  const [compactPanel, setCompactPanel] = useState<"timeline" | "media" | "inspector" | "chat">("timeline");
+  // 仅手动触发（Help 菜单）时加载 TourHost，首次进入不再自动弹出
+  const tourHostWanted = tourRequested;
   const [hasOpenedChat, setHasOpenedChat] = useState(false);
   const { initialized, initializing, initError, initStatus, retry } =
     useEditorInitialization();
@@ -194,13 +191,9 @@ export const EditorInterface: React.FC = () => {
   const sourceChannelsOpen = useAudioChannelsStore((state) => state.sourceOpen);
   const keyframeEditorOpen = useUIStore((state) => state.keyframeEditorOpen);
   const setKeyframeEditorOpen = useUIStore((state) => state.setKeyframeEditorOpen);
-  // Selection only matters here while the keyframe editor is open (or as a boolean for the
-  // compact "edit selected" bar): subscribing to the raw array re-rendered the whole shell
-  // (toolbar, panels, preview host) on every click.
+  // Selection only matters here while the keyframe editor is open; subscribing to the raw
+  // array re-rendered the whole shell (toolbar, panels, preview host) on every click.
   const selectedItems = useUIStore((state) => (state.keyframeEditorOpen ? state.selectedItems : NO_SELECTED_ITEMS));
-  const hasSelection = useUIStore((state) => state.selectedItems.length > 0);
-  const inspectorRequest = useInspectorNavigationStore(state => state.request);
-  const handledInspectorRequest = useRef(inspectorRequest);
   const panels = useUIStore((state) => state.panels);
   const setPanelVisible = useUIStore((state) => state.setPanelVisible);
   const timelineMaximized = useUIStore((state) => state.timelineMaximized);
@@ -381,24 +374,8 @@ export const EditorInterface: React.FC = () => {
 
   const chatVisible = panels.agentChat?.visible ?? false;
   useEffect(() => {
-    if (chatVisible) {
-      setHasOpenedChat(true);
-      if (compact) setCompactPanel("chat");
-    }
-  }, [chatVisible, compact]);
-  useEffect(() => {
-    if (handledInspectorRequest.current === inspectorRequest) return;
-    handledInspectorRequest.current = inspectorRequest;
-    if (compact && inspectorRequest && useUIStore.getState().selectedItems.some(item => item.id === inspectorRequest.clipId)) {
-      setPanelVisible("agentChat", false);
-      setCompactPanel("inspector");
-    }
-  }, [inspectorRequest, compact, setPanelVisible]);
-  const openCompactPanel = (panel: typeof compactPanel) => {
-    setCompactPanel(panel);
-    setPanelVisible("agentChat", panel === "chat");
-    if (panel === "chat") setHasOpenedChat(true);
-  };
+    if (chatVisible) setHasOpenedChat(true);
+  }, [chatVisible]);
 
   const mediaRef = useRef(mediaWidth);
   const inspectorRef = useRef(inspectorWidth);
@@ -506,7 +483,7 @@ export const EditorInterface: React.FC = () => {
         <div className="text-center">
           {initError ? (
             <div role="alert" className="max-w-md space-y-4 px-6">
-              <span className="text-[13px] leading-5 text-(--text-primary)-2 font-bold">{t("The editor couldn't start")}</span>
+              <span className="text-[13px] leading-5 text-(--text-secondary) font-bold">{t("The editor couldn't start")}</span>
               <span className="font-normal text-status-error text-xs">{initError}</span>
               <Button type="primary" onClick={retry} htmlType="button" aria-label={t("Try again")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] bg-accent text-accent-fg hover:bg-accent/90">
                 <span className="truncate">{t("Try again")}</span>
@@ -515,8 +492,8 @@ export const EditorInterface: React.FC = () => {
           ) : (
             <div role="status">
               <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-              <span className="font-normal text-(--text-primary)-2 text-sm">{t("Initializing editor…")}</span>
-              <span className="font-normal text-(--text-primary)-muted text-xs mt-2">{initStatus}</span>
+              <span className="font-normal text-(--text-secondary) text-sm">{t("Initializing editor…")}</span>
+              <span className="font-normal text-(--text-muted) text-xs mt-2">{initStatus}</span>
             </div>
           )}
         </div>
@@ -531,13 +508,7 @@ export const EditorInterface: React.FC = () => {
   const effectiveTimelineVh = timelineMaximized
     ? COMPACT_TIMELINE_VH
     : timelineVh;
-  const gridStyle: React.CSSProperties = compact
-    ? {
-        gridTemplateColumns: "minmax(0, 1fr)",
-        gridTemplateRows: compactPanel === "media" ? "minmax(180px, 40%) 48px minmax(0, 1fr)" : "minmax(220px, 48%) minmax(0, 1fr)",
-        gridTemplateAreas: compactPanel === "media" ? "'stage' 'rail' 'media'" : `'stage' '${compactPanel}'`,
-      }
-    : {
+  const gridStyle: React.CSSProperties = {
         gridTemplateColumns: `${RAIL_WIDTH}px ${chatVisible ? chatWidth : mediaWidth}px ${RESIZE_HANDLE}px minmax(0, 1fr) ${RESIZE_HANDLE}px ${inspectorWidth}px`,
         gridTemplateRows: `minmax(0, 1fr) ${RESIZE_HANDLE}px ${effectiveTimelineVh}vh`,
         gridTemplateAreas: chatVisible
@@ -548,8 +519,7 @@ export const EditorInterface: React.FC = () => {
   return (
     <div
       ref={rootRef}
-      data-compact-panel={compact ? compactPanel : undefined}
-      className={`editor-shell w-full h-full bg-bg text-(--text-primary) overflow-hidden font-sans select-none relative z-20 flex flex-col ${compact ? "editor-compact" : ""}`}
+      className="editor-shell w-full h-full bg-bg text-(--text-primary) overflow-hidden font-sans select-none relative z-20 flex flex-col"
     >
       <Toolbar />
       <ProjectLockBanner />
@@ -558,13 +528,13 @@ export const EditorInterface: React.FC = () => {
       <div className="editor-body flex-1 min-h-0 flex">
 
         <div
-          className={`editor-workspace flex-1 min-w-0 min-h-0 grid gap-0 bg-bg ${chatVisible && !compact ? "ai-workspace-grid" : ""}`}
+          className={`editor-workspace flex-1 min-w-0 min-h-0 grid gap-0 bg-bg ${chatVisible ? "ai-workspace-grid" : ""}`}
           style={gridStyle}
         >
-        <div className="editor-rail" style={{ gridArea: "rail" }} hidden={compact && compactPanel !== "media"}><EditorActionRail /></div>
+        <div className="editor-rail" style={{ gridArea: "rail" }}><EditorActionRail /></div>
         <div
           id="editor-panel-media"
-          hidden={chatVisible || (compact && compactPanel !== "media")}
+          hidden={chatVisible}
           className="editor-panel bg-bg-1 min-w-0 min-h-0 overflow-hidden workspace-surface"
           style={{ gridArea: "media" }}
         >
@@ -574,7 +544,6 @@ export const EditorInterface: React.FC = () => {
         </div>
 
         <div
-          hidden={compact}
           className="editor-resizer grid place-items-center cursor-col-resize group/h"
           style={{ gridArea: "mh" }}
           onMouseDown={beginResize(chatVisible ? "chat" : "media")}
@@ -604,7 +573,6 @@ export const EditorInterface: React.FC = () => {
         </div>
 
         <><div
-          hidden={compact}
           className="editor-resizer grid place-items-center cursor-col-resize group/h"
           style={{ gridArea: "ih" }}
           onMouseDown={beginResize("inspector")}
@@ -614,12 +582,12 @@ export const EditorInterface: React.FC = () => {
 
         <div
           id="editor-panel-inspector"
-          hidden={compact && compactPanel !== "inspector"}
+
           className="editor-panel bg-bg-1 min-w-0 min-h-0 overflow-hidden workspace-surface"
           style={{ gridArea: "inspector" }}
         >
           <PanelErrorBoundary name="Inspector">
-            {chatVisible && !compact ? <React.Suspense fallback={null}><ChangesPanel /></React.Suspense> : <InspectorPanel />}
+            {chatVisible ? <React.Suspense fallback={null}><ChangesPanel /></React.Suspense> : <InspectorPanel />}
           </PanelErrorBoundary>
         </div></>
 
@@ -642,20 +610,20 @@ export const EditorInterface: React.FC = () => {
 
             <div
               id="editor-panel-chat"
-              hidden={!chatVisible || (compact && compactPanel !== "chat")}
+              hidden={!chatVisible}
               className="editor-panel bg-bg-1 min-w-0 min-h-0 overflow-hidden workspace-surface"
               style={{ gridArea: "chat" }}
             >
               <PanelErrorBoundary name="AI Editor">
                 <React.Suspense
                   fallback={
-                    <div className="grid h-full place-items-center text-xs text-(--text-primary)-muted">
+                    <div className="grid h-full place-items-center text-xs text-(--text-muted)">
                       {t("Loading AI Editor…")}
                     </div>
                   }
                 >
                   <ChatPanel
-                    onClose={() => { setPanelVisible("agentChat", false); if (compact) setCompactPanel("timeline"); }}
+                    onClose={() => setPanelVisible("agentChat", false)}
                   />
                 </React.Suspense>
               </PanelErrorBoundary>
@@ -664,7 +632,6 @@ export const EditorInterface: React.FC = () => {
         )}
 
         <div
-          hidden={compact}
           className="editor-resizer grid place-items-center cursor-row-resize group/h"
           style={{ gridArea: "th" }}
           onMouseDown={beginResize("timeline")}
@@ -674,26 +641,20 @@ export const EditorInterface: React.FC = () => {
 
         <div
           id="editor-panel-timeline"
-          hidden={compact && compactPanel !== "timeline"}
           className="editor-panel bg-tl-bg min-w-0 min-h-0 overflow-hidden flex flex-col workspace-surface"
           style={{ gridArea: "timeline" }}
         >
-          {compact && hasSelection && (
-            <ShadcnButton type="text" size="small" htmlType="button" onClick={() => openCompactPanel("inspector")} className="h-auto shrink-0 whitespace-normal rounded-none p-0 text-xs font-normal leading-[1.4] text-accent bg-accent/10">
-              {t("Edit selected clip · trim, captions, audio & effects")}
-            </ShadcnButton>
-          )}
           <div className="flex-1 min-h-0 flex">
-            <div hidden={compact && keyframeEditorOpen} className="flex-1 min-w-0 min-h-0">
+            <div className="flex-1 min-w-0 min-h-0">
               <PanelErrorBoundary name="Timeline">
-                <Timeline onOpenMedia={() => openCompactPanel("media")} />
+                <Timeline />
               </PanelErrorBoundary>
             </div>
 
             {keyframeEditorOpen && (
-              <div className={compact ? "w-full shrink-0 min-w-0" : "w-[min(640px,100%)] shrink-0 min-w-0"}>
+              <div className="w-[min(640px,100%)] shrink-0 min-w-0">
                 <PanelErrorBoundary name="Keyframe Editor">
-                  <React.Suspense fallback={<div className="grid h-full place-items-center text-xs text-(--text-primary)-muted" role="status">{t("Loading keyframes…")}</div>}>
+                  <React.Suspense fallback={<div className="grid h-full place-items-center text-xs text-(--text-muted)" role="status">{t("Loading keyframes…")}</div>}>
                   <KeyframeEditorPanel
                     clip={selectedClip}
                     playheadTime={keyframePlayheadTime}
@@ -723,19 +684,6 @@ export const EditorInterface: React.FC = () => {
       <footer data-testid="editor-status-bar" className="flex h-7 shrink-0 items-center justify-between border-t border-border bg-bg-1 px-1">
         <BackgroundTasksIndicator />
       </footer>
-
-      {compact && (
-        <nav aria-label={t("Editor workspace")} className="editor-workspace-tabs">
-          {([
-            ["timeline", "Timeline"], ["media", "Media"], ["inspector", "Edit"], ["chat", "AI"],
-          ] as const).map(([panel, label]) => (
-            <ShadcnButton type="text" size="small" key={panel} htmlType="button" aria-controls={`editor-panel-${panel}`} aria-pressed={compactPanel === panel}
-              onClick={() => openCompactPanel(panel)} className={compactPanel === panel ? "text-accent bg-accent/10" : "text-(--text-primary)-muted"}>
-              {label}
-            </ShadcnButton>
-          ))}
-        </nav>
-      )}
 
       {shortcutsOverlayLatched && (
         <React.Suspense fallback={null}>
@@ -785,7 +733,7 @@ export const EditorInterface: React.FC = () => {
           <h3 className={cn("m-0 text-lg font-semibold", "sr-only")}>{t("Audio Mixer")}</h3>
           <div className={cn("relative overflow-auto", "h-[min(760px,calc(100dvh-32px))]")}>
             <PanelErrorBoundary name="Audio Mixer">
-              <React.Suspense fallback={<div className="grid h-40 place-items-center text-xs text-(--text-primary)-muted" role="status">{t("Loading mixer…")}</div>}>
+              <React.Suspense fallback={<div className="grid h-40 place-items-center text-xs text-(--text-muted)" role="status">{t("Loading mixer…")}</div>}>
                 <AudioMixer visible onClose={() => setPanelVisible("audioMixer", false)} />
               </React.Suspense>
             </PanelErrorBoundary>

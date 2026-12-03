@@ -33,7 +33,7 @@ export const SpeedSection: React.FC<{ clip: Pick<Clip, "id"> }> = ({ clip }) => 
   const t = useT();
   const project = useProjectStore(state => state.project);
   const current = project.timeline.tracks.flatMap(track => track.clips).find(item => item.id === clip.id);
-  if (!current) return <p className="text-xs text-(--text-primary)-2">{t("No media clip selected")}</p>;
+  if (!current) return <p className="text-xs text-(--text-secondary)">{t("No media clip selected")}</p>;
   return <SpeedControls key={`${project.id}:${clip.id}`} clip={current} projectId={project.id} />;
 };
 
@@ -84,25 +84,25 @@ function SpeedControls({ clip, projectId }: { clip: Clip; projectId: string }) {
       </Button>)}
     </div>
     <div className="space-y-2">
-      <label className="flex min-w-0 items-center justify-between gap-3 text-xs font-normal text-(--text-primary)-2">
+      <label className="flex min-w-0 items-center justify-between gap-3 text-xs font-normal text-(--text-secondary)">
         <span>{t("Custom Speed")}</span>
         <span className="flex h-[30px] w-[120px] min-w-0 items-center gap-1 rounded-[6px] border border-border bg-bg-1 px-2 focus-within:border-accent">
           <Input {...custom} aria-label={t("Custom Speed")} type="text" inputMode="decimal"
             className="h-5 min-w-0 border-0 bg-transparent p-0 text-right font-mono text-[11px] shadow-none focus-visible:ring-0" />
-          <span className="text-(--text-primary)-3">×</span>
+          <span className="text-(--text-tertiary)">×</span>
         </span>
       </label>
-      <p className="text-[11px] text-(--text-primary)-3">{t("Range:")} {SPEED_MIN}{t("× (slowest) to")} {SPEED_MAX}{t("× (fastest)")}</p>
+      <p className="text-[11px] text-(--text-tertiary)">{t("Range:")} {SPEED_MIN}{t("× (slowest) to")} {SPEED_MAX}{t("× (fastest)")}</p>
     </div>
     {hasAudio && <div className="flex min-w-0 items-center justify-between rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
-      <span className="text-xs text-(--text-primary)-2">{t("Apply speed to audio")}</span>
+      <span className="text-xs text-(--text-secondary)">{t("Apply speed to audio")}</span>
       <InspectorToggle checked={affectAudio} onChange={setAffectAudio} ariaLabel={t("Apply speed to audio")} isDisabled={disabled} />
     </div>}
     <Button htmlType="button" type={isReversed ? "primary" : "primary"} aria-label={isReversed ? t("Reversed") : t("Reverse Clip")}
       aria-pressed={isReversed} className="h-[30px] w-full rounded-[6px] text-xs"
       onClick={() => enqueue(current => ({ reversed: !current.reversed }))}><RotateCcw size={14} aria-hidden />{isReversed ? t("Reversed") : t("Reverse Clip")}</Button>
     {isVideoClip && <div className="min-w-0 space-y-2 rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
-      <label className="block space-y-1.5 text-xs font-normal text-(--text-primary)-2"><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden />{t("Time Interpolation")}</span>
+      <label className="block space-y-1.5 text-xs font-normal text-(--text-secondary)"><span className="flex items-center gap-2"><Sparkles size={14} aria-hidden />{t("Time Interpolation")}</span>
         <Select
   value={interpolation}
   disabled={disabled}
@@ -114,7 +114,7 @@ function SpeedControls({ clip, projectId }: { clip: Clip; projectId: string }) {
   ]}
 />
       </label>
-      {interpolation === "opticalFlow" && <label className="block space-y-1.5 text-xs font-normal text-(--text-primary)-2"><span>{t("Quality")}</span>
+      {interpolation === "opticalFlow" && <label className="block space-y-1.5 text-xs font-normal text-(--text-secondary)"><span>{t("Quality")}</span>
         <Select
   value={clip.interpolationQuality ?? "medium"}
   disabled={disabled}
@@ -128,10 +128,10 @@ function SpeedControls({ clip, projectId }: { clip: Clip; projectId: string }) {
   ]}
 />
       </label>}
-      <p className="text-[10px] text-(--text-primary)-3">{interpolation === "frameSampling" ? t("Repeats the nearest source frame (default).") : interpolation === "frameBlending" ? t("Blends the two nearest source frames.") : t("Estimates motion to build smooth in-between frames. Heavy: render in to out for real-time playback.")}</p>
+      <p className="text-[10px] text-(--text-tertiary)">{interpolation === "frameSampling" ? t("Repeats the nearest source frame (default).") : interpolation === "frameBlending" ? t("Blends the two nearest source frames.") : t("Estimates motion to build smooth in-between frames. Heavy: render in to out for real-time playback.")}</p>
     </div>}
     {(currentSpeed !== 1 || isReversed || interpolation !== "frameSampling") && <div className="min-w-0 rounded-[7px] border-border bg-bg-2 p-3 shadow-none">
-      <p className="mb-1 text-xs text-(--text-primary)-2">{t("Current Settings")}</p>
+      <p className="mb-1 text-xs text-(--text-secondary)">{t("Current Settings")}</p>
       <p className="text-sm text-(--text-primary)">{t("Speed:")} {formatSpeed(currentSpeed)}× {isReversed && t("• Reversed")}{interpolation !== "frameSampling" && ` • ${TIME_INTERPOLATION_LABELS[interpolation]}`}</p>
     </div>}
   </fieldset>;

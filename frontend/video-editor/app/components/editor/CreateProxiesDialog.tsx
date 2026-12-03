@@ -65,7 +65,7 @@ export const CreateProxiesDialog: React.FC<CreateProxiesDialogProps> = ({ open, 
 >
         <div className="mb-4 flex flex-col space-y-1.5 text-left">
           <h3 className="m-0 text-lg font-semibold">{t("Create Proxies")}</h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-xs text-(--text-primary)-muted")}>
+          <p className={cn("m-0 text-sm text-(--text-secondary)", "text-xs text-(--text-muted)")}>
             {count} {count === 1 ? t("clip") : t("clips")} ({scopeLabel}{t("). Pick a preset for this batch.")}
           </p>
         </div>
@@ -83,15 +83,15 @@ export const CreateProxiesDialog: React.FC<CreateProxiesDialogProps> = ({ open, 
             >
               <Radio id={`proxy-preset-${preset.id}`} value={preset.id} aria-label={preset.name} className="sr-only" />
               <span className="block text-[12px] font-semibold text-(--text-primary)">{preset.name}</span>
-              <span className="mt-0.5 block text-[10px] leading-snug text-(--text-primary)-muted">{describeDesktopProxyProfile(preset.profile)}</span>
+              <span className="mt-0.5 block text-[10px] leading-snug text-(--text-muted)">{describeDesktopProxyProfile(preset.profile)}</span>
             </label>
           ))}
         </Radio.Group>
-        <label className="flex items-center gap-1.5 text-[11px] text-(--text-primary)-2">
+        <label className="flex items-center gap-1.5 text-[11px] text-(--text-secondary)">
           <input type="checkbox" aria-label={t("Use as the project's preset")} checked={keep} onChange={(event) => setKeep(event.target.checked)} />
           {t("Also use it as this project's preset for new imports")}
         </label>
-        <p className="text-[10px] leading-snug text-(--text-primary)-muted">{t("Proxies are for editing only. Exports always read the full-resolution media.")}</p>
+        <p className="text-[10px] leading-snug text-(--text-muted)">{t("Proxies are for editing only. Exports always read the full-resolution media.")}</p>
         <div className="mt-4 flex flex-row justify-end gap-2">
           {onManage && <Button htmlType="button" type="default" onClick={onManage}>{t("Manage presets…")}</Button>}
           <Button htmlType="button" type="default" onClick={() => onOpenChange(false)}>{t("Cancel")}</Button>

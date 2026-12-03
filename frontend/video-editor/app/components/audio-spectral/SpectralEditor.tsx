@@ -674,7 +674,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
       data-testid="spectral-editor"
       data-expanded={expanded}
     >
-      <p className="text-[11px] leading-snug text-(--text-primary)-muted">
+      <p className="text-[11px] leading-snug text-(--text-muted)">
         {t("Select the sound you want to change with a box, a frequency band, a lasso, a brush, the magic wand (click a point to take the connected region of similar energy) or the harmonic tool (click a fundamental to follow its pitch and take its overtones), then attenuate, remove or heal it. Heal matches the background around the selection; Remove is a smooth, quieter fill. Edits are saved on the clip, can be undone, and play the same in preview and export.")}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -746,7 +746,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
               <label className="flex items-center gap-1">
                 <span>{t("Tolerance")}</span>
                 <input type="range" min={1} max={30} step={1} value={wandTolerance} onChange={(e) => setWandTolerance(Number(e.target.value))} aria-label={t("Magic wand tolerance in dB")} data-testid="spectral-wand-tolerance" className="w-20" />
-                <span className="w-9 tabular-nums text-(--text-primary)-muted" data-testid="spectral-wand-tolerance-value">{wandTolerance} dB</span>
+                <span className="w-9 tabular-nums text-(--text-muted)" data-testid="spectral-wand-tolerance-value">{wandTolerance} dB</span>
               </label>
               <label className="flex items-center gap-1" title={t("Compare cells with their own surroundings instead of with the clicked cell's level: follows a whistle or hum whose level wanders and ignores the floor")}>
                 <input type="checkbox" checked={wandContrast} onChange={(e) => setWandContrast(e.target.checked)} data-testid="spectral-wand-contrast" />
@@ -784,7 +784,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
               </select>
             </label>
           )}
-          {analysing && <span className="text-(--text-primary)-muted" role="status" data-testid="spectral-analysing">{t("Analysing…")}</span>}
+          {analysing && <span className="text-(--text-muted)" role="status" data-testid="spectral-analysing">{t("Analysing…")}</span>}
         </div>
       )}
 
@@ -976,7 +976,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
           {dragRect && <div className="absolute border border-dashed border-white/80 bg-white/10" style={{ left: dragRect.x, top: dragRect.y, width: dragRect.width, height: dragRect.height }} />}
         </div>
         {!source && (
-          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-(--text-primary)-muted" data-testid="spectral-loading">
+          <div className="absolute inset-0 flex items-center justify-center text-[11px] text-(--text-muted)" data-testid="spectral-loading">
             {t("Decoding audio…")}
           </div>
         )}
@@ -996,7 +996,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
         />
       )}
 
-      <div className="flex min-h-[18px] items-center justify-between gap-2 text-[10px] text-(--text-primary)-muted" data-testid="spectral-readout">
+      <div className="flex min-h-[18px] items-center justify-between gap-2 text-[10px] text-(--text-muted)" data-testid="spectral-readout">
         <span className="truncate">
           {selection
             ? `${selection.shape === "rect" ? "Selection" : SHAPE_LABEL[selection.shape]} ${formatSeconds(selection.startTime)}-${formatSeconds(selection.endTime)}, ${formatHz(selection.lowHz)}-${formatHz(selection.highHz)}`
@@ -1055,7 +1055,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
 
       {regions.length > 0 && (
         <div className="flex flex-col gap-1" data-testid="spectral-regions">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Edits on this clip")}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{t("Edits on this clip")}</span>
           {shown.map((region) => {
             const selected = region.id === selectedId;
             const masked = regionShape(region) !== "rect";
@@ -1201,7 +1201,7 @@ export const SpectralEditor: React.FC<SpectralEditorProps> = ({ clipId }) => {
                   htmlType="button"
                   type="text"
                   size="small"
-                  className="size-5 shrink-0 text-(--text-primary)-muted hover:text-status-error"
+                  className="size-5 shrink-0 text-(--text-muted) hover:text-status-error"
                   aria-label={t("Delete edit {describeRegion}", { describeRegion: describeRegion(region) })}
                   data-testid="spectral-region-delete"
                   onClick={() => {

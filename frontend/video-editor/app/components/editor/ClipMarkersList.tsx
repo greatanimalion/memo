@@ -52,7 +52,7 @@ export function ClipMarkersList() {
 
   if (rows.length === 0) {
     return (
-      <p className="px-4 py-8 text-center text-[12px] text-(--text-primary)-muted" data-testid="clip-markers-empty">
+      <p className="px-4 py-8 text-center text-[12px] text-(--text-muted)" data-testid="clip-markers-empty">
         {t("No clip markers yet. Press M in the Source monitor to mark the source clip, or Alt+Shift+M on the timeline to mark a clip.")}
       </p>
     );
@@ -96,14 +96,14 @@ export function ClipMarkersList() {
                 />
               ) : (
                 <div className="truncate font-medium" data-testid="clip-marker-name">
-                  {row.marker.label || <span className="text-(--text-primary)-muted">{t("Untitled")}</span>}
+                  {row.marker.label || <span className="text-(--text-muted)">{t("Untitled")}</span>}
                 </div>
               )}
-              <div className="truncate text-[11px] text-(--text-primary)-muted">
+              <div className="truncate text-[11px] text-(--text-muted)">
                 {row.clipName} <span className="uppercase tracking-wide">· {row.scope === "master" ? t("Master") : t("Clip")}</span>
               </div>
             </div>
-            <span className="font-mono text-[11px] text-(--text-primary)-2" data-testid="clip-marker-time">
+            <span className="font-mono text-[11px] text-(--text-secondary)" data-testid="clip-marker-time">
               {formatFrameTimecode(row.timelineTime, fps)}
             </span>
             <Button

@@ -23,7 +23,7 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
       <div className="space-y-1.5">
         <label
           htmlFor={`${id}-prompt`}
-          className="text-[12px] font-medium text-(--text-primary)-2"
+          className="text-[12px] font-medium text-(--text-secondary)"
         >
           {t("Prompt")}
         </label>
@@ -38,14 +38,14 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
           placeholder={t("Describe the image you want to generate...")}
           maxLength={2000}
           rows={4}
-          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-primary)-3"
+          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-tertiary)"
         />
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-[12px] leading-5 text-(--text-primary)-2 font-bold block">
+        <span className="text-[12px] leading-5 text-(--text-secondary) font-bold block">
           {t("Strength —")} {strength.toFixed(2)}
-          <span className="text-[12px] leading-5 text-(--text-primary)-2 font-normal ml-2">
+          <span className="text-[12px] leading-5 text-(--text-secondary) font-normal ml-2">
             {t("(0 = preserve original, 1 = full remake)")}
           </span>
         </span>
@@ -63,8 +63,8 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
           className="workspace-property-slider"
         />
         <div className="flex justify-between">
-          <span className="text-(--text-primary)-2 font-normal text-[10px]">{t("Preserve")}</span>
-          <span className="text-(--text-primary)-2 font-normal text-[10px]">{t("Remake")}</span>
+          <span className="text-(--text-secondary) font-normal text-[10px]">{t("Preserve")}</span>
+          <span className="text-(--text-secondary) font-normal text-[10px]">{t("Remake")}</span>
         </div>
       </div>
 
@@ -72,7 +72,7 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
         <div className="min-w-0 space-y-1.5">
           <label
             htmlFor={`${id}-format`}
-            className="text-[12px] font-medium text-(--text-primary)-2"
+            className="text-[12px] font-medium text-(--text-secondary)"
           >
             {t("Format")}
           </label>
@@ -101,7 +101,7 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
         <div className="min-w-0 space-y-1.5">
           <label
             htmlFor={`${id}-acceleration`}
-            className="text-[12px] font-medium text-(--text-primary)-2"
+            className="text-[12px] font-medium text-(--text-secondary)"
           >
             {t("Acceleration")}
           </label>
@@ -132,7 +132,7 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
       <div className="space-y-1.5">
         <label
           htmlFor={`${id}-negative_prompt`}
-          className="text-[12px] font-medium text-(--text-primary)-2"
+          className="text-[12px] font-medium text-(--text-secondary)"
         >
           {t("Negative Prompt (optional)")}
         </label>
@@ -149,7 +149,7 @@ export function QwenForm({ value, onChange, onSubmit, isLoading }: Props) {
           placeholder={t("Describe what you don't want in the result...")}
           maxLength={500}
           rows={2}
-          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-primary)-3"
+          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-tertiary)"
         />
       </div>
 

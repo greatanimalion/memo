@@ -1,4 +1,4 @@
-﻿// @ts-nocheck
+// @ts-nocheck
 import { Button, Tag } from "antd";
 
 
@@ -68,7 +68,7 @@ export function ModelPicker({ onSelect }: Props) {
   const t = useT();
   return (
     <div className="space-y-3">
-      <span className="text-[12px] leading-5 text-(--text-primary)-2">
+      <span className="text-[12px] leading-5 text-(--text-secondary)">
         {t("Select a model to generate a new image from your source.")}
       </span>
       <div className="grid grid-cols-1 gap-2">
@@ -95,11 +95,11 @@ export function ModelPicker({ onSelect }: Props) {
                   </Tag>
                 )}
               </div>
-              <span className="mt-1 block text-[12px] font-normal leading-5 text-(--text-primary)-2">
+              <span className="mt-1 block text-[12px] font-normal leading-5 text-(--text-secondary)">
                 {m.description}
               </span>
             </div>
-            <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-(--text-primary)-3" />
+            <ChevronRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-(--text-tertiary)" />
           </Button>
         ))}
       </div>

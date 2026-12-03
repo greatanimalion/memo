@@ -13,10 +13,6 @@ import {
   type FontFileSource,
   type PackagedFont,
 } from "./font-embedding";
-import {
-  copyMediaBlobInChunks,
-  needsStableMediaCopy,
-} from "./stable-media-blob";
 
 // Media remains in Blob slices rather than being base64 encoded or copied into
 // a single JavaScript buffer. The same package can be streamed to a file.
@@ -244,14 +240,7 @@ export async function readProjectPackageContents(
       throw new Error("The backup contains incomplete or invalid media.");
     }
     const blob = file.slice(offset, offset + asset.size, asset.type);
-    // Safari loses a disk-backed slice's offset when reopening it from IDB.
-    // Detach these originals in bounded chunks before they enter the project.
-    blobs.set(
-      asset.id,
-      needsStableMediaCopy(blob)
-        ? await copyMediaBlobInChunks(blob, options.signal)
-        : blob,
-    );
+    blobs.set(asset.id, blob);
     offset += asset.size;
     options.onProgress?.({
       completed: blobs.size,

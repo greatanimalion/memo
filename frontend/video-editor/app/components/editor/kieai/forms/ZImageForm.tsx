@@ -20,7 +20,7 @@ export function ZImageForm({ value, onChange, onSubmit, isLoading }: Props) {
   return (
     <fieldset disabled={isLoading} className="min-w-0 space-y-4 border-0 p-0">
       <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-3 border border-border">
-        <span className="font-normal text-[12px] leading-5 text-(--text-primary)-2">
+        <span className="font-normal text-[12px] leading-5 text-(--text-secondary)">
           {t("Z-Image generates from text. Describe any details from the source that you want to keep.")}
         </span>
       </div>
@@ -28,7 +28,7 @@ export function ZImageForm({ value, onChange, onSubmit, isLoading }: Props) {
       <div className="space-y-1.5">
         <label
           htmlFor={`${id}-prompt`}
-          className="text-[12px] font-medium text-(--text-primary)-2"
+          className="text-[12px] font-medium text-(--text-secondary)"
         >
           {t("Prompt")}
         </label>
@@ -43,14 +43,14 @@ export function ZImageForm({ value, onChange, onSubmit, isLoading }: Props) {
           placeholder={t("Describe the image you want to generate...")}
           maxLength={1000}
           rows={4}
-          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-primary)-3"
+          className="resize-y border-border bg-bg-2 text-[12px] leading-5 text-(--text-primary) placeholder:text-(--text-tertiary)"
         />
       </div>
 
       <div className="min-w-0 space-y-1.5">
         <label
           htmlFor={`${id}-aspect-ratio`}
-          className="text-[12px] font-medium text-(--text-primary)-2"
+          className="text-[12px] font-medium text-(--text-secondary)"
         >
           {t("Aspect Ratio")}
         </label>

@@ -50,7 +50,7 @@ export function ChatHistoryPanel({
       <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
         <div>
           <div className="text-[12px] font-semibold text-(--text-primary)">{t("Conversations")}</div>
-          <div className="mt-0.5 text-[10px] text-(--text-primary)-muted">
+          <div className="mt-0.5 text-[10px] text-(--text-muted)">
             {t("Saved on this device for this project")}
           </div>
         </div>
@@ -60,7 +60,7 @@ export function ChatHistoryPanel({
           title={t("New chat")}
           size="small"
           type="default"
-          className="h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"
+          className="h-7 rounded-[7px] border border-border bg-bg-2 px-2.5 text-[12px] font-semibold text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"
           onClick={() => {
             newChat();
             onClose();
@@ -73,13 +73,13 @@ export function ChatHistoryPanel({
       <div className="max-h-72 overflow-y-auto p-1.5">
         {visibleConversations.length === 0 ? (
           <div className="flex flex-col items-center px-4 py-8 text-center">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-bg-2 text-(--text-primary)-muted">
+            <div className="grid h-8 w-8 place-items-center rounded-lg bg-bg-2 text-(--text-muted)">
               <MessageSquareText size={15} aria-hidden />
             </div>
-            <div className="mt-2 text-[11px] font-medium text-(--text-primary)-2">
+            <div className="mt-2 text-[11px] font-medium text-(--text-secondary)">
               {t("No saved conversations yet")}
             </div>
-            <div className="mt-1 max-w-48 text-[10px] leading-relaxed text-(--text-primary)-muted">
+            <div className="mt-1 max-w-48 text-[10px] leading-relaxed text-(--text-muted)">
               {t("Completed chats will appear here automatically.")}
             </div>
           </div>
@@ -93,7 +93,7 @@ export function ChatHistoryPanel({
                   className={`group flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left transition-colors ${
                     active
                       ? "bg-accent-soft text-(--text-primary)"
-                      : "text-(--text-primary)-2 hover:bg-hover hover:text-(--text-primary)"
+                      : "text-(--text-secondary) hover:bg-hover hover:text-(--text-primary)"
                   }`}
                 >
                   <Button type="text" size="small"
@@ -109,7 +109,7 @@ export function ChatHistoryPanel({
                       className={
                         active
                           ? "shrink-0 text-accent"
-                          : "shrink-0 text-(--text-primary)-muted"
+                          : "shrink-0 text-(--text-muted)"
                       }
                       aria-hidden
                     />
@@ -117,7 +117,7 @@ export function ChatHistoryPanel({
                       <span className="block truncate text-[11px] font-medium">
                         {t(conversation.title)}
                       </span>
-                      <span className="mt-0.5 block text-[9px] text-(--text-primary)-muted">
+                      <span className="mt-0.5 block text-[9px] text-(--text-muted)">
                         {
                           conversation.messages.filter(
                             (message) => message.role === "user",
@@ -136,7 +136,7 @@ export function ChatHistoryPanel({
                     onClick={(event) =>
                       removeConversation(event, conversation.id)
                     }
-                    className="h-7 w-7 shrink-0 p-0 text-(--text-primary)-muted opacity-0 transition-opacity hover:text-status-error focus:opacity-100 group-hover:opacity-100"
+                    className="h-7 w-7 shrink-0 p-0 text-(--text-muted) opacity-0 transition-opacity hover:text-status-error focus:opacity-100 group-hover:opacity-100"
                   ><Trash2 size={12} aria-hidden /></Button>
                 </div>
               );

@@ -81,7 +81,7 @@ export default function RenderCachePanel() {
     <div className="space-y-5 text-xs" data-testid="render-cache-panel">
       <div>
         <h3 className="text-sm font-medium">{t("Render cache")}</h3>
-        <p className="mt-1 leading-5 text-(--text-primary)-2">
+        <p className="mt-1 leading-5 text-(--text-secondary)">
           {t("Render In to Out writes the frames of effects-heavy stretches to disk so they play back in real time. Render files are kept between sessions and only the stretches you edit are discarded. The least recently played frames are removed first when the cache is full.")}
         </p>
       </div>
@@ -89,7 +89,7 @@ export default function RenderCachePanel() {
       {bridge ? (
         <section className="space-y-2" aria-labelledby="scratch-heading">
           <h4 id="scratch-heading" className="text-xs font-medium">{t("Scratch disk")}</h4>
-          <p className="leading-5 text-(--text-primary)-2">{t("Render files go to a folder named &ldquo;OpenReel Render Cache&rdquo; inside this location. Choose a fast drive with room to spare.")}</p>
+          <p className="leading-5 text-(--text-secondary)">{t("Render files go to a folder named &ldquo;OpenReel Render Cache&rdquo; inside this location. Choose a fast drive with room to spare.")}</p>
           <div className="flex flex-wrap items-center gap-2">
             <code data-testid="scratch-dir" className="min-w-0 max-w-full flex-1 truncate rounded-md border border-border bg-bg-2 px-2 py-1.5 text-[11px]" title={settings?.scratchDir}>
               {settings?.scratchDir ?? "…"}
@@ -103,14 +103,14 @@ export default function RenderCachePanel() {
               </Button>
             )}
           </div>
-          <p className="text-(--text-primary)-2">
+          <p className="text-(--text-secondary)">
             {settings?.freeBytes != null ? t("{value} free on this drive. ", { value: String(formatBytes(settings.freeBytes)) }) : ""}
             {usage !== null ? t("{value} of render files across all projects.", { value: String(formatBytes(usage)) }) : ""}
           </p>
           {error && <p role="alert" className="text-status-error">{error}</p>}
         </section>
       ) : (
-        <p className="leading-5 text-(--text-primary)-2">
+        <p className="leading-5 text-(--text-secondary)">
           {t("In the browser, render files live in this site&rsquo;s private storage (")}{snapshot.codec ? t("OPFS") : t("browser storage")}{t("), which the browser may clear when space runs low. The desktop app can use a scratch disk folder you choose.")}
         </p>
       )}
@@ -156,7 +156,7 @@ export default function RenderCachePanel() {
     ({ value: "1080p", label: t("Up to 1920 wide (smaller files)") })
   ]}
 />
-        <p className="leading-5 text-(--text-primary)-2">
+        <p className="leading-5 text-(--text-secondary)">
           {t("Changing this discards the current render files. Exports can reuse render files only when they match the export size, so full resolution is what makes &ldquo;Use previews&rdquo; apply to 4K exports.")}
         </p>
       </section>

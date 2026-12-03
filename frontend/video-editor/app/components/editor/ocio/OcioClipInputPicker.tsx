@@ -5,7 +5,7 @@ import { useProjectStore } from "../../../stores/project-store";
 import { useOcioInspection } from "../../../services/ocio-inspection";
 import { useT } from "@openreel/i18n/react";
 
-const sectionTitle = "text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-3";
+const sectionTitle = "text-[10px] font-semibold uppercase tracking-wide text-(--text-tertiary)";
 
 /** OCIO mode: the colour space of the config this clip's pixels are in (one undoable clip edit). */
 const OcioClipInputPicker: React.FC<{ clipId: string }> = ({ clipId }) => {
@@ -42,7 +42,7 @@ const OcioClipInputPicker: React.FC<{ clipId: string }> = ({ clipId }) => {
         ))}
         {override && !spaces.some((s) => s.name === override) && <option value={override}>{t("{override} (not available)", { override })}</option>}
       </select>
-      <div className="text-[9px] leading-snug text-(--text-primary)-3">
+      <div className="text-[9px] leading-snug text-(--text-tertiary)">
         {t("The pixels of this clip are read as this colour space of the loaded OCIO config and converted to the working space. Set the project default, the display, view and looks in Preview options > Color management > OCIO configuration.")}
       </div>
     </div>

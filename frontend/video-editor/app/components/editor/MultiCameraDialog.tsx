@@ -26,14 +26,14 @@ export function MultiCameraDialog() {
           <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
             {t("Multi-camera editing")}
           </h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-[12px] leading-5 text-(--text-primary)-2")}>
+          <p className={cn("m-0 text-sm text-(--text-secondary)", "text-[12px] leading-5 text-(--text-secondary)")}>
             {t("Synchronize camera clips, choose angles, and apply the cut to your timeline.")}
           </p>
         </div>
         <div className="min-h-0 overflow-y-auto p-5">
           <Suspense
             fallback={
-              <p role="status" className="text-[12px] text-(--text-primary)-2">
+              <p role="status" className="text-[12px] text-(--text-secondary)">
                 {t("Loading camera tools…")}
               </p>
             }

@@ -86,7 +86,7 @@ export const EncoderPicker: React.FC<EncoderPickerProps> = ({ codec, width, heig
 
   return (
     <div className="col-span-2 border-t border-border pt-4" data-testid="encoder-picker">
-      <span className="mb-2 block text-[11px] font-bold text-(--text-primary)-2">{t("Encoder")}</span>
+      <span className="mb-2 block text-[11px] font-bold text-(--text-secondary)">{t("Encoder")}</span>
       <Radio.Group aria-label={t("Encoder")} value={value} onChange={(e) => ((next) => onChange(next as EncoderChoice))(e.target.value)} className="grid grid-cols-3 gap-2">
         {options.map((option) => (
           <label
@@ -103,7 +103,7 @@ export const EncoderPicker: React.FC<EncoderPickerProps> = ({ codec, width, heig
           >
             <Radio id={`export-encoder-${option.choice}`} value={option.choice} disabled={!option.available} aria-label={t(option.label)} className="sr-only" />
             <span className="block text-[11px] font-semibold">{t(option.label)}</span>
-            <span className="mt-0.5 block text-[9px] leading-3 text-(--text-primary)-muted">{option.detail}</span>
+            <span className="mt-0.5 block text-[9px] leading-3 text-(--text-muted)">{option.detail}</span>
           </label>
         ))}
       </Radio.Group>

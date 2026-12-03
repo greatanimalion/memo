@@ -173,7 +173,7 @@ export function MarkersPanel() {
           <h2 className="flex items-center gap-1.5 text-[13px] font-semibold">
             <Bookmark size={14} aria-hidden />
             {t("Markers")}
-            <span className="rounded-full bg-bg-2 px-1.5 text-[11px] font-normal text-(--text-primary)-muted" data-testid="markers-count">
+            <span className="rounded-full bg-bg-2 px-1.5 text-[11px] font-normal text-(--text-muted)" data-testid="markers-count">
               {markers.length}
             </span>
           </h2>
@@ -210,7 +210,7 @@ export function MarkersPanel() {
               aria-selected={scope === value}
               data-testid={`markers-scope-${value}`}
               onClick={() => setScope(value)}
-              className={`h-6 flex-1 rounded px-2 text-[12px] ${scope === value ? "bg-bg-1 font-medium text-(--text-primary) shadow-sm" : "text-(--text-primary)-muted hover:text-(--text-primary)"}`}
+              className={`h-6 flex-1 rounded px-2 text-[12px] ${scope === value ? "bg-bg-1 font-medium text-(--text-primary) shadow-sm" : "text-(--text-muted) hover:text-(--text-primary)"}`}
             >
               {value === "sequence" ? t("Sequence") : t("Clips")}
             </button>
@@ -258,11 +258,11 @@ export function MarkersPanel() {
         {scope === "clips" ? (
           <ClipMarkersList />
         ) : markers.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[12px] text-(--text-primary)-muted" data-testid="markers-empty">
+          <p className="px-4 py-8 text-center text-[12px] text-(--text-muted)" data-testid="markers-empty">
             {t("No markers yet. Press M to drop one at the playhead, or Alt-drag the ruler for a range.")}
           </p>
         ) : rows.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[12px] text-(--text-primary)-muted">{t("No markers match the filters.")}</p>
+          <p className="px-4 py-8 text-center text-[12px] text-(--text-muted)">{t("No markers match the filters.")}</p>
         ) : (
           <table className="w-full table-fixed border-collapse text-left text-[12px]" aria-label={t("Marker list")}>
             <colgroup>
@@ -273,7 +273,7 @@ export function MarkersPanel() {
               <col />
               <col style={{ width: 28 }} />
             </colgroup>
-            <thead className="sticky top-0 bg-bg-1 text-[11px] uppercase tracking-wide text-(--text-primary)-muted">
+            <thead className="sticky top-0 bg-bg-1 text-[11px] uppercase tracking-wide text-(--text-muted)">
               <tr>
                 <th scope="col" className="px-2 py-1.5">
                   <span className="sr-only">{t("Colour")}</span>
@@ -398,15 +398,15 @@ export function MarkersPanel() {
                     ) : (
                       <>
                         <td className="break-words px-1 py-1.5 font-medium" data-testid="marker-name">
-                          {marker.label || <span className="text-(--text-primary)-muted">{t("Untitled")}</span>}
+                          {marker.label || <span className="text-(--text-muted)">{t("Untitled")}</span>}
                         </td>
-                        <td className="px-1 py-1.5 font-mono text-[11px] text-(--text-primary)-2" data-testid="marker-in">
+                        <td className="px-1 py-1.5 font-mono text-[11px] text-(--text-secondary)" data-testid="marker-in">
                           {formatFrameTimecode(marker.time, fps)}
                         </td>
-                        <td className="px-1 py-1.5 font-mono text-[11px] text-(--text-primary)-2" data-testid="marker-duration">
+                        <td className="px-1 py-1.5 font-mono text-[11px] text-(--text-secondary)" data-testid="marker-duration">
                           {marker.duration ? formatFrameTimecode(marker.duration, fps) : "—"}
                         </td>
-                        <td className="break-words px-1 py-1.5 text-(--text-primary)-muted" data-testid="marker-comment">
+                        <td className="break-words px-1 py-1.5 text-(--text-muted)" data-testid="marker-comment">
                           {marker.comment}
                         </td>
                       </>
@@ -436,7 +436,7 @@ export function MarkersPanel() {
       </div>
 
       {scope === "sequence" && <footer className="flex flex-wrap items-center gap-1.5 border-t border-border px-3 py-2">
-        <span className="mr-auto text-[11px] text-(--text-primary)-muted">{t("Export")}</span>
+        <span className="mr-auto text-[11px] text-(--text-muted)">{t("Export")}</span>
         {exportButton("chapters", "Chapters")}
         {exportButton("webvtt", "VTT")}
         <Button

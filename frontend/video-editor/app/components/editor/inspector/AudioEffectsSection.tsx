@@ -37,12 +37,12 @@ const SubSection: React.FC<{
       }`)}
     >
       <div className="flex items-center gap-2 p-2 bg-bg-2">
-        <Button type="text" size="small" onClick={() => setIsOpen(!isOpen)} htmlType="button" aria-label={`${isOpen ? "Collapse" : "Expand"} ${title}`} title={`${isOpen ? "Collapse" : "Expand"} ${title}`} className="justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-primary)-muted hover:bg-bg-2 hover:text-(--text-primary) flex-1 flex items-center gap-1">
+        <Button type="text" size="small" onClick={() => setIsOpen(!isOpen)} htmlType="button" aria-label={`${isOpen ? "Collapse" : "Expand"} ${title}`} title={`${isOpen ? "Collapse" : "Expand"} ${title}`} className="justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-(--text-muted) hover:bg-bg-2 hover:text-(--text-primary) flex-1 flex items-center gap-1">
           {<ChevronDown
               size={12}
               className={`transition-transform ${
                 isOpen ? "" : "-rotate-90"
-              } text-(--text-primary)-3`}
+              } text-(--text-tertiary)`}
             />}
         </Button>
         <span className="text-(--text-primary) flex-1 text-[10px] font-medium">
@@ -79,10 +79,10 @@ const EQBand: React.FC<{
         onChange={onChange}
       />
     </div>
-    <span className="text-(--text-primary)-2 font-normal text-[8px]">
+    <span className="text-(--text-secondary) font-normal text-[8px]">
       {frequency}
     </span>
-    <span className="text-(--text-primary)-2 font-normal font-mono text-[8px]">
+    <span className="text-(--text-secondary) font-normal font-mono text-[8px]">
       {gain > 0 ? "+" : ""}
       {gain}
     </span>

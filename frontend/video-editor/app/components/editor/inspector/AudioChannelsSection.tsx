@@ -39,7 +39,7 @@ export const AudioChannelsSection: React.FC<{ clipIds: readonly string[] }> = ({
           <Button htmlType="button" type="default" size="small" className="h-7 px-2 text-[11px]" data-testid="audio-channels-open" onClick={() => openAudioChannelsForSelection(clipIds)}>{t("Modify…")}</Button>
         </div>
       </div>
-      <p className="text-[11px] text-(--text-primary)-muted">{t("Choose which source channels the clip plays: left only, swap, mono or 5.1.")}</p>
+      <p className="text-[11px] text-(--text-muted)">{t("Choose which source channels the clip plays: left only, swap, mono or 5.1.")}</p>
     </div>
   );
 };

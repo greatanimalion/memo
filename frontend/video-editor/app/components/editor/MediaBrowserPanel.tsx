@@ -70,7 +70,7 @@ function BrowserThumb({ entry, className }: { entry: OpenReelBrowserEntry; class
   const shown = scrub !== null && frames?.[scrub] ? frames[scrub] : thumb;
   return (
     <div
-      className={`relative flex items-center justify-center overflow-hidden bg-bg-0 text-(--text-primary)-3 ${className}`}
+      className={`relative flex items-center justify-center overflow-hidden bg-bg-0 text-(--text-tertiary) ${className}`}
       data-testid="media-browser-thumb"
       onMouseEnter={() => {
         if (entry.mediaType !== "video" || frames || !desktopBrowserBridge()) return;
@@ -198,7 +198,7 @@ export function MediaBrowserPanel() {
 
   if (!backend) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-[12px] text-(--text-primary)-3" data-testid="media-browser-unsupported">
+      <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-[12px] text-(--text-tertiary)" data-testid="media-browser-unsupported">
         <FolderOpen size={22} aria-hidden="true" />
         <p>{t("The Media Browser needs the desktop app, or a browser that can open folders (Chrome, Edge). Use Import to add files here.")}</p>
       </div>
@@ -231,23 +231,23 @@ export function MediaBrowserPanel() {
     if (view === "list") {
       return (
         <div key={entry.id} {...common} className={`flex cursor-default items-center gap-2 border-b border-bg-2 px-2 py-1 text-[11px] ${isSelected ? "bg-accent/15" : "hover:bg-bg-2"}`}>
-          {entry.kind === "dir" ? <span className="flex h-9 w-14 shrink-0 items-center justify-center text-(--text-primary)-3"><Folder size={18} aria-hidden="true" /></span> : <BrowserThumb entry={entry} className="h-9 w-14 shrink-0 rounded-[3px]" />}
-          <span className="min-w-0 flex-1 truncate text-(--text-primary)-2" title={entry.name}>{entry.name}</span>
-          {badge && <span className="shrink-0 rounded bg-bg-2 px-1.5 py-0.5 text-[10px] text-(--text-primary)-3">{badge}{spanNote ? `, ${spanNote}` : ""}</span>}
-          <span className="w-14 shrink-0 text-right text-(--text-primary)-3">{formatSize(entry.size)}</span>
+          {entry.kind === "dir" ? <span className="flex h-9 w-14 shrink-0 items-center justify-center text-(--text-tertiary)"><Folder size={18} aria-hidden="true" /></span> : <BrowserThumb entry={entry} className="h-9 w-14 shrink-0 rounded-[3px]" />}
+          <span className="min-w-0 flex-1 truncate text-(--text-secondary)" title={entry.name}>{entry.name}</span>
+          {badge && <span className="shrink-0 rounded bg-bg-2 px-1.5 py-0.5 text-[10px] text-(--text-tertiary)">{badge}{spanNote ? `, ${spanNote}` : ""}</span>}
+          <span className="w-14 shrink-0 text-right text-(--text-tertiary)">{formatSize(entry.size)}</span>
         </div>
       );
     }
     return (
       <div key={entry.id} {...common} className={`flex min-w-0 cursor-default flex-col gap-1 rounded-md border p-1 text-[11px] ${isSelected ? "border-accent bg-accent/15" : "border-transparent hover:bg-bg-2"}`}>
         {entry.kind === "dir" ? (
-          <div className="flex aspect-video items-center justify-center rounded-[3px] bg-bg-0 text-(--text-primary)-3"><Folder size={28} aria-hidden="true" /></div>
+          <div className="flex aspect-video items-center justify-center rounded-[3px] bg-bg-0 text-(--text-tertiary)"><Folder size={28} aria-hidden="true" /></div>
         ) : (
           <BrowserThumb entry={entry} className="aspect-video rounded-[3px]" />
         )}
-        <span className="truncate text-(--text-primary)-2" title={entry.name}>{entry.name}</span>
+        <span className="truncate text-(--text-secondary)" title={entry.name}>{entry.name}</span>
         {(badge || entry.size > 0) && (
-          <span className="flex items-center justify-between gap-1 text-[10px] text-(--text-primary)-3">
+          <span className="flex items-center justify-between gap-1 text-[10px] text-(--text-tertiary)">
             <span className="truncate">{badge ? `${badge}${spanNote ? `, ${spanNote}` : ""}` : ""}</span>
             <span className="shrink-0">{formatSize(entry.size)}</span>
           </span>
@@ -339,10 +339,10 @@ export function MediaBrowserPanel() {
       </div>
 
       {(listing?.card || rawFolders) && (
-        <div className="flex items-center gap-2 border-b border-border bg-bg-2 px-2 py-1 text-[11px] text-(--text-primary)-2" data-testid="media-browser-card-banner" data-raw={rawFolders}>
-          {listing?.card ? <span className="rounded bg-accent/20 px-1.5 py-0.5 font-medium text-accent">{listing.card.kinds.map((k) => k.label).join(" + ")} {t("card")}</span> : <span className="text-(--text-primary)-3">{t("Folder view")}</span>}
-          <span className="min-w-0 truncate text-(--text-primary)-3">{rawFolders ? t("Showing folders") : t("Showing clips")}</span>
-          <label className="ml-auto flex shrink-0 items-center gap-1 text-(--text-primary)-3">
+        <div className="flex items-center gap-2 border-b border-border bg-bg-2 px-2 py-1 text-[11px] text-(--text-secondary)" data-testid="media-browser-card-banner" data-raw={rawFolders}>
+          {listing?.card ? <span className="rounded bg-accent/20 px-1.5 py-0.5 font-medium text-accent">{listing.card.kinds.map((k) => k.label).join(" + ")} {t("card")}</span> : <span className="text-(--text-tertiary)">{t("Folder view")}</span>}
+          <span className="min-w-0 truncate text-(--text-tertiary)">{rawFolders ? t("Showing folders") : t("Showing clips")}</span>
+          <label className="ml-auto flex shrink-0 items-center gap-1 text-(--text-tertiary)">
             <input type="checkbox" data-testid="media-browser-raw" checked={rawFolders} onChange={(event) => store.setRawFolders(event.target.checked)} /> {t("Folders")}
           </label>
         </div>
@@ -359,14 +359,14 @@ export function MediaBrowserPanel() {
           if (event.target === event.currentTarget) store.clearSelection();
         }}
       >
-        {!path && backend === "web" && <p className="col-span-full p-3 text-[12px] text-(--text-primary)-3">{t("Open a folder (a card, a drive or a project folder) to browse its footage.")}</p>}
-        {loading && entries.length === 0 && <p className="col-span-full p-3 text-[12px] text-(--text-primary)-3" role="status">{t("Reading folder...")}</p>}
-        {!loading && path && entries.length === 0 && <p className="col-span-full p-3 text-[12px] text-(--text-primary)-3" data-testid="media-browser-empty">{listing?.error ?? t("No media here.")}</p>}
+        {!path && backend === "web" && <p className="col-span-full p-3 text-[12px] text-(--text-tertiary)">{t("Open a folder (a card, a drive or a project folder) to browse its footage.")}</p>}
+        {loading && entries.length === 0 && <p className="col-span-full p-3 text-[12px] text-(--text-tertiary)" role="status">{t("Reading folder...")}</p>}
+        {!loading && path && entries.length === 0 && <p className="col-span-full p-3 text-[12px] text-(--text-tertiary)" data-testid="media-browser-empty">{listing?.error ?? t("No media here.")}</p>}
         {entries.map(renderEntry)}
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-border p-2">
-        <span className="min-w-0 flex-1 truncate text-[11px] text-(--text-primary)-3" data-testid="media-browser-status" role="status">
+        <span className="min-w-0 flex-1 truncate text-[11px] text-(--text-tertiary)" data-testid="media-browser-status" role="status">
           {importing ? importMessage : selected.length ? t("{length} selected", { length: String(selected.length) }) : t("{length} items", { length: String(entries.filter((e) => e.kind !== "dir").length) })}
         </span>
         <Button

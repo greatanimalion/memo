@@ -1,4 +1,4 @@
-﻿
+
 import { Button, Select, Radio } from "antd";
 
 
@@ -208,14 +208,14 @@ export const AutoEditPanel: React.FC<AutoEditPanelProps> = ({ onClose }) => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Zap size={14} className="text-primary" aria-hidden />
-          <span className="text-(--text-primary)-2 font-bold text-[11px]">
+          <span className="text-(--text-secondary) font-bold text-[11px]">
             {t("Beat-Synced Auto-Edit")}
           </span>
         </div>
       </div>
 
       {audioClips.length === 0 ? (
-        <div className="flex min-w-0 flex-col items-center justify-center gap-2 border-0 bg-transparent px-3 py-5 text-center text-(--text-primary)-muted shadow-none"><div className="flex items-center justify-center">{<Music size={24} className="text-text-muted opacity-50" aria-hidden />}</div><p className="text-xs font-semibold text-(--text-primary)-2">{t("Add an audio track to use auto-edit")}</p></div>
+        <div className="flex min-w-0 flex-col items-center justify-center gap-2 border-0 bg-transparent px-3 py-5 text-center text-(--text-muted) shadow-none"><div className="flex items-center justify-center">{<Music size={24} className="text-text-muted opacity-50" aria-hidden />}</div><p className="text-xs font-semibold text-(--text-secondary)">{t("Add an audio track to use auto-edit")}</p></div>
       ) : (
         <>
           <label className="block min-w-0 space-y-1.5">
@@ -234,7 +234,7 @@ export const AutoEditPanel: React.FC<AutoEditPanelProps> = ({ onClose }) => {
               }
   aria-label={t("Audio Source")}
   className={cn(
-                  "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+                  "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-secondary) outline-none transition-colors focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
                   "h-7 text-[12px]",
                   "w-full",
                   undefined,
@@ -249,7 +249,7 @@ export const AutoEditPanel: React.FC<AutoEditPanelProps> = ({ onClose }) => {
           </label>
 
           <div className="space-y-2">
-            <span className="text-(--text-primary)-2 font-bold block text-[10px]">
+            <span className="text-(--text-secondary) font-bold block text-[10px]">
               {t("Cut Mode")}
             </span>
             <Radio.Group
@@ -276,7 +276,7 @@ export const AutoEditPanel: React.FC<AutoEditPanelProps> = ({ onClose }) => {
                 .map((option) => (
                   <label
                     key={option.value}
-                    className="flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold text-(--text-primary)-muted focus-within:ring-2 focus-within:ring-ring has-[[data-state=checked]]:bg-bg-3 has-[[data-state=checked]]:text-(--text-primary)"
+                    className="flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12px] font-semibold text-(--text-muted) focus-within:ring-2 focus-within:ring-ring has-[[data-state=checked]]:bg-bg-3 has-[[data-state=checked]]:text-(--text-primary)"
                   >
                     <Radio data-value={option.value}
                       value={option.value}
@@ -291,10 +291,10 @@ export const AutoEditPanel: React.FC<AutoEditPanelProps> = ({ onClose }) => {
 
           <div className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-(--text-primary)-2 font-bold text-[10px]">
+              <span className="text-(--text-secondary) font-bold text-[10px]">
                 {t("Sensitivity")}
               </span>
-              <span className="text-(--text-primary)-2 font-normal text-[9px]">
+              <span className="text-(--text-secondary) font-normal text-[9px]">
                 {Math.round(sensitivity * 100)}%
               </span>
             </div>
@@ -310,10 +310,10 @@ showValueLabel={false} />
 
           <div className="space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-(--text-primary)-2 font-bold text-[10px]">
+              <span className="text-(--text-secondary) font-bold text-[10px]">
                 {t("Min Clip Duration")}
               </span>
-              <span className="text-(--text-primary)-2 font-normal text-[9px]">
+              <span className="text-(--text-secondary) font-normal text-[9px]">
                 {minClipDuration.toFixed(1)}s
               </span>
             </div>
@@ -338,7 +338,7 @@ showValueLabel={false} />
 
           {error && (
             <div className="min-w-0 rounded-[7px] border shadow-none border-status-error/25 bg-status-error/10 text-(--text-primary) p-2">
-              <span className="text-(--text-primary)-2 font-normal text-[9px]">
+              <span className="text-(--text-secondary) font-normal text-[9px]">
                 {error}
               </span>
             </div>
@@ -346,23 +346,23 @@ showValueLabel={false} />
 
           {preview && (
             <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-3 space-y-2 border border-border">
-              <span className="text-(--text-primary)-2 font-bold block text-[10px]">
+              <span className="text-(--text-secondary) font-bold block text-[10px]">
                 {t("Preview")}
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                  <span className="text-(--text-secondary) font-normal text-[9px]">
                     {t("Cuts:")}{" "}
                   </span>
-                  <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                  <span className="text-(--text-secondary) font-normal text-[9px]">
                     {preview.cuts.length}
                   </span>
                 </div>
                 <div>
-                  <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                  <span className="text-(--text-secondary) font-normal text-[9px]">
                     {t("Duration:")}{" "}
                   </span>
-                  <span className="text-(--text-primary)-2 font-normal text-[9px]">
+                  <span className="text-(--text-secondary) font-normal text-[9px]">
                     {preview.totalDuration.toFixed(1)}s
                   </span>
                 </div>

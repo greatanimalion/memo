@@ -269,7 +269,7 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
       {filesOpen && <ErrorBoundary fallback={createPortal(
         <div role="alert" className="fixed right-3 top-18 z-10000 max-w-sm rounded-lg border border-border bg-bg-1 p-4 text-sm text-(--text-primary) shadow-lg">
           <p>{t("Project backups couldn’t open. You can keep editing, or save your project and reload the editor to try again.")}</p>
-          <Button type="primary" onClick={() => setFilesOpen(false)} htmlType="button" aria-label={t("Dismiss")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary) mt-2">
+          <Button type="primary" onClick={() => setFilesOpen(false)} htmlType="button" aria-label={t("Dismiss")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] bg-transparent text-(--text-secondary) hover:bg-bg-2 hover:text-(--text-primary) mt-2">
             <span className="truncate">{t("Dismiss")}</span>
           </Button>
         </div>, document.body,

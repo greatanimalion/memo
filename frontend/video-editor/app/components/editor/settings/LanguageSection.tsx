@@ -35,12 +35,12 @@ export function LanguageSection() {
         <h3 id="language-settings-heading" className="text-sm font-medium">
           {t("Language")}
         </h3>
-        <p className="mt-1 text-xs leading-5 text-(--text-primary)-2">
+        <p className="mt-1 text-xs leading-5 text-(--text-secondary)">
           {t("Choose the language for the editor.")}
         </p>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-xs text-(--text-primary)-2">{t("Editor language")}</span>
+        <span className="text-xs text-(--text-secondary)">{t("Editor language")}</span>
         <EditorLanguageSelect />
       </div>
     </section>

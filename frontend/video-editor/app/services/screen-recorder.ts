@@ -396,16 +396,12 @@ export class ScreenRecorderService {
     vp9: boolean;
     h264: boolean;
   } {
-    const isChromium = /Chrome|Chromium|Edge/.test(navigator.userAgent);
-    const isSafari =
-      /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
-
     return {
       screenCapture: !!navigator.mediaDevices?.getDisplayMedia,
-      systemAudio: isChromium,
+      systemAudio: true,
       webcam: !!navigator.mediaDevices?.getUserMedia,
       vp9: MediaRecorder.isTypeSupported("video/webm;codecs=vp9"),
-      h264: MediaRecorder.isTypeSupported("video/webm;codecs=h264") || isSafari,
+      h264: MediaRecorder.isTypeSupported("video/webm;codecs=h264"),
     };
   }
 }

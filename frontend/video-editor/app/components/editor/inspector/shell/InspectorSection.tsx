@@ -111,7 +111,7 @@ export const InspectorSection: React.FC<InspectorSectionProps> = ({
                   <ChevronRight
                     size={13}
                     aria-hidden
-                    className={cn("shrink-0 text-(--text-primary)-muted transition-transform", !isCollapsed && "rotate-90")}
+                    className={cn("shrink-0 text-(--text-muted) transition-transform", !isCollapsed && "rotate-90")}
                   />
                   <span className="min-w-0 truncate text-[13px] font-semibold text-(--text-primary)">{title}</span>
                 </div>

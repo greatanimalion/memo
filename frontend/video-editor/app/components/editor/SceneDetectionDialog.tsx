@@ -200,7 +200,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
             <Film size={16} className="text-primary" aria-hidden />
             {t("Scene Edit Detection")}
           </h3>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "text-xs text-(--text-primary)-3")}>
+          <p className={cn("m-0 text-sm text-(--text-secondary)", "text-xs text-(--text-tertiary)")}>
             {t("Find hard cuts, cross-dissolves and fades to or from black in this clip.")}
           </p>
         </div>
@@ -209,7 +209,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor={`${id}-sensitivity`}>{t("Sensitivity")}</label>
-              <span className="tabular-nums text-(--text-primary)-3">{sensitivity}%</span>
+              <span className="tabular-nums text-(--text-tertiary)">{sensitivity}%</span>
             </div>
             <Slider
               id={`${id}-sensitivity`}
@@ -228,7 +228,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor={`${id}-min-length`}>{t("Minimum scene length")}</label>
-              <span className="tabular-nums text-(--text-primary)-3">
+              <span className="tabular-nums text-(--text-tertiary)">
                 {minLength.toFixed(1)}s
               </span>
             </div>
@@ -284,7 +284,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
                 <label htmlFor={`${id}-split`} className="text-xs">
                   {t("Apply a cut at each detected edit")}
                 </label>
-                <p className="text-[11px] text-(--text-primary)-3">
+                <p className="text-[11px] text-(--text-tertiary)">
                   {t("One undo step. Linked audio is split too.")}
                 </p>
               </div>
@@ -300,7 +300,7 @@ function SceneDetectionSession({ clipId }: { clipId: string }) {
                 <label htmlFor={`${id}-subclips`} className="text-xs">
                   {t("Create subclips for each scene")}
                 </label>
-                <p className="text-[11px] text-(--text-primary)-3">{t("Added to the Project panel.")}</p>
+                <p className="text-[11px] text-(--text-tertiary)">{t("Added to the Project panel.")}</p>
               </div>
               <Switch
                 id={`${id}-subclips`}

@@ -264,11 +264,6 @@ export class WebCodecsBackend implements EncoderBackend {
       ? await resolveAacSurroundOrder(this.mediabunny, settings.audioSettings.sampleRate, audioCodecResult.bitrate)
       : null;
 
-    // WebKit's quality encoder can buffer more frames than its message queue
-    // accepts, deadlocking before the first packet. Realtime avoids that queue
-    // deadlock; finalization still requires a packet for every submitted frame.
-    const userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent;
-    const isWebKit = /AppleWebKit\//.test(userAgent) && !/(?:Chrome|Chromium|Edg)\//.test(userAgent);
     this.settings = settings;
     this.metaSent = false;
     this.activeParamKey = null;
@@ -313,7 +308,7 @@ export class WebCodecsBackend implements EncoderBackend {
       keyFrameInterval: settings.keyframeInterval / settings.frameRate,
       hardwareAcceleration: selectedHardwareAcceleration,
       bitrateMode: settings.bitrateMode === "cbr" ? "constant" : "variable",
-      latencyMode: isWebKit ? "realtime" : "quality",
+      latencyMode: "quality",
       ...(isHdr ? { fullCodecString: HDR_HEVC_CODEC_STRING } : {}),
       onEncodedPacket: (_packet, meta) => {
         repairEncoderAvcConfig(meta);

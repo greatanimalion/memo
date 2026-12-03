@@ -31,16 +31,16 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
     <div className="w-full min-w-0 space-y-3">
       <div className="min-w-0 rounded-[7px] shadow-none text-(--text-primary) p-0 border border-border bg-bg-2">
         <button type="button" aria-expanded={modelExpanded} aria-controls="caption-model-settings" disabled={workerState === "loading"} onClick={() => setModelOpen(open => !open)} className="flex w-full min-w-0 items-center gap-2 rounded-[7px] px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {workerState === "ready" ? <Check size={14} className="shrink-0 text-primary" aria-hidden /> : <Download size={14} className="shrink-0 text-(--text-primary)-2" aria-hidden />}
+          {workerState === "ready" ? <Check size={14} className="shrink-0 text-primary" aria-hidden /> : <Download size={14} className="shrink-0 text-(--text-secondary)" aria-hidden />}
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[11px] font-semibold text-(--text-primary)">{t("Speech model:")} {WHISPER_MODELS[selectedModel].shortLabel}</span>
-            <span className="block truncate text-[9px] text-(--text-primary)-2">{workerState === "ready" ? t("Ready on this device") : workerState === "loading" ? t("Downloading") : t("Not downloaded yet")}</span>
+            <span className="block truncate text-[9px] text-(--text-secondary)">{workerState === "ready" ? t("Ready on this device") : workerState === "loading" ? t("Downloading") : t("Not downloaded yet")}</span>
           </span>
-          <ChevronDown size={14} className={`shrink-0 text-(--text-primary)-2 transition-transform ${modelExpanded ? "rotate-180" : ""}`} aria-hidden />
+          <ChevronDown size={14} className={`shrink-0 text-(--text-secondary) transition-transform ${modelExpanded ? "rotate-180" : ""}`} aria-hidden />
         </button>
         <div id="caption-model-settings" hidden={!modelExpanded} className="space-y-2 border-t border-border p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-(--text-primary)-2 font-normal text-[10px]">
+          <span className="text-(--text-secondary) font-normal text-[10px]">
             {t("Model quality")}
           </span>
           <Select
@@ -48,7 +48,7 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
   onChange={value => { if (isWhisperModelKey(value)) handleModelChange(value); }}
   disabled={workerState === "loading" || isTranscribing || isAdding}
   aria-label={t("Local caption model")}
-  className="h-7 w-44 min-w-0 rounded-[7px] border-border bg-bg-1 px-2.5 text-[12px] font-medium text-(--text-primary)-2"
+  className="h-7 w-44 min-w-0 rounded-[7px] border-border bg-bg-1 px-2.5 text-[12px] font-medium text-(--text-secondary)"
   options={[
     ...(Object.entries(WHISPER_MODELS).map(([value, model]) => ({ value: value, label: t(model.label) })))
   ]}
@@ -65,7 +65,7 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
             >
               {WHISPER_MODELS[selectedModel].shortLabel}
             </span>
-            <span className="text-(--text-primary)-2 font-normal block text-[9px]"
+            <span className="text-(--text-secondary) font-normal block text-[9px]"
             >
               {modelStatus}
             </span>
@@ -75,12 +75,12 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
           <Progress aria-label={t("Caption model download")} percent={Number.isFinite(progress) ? Math.max(0, Math.min(100, progress * 100)) : 0} className="h-1.5 bg-bg-2"/>
         )}
         {workerState === "idle" && (
-          <Button type="primary" onClick={handlePrepareModel} htmlType="button" aria-label={(`Download ${WHISPER_MODELS[selectedModel].shortLabel}`).trim() || undefined} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
+          <Button type="primary" onClick={handlePrepareModel} htmlType="button" aria-label={(`Download ${WHISPER_MODELS[selectedModel].shortLabel}`).trim() || undefined} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
             <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<Download size={13} aria-hidden />}</span>
             <span className="truncate">{t("Download {shortLabel}", { shortLabel: WHISPER_MODELS[selectedModel].shortLabel })}</span>
           </Button>
         )}
-        <span className="text-(--text-primary)-2 font-normal block text-[9px] leading-relaxed"
+        <span className="text-(--text-secondary) font-normal block text-[9px] leading-relaxed"
         >
           {t("Stored in this browser after the first download. Media never leaves your device.")}
         </span>
@@ -90,8 +90,8 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
       <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <Languages size={14} className="text-(--text-primary)-2" aria-hidden />
-            <span className="text-(--text-primary)-2 font-normal text-[10px]">
+            <Languages size={14} className="text-(--text-secondary)" aria-hidden />
+            <span className="text-(--text-secondary) font-normal text-[10px]">
               {t("Language")}
             </span>
           </div>
@@ -100,19 +100,19 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
   onChange={setSelectedLanguage}
   disabled={isTranscribing || isAdding}
   aria-label={t("Caption language")}
-  className="h-7 w-[132px] min-w-0 rounded-[7px] border-border bg-bg-1 px-2.5 text-[12px] font-medium text-(--text-primary)-2"
+  className="h-7 w-[132px] min-w-0 rounded-[7px] border-border bg-bg-1 px-2.5 text-[12px] font-medium text-(--text-secondary)"
   options={[
     ...(WHISPER_LANGUAGES.map(language => ({ value: language.code, label: language.name })))
   ]}
 />
         </div>
         <div className="space-y-1.5">
-          <span className="text-(--text-primary)-2 font-normal text-[10px]">{t("Caption style")}</span>
+          <span className="text-(--text-secondary) font-normal text-[10px]">{t("Caption style")}</span>
           <CaptionStyleCards presets={CAPTION_STYLE_PRESETS} value={selectedStyle} onChange={setSelectedStyle} referenceStyles={controls.referenceStyles} disabled={isTranscribing || isAdding} />
         </div>
-        <label className="flex items-center justify-between gap-3 text-[10px] text-(--text-primary)-2"><span>{t("Highlight each word")}</span><Switch aria-label={t("Highlight each word")} checked={controls.highlightWords} onChange={controls.setHighlightWords} disabled={isTranscribing || isAdding}/></label>
-        <label className="flex items-center justify-between gap-3 text-[10px] text-(--text-primary)-2"><span>{t("Remove filler words (um, uh)")}</span><Switch aria-label={t("Remove filler words from captions")} checked={controls.removeFillers} onChange={controls.setRemoveFillers} disabled={isTranscribing || isAdding}/></label>
-        <p className="text-[9px] text-(--text-primary)-muted">{t("Filler cleanup changes caption text only. Source audio stays unchanged.")}</p>
+        <label className="flex items-center justify-between gap-3 text-[10px] text-(--text-secondary)"><span>{t("Highlight each word")}</span><Switch aria-label={t("Highlight each word")} checked={controls.highlightWords} onChange={controls.setHighlightWords} disabled={isTranscribing || isAdding}/></label>
+        <label className="flex items-center justify-between gap-3 text-[10px] text-(--text-secondary)"><span>{t("Remove filler words (um, uh)")}</span><Switch aria-label={t("Remove filler words from captions")} checked={controls.removeFillers} onChange={controls.setRemoveFillers} disabled={isTranscribing || isAdding}/></label>
+        <p className="text-[9px] text-(--text-muted)">{t("Filler cleanup changes caption text only. Source audio stays unchanged.")}</p>
       </div>
 
       {error && (
@@ -129,7 +129,7 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
         </div>
       )}
 
-      {(isTranscribing || workerState === "loading") && <Button type="primary" onClick={controls.cancel} htmlType="button" aria-label={t("Cancel caption operation")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
+      {(isTranscribing || workerState === "loading") && <Button type="primary" onClick={controls.cancel} htmlType="button" aria-label={t("Cancel caption operation")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
         <span className="truncate">{t("Cancel caption operation")}</span>
       </Button>}
       {isTranscribing && (
@@ -139,7 +139,7 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
             className="animate-spin text-primary"
             aria-hidden
           />
-          <span className="text-(--text-primary)-2 font-normal text-[10px]">
+          <span className="text-(--text-secondary) font-normal text-[10px]">
             {progressMessage}
           </span>
         </div>
@@ -151,14 +151,14 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
             {visibleSegments.map((segment, index) => (
               <div role="listitem" key={`${segment.startTime}-${index}`} className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-2 text-[10px]"
               >
-                <span className="font-mono text-(--text-primary)-muted">
+                <span className="font-mono text-(--text-muted)">
                   {segment.startTime.toFixed(1)}s
                 </span>
                 <span className="ml-2 text-(--text-primary)">{segment.text}</span>
               </div>
             ))}
           </div>
-          {segmentPageCount > 1 && <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-primary)-muted">
+          {segmentPageCount > 1 && <div className="flex items-center justify-between gap-2 text-[10px] text-(--text-muted)">
             <Button type="text" size="small" aria-label={t("Previous transcript page")} disabled={visibleSegmentPage === 1} onClick={() => setSegmentPage(visibleSegmentPage - 1)}>{t("Previous")}</Button>
             <span>{t("Page")} {visibleSegmentPage} {t("of")} {segmentPageCount}</span>
             <Button type="text" size="small" aria-label={t("Next transcript page")} disabled={visibleSegmentPage === segmentPageCount} onClick={() => setSegmentPage(visibleSegmentPage + 1)}>{t("Next")}</Button>
@@ -178,7 +178,7 @@ export function AutoCaptionControlsPanel({ controls }: { controls: AutoCaptionCo
         <span className="truncate">{isTranscribing ? t("Transcribing Locally…") : transcribeLabel}</span>
       </Button>
       {!canTranscribe && (
-        <span className="text-(--text-primary)-2 font-normal block text-center text-[9px]"
+        <span className="text-(--text-secondary) font-normal block text-center text-[9px]"
         >
           {t("Select a connected video or audio clip first.")}
         </span>

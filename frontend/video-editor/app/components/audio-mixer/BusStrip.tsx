@@ -115,7 +115,7 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
           htmlType="button"
           type="text"
           size="small"
-          className="size-5 shrink-0 text-(--text-primary)-muted hover:text-status-error"
+          className="size-5 shrink-0 text-(--text-muted) hover:text-status-error"
           aria-label={t("Remove bus {name}", { name: bus.name })}
           data-testid={`bus-remove-${bus.id}`}
           onClick={() => void commitRoutingPlan(planRemoveBus(timeline(), bus.id))}
@@ -149,7 +149,7 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
       />
 
       <div className="flex w-full flex-col gap-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-muted">{t("Output")}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-(--text-muted)">{t("Output")}</span>
         <OutputSelect
           value={bus.output}
           buses={buses}
@@ -172,7 +172,7 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
           data-testid={`bus-mute-${bus.id}`}
           className={cn(
             "h-7 rounded px-2 text-xs font-bold",
-            bus.muted ? "bg-status-error text-(--text-primary) hover:bg-status-error/90" : "bg-border-strong text-(--text-primary)-muted hover:bg-hover",
+            bus.muted ? "bg-status-error text-(--text-primary) hover:bg-status-error/90" : "bg-border-strong text-(--text-muted) hover:bg-hover",
           )}
           onClick={() => void commitRoutingPlan(planUpdateBus(timeline(), bus.id, { muted: !bus.muted }))}
         >
@@ -187,7 +187,7 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
           data-testid={`bus-solo-${bus.id}`}
           className={cn(
             "h-7 rounded px-2 text-xs font-bold",
-            bus.solo ? "bg-status-warning text-bg hover:bg-status-warning/90" : "bg-border-strong text-(--text-primary)-muted hover:bg-hover",
+            bus.solo ? "bg-status-warning text-bg hover:bg-status-warning/90" : "bg-border-strong text-(--text-muted) hover:bg-hover",
           )}
           onClick={() => void commitRoutingPlan(planUpdateBus(timeline(), bus.id, { solo: !bus.solo }))}
         >
@@ -217,7 +217,7 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
             data-testid={`bus-auto-${bus.id}`}
             className={cn(
               "h-7 rounded px-2 text-xs font-bold",
-              bus.automation?.volume?.length ? "text-accent" : "bg-border-strong text-(--text-primary)-muted hover:bg-hover",
+              bus.automation?.volume?.length ? "text-accent" : "bg-border-strong text-(--text-muted) hover:bg-hover",
             )}
           >
             A
@@ -239,7 +239,7 @@ export const BusStrip = memo(function BusStrip({ bus, buses, levels, anySolo }: 
           {measuring ? t("Measuring…") : t("Measure LUFS")}
         </Button>
         {loudness && (
-          <span className="text-center font-mono text-[10px] text-(--text-primary)-muted" data-testid={`bus-lufs-${bus.id}`}>
+          <span className="text-center font-mono text-[10px] text-(--text-muted)" data-testid={`bus-lufs-${bus.id}`}>
             {lufsText(loudness.lufs)} LUFS / {lufsText(loudness.peak)} {t("dBTP")}
           </span>
         )}

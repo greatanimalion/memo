@@ -80,7 +80,7 @@ export function sameLut(a: { size: number; data: ArrayLike<number> } | undefined
   return true;
 }
 
-const sectionTitle = "text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-3";
+const sectionTitle = "text-[10px] font-semibold uppercase tracking-wide text-(--text-tertiary)";
 
 interface Props {
   clipId: string;
@@ -208,13 +208,13 @@ const LooksAndLuts: React.FC<Props> = ({ clipId }) => {
           <div className={sectionTitle}>{t("LUTs")}</div>
           <div className="flex shrink-0 items-center gap-1">
             <CompareToggle testId="lut-compare" />
-            <button type="button" className={`${lookIconButton} !bg-bg-1 border border-border !text-(--text-primary)-2 hover:!text-(--text-primary)`} title={t("Import LUTs (.cube, .3dl)")} aria-label={t("Import LUTs to library")} onClick={() => importRef.current?.click()}>
+            <button type="button" className={`${lookIconButton} !bg-bg-1 border border-border !text-(--text-secondary) hover:!text-(--text-primary)`} title={t("Import LUTs (.cube, .3dl)")} aria-label={t("Import LUTs to library")} onClick={() => importRef.current?.click()}>
               <Upload size={12} aria-hidden />
             </button>
-            <button type="button" className={`${lookIconButton} !bg-bg-1 border border-border !text-(--text-primary)-2 hover:!text-(--text-primary) disabled:opacity-40`} title={t("Export the clip's LUT as .cube")} aria-label={t("Export creative LUT as .cube")} disabled={!grading.lut} onClick={() => exportSlot("creative")}>
+            <button type="button" className={`${lookIconButton} !bg-bg-1 border border-border !text-(--text-secondary) hover:!text-(--text-primary) disabled:opacity-40`} title={t("Export the clip's LUT as .cube")} aria-label={t("Export creative LUT as .cube")} disabled={!grading.lut} onClick={() => exportSlot("creative")}>
               <Download size={12} aria-hidden />
             </button>
-            <button type="button" className={`${lookIconButton} !bg-bg-1 border border-border !text-(--text-primary)-2 hover:!text-(--text-primary) disabled:opacity-40`} title={t("Export the clip's input LUT as .cube")} aria-label={t("Export input LUT as .cube")} disabled={!grading.inputLut} onClick={() => exportSlot("input")}>
+            <button type="button" className={`${lookIconButton} !bg-bg-1 border border-border !text-(--text-secondary) hover:!text-(--text-primary) disabled:opacity-40`} title={t("Export the clip's input LUT as .cube")} aria-label={t("Export input LUT as .cube")} disabled={!grading.inputLut} onClick={() => exportSlot("input")}>
               <Download size={12} aria-hidden />
               <span className="ml-0.5">{t("In")}</span>
             </button>
@@ -222,7 +222,7 @@ const LooksAndLuts: React.FC<Props> = ({ clipId }) => {
         </div>
         <input ref={importRef} type="file" multiple accept=".cube,.3dl" className="hidden" aria-label={t("Import LUT files")} onChange={(e) => void handleImport(e)} />
         {luts.length > 0 && (Object.keys(grading).length > 0 || scene.effects.length > 0) ? (
-          <div className="text-[9px] leading-snug text-(--text-primary)-3" data-testid="lut-preview-note">
+          <div className="text-[9px] leading-snug text-(--text-tertiary)" data-testid="lut-preview-note">
             {t("Previews show each LUT on top of this clip's current effects and grade.")}
           </div>
         ) : null}
@@ -240,7 +240,7 @@ const LooksAndLuts: React.FC<Props> = ({ clipId }) => {
           </div>
         ) : null}
         {luts.length === 0 ? (
-          <div className="rounded-[7px] border border-dashed border-border px-3 py-3 text-center text-[10px] leading-snug text-(--text-primary)-3">
+          <div className="rounded-[7px] border border-dashed border-border px-3 py-3 text-center text-[10px] leading-snug text-(--text-tertiary)">
             {t("No LUTs yet. Import a .cube or .3dl file and it is kept here for every project, previewed on your footage.")}
           </div>
         ) : (
@@ -290,13 +290,13 @@ const LooksAndLuts: React.FC<Props> = ({ clipId }) => {
             aria-label={t("Look name")}
             className="h-7 min-w-0 flex-1 rounded-[6px] border border-border bg-bg-1 px-2 text-[11px] text-(--text-primary)"
           />
-          <button type="button" className={`${lookIconButton} !h-7 !px-2 !bg-bg-1 border border-border !text-(--text-primary)-2 hover:!text-(--text-primary) disabled:opacity-40`} title={t("Save this clip's whole grade as a look")} aria-label={t("Save grade as look")} disabled={!lookName.trim()} onClick={() => void saveLook()}>
+          <button type="button" className={`${lookIconButton} !h-7 !px-2 !bg-bg-1 border border-border !text-(--text-secondary) hover:!text-(--text-primary) disabled:opacity-40`} title={t("Save this clip's whole grade as a look")} aria-label={t("Save grade as look")} disabled={!lookName.trim()} onClick={() => void saveLook()}>
             <Bookmark size={12} aria-hidden />
             <span className="ml-1">{t("Save")}</span>
           </button>
         </div>
         {looks.length === 0 ? (
-          <div className="rounded-[7px] border border-dashed border-border px-3 py-3 text-center text-[10px] leading-snug text-(--text-primary)-3">
+          <div className="rounded-[7px] border border-dashed border-border px-3 py-3 text-center text-[10px] leading-snug text-(--text-tertiary)">
             {t("Grade a clip, name the grade and save it. Saved looks appear here on your footage and apply to the selected clips.")}
           </div>
         ) : (
@@ -325,7 +325,7 @@ const LooksAndLuts: React.FC<Props> = ({ clipId }) => {
 
       <div className="space-y-2">
         <div className={sectionTitle}>{t("Input LUT")}</div>
-        <div className="text-[9px] leading-snug text-(--text-primary)-3">
+        <div className="text-[9px] leading-snug text-(--text-tertiary)">
           {t("Applied to the source before the whole grade (camera log to working space). The creative LUT stays separate.")}
         </div>
         <LUTLoader slotName="Input" lutData={(grading.inputLut as LUTData | undefined) ?? null} onChange={handleInputLut} onImported={(name, lut) => void keepImported(name, lut)} />

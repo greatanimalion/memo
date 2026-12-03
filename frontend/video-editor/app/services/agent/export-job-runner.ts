@@ -20,7 +20,6 @@ import { useProjectStore } from "../../stores/project-store";
 import { runStillExport, type StillExportRequest } from "../still-export";
 import { runExportJob } from "../export-queue/export-queue-runner";
 import { buildVideoExportSettings, type VideoExportRequest } from "./export-options";
-import { NativeFFmpegBackend } from "../native-ffmpeg-backend";
 import { createMemoryWritable } from "../memory-writable";
 import { renderMotionCompositionFrameToDataUrl } from "../../motion/export-motion-frame";
 
@@ -134,46 +133,31 @@ function sanitizeName(name: string | undefined): string {
   return base.slice(0, 60) || "export";
 }
 
-function nativeBackendFactory() {
-  return new NativeFFmpegBackend(
-    () => (window as { __openreelExportPath?: string }).__openreelExportPath ?? "",
-  );
-}
-
 async function saveExportLocally(
   blob: Blob,
   projectName: string | undefined,
   ext: string,
   contentType: string,
 ): Promise<JobResult> {
-  const bridge = window.openreel?.fs;
-  if (!bridge) return { ok: false, error: "Local export storage is unavailable" };
+  // 仅保留浏览器路径：直接触发下载，不再写入桌面应用的文件系统
   const filename = `${sanitizeName(projectName)}-${Date.now()}.${ext}`;
-  const path = await bridge.tempFilePath(ext, true);
-  const handleId = await bridge.openWrite(path);
-  const reader = blob.stream().getReader();
-  let position = 0;
+  const url = URL.createObjectURL(blob);
   try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      await bridge.writeChunk(handleId, value, position);
-      position += value.byteLength;
-    }
-    await bridge.closeWrite(handleId);
-  } catch (error) {
-    await bridge.abortWrite(handleId).catch(() => {});
-    throw error;
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
   return {
     ok: true,
     data: {
-      path,
       filename,
       bytes: blob.size,
       format: ext,
       contentType,
-      storage: "local",
+      storage: "browser",
     },
   };
 }
@@ -315,21 +299,22 @@ export function createExportJobRunner(): JobRunner {
             : {}),
         };
         const videoCodec = settings.codec === "h265" ? "hevc" : "avc";
-        setEncoderBackendFactory((mediabunny) =>
-          mediabunny
-            ? new WebCodecsBackend(mediabunny, {
-                ...webCodecsEncoderOptions(settings.encoderChoice),
-                videoCodecs: [videoCodec],
-                clampResolution: false,
-              })
-            : nativeBackendFactory(),
-        );
+        setEncoderBackendFactory((mediabunny) => {
+          if (!mediabunny) {
+            throw new Error("WebCodecs 导出不可用：mediabunny 未加载");
+          }
+          return new WebCodecsBackend(mediabunny, {
+            ...webCodecsEncoderOptions(settings.encoderChoice),
+            videoCodecs: [videoCodec],
+            clampResolution: false,
+          });
+        });
         const sink = createMemoryWritable();
         let result: ExportResult;
         try {
           result = await drainExport(engine.exportVideo(project, settings, sink.writable));
         } finally {
-          setEncoderBackendFactory(() => nativeBackendFactory());
+          setEncoderBackendFactory(null);
         }
         if (!result.success) {
           return { ok: false, error: result.error?.message ?? "Video export failed" };

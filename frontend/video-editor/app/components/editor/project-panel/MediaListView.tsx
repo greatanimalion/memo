@@ -38,7 +38,7 @@ export interface MediaListViewProps {
 const TypeIcon: React.FC<{ item: MediaItem }> = ({ item }) => {
   if (item.subclip) return <Scissors size={12} className="shrink-0 text-accent" aria-hidden />;
   const Icon = item.type === "audio" ? Music : item.type === "image" ? ImageIcon : Film;
-  return <Icon size={12} className="shrink-0 text-(--text-primary)-muted" aria-hidden />;
+  return <Icon size={12} className="shrink-0 text-(--text-muted)" aria-hidden />;
 };
 
 function EditableText({
@@ -130,15 +130,15 @@ const BinRow: React.FC<{ bin: MediaBin; top: number; width: number; columns: Med
           <div key={column.id} role="cell" data-col={column.id} className="shrink-0 truncate px-2" style={{ width: column.width }}>
             {column.id === "name" ? (
               <span className="flex items-center gap-1.5">
-                <Folder size={13} className="shrink-0 text-(--text-primary)-3" aria-hidden />
-                {renaming ? <BinNameEditor bin={bin} className="w-full" /> : <span className="truncate text-(--text-primary)-2">{bin.name}</span>}
+                <Folder size={13} className="shrink-0 text-(--text-tertiary)" aria-hidden />
+                {renaming ? <BinNameEditor bin={bin} className="w-full" /> : <span className="truncate text-(--text-secondary)">{bin.name}</span>}
               </span>
             ) : column.id === "label" ? (
               bin.label ? <LabelChip label={bin.label} /> : null
             ) : column.id === "type" ? (
               t("Bin")
             ) : column.id === "duration" && itemCount > 0 ? (
-              <span className="text-(--text-primary)-3">{itemCount} {itemCount === 1 ? t("item") : t("items")}</span>
+              <span className="text-(--text-tertiary)">{itemCount} {itemCount === 1 ? t("item") : t("items")}</span>
             ) : null}
           </div>
         ))}
@@ -226,7 +226,7 @@ export const MediaListView: React.FC<MediaListViewProps> = ({
             ) : (
               <TypeIcon item={item} />
             )}
-            <span className={`truncate ${selected.has(item.id) ? "text-accent" : "text-(--text-primary)-2"}`} title={item.name}>
+            <span className={`truncate ${selected.has(item.id) ? "text-accent" : "text-(--text-secondary)"}`} title={item.name}>
               {item.name}
             </span>
           </span>
@@ -235,7 +235,7 @@ export const MediaListView: React.FC<MediaListViewProps> = ({
         return item.label ? (
           <span className="flex items-center gap-1.5">
             <LabelChip label={item.label} />
-            <span className="truncate text-(--text-primary)-3">{mediaColumnText(item, "label", { usage: data.usage })}</span>
+            <span className="truncate text-(--text-tertiary)">{mediaColumnText(item, "label", { usage: data.usage })}</span>
           </span>
         ) : null;
       case "comment":
@@ -265,7 +265,7 @@ export const MediaListView: React.FC<MediaListViewProps> = ({
           />
         );
       default:
-        return <span className="truncate text-(--text-primary)-3">{mediaColumnText(item, column, { usage: data.usage })}</span>;
+        return <span className="truncate text-(--text-tertiary)">{mediaColumnText(item, column, { usage: data.usage })}</span>;
     }
   };
 
@@ -283,7 +283,7 @@ export const MediaListView: React.FC<MediaListViewProps> = ({
       <div style={{ width, minWidth: "100%" }}>
         <div
           role="row"
-          className="sticky top-0 z-10 flex border-b border-border bg-bg-2 text-[10.5px] font-medium uppercase tracking-wide text-(--text-primary)-muted"
+          className="sticky top-0 z-10 flex border-b border-border bg-bg-2 text-[10.5px] font-medium uppercase tracking-wide text-(--text-muted)"
           style={{ height: HEADER_HEIGHT, width }}
         >
           {columns.map((column) => {

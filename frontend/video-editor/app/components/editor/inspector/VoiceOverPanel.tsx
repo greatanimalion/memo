@@ -85,7 +85,7 @@ const Toggle: React.FC<{
     />
     <span className="min-w-0">
       <span className="block text-[11px] font-semibold text-(--text-primary)">{title}</span>
-      <span className="block text-[9px] text-(--text-primary)-muted">{hint}</span>
+      <span className="block text-[9px] text-(--text-muted)">{hint}</span>
     </span>
   </label>
 );
@@ -173,7 +173,7 @@ export const VoiceOverPanel: React.FC = () => {
       <div className="min-w-0 rounded-[7px] shadow-none bg-bg-2 text-(--text-primary) p-3 flex items-center justify-between gap-3 border border-border">
         <div className="min-w-0">
           <span className="font-bold block text-[11px] text-(--text-primary)">{headline}</span>
-          <span className="text-(--text-primary)-2 font-normal block text-[9px]" data-testid="voiceover-subline">{subline}</span>
+          <span className="text-(--text-secondary) font-normal block text-[9px]" data-testid="voiceover-subline">{subline}</span>
         </div>
         {phase === "countdown" ? (
           <span
@@ -186,7 +186,7 @@ export const VoiceOverPanel: React.FC = () => {
           </span>
         ) : (
           <span
-            className={`flex items-center gap-1.5 font-mono text-sm tabular-nums ${phase === "recording" ? "text-red-400" : "text-(--text-primary)-2"}`}
+            className={`flex items-center gap-1.5 font-mono text-sm tabular-nums ${phase === "recording" ? "text-red-400" : "text-(--text-secondary)"}`}
             data-testid="voiceover-elapsed"
           >
             {phase === "recording" && <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" aria-hidden />}
@@ -250,7 +250,7 @@ export const VoiceOverPanel: React.FC = () => {
         </div>
       )}
       {lastTake?.note && (
-        <p className="text-[10px] text-(--text-primary)-2" data-testid="voiceover-note">{lastTake.note}</p>
+        <p className="text-[10px] text-(--text-secondary)" data-testid="voiceover-note">{lastTake.note}</p>
       )}
 
       <div className="space-y-2 rounded-[7px] border border-border bg-bg-2 p-3">
@@ -277,7 +277,7 @@ export const VoiceOverPanel: React.FC = () => {
         )}
         <VoiceOverMeter level={level} active={phase !== "idle" && phase !== "saving"} />
         <div className={ROW}>
-          <p className="text-[9px] text-(--text-primary)-muted">
+          <p className="text-[9px] text-(--text-muted)">
             {phase === "idle" ? t("Check your level before recording.") : t("Live input level. Keep peaks out of the red.")}
           </p>
           {(
@@ -350,7 +350,7 @@ export const VoiceOverPanel: React.FC = () => {
 
       {takes.length > 0 && (
         <section aria-label={t("Takes")} data-testid="voiceover-takes" className="space-y-1">
-          <h4 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-(--text-primary)-muted">{t("Takes ·")} {takes.length}</h4>
+          <h4 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-(--text-muted)">{t("Takes ·")} {takes.length}</h4>
           {takes.map((take) => (
             <button
               key={take.clipId}
@@ -363,14 +363,14 @@ export const VoiceOverPanel: React.FC = () => {
               className="flex w-full items-center justify-between gap-2 rounded-md border border-border bg-bg-2 px-2.5 py-1.5 text-left text-[11px] text-(--text-primary) hover:bg-bg-3 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="min-w-0 truncate">{take.name}</span>
-              <span className="shrink-0 font-mono text-(--text-primary)-muted">
+              <span className="shrink-0 font-mono text-(--text-muted)">
                 {timecode(take.startTime)} · {formatClock(take.duration * 1000)}
               </span>
             </button>
           ))}
         </section>
       )}
-      <span className="text-(--text-primary)-2 font-normal block text-center text-[9px]">
+      <span className="text-(--text-secondary) font-normal block text-center text-[9px]">
         {t("Recorded audio stays in this project and exports with the rest of the mix.")}
       </span>
     </div>

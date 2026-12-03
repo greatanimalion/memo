@@ -162,7 +162,7 @@ export const BackgroundRemovalSection: React.FC<
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
-        <Button type="primary" onClick={handleToggleEnabled} htmlType="button" aria-label={(settings.enabled ? "On" : "Off").trim() || undefined} disabled={(isInitializing || isProcessing)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (settings.enabled ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary)"))}>
+        <Button type="primary" onClick={handleToggleEnabled} htmlType="button" aria-label={(settings.enabled ? "On" : "Off").trim() || undefined} disabled={(isInitializing || isProcessing)} className={cn("inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50", "h-7 px-2.5 text-[12px]", (settings.enabled ? "bg-accent text-accent-fg hover:bg-accent/90" : "border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary)"))}>
           {(isInitializing || isProcessing ? (
               <Loader2 size={12} className="animate-spin" />
             ) : undefined) ? <span className="flex h-4 w-4 shrink-0 items-center justify-center">{isInitializing || isProcessing ? (
@@ -175,7 +175,7 @@ export const BackgroundRemovalSection: React.FC<
       {settings.enabled && (
         <div className="min-w-0 rounded-[7px] border shadow-none border-transparent bg-bg-2 text-(--text-primary) p-3 space-y-3">
           <div>
-            <span className="text-(--text-primary)-2 font-normal mb-2 block text-[10px]">
+            <span className="text-(--text-secondary) font-normal mb-2 block text-[10px]">
               {t("Background Mode")}
             </span>
             <div className="grid grid-cols-4 gap-1">
@@ -211,7 +211,7 @@ export const BackgroundRemovalSection: React.FC<
 
           {settings.mode === "color" && (
             <div>
-              <span className="text-(--text-primary)-2 font-normal mb-2 block text-[10px]">
+              <span className="text-(--text-secondary) font-normal mb-2 block text-[10px]">
                 {t("Background Color")}
               </span>
               <div className="grid grid-cols-8 gap-1 mb-2">
@@ -233,7 +233,7 @@ export const BackgroundRemovalSection: React.FC<
 
           {settings.mode === "image" && (
             <div>
-              <span className="text-(--text-primary)-2 font-normal mb-2 block text-[10px]">
+              <span className="text-(--text-secondary) font-normal mb-2 block text-[10px]">
                 {t("Background Image")}
               </span>
               <Button type="primary" onClick={() => {
@@ -252,12 +252,12 @@ export const BackgroundRemovalSection: React.FC<
                     }
                   };
                   input.click();
-                }} htmlType="button" aria-label={t("Choose Image")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-primary)-2 hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
+                }} htmlType="button" aria-label={t("Choose Image")} className="inline-flex min-w-0 items-center gap-1.5 rounded-[7px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 text-[12px] border border-border bg-bg-2 text-(--text-secondary) hover:bg-bg-3 hover:text-(--text-primary) w-full justify-center">
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ImageIcon size={14} />}</span>
                 <span className="truncate">{t("Choose Image")}</span>
               </Button>
               {settings.backgroundImageUrl && (
-                <span className="text-(--text-primary)-2 font-normal mt-2 truncate text-[9px]">
+                <span className="text-(--text-secondary) font-normal mt-2 truncate text-[9px]">
                   {t("Image loaded")}
                 </span>
               )}
@@ -286,7 +286,7 @@ export const BackgroundRemovalSection: React.FC<
 
           <div className="flex items-start gap-2 p-2 bg-primary/10 rounded border border-primary/20">
             <Info size={14} className="text-primary flex-shrink-0 mt-0.5" />
-            <span className="text-(--text-primary)-2 font-normal text-[9px]">
+            <span className="text-(--text-secondary) font-normal text-[9px]">
               {t("Background removal is processed in real-time. For best results, export your video after previewing.")}
             </span>
           </div>

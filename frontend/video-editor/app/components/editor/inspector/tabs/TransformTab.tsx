@@ -136,7 +136,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                 ]}
               />
               <div className="flex items-center gap-2">
-                <span className="w-[90px] flex-none text-[11px] font-medium text-(--text-primary)-muted">
+                <span className="w-[90px] flex-none text-[11px] font-medium text-(--text-muted)">
                   {usesNormalizedPosition ? t("Canvas pixels") : t("Offset pixels")}
                 </span>
                 <div className="grid flex-1 grid-cols-4 gap-1" role="group" aria-label={t("Nudge position by one pixel")}>
@@ -152,7 +152,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                       aria-label={label}
                       title={label}
                       onClick={() => nudgePosition(x, y)}
-                      className="flex h-7 items-center justify-center rounded-[6px] border p-0 [&_svg]:size-[13px] border-border bg-bg-2 text-(--text-primary)-muted transition-colors hover:border-accent/50 hover:text-accent"
+                      className="flex h-7 items-center justify-center rounded-[6px] border p-0 [&_svg]:size-[13px] border-border bg-bg-2 text-(--text-muted) transition-colors hover:border-accent/50 hover:text-accent"
                     >
                       <Icon size={13} aria-hidden />
                     </ShadcnButton>
@@ -161,7 +161,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
               </div>
 
               <div className="flex items-center">
-                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-primary)-3">
+                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-tertiary)">
                   {t("Scale")}
                 </span>
                 <InlineSlider
@@ -181,7 +181,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
               </div>
 
               <div className="flex items-center">
-                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-primary)-3">
+                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-tertiary)">
                   {t("Rotation")}
                 </span>
                 <div className="flex flex-1 items-center justify-between rounded-[7px] border border-border px-[10px] py-[7px] focus-within:border-accent">
@@ -198,7 +198,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                         ),
                       })
                     }
-                    className="h-auto w-full min-w-0 rounded-none border-0 bg-transparent px-0 py-0 text-[13px] font-medium leading-[inherit] text-(--text-primary)-2 outline-none md:text-[13px]"
+                    className="h-auto w-full min-w-0 rounded-none border-0 bg-transparent px-0 py-0 text-[13px] font-medium leading-[inherit] text-(--text-secondary) outline-none md:text-[13px]"
                   />
                   <div className="flex flex-none flex-col">
                     <ShadcnButton type="text" size="small"
@@ -282,7 +282,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
               <div className="h-px bg-border" />
 
               <div className="flex items-center">
-                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-primary)-3">
+                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-tertiary)">
                   {t("Opacity")}
                 </span>
                 <InlineSlider
@@ -300,7 +300,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
               </div>
 
               <div className="flex items-center">
-                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-primary)-3">
+                <span className="w-[90px] flex-none text-[13px] font-medium text-(--text-tertiary)">
                   {t("Radius")}
                 </span>
                 <InlineSlider
@@ -319,7 +319,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
 
               {(clipType === "image" || clipType === "video") && (
                 <div className="space-y-2 border-t border-border pt-3">
-                  <span className="font-normal text-[11px] text-(--text-primary)-3"
+                  <span className="font-normal text-[11px] text-(--text-tertiary)"
                   >
                     {t("Fit Mode")}
                   </span>
@@ -336,7 +336,7 @@ export const TransformTab: React.FC<TransformTabProps> = ({
                             } htmlType="button" aria-label={t("Set fit mode to {mode}", { mode })} className={cn("group/card block h-auto min-w-0 whitespace-normal rounded-[7px] border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50", "border-border bg-bg-1 hover:bg-bg-2", "p-3", `py-2 rounded-lg text-[12px] font-medium text-center capitalize transition-colors ${
                               activeMode === mode
                                 ? "bg-accent text-accent-fg"
-                                : "bg-bg-2 border border-border text-(--text-primary)-3 hover:text-(--text-primary)"
+                                : "bg-bg-2 border border-border text-(--text-tertiary) hover:text-(--text-primary)"
                             }`)}>
                             {mode === "contain"
                               ? t("Fit")

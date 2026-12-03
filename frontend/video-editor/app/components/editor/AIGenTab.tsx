@@ -71,7 +71,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
       </div>
       <div className="flex-1 min-w-0 overflow-hidden">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-(--text-primary)-2 font-bold overflow-hidden text-[12px]" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}>
+          <span className="text-(--text-secondary) font-bold overflow-hidden text-[12px]" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}>
             {title}
           </span>
           <ChevronRight
@@ -80,7 +80,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
             aria-hidden
           />
         </div>
-        <span className="text-(--text-primary)-2 font-normal block overflow-hidden mt-0.5 text-[10px]" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}>
+        <span className="text-(--text-secondary) font-normal block overflow-hidden mt-0.5 text-[10px]" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}>
           {description}
         </span>
       </div>
@@ -98,7 +98,7 @@ const FeatureSection: React.FC<FeatureSectionProps> = ({ title, icon: Icon, chil
   <div className="space-y-2 min-w-0">
     <div className="flex items-center gap-2 px-1">
       <Icon size={12} className="text-text-muted shrink-0" aria-hidden />
-      <span className="text-(--text-primary)-2 font-bold text-[10px] uppercase">
+      <span className="text-(--text-secondary) font-bold text-[10px] uppercase">
         {title}
       </span>
     </div>
@@ -152,7 +152,7 @@ export const AIGenTab: React.FC = () => {
   if (activeFeature) {
     return (
       <div className="flex-1 flex flex-col overflow-y-auto w-full min-w-0">
-        <Button type="primary" onClick={() => navigateAway(null)} htmlType="button" aria-label={t("Back to AI Tools")} className="inline-flex min-w-0 items-center gap-1.5 font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] text-(--text-primary)-2 hover:bg-bg-2 hover:text-(--text-primary) justify-start rounded-none border-b border-border bg-background-secondary shrink-0">
+        <Button type="primary" onClick={() => navigateAway(null)} htmlType="button" aria-label={t("Back to AI Tools")} className="inline-flex min-w-0 items-center gap-1.5 font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-[12px] text-(--text-secondary) hover:bg-bg-2 hover:text-(--text-primary) justify-start rounded-none border-b border-border bg-background-secondary shrink-0">
           <span className="flex h-4 w-4 shrink-0 items-center justify-center">{<ChevronRight size={14} className="rotate-180" aria-hidden />}</span>
           <span className="truncate">{t("Back to AI Tools")}</span>
         </Button>
@@ -170,10 +170,10 @@ export const AIGenTab: React.FC = () => {
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 mb-3">
             <Wand2 size={24} className="text-primary" aria-hidden />
           </div>
-          <h2 className="text-[12px] leading-4 text-(--text-primary)-2 font-bold block">
+          <h2 className="text-[12px] leading-4 text-(--text-secondary) font-bold block">
             {t("AI-Powered Tools")}
           </h2>
-          <span className="text-(--text-primary)-2 font-normal block mt-1 text-[11px]">
+          <span className="text-(--text-secondary) font-normal block mt-1 text-[11px]">
             {t("Automate your editing with intelligent features")}
           </span>
         </div>

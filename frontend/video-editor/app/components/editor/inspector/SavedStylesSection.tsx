@@ -59,7 +59,7 @@ export function SavedStylesSection({ kind, targetId }: { kind: "text" | "caption
         <Button htmlType="button" type="default" className="h-7 px-2 text-xs" disabled={!name.trim()} onClick={() => void save()}>{t("Save")}</Button>
       </div>
       {list.length === 0 ? (
-        <p className="text-[10px] text-(--text-primary)-3">{t("No saved")} {kind} {t("styles yet.")}</p>
+        <p className="text-[10px] text-(--text-tertiary)">{t("No saved")} {kind} {t("styles yet.")}</p>
       ) : (
         <ul className="space-y-1">
           {list.map((entry) => (

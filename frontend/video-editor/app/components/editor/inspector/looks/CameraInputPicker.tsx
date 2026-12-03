@@ -14,7 +14,7 @@ import { applyFootageInterpretation, runOrganize } from "../../../../services/pr
 import OcioClipInputPicker from "../../ocio/OcioClipInputPicker";
 import { useT } from "@openreel/i18n/react";
 
-const sectionTitle = "text-[10px] font-semibold uppercase tracking-wide text-(--text-primary)-3";
+const sectionTitle = "text-[10px] font-semibold uppercase tracking-wide text-(--text-tertiary)";
 
 /**
  * "Camera input": the camera log transform for the footage under the selected clip. It is the same setting as
@@ -88,7 +88,7 @@ const CameraInputPicker: React.FC<{ clipId: string }> = ({ clipId }) => {
           </option>
         ))}
       </select>
-      <div className="text-[9px] leading-snug text-(--text-primary)-3" data-testid="camera-input-status">
+      <div className="text-[9px] leading-snug text-(--text-tertiary)" data-testid="camera-input-status">
         {camera
           ? t("{source} to {destination}. A built-in formula, applied to every clip of \"{name}\" before the Input LUT and the grade, in the preview, scopes and export.", {
               source: describeSourceColor(camera.space),

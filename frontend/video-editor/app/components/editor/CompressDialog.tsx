@@ -42,10 +42,10 @@ const QUALITY_TIERS: {
   label: string;
   hint: string;
 }[] = [
-  { value: "light", label: "Light", hint: "Best quality" },
-  { value: "balanced", label: "Balanced", hint: "≈720p" },
-  { value: "strong", label: "Strong", hint: "Smallest" },
-];
+    { value: "light", label: "Light", hint: "Best quality" },
+    { value: "balanced", label: "Balanced", hint: "≈720p" },
+    { value: "strong", label: "Strong", hint: "Smallest" },
+  ];
 const MB = 1024 * 1024;
 type AcquireEncoder = (controller: AbortController) => (() => void) | null;
 
@@ -177,16 +177,16 @@ function CompressionSession({
     sizePresetId === "custom"
       ? customValue
       : (COMPRESSION_SIZE_PRESETS.find((preset) => preset.id === sizePresetId)
-          ?.bytes ?? NaN);
+        ?.bytes ?? NaN);
   const invalidSize =
     mode === "size" && (!Number.isFinite(targetBytes) || targetBytes <= 0);
   const plan = useMemo(
     () =>
       source && !invalidSize
         ? computeCompressionPlan(
-            source,
-            mode === "quality" ? { mode, quality } : { mode, targetBytes },
-          )
+          source,
+          mode === "quality" ? { mode, quality } : { mode, targetBytes },
+        )
         : null,
     [source, invalidSize, mode, quality, targetBytes],
   );
@@ -248,204 +248,203 @@ function CompressionSession({
     );
   return (
     <Modal
-  open={true}
-  onCancel={() => ((open) => {
+      open={true}
+      onCancel={() => ((open) => {
         if (!open) dismiss();
       })(false)}
-  footer={null}
-  title={null}
-  width={512}
-  closable={false}
-  destroyOnHidden
-  className="flex max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[512px] flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-(--text-primary)"
-  open
->
-        <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Video size={18} className="text-accent" aria-hidden />
-              <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
-                {t("Compress Video")}
-              </h3>
-            </div>
-            <Button
-              htmlType="button"
-              type="text"
-              
-              className="h-7 w-7 text-(--text-primary)-2"
-              aria-label={t("Close dialog")}
-              disabled={compressing}
-              onClick={dismiss}
-            >
-              <X size={16} aria-hidden />
-            </Button>
+      footer={null}
+      title={null}
+      width={512}
+      closable={false}
+      destroyOnHidden
+      className="flex max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-lg flex-col gap-0 overflow-hidden rounded-xl border-border bg-bg-1 p-0 text-(--text-primary)"
+    >
+      <div className={cn("mb-4 flex flex-col space-y-1.5 text-left", "shrink-0 border-b border-border px-5 py-4 text-left sm:text-left")}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Video size={18} className="text-accent" aria-hidden />
+            <h3 className={cn("m-0 text-lg font-semibold", "text-[15px] font-semibold")}>
+              {t("Compress Video")}
+            </h3>
           </div>
-          <p className={cn("m-0 text-sm text-(--text-primary)-2", "sr-only")}>
-            {t("Compress a video by quality or target file size.")}
-          </p>
-        </div>
-        <div className="min-h-0 space-y-4 overflow-y-auto p-5">
-          <input
-            ref={input}
-            type="file"
-            accept="video/*"
-            className="hidden"
-            aria-hidden
-            tabIndex={-1}
-            disabled={compressing}
-            onChange={(event) => {
-              const picked = event.target.files?.[0];
-              event.target.value = "";
-              if (picked) void handlePick(picked);
-            }}
-          />
           <Button
             htmlType="button"
-            type="default"
-            aria-label={t("Video file")}
+            type="text"
+
+            className="h-7 w-7 text-(--text-secondary)"
+            aria-label={t("Close dialog")}
             disabled={compressing}
-            onClick={() => input.current?.click()}
-            onDragOver={(event) => {
-              event.preventDefault();
-            }}
-            onDrop={(event) => {
-              event.preventDefault();
-              const picked = event.dataTransfer.files[0];
-              if (picked && !job.current) void handlePick(picked);
-            }}
-            className="h-auto w-full flex-col gap-2 whitespace-normal rounded-lg border-dashed border-border bg-bg-2 px-4 py-6 text-(--text-primary) hover:bg-bg-3"
+            onClick={dismiss}
           >
-            {probing ? (
+            <X size={16} aria-hidden />
+          </Button>
+        </div>
+        <p className={cn("m-0 text-sm text-(--text-secondary)", "sr-only")}>
+          {t("Compress a video by quality or target file size.")}
+        </p>
+      </div>
+      <div className="min-h-0 space-y-4 overflow-y-auto p-5">
+        <input
+          ref={input}
+          type="file"
+          accept="video/*"
+          className="hidden"
+          aria-hidden
+          tabIndex={-1}
+          disabled={compressing}
+          onChange={(event) => {
+            const picked = event.target.files?.[0];
+            event.target.value = "";
+            if (picked) void handlePick(picked);
+          }}
+        />
+        <Button
+          htmlType="button"
+          type="default"
+          aria-label={t("Video file")}
+          disabled={compressing}
+          onClick={() => input.current?.click()}
+          onDragOver={(event) => {
+            event.preventDefault();
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            const picked = event.dataTransfer.files[0];
+            if (picked && !job.current) void handlePick(picked);
+          }}
+          className="h-auto w-full flex-col gap-2 whitespace-normal rounded-lg border-dashed border-border bg-bg-2 px-4 py-6 text-(--text-primary) hover:bg-bg-3"
+        >
+          {probing ? (
+            <Loader2
+              size={24}
+              className="animate-spin text-accent"
+              aria-hidden
+            />
+          ) : (
+            <Video size={24} className="text-(--text-secondary)" aria-hidden />
+          )}
+          <span className="max-w-full truncate text-[13px] font-medium">
+            {file?.name ?? t("Choose a video to compress…")}
+          </span>
+          <span className="text-[12px] font-normal text-(--text-secondary)">
+            {probing
+              ? t("Reading…")
+              : file
+                ? `${source ? `${source.width}×${source.height} · ` : ""}${formatBytes(file.size)}`
+                : t("Click to browse or drop a video file")}
+          </span>
+        </Button>
+        {file && !compressing && (
+          <div className="flex justify-end">
+            <Button
+              type="text"
+              size="small"
+              className="h-7 text-[12px] text-(--text-secondary)"
+              onClick={resetSource}
+            >
+              {t("Remove video")}
+            </Button>
+          </div>
+        )}
+        {source && !compressing && (
+          <>
+            <Tabs
+              activeKey={mode}
+              onChange={(key) => ((value) =>
+                update({ mode: value as Preferences["mode"] }))(key)}
+              items={[
+                { key: "quality", label: (<>{t("Quality")}</>) },
+                { key: "size", label: (<>{t("Target size")}</>) }
+              ]}
+            />
+            {plan && (
+              <div className="rounded-[7px] border-border bg-bg-2 p-3 text-(--text-primary) shadow-none">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <span className="text-(--text-secondary)">{t("Estimated output")}</span>
+                  <span className="font-semibold">
+                    {plan.width}×{plan.height} · ~{formatBytes(estimated)}
+                  </span>
+                </div>
+                {savings > 0 && file && (
+                  <div className="mt-1 flex items-center justify-between gap-2 text-[12px]">
+                    <span className="text-(--text-secondary)">
+                      {t("from")} {formatBytes(file.size)}
+                    </span>
+                    <span className="font-semibold text-accent">
+                      -{savings}% smaller
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+        {compressing && (
+          <div className="space-y-2">
+            <div
+              role="status"
+              className="flex items-center gap-2 text-[13px] font-semibold text-(--text-secondary)"
+            >
               <Loader2
-                size={24}
+                size={16}
                 className="animate-spin text-accent"
                 aria-hidden
               />
-            ) : (
-              <Video size={24} className="text-(--text-primary)-2" aria-hidden />
-            )}
-            <span className="max-w-full truncate text-[13px] font-medium">
-              {file?.name ?? t("Choose a video to compress…")}
-            </span>
-            <span className="text-[12px] font-normal text-(--text-primary)-2">
-              {probing
-                ? t("Reading…")
-                : file
-                  ? `${source ? `${source.width}×${source.height} · ` : ""}${formatBytes(file.size)}`
-                  : t("Click to browse or drop a video file")}
-            </span>
+              {cancelling
+                ? t("Cancelling…")
+                : t("Compressing… {value}%", { value: String(Math.round(progress * 100)) })}
+            </div>
+            <Progress
+              aria-label={t("Compression progress")}
+              percent={(Math.round(progress * 100)) / (100) * 100}
+
+            />
+          </div>
+        )}
+        {encoderBusy && !compressing && (
+          <p role="status" className="text-[12px] text-(--text-secondary)">
+            {t("Finishing previous cancellation…")}
+          </p>
+        )}
+        {error && (
+          <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-(--text-primary)" showIcon description={<>
+            {error}
+          </>} />
+        )}
+      </div>
+      <div className={cn("mt-4 flex flex-row justify-end gap-2", "shrink-0 flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0")}>
+        {compressing ? (
+          <Button
+            htmlType="button"
+            type="text"
+            size="small"
+            disabled={cancelling}
+            onClick={() => {
+              job.current?.abort();
+              setCancelling(true);
+            }}
+          >
+            {t("Cancel")}
           </Button>
-          {file && !compressing && (
-            <div className="flex justify-end">
-              <Button
-                type="text"
-                size="small"
-                className="h-7 text-[12px] text-(--text-primary)-2"
-                onClick={resetSource}
-              >
-                {t("Remove video")}
-              </Button>
-            </div>
-          )}
-          {source && !compressing && (
-            <>
-              <Tabs
-  activeKey={mode}
-  onChange={(key) => ((value) =>
-                  update({ mode: value as Preferences["mode"] }))(key)}
-  items={[
-    { key: "quality", label: (<>{t("Quality")}</>) },
-    { key: "size", label: (<>{t("Target size")}</>) }
-  ]}
-/>
-              {plan && (
-                <div className="rounded-[7px] border-border bg-bg-2 p-3 text-(--text-primary) shadow-none">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                    <span className="text-(--text-primary)-2">{t("Estimated output")}</span>
-                    <span className="font-semibold">
-                      {plan.width}×{plan.height} · ~{formatBytes(estimated)}
-                    </span>
-                  </div>
-                  {savings > 0 && file && (
-                    <div className="mt-1 flex items-center justify-between gap-2 text-[12px]">
-                      <span className="text-(--text-primary)-2">
-                        {t("from")} {formatBytes(file.size)}
-                      </span>
-                      <span className="font-semibold text-accent">
-                        -{savings}% smaller
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-          {compressing && (
-            <div className="space-y-2">
-              <div
-                role="status"
-                className="flex items-center gap-2 text-[13px] font-semibold text-(--text-primary)-2"
-              >
-                <Loader2
-                  size={16}
-                  className="animate-spin text-accent"
-                  aria-hidden
-                />
-                {cancelling
-                  ? t("Cancelling…")
-                  : t("Compressing… {value}%", { value: String(Math.round(progress * 100)) })}
-              </div>
-              <Progress
-                aria-label={t("Compression progress")}
-                percent={(Math.round(progress * 100)) / (100) * 100}
-                
-              />
-            </div>
-          )}
-          {encoderBusy && !compressing && (
-            <p role="status" className="text-[12px] text-(--text-primary)-2">
-              {t("Finishing previous cancellation…")}
-            </p>
-          )}
-          {error && (
-            <Alert type="info" className="rounded-[7px] border-status-error/25 bg-status-error/10 p-3 text-(--text-primary)" showIcon description={<>
-                {error}
-              </>} />
-          )}
-        </div>
-        <div className={cn("mt-4 flex flex-row justify-end gap-2", "shrink-0 flex-row justify-end gap-2 border-t border-border px-5 py-3 sm:space-x-0")}>
-          {compressing ? (
-            <Button
-              htmlType="button"
-              type="text"
-              size="small"
-              disabled={cancelling}
-              onClick={() => {
-                job.current?.abort();
-                setCancelling(true);
-              }}
-            >
-              {t("Cancel")}
+        ) : (
+          <>
+            <Button htmlType="button" type="text" size="small" onClick={dismiss}>
+              {t("Close")}
             </Button>
-          ) : (
-            <>
-              <Button htmlType="button" type="text" size="small" onClick={dismiss}>
-                {t("Close")}
-              </Button>
-              <Button type="primary"
-                htmlType="button"
-                size="small"
-                disabled={!plan || probing || encoderBusy}
-                onClick={() => {
-                  void handleCompress();
-                }}
-                className="bg-accent text-accent-fg hover:bg-accent/90"
-              >
-                {t("Compress")}
-              </Button>
-            </>
-          )}
-        </div>
-      </Modal>
+            <Button type="primary"
+              htmlType="button"
+              size="small"
+              disabled={!plan || probing || encoderBusy}
+              onClick={() => {
+                void handleCompress();
+              }}
+              className="bg-accent text-accent-fg hover:bg-accent/90"
+            >
+              {t("Compress")}
+            </Button>
+          </>
+        )}
+      </div>
+    </Modal>
   );
 }

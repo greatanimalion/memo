@@ -2,8 +2,6 @@
 import { useLatch } from "./use-latch";
 import { useAIConnectionStore } from "../../stores/ai-connection-store";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
-import { DesktopExportButton } from "../../desktop/editor/DesktopExportButton";
-import { WindowControls } from "../../desktop/shell/WindowControls";
 import { Button as ShadcnButton, Input } from "antd";
 
 import { EditorHeaderIcon } from "./EditorHeaderIcon";
@@ -32,7 +30,6 @@ import { CollaboratorAvatars } from "./CollaboratorAvatars";
 import { connectionOf, useCollabStore } from "../../services/collab/collab-store";
 import { useSettingsStore } from "../../stores/settings-store";
 import { toast } from "../../stores/notification-store";
-import { useAnalytics, AnalyticsEvents } from "../../hooks/useAnalytics";
 import { useT } from "@openreel/i18n/react";
 import { translateNow } from "@openreel/i18n/translate";
 
@@ -49,8 +46,6 @@ const ProjectPackageDialog = lazy(() => import("./ProjectPackageDialog").then((m
 
 export const Toolbar: React.FC = () => {
   const t = useT();
-  const isDesktop = typeof window !== "undefined" && window.openreel?.platform === "desktop";
-  const nativePlatform = /Mac/i.test(navigator.platform) ? "darwin" : /Win/i.test(navigator.platform) ? "win32" : "linux";
   const project = useProjectStore((state) => state.project);
   const loopStart = useTimelineStore((state) => state.loopStart);
   const loopEnd = useTimelineStore((state) => state.loopEnd);
@@ -61,8 +56,7 @@ export const Toolbar: React.FC = () => {
   const isExportDialogOpen = activeModal === "export";
   const openExportDialog = useCallback(() => {
     if (useUIStore.getState().exportState.isExporting) return;
-    if (window.openreel?.platform === "desktop") window.dispatchEvent(new CustomEvent("openreel:menu:export"));
-    else useUIStore.getState().openModal("export");
+    useUIStore.getState().openModal("export");
   }, []);
   const aiMode = useUIStore((s) => s.panels.agentChat?.visible ?? false);
   const [isCompressOpen, setIsCompressOpen] = useState(false);
@@ -96,7 +90,6 @@ export const Toolbar: React.FC = () => {
   useEffect(() => {
     useUIStore.getState().setExportSequenceId(null);
   }, [project.activeSequenceId, isExportDialogOpen]);
-  const { track } = useAnalytics();
 
   // Local editable project name (committed onBlur / Enter)
   const [projectNameDraft, setProjectNameDraft] = useState(project.name);
@@ -118,20 +111,6 @@ export const Toolbar: React.FC = () => {
     }
   }, [projectNameDraft, project.name, renameProject]);
 
-  const handleExported = useCallback(
-    (videoSettings: Partial<VideoExportSettings>) => {
-      track(AnalyticsEvents.PROJECT_EXPORTED, {
-        format: videoSettings.format ?? "mp4",
-        codec: videoSettings.codec ?? "h264",
-        width: videoSettings.width ?? project.settings.width,
-        height: videoSettings.height ?? project.settings.height,
-        frameRate: videoSettings.frameRate ?? project.settings.frameRate,
-        duration: project.timeline?.duration ?? 0,
-      });
-    },
-    [project, track],
-  );
-
   const {
     state: exportState,
     runExport,
@@ -143,7 +122,7 @@ export const Toolbar: React.FC = () => {
     failExport,
     cancel: handleCancelExport,
     resetError,
-  } = useExportRunner({ project: exportProject, onExported: handleExported });
+  } = useExportRunner({ project: exportProject });
 
   useEffect(() => {
     setGlobalExportState({
@@ -155,10 +134,6 @@ export const Toolbar: React.FC = () => {
 
   const handleQuickExport = useCallback(async (id: QuickExportPresetId) => {
     if (!hasTimelineContent || useUIStore.getState().exportState.isExporting) return;
-    if (isDesktop) {
-      window.dispatchEvent(new CustomEvent("openreel:menu:quick-export", { detail: { preset: id } }));
-      return;
-    }
     const preset = getQuickExportPresets(exportProject.settings).find(entry => entry.id === id);
     if (!preset) return;
     try {
@@ -168,7 +143,6 @@ export const Toolbar: React.FC = () => {
       if (preset.kind === "audio") {
         await runAudioExport(preset.settings, writable);
         markComplete();
-        track(AnalyticsEvents.PROJECT_EXPORTED, { format: preset.extension, duration: project.timeline.duration });
       } else {
         await runExport(preset.settings, ext, writable);
       }
@@ -176,10 +150,10 @@ export const Toolbar: React.FC = () => {
     } catch (error) {
       failExport(error);
     }
-  }, [hasTimelineContent, isDesktop, project, exportProject.settings, showSavePicker, beginExport, runAudioExport, markComplete, track, runExport, finishExportSoon, failExport]);
+  }, [hasTimelineContent, project, exportProject.settings, showSavePicker, beginExport, runAudioExport, markComplete, runExport, finishExportSoon, failExport]);
 
   const handleCustomExport = useCallback(
-    async (settings: VideoExportSettings, delivery: ExportDeliveryMode = window.openreel?.platform === "desktop" ? "file" : "download") => {
+    async (settings: VideoExportSettings, delivery: ExportDeliveryMode = "download") => {
       closeModal();
       if (!hasTimelineContent) return;
       // The encoder is busy with a queued job: line this export up behind it.
@@ -208,17 +182,6 @@ export const Toolbar: React.FC = () => {
 
         await runExport(exportSettings, ext, writable);
 
-        track(AnalyticsEvents.PROJECT_EXPORTED, {
-          format: settings.format,
-          codec: settings.codec,
-          width: settings.width,
-          height: settings.height,
-          frameRate: settings.frameRate,
-          duration: project.timeline?.duration ?? 0,
-          exportType: "custom",
-          upscaling: settings.upscaling?.enabled ?? false,
-        });
-
         finishExportSoon();
       } catch (error) {
         failExport(error);
@@ -226,7 +189,7 @@ export const Toolbar: React.FC = () => {
         useUIStore.getState().setExportSequenceId(null);
       }
     },
-    [project, exportProject, exportSequenceId, hasTimelineContent, closeModal, track, runExport, showSavePicker, beginExport, finishExportSoon, failExport],
+    [project, exportProject, exportSequenceId, hasTimelineContent, closeModal, runExport, showSavePicker, beginExport, finishExportSoon, failExport],
   );
 
 
@@ -288,7 +251,7 @@ export const Toolbar: React.FC = () => {
   );
 
   return (
-    <header className={`workspace-topbar flex items-center border-b border-border shrink-0 z-30 relative ${isDesktop ? `workspace-native-${nativePlatform}` : ""}`} style={isDesktop ? { WebkitAppRegion: "drag" } as React.CSSProperties : undefined}>
+    <header className="workspace-topbar flex items-center border-b border-border shrink-0 z-30 relative">
       {aiConnectionLatched && (
         <Suspense fallback={null}>
           <AIConnectionDialog />
@@ -314,19 +277,17 @@ export const Toolbar: React.FC = () => {
           <ShadcnButton type="text"  aria-label={t("Undo")} onClick={() => void useProjectStore.getState().undo()}><EditorHeaderIcon kind="undo" /></ShadcnButton>
           <ShadcnButton type="text"  aria-label={t("Redo")} onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></ShadcnButton>
         </div>
-        <ExportQueueButton className="workspace-queue h-7 w-7 text-(--text-primary)-2" />
+        <ExportQueueButton className="workspace-queue h-7 w-7 text-(--text-secondary)" />
         <CollaboratorAvatars compact />
         <ShadcnButton type="text" className="workspace-collab" data-testid="collab-button" data-connection={collabConnection} aria-label={t("Collaborate")} title={t("Edit this project with other people")} onClick={openCollabDialog}>
           {collabConnection === "off" ? t("Collaborate") : collabConnection === "live" ? t("Live") : collabConnection === "offline" ? t("Offline") : t("Joining…")}
         </ShadcnButton>
         <ShadcnButton type="default" className="workspace-share" title={t("Back up or package this project")} aria-label={t("Project backup")} onClick={() => setIsShareOpen(true)}>{t("Backup")}</ShadcnButton>
         {/* Export */}
-        {isDesktop ? <DesktopExportButton /> : <EditorExportControl
+        <EditorExportControl
           state={exportState} disabled={false} onOpen={openExportDialog}
-          onCancel={handleCancelExport} onDismissError={resetError} />}
+          onCancel={handleCancelExport} onDismissError={resetError} />
       </div>
-
-      {isDesktop && <WindowControls platform={nativePlatform} />}
       {/* ─── Auxiliary popups & dialogs ───────────────────────── */}
       {compressLatched && (
         <Suspense fallback={null}>
@@ -390,7 +351,7 @@ export const Toolbar: React.FC = () => {
               <span className="font-bold text-sm text-(--text-primary)">
                 {t("Action history")}
               </span>
-              <ShadcnButton type="text" size="small" onClick={closeModal} htmlType="button" aria-label={t("Close action history")} title={t("Close action history")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1.5 rounded hover:bg-hover text-(--text-primary)-3 hover:text-(--text-primary) transition-colors">
+              <ShadcnButton type="text" size="small" onClick={closeModal} htmlType="button" aria-label={t("Close action history")} title={t("Close action history")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1.5 rounded hover:bg-hover text-(--text-tertiary) hover:text-(--text-primary) transition-colors">
                 {<X size={14} aria-hidden />}
               </ShadcnButton>
             </div>

@@ -1,21 +1,13 @@
 // @ts-nocheck
-import { useLayoutEffect, type ReactNode } from "react";
-import { useThemeStore } from "../stores/theme-store";
+import type { ReactNode } from "react";
 import { PluginManagerHost } from "./editor/plugins/PluginManagerHost";
-import { ProjectManagerHost } from "./editor/project-manager/ProjectManagerHost";
 
-/** One theme and one set of shadcn primitives for browser and native renderers. */
+/** 编辑器只借用宿主应用的主题变量，不再维护自己的主题状态。 */
 export function AppProviders({ children }: { children: ReactNode }) {
-  const isDark = useThemeStore((s) => s.isDark);
-  useLayoutEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
-  }, [isDark]);
   return (
     <>
       {children}
       <PluginManagerHost />
-      <ProjectManagerHost />
     </>
   );
 }

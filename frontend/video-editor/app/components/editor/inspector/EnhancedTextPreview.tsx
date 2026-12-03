@@ -33,7 +33,7 @@ export const EnhancedTextPreview: React.FC<EnhancedTextPreviewProps> = ({
             {t("Enhanced - edit below then Generate")}
           </span>
         </div>
-        <Button type="primary" onClick={onDiscard} htmlType="button" aria-label={t("Discard")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 bg-transparent hover:bg-bg-2 text-[9px] text-(--text-primary)-3 hover:text-red-400 transition-colors">
+        <Button type="primary" onClick={onDiscard} htmlType="button" aria-label={t("Discard")} className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-[7px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 px-2.5 bg-transparent hover:bg-bg-2 text-[9px] text-(--text-tertiary) hover:text-red-400 transition-colors">
           <span className="truncate">{t("Discard")}</span>
         </Button>
       </div>
@@ -43,7 +43,7 @@ export const EnhancedTextPreview: React.FC<EnhancedTextPreviewProps> = ({
         onChange={(event) => onUpdate(event.currentTarget.value)}
         style={{ width: "100%" }}
         className={cn(
-          "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-primary)-2 outline-none transition-colors placeholder:text-(--text-primary)-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
+          "flex h-8 w-full min-w-0 rounded-[7px] border border-border bg-bg-1 px-2.5 py-1.5 text-[13px] font-medium text-(--text-secondary) outline-none transition-colors placeholder:text-(--text-muted) focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-[13px]",
           "min-h-[5.75rem] resize-y leading-5",
           undefined,
           "text-[10px] md:text-[10px]",

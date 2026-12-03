@@ -49,7 +49,6 @@ export interface DeviceProfile {
   platform: {
     os: string;
     browser: string;
-    isMobile: boolean;
   };
   overallTier: DeviceTier;
 }
@@ -133,10 +132,7 @@ function detectPlatform(): DeviceProfile["platform"] {
   else if (ua.includes("Safari") && !ua.includes("Chrome")) browser = "Safari";
   else if (ua.includes("Edg")) browser = "Edge";
 
-  const isMobile =
-    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-
-  return { os, browser, isMobile };
+  return { os, browser };
 }
 
 function detectGpu(): Omit<GpuInfo, "hasHardwareEncoding"> {

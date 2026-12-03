@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App 结构体
@@ -37,4 +39,17 @@ func (a *App) GetApiPort() int {
 // 图片等静态资源通过 ?token= 传入。
 func (a *App) GetApiToken() string {
 	return apiServer.Token()
+}
+
+// SelectFFmpegBinary 打开原生文件选择框，供设置页选择 ffmpeg 可执行文件。
+func (a *App) SelectFFmpegBinary() (string, error) {
+	if a.ctx == nil {
+		return "", fmt.Errorf("应用尚未初始化")
+	}
+	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title: "选择 ffmpeg 可执行文件",
+		Filters: []runtime.FileFilter{
+			{DisplayName: "ffmpeg", Pattern: "ffmpeg*.exe;ffmpeg"},
+		},
+	})
 }

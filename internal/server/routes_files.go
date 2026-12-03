@@ -100,7 +100,14 @@ func deleteFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fullPath := filepath.Join(config.UploadDir(), filepath.FromSlash(body.FilePath))
+	root := config.UploadDir()
+	fullPath := filepath.Join(root, filepath.FromSlash(body.FilePath))
+	// 校验路径仍在 uploads 目录内，防止 ../ 逃逸删除任意文件。
+	rel, err := filepath.Rel(root, fullPath)
+	if err != nil || rel == "." || !filepath.IsLocal(rel) {
+		response.Raw(w, http.StatusBadRequest, map[string]any{"code": 400, "error": "Invalid file path"})
+		return
+	}
 	if _, err := os.Stat(fullPath); err != nil {
 		response.Raw(w, http.StatusNotFound, map[string]any{"code": 404, "error": "File not found"})
 		return
@@ -132,6 +139,7 @@ type uploadedFile struct {
 }
 
 func walkUploads(dir string) ([]uploadedFile, error) {
+	jobsDir := filepath.Clean(config.VideoJobsDir())
 	files := []uploadedFile{}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -140,6 +148,10 @@ func walkUploads(dir string) ([]uploadedFile, error) {
 	for _, entry := range entries {
 		full := filepath.Join(dir, entry.Name())
 		if entry.IsDir() {
+			// ffmpeg 作业的临时输入/产物不属于用户文件，不参与上传列表。
+			if filepath.Clean(full) == jobsDir {
+				continue
+			}
 			sub, subErr := walkUploads(full)
 			if subErr != nil {
 				return files, subErr

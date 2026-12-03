@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { getApiBase, getApiToken } from "@renderer/utils/apiBase";
 // OpenReel Video 的 Tailwind 3 样式已预编译为静态 CSS（见 vite.config.ts 说明），
 // 仅在视频编辑页面加载，避免与主应用的 Tailwind 4 全局样式互相干扰。
 // import "./openreel.css";
@@ -6,6 +7,12 @@ import React, { Suspense } from "react";
 // 视频编辑页面：直接内嵌 OpenReel Video 编辑器源码（非 iframe 外链）。
 // 首次进入页面时完成 i18n 初始化与空白工程创建，然后渲染编辑器界面。
 const OpenReelEditor = React.lazy(async () => {
+  // 在加载任何编辑器模块前注入后端地址/令牌。ffmpeg-client 会在模块初始化时读取它。
+  (globalThis as any).__OPENREEL_FFMPEG_BACKEND__ = {
+    baseUrl: getApiBase(),
+    token: getApiToken(),
+  };
+
   const [
     { AppProviders },
     editorModule,

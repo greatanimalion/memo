@@ -4,6 +4,7 @@ export { getMediaEngine, initializeMediaEngine } from "./mediabunny-engine";
 
 // FFmpeg Fallback
 export { FFmpegFallback, getFFmpegFallback } from "./ffmpeg-fallback";
+export { configureFFmpegBackend, ensureFFmpegAvailable, getFFmpegStatus } from "./ffmpeg-client";
 
 // Native media bridge (desktop) + shared audio-extract helper
 export {

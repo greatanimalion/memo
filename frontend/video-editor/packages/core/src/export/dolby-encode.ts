@@ -1,12 +1,11 @@
 // @ts-nocheck
-import { dolbyEncodeArgs, dolbyRawMuxer, dolbyFileExtension, type DolbyEncodeParams } from "./dolby";
+import { dolbyRawMuxer, dolbyFileExtension, type DolbyEncodeParams } from "./dolby";
 
 /**
  * Audio-only AC-3 / E-AC-3: a PCM WAV (5.1 as L R C LFE Ls Rs) becomes a raw elementary stream.
  *
- * Desktop: the ffmpeg sidecar (`openreel.export.encodeDolbyAudio`). Browser: the ffmpeg.wasm core, which this
- * module loads on demand (it is a separate chunk, so none of it is on the app's entry path). Both run the same
- * ffmpeg encoder with the same options (`dolbyEncodeArgs`).
+ * Desktop: the ffmpeg sidecar (`openreel.export.encodeDolbyAudio`). Otherwise: the local Go ffmpeg job service,
+ * reached over HTTP by the renderer. Both run the same ffmpeg encoder with the same options (`dolbyEncodeArgs`).
  */
 
 export interface DolbyStreamRequest {
@@ -28,10 +27,10 @@ interface DesktopDolbyBridge {
   };
 }
 
-/** Which engine encodes: the desktop sidecar when the desktop bridge offers it, else ffmpeg.wasm. */
-export function dolbyEncoderEngine(): "sidecar" | "wasm" {
+/** Which engine encodes: the desktop sidecar when the desktop bridge offers it, else the local ffmpeg service. */
+export function dolbyEncoderEngine(): "sidecar" | "backend" {
   const bridge = (globalThis as { openreel?: DesktopDolbyBridge }).openreel;
-  return typeof bridge?.export?.encodeDolbyAudio === "function" ? "sidecar" : "wasm";
+  return typeof bridge?.export?.encodeDolbyAudio === "function" ? "sidecar" : "backend";
 }
 
 export async function encodeDolbyStream(request: DolbyStreamRequest, signal?: AbortSignal): Promise<Uint8Array> {
@@ -52,5 +51,9 @@ export async function encodeDolbyStream(request: DolbyStreamRequest, signal?: Ab
   const { getFFmpegFallback } = await import("../media/ffmpeg-fallback");
   const ffmpeg = getFFmpegFallback();
   await ffmpeg.load(signal);
-  return ffmpeg.encodeAudioStream(request.wav, dolbyEncodeArgs(params), dolbyRawMuxer(params.codec), dolbyFileExtension(params.codec));
+  return ffmpeg.encodeAudioStream(request.wav, {
+    ...params,
+    muxer: dolbyRawMuxer(params.codec),
+    extension: dolbyFileExtension(params.codec),
+  });
 }

@@ -6,3 +6,5 @@ export function GetApiPort():Promise<number>;
 export function GetApiToken():Promise<string>;
 
 export function Greet(arg1:string):Promise<string>;
+
+export function SelectFFmpegBinary():Promise<string>;

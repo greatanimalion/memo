@@ -62,7 +62,7 @@ function openReelOrtPlugin(): Plugin {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss(), openReelOrtPlugin()],
   resolve: {
     // onnxruntime-web 不自带 .wasm，统一走 dist/ort/ 下的单一运行时。
@@ -76,14 +76,17 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
       // OpenReel 应用源码根目录（其内部 "@/" 由上面的插件重定向到这里）
       "@video-app": videoAppRoot,
+      // 视频页入口：dev 用静态导入版本（避免懒加载时上千个模块请求造成 502），
+      // build 仍用原懒加载版本，保证生产包体积与加载策略不变。
+      "@video-entry": path.resolve(
+        __dirname,
+        command === "serve" ? "src/pages/video/video-eager.tsx" : "src/pages/video/video.tsx",
+      ),
       ...Object.fromEntries(openReelPackages.map((name) => [`@openreel/${name}`, openReelPkg(name)])),
     },
   },
   assetsInclude: ["**/*.wasm"],
   worker: { format: "es" },
-  optimizeDeps: {
-    exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util", "@ffmpeg/core", "@ffmpeg/core-mt"],
-  },
   build: {
     // OpenReel 依赖顶层 await、WebCodecs 等能力，与 Wails(WebView2) 一致
     target: "esnext",
@@ -93,6 +96,8 @@ export default defineConfig({
     // 必须显式绑定 IPv4：Node 17+ 下默认 host 为 "localhost" 时会只监听 IPv6 的 ::1，
     // 而 wails dev 的代理是按 IPv4(127.0.0.1) 连接的，会全部返回 502 Bad Gateway。
     host: "127.0.0.1",
+    port: 5173,
+    strictPort: true,
     watch: {
       ignored: ['**/wailsjs/**']
     },
@@ -104,4 +109,4 @@ export default defineConfig({
     //   "Cross-Origin-Embedder-Policy": "require-corp",
     // },
   }
-});
+}));

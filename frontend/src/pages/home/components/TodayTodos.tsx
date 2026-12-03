@@ -104,7 +104,7 @@ const TodayTodos: React.FC = () => {
         size="small"
         showInfo={false}
         strokeColor="var(--accent-color)"
-        trailColor="var(--bg-tertiary)"
+        railColor="var(--bg-tertiary)"
       />
 
       <div className="mt-4 space-y-1 max-h-96 overflow-y-auto pr-1">

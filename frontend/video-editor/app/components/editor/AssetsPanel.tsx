@@ -107,78 +107,78 @@ const TEXT_STYLE_PRESETS: ReadonlyArray<{
   text: string;
   style: Partial<TextStyle>;
 }> = [
-  { name: "Heading", text: "Heading", style: { fontSize: 72, fontWeight: 700 } },
-  { name: "Subtitle", text: "Subtitle text", style: { fontSize: 36, fontWeight: 400 } },
-  {
-    name: "Lower Third",
-    text: "Name Here",
-    style: {
-      fontSize: 32,
-      fontWeight: 600,
-      textAlign: "left",
-      verticalAlign: "bottom",
-      backgroundColor: "rgba(0, 0, 0, 0.7)",
+    { name: "Heading", text: "Heading", style: { fontSize: 72, fontWeight: 700 } },
+    { name: "Subtitle", text: "Subtitle text", style: { fontSize: 36, fontWeight: 400 } },
+    {
+      name: "Lower Third",
+      text: "Name Here",
+      style: {
+        fontSize: 32,
+        fontWeight: 600,
+        textAlign: "left",
+        verticalAlign: "bottom",
+        backgroundColor: "rgba(0, 0, 0, 0.7)",
+      },
     },
-  },
-  {
-    name: "Caption",
-    text: "Caption text here",
-    style: {
-      fontSize: 24,
-      fontWeight: 400,
-      verticalAlign: "bottom",
-      shadowColor: "rgba(0, 0, 0, 0.8)",
-      shadowBlur: 4,
-      shadowOffsetX: 1,
-      shadowOffsetY: 1,
+    {
+      name: "Caption",
+      text: "Caption text here",
+      style: {
+        fontSize: 24,
+        fontWeight: 400,
+        verticalAlign: "bottom",
+        shadowColor: "rgba(0, 0, 0, 0.8)",
+        shadowBlur: 4,
+        shadowOffsetX: 1,
+        shadowOffsetY: 1,
+      },
     },
-  },
-  {
-    name: "Hero",
-    text: "MAKE IT MOVE",
-    style: {
-      fontSize: 112,
-      fontWeight: 900,
-      letterSpacing: -2,
-      lineHeight: 0.95,
-      strokeWidth: 3,
+    {
+      name: "Hero",
+      text: "MAKE IT MOVE",
+      style: {
+        fontSize: 112,
+        fontWeight: 900,
+        letterSpacing: -2,
+        lineHeight: 0.95,
+        strokeWidth: 3,
+      },
     },
-  },
-  {
-    name: "Quote",
-    text: "“Tell a better story.”",
-    style: {
-      fontSize: 54,
-      fontWeight: 600,
-      fontStyle: "italic",
-      lineHeight: 1.25,
-      shadowColor: "rgba(0, 0, 0, 0.65)",
-      shadowBlur: 10,
-      shadowOffsetY: 4,
+    {
+      name: "Quote",
+      text: "“Tell a better story.”",
+      style: {
+        fontSize: 54,
+        fontWeight: 600,
+        fontStyle: "italic",
+        lineHeight: 1.25,
+        shadowColor: "rgba(0, 0, 0, 0.65)",
+        shadowBlur: 10,
+        shadowOffsetY: 4,
+      },
     },
-  },
-  {
-    name: "Outline",
-    text: "OUTLINE",
-    style: {
-      fontSize: 80,
-      fontWeight: 900,
-      letterSpacing: 2,
-      strokeColor: "#111827",
-      strokeWidth: 5,
+    {
+      name: "Outline",
+      text: "OUTLINE",
+      style: {
+        fontSize: 80,
+        fontWeight: 900,
+        letterSpacing: 2,
+        strokeColor: "#111827",
+        strokeWidth: 5,
+      },
     },
-  },
-  {
-    name: "Badge",
-    text: "NEW RELEASE",
-    style: {
-      fontSize: 28,
-      fontWeight: 800,
-      letterSpacing: 3,
-      backgroundColor: "rgba(17, 24, 39, 0.88)",
+    {
+      name: "Badge",
+      text: "NEW RELEASE",
+      style: {
+        fontSize: 28,
+        fontWeight: 800,
+        letterSpacing: 3,
+        backgroundColor: "rgba(17, 24, 39, 0.88)",
+      },
     },
-  },
-];
+  ];
 
 
 
@@ -317,336 +317,373 @@ const MediaThumbnail: React.FC<{
   onKieAI,
   onRetryKieAI,
 }) => {
-  const t = useT();
-  const [isHovered, setIsHovered] = useState(false);
-  const audioPeaks = useMediaAudioPeaks(item, viewMode !== "list");
-  const thumbnailState = useThumbnailState(item);
-  const copyCredits = () => {
-    if (!item.metadata.stockSource) return;
-    void navigator.clipboard.writeText(stockCreditText(item.metadata.stockSource)).then(
-      () => toast.success(translateNow("Credits copied")),
-      () => toast.warning(translateNow("Could not copy credits"), stockCreditText(item.metadata.stockSource!)),
-    );
-  };
+    const t = useT();
+    const [isHovered, setIsHovered] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const audioPeaks = useMediaAudioPeaks(item, viewMode !== "list");
+    const thumbnailState = useThumbnailState(item);
+    const copyCredits = () => {
+      if (!item.metadata.stockSource) return;
+      void navigator.clipboard.writeText(stockCreditText(item.metadata.stockSource)).then(
+        () => toast.success(translateNow("Credits copied")),
+        () => toast.warning(translateNow("Could not copy credits"), stockCreditText(item.metadata.stockSource!)),
+      );
+    };
 
-  const getIcon = () => {
-    switch (item.type) {
-      case "video":
-        return Film;
-      case "audio":
-        return Music;
-      case "image":
-        return ImageIcon;
-      default:
-        return Film;
-    }
-  };
+    const getIcon = () => {
+      switch (item.type) {
+        case "video":
+          return Film;
+        case "audio":
+          return Music;
+        case "image":
+          return ImageIcon;
+        default:
+          return Film;
+      }
+    };
 
-  const Icon = getIcon();
+    const Icon = getIcon();
 
-  const formatResolution = () => {
-    if (item.metadata?.width && item.metadata?.height) {
-      return `${item.metadata.width}×${item.metadata.height}`;
-    }
-    return null;
-  };
+    const formatResolution = () => {
+      if (item.metadata?.width && item.metadata?.height) {
+        return `${item.metadata.width}×${item.metadata.height}`;
+      }
+      return null;
+    };
 
-  const fileSizeLabel = formatMediaFileSize(getMediaFileSize(item));
+    const fileSizeLabel = formatMediaFileSize(getMediaFileSize(item));
 
-  const iconColor = item.type === "audio"
-    ? "text-primary/50"
-    : item.type === "image"
+    const iconColor = item.type === "audio"
       ? "text-primary/50"
-      : "text-status-info/50";
+      : item.type === "image"
+        ? "text-primary/50"
+        : "text-status-info/50";
 
-  const borderClass = item.kieaiError
-    ? "border-red-500 ring-1 ring-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.3)]"
-    : item.isPending
-    ? "border-primary ring-1 ring-primary shadow-glow"
-    : item.isPlaceholder
-      ? "border-yellow-500 ring-1 ring-yellow-500/50 shadow-[0_0_10px_rgba(234,179,8,0.3)]"
-      : isSelected
-        ? "border-accent ring-1 ring-accent/40 shadow-sm"
-        : "border-border hover:border-border-strong";
+    const borderClass = item.kieaiError
+      ? "border-red-500 ring-1 ring-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.3)]"
+      : item.isPending
+        ? "border-primary ring-1 ring-primary shadow-glow"
+        : item.isPlaceholder
+          ? "border-yellow-500 ring-1 ring-yellow-500/50 shadow-[0_0_10px_rgba(234,179,8,0.3)]"
+          : isSelected
+            ? "border-accent ring-1 ring-accent/40 shadow-sm"
+            : "border-border hover:border-border-strong";
 
-  // --- List view ---
-  if (viewMode === "list") {
-    return (
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label={t("Select media {name}", { name: item.name })}
-        aria-pressed={isSelected}
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onOpenInSource(); } else if (e.key === " ") { e.preventDefault(); onSelect(); } }}
-        draggable
-        onDragStart={onDragStart}
-        onClick={onSelect}
-        onDoubleClick={(e) => { e.stopPropagation(); onOpenInSource(); }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className={`flex items-center gap-3 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all group ${borderClass}`}
-      >
-        {/* Small thumbnail */}
-        <div className="w-12 h-8 rounded-md bg-bg-2 relative overflow-hidden flex-shrink-0">
-          {item.thumbnailUrl ? (
-            <img src={item.thumbnailUrl} alt={item.name} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Icon size={14} className={iconColor} />
-            </div>
-          )}
-          {item.kieaiError && (
-            <div className="absolute inset-0 flex items-center justify-center bg-red-500/10">
-              <AlertTriangle size={12} className="text-red-400" />
-            </div>
-          )}
-          {!item.kieaiError && item.isPending && (
-            <div className="absolute inset-0 flex items-center justify-center bg-primary/10">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            </div>
-          )}
-          {!item.kieaiError && !item.isPending && item.isPlaceholder && (
-            <div className="absolute inset-0 flex items-center justify-center bg-yellow-500/10">
-              <AlertTriangle size={12} className="text-yellow-500/70" />
-            </div>
-          )}
-        </div>
-
-        {/* Info */}
-        <div className="flex-1 min-w-0">
-          <div
-            className={`text-[12px] truncate font-medium ${isSelected ? "text-accent" : "text-fg-2"}`}
-            title={item.name}
-          >
-            {item.name}
-          </div>
-          <div className="flex items-center gap-1.5 text-[9px] text-fg-muted">
-            {item.metadata?.duration && <span>{formatDuration(item.metadata.duration)}</span>}
-            {item.metadata?.duration && formatResolution() && <span>•</span>}
-            {formatResolution() && <span>{formatResolution()}</span>}
-            {(item.metadata?.duration || formatResolution()) && fileSizeLabel && <span>•</span>}
-            {fileSizeLabel && <span>{fileSizeLabel}</span>}
-          </div>
-        </div>
-
-        {/* Hover actions */}
-        {isHovered && (
-          <div className="flex items-center gap-1 flex-shrink-0">
-            {item.metadata.stockSource && <ShadcnButton size="small" type="text" onClick={event => { event.stopPropagation(); copyCredits(); }}>{t("Copy credits")}</ShadcnButton>}
-            {item.kieaiError ? (
-              <PanelIconButton
-                label={t("Retry generation")}
-                icon={<RefreshCw size={12} className="text-red-400" />}
-                onClick={(e) => { e.stopPropagation(); onRetryKieAI?.(); }}
-                className="p-1 bg-red-500/20 rounded hover:bg-red-500/40 transition-colors"
-              />
-            ) : item.isPending ? (
-              <div className="p-1" title={t("Generating…")}>
-                <div className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+    // --- List view ---
+    if (viewMode === "list") {
+      return (
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={t("Select media {name}", { name: item.name })}
+          aria-pressed={isSelected}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onOpenInSource(); } else if (e.key === " ") { e.preventDefault(); onSelect(); } }}
+          draggable
+          onDragStart={onDragStart}
+          onClick={onSelect}
+          onDoubleClick={(e) => { e.stopPropagation(); onOpenInSource(); }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className={`flex items-center gap-3 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all group ${borderClass}`}
+        >
+          {/* Small thumbnail */}
+          <div className="w-12 h-8 rounded-md bg-bg-2 relative overflow-hidden flex-shrink-0">
+            {item.thumbnailUrl ? (
+              <img src={item.thumbnailUrl} alt={item.name} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <Icon size={14} className={iconColor} />
               </div>
-            ) : item.isPlaceholder ? (
-              <>
+            )}
+            {item.kieaiError && (
+              <div className="absolute inset-0 flex items-center justify-center bg-red-500/10">
+                <AlertTriangle size={12} className="text-red-400" />
+              </div>
+            )}
+            {!item.kieaiError && item.isPending && (
+              <div className="absolute inset-0 flex items-center justify-center bg-primary/10">
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              </div>
+            )}
+            {!item.kieaiError && !item.isPending && item.isPlaceholder && (
+              <div className="absolute inset-0 flex items-center justify-center bg-yellow-500/10">
+                <AlertTriangle size={12} className="text-yellow-500/70" />
+              </div>
+            )}
+          </div>
+
+          {/* Info */}
+          <div className="flex-1 min-w-0">
+            <div
+              className={`text-[12px] truncate font-medium ${isSelected ? "text-accent" : "text-fg-2"}`}
+              title={item.name}
+            >
+              {item.name}
+            </div>
+            <div className="flex items-center gap-1.5 text-[9px] text-fg-muted">
+              {item.metadata?.duration && <span>{formatDuration(item.metadata.duration)}</span>}
+              {item.metadata?.duration && formatResolution() && <span>•</span>}
+              {formatResolution() && <span>{formatResolution()}</span>}
+              {(item.metadata?.duration || formatResolution()) && fileSizeLabel && <span>•</span>}
+              {fileSizeLabel && <span>{fileSizeLabel}</span>}
+            </div>
+          </div>
+
+          {/* Hover actions */}
+          {isHovered && (
+            <div className="flex items-center gap-1 flex-shrink-0">
+              {item.metadata.stockSource && <ShadcnButton size="small" type="text" onClick={event => { event.stopPropagation(); copyCredits(); }}>{t("Copy credits")}</ShadcnButton>}
+              {item.kieaiError ? (
                 <PanelIconButton
-                  label={t("Replace asset")}
-                  icon={<RefreshCw size={12} className="text-yellow-500" />}
-                  onClick={(e) => { e.stopPropagation(); onReplace(); }}
-                  className="p-1 bg-yellow-500/20 rounded hover:bg-yellow-500/40 transition-colors"
-                />
-                <PanelIconButton
-                  label={t("Delete")}
-                  icon={<Trash2 size={12} className="text-red-400" />}
-                  onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                  label={t("Retry generation")}
+                  icon={<RefreshCw size={12} className="text-red-400" />}
+                  onClick={(e) => { e.stopPropagation(); onRetryKieAI?.(); }}
                   className="p-1 bg-red-500/20 rounded hover:bg-red-500/40 transition-colors"
                 />
-              </>
-            ) : (
-              <>
-                {item.type === "image" && onKieAI && (
+              ) : item.isPending ? (
+                <div className="p-1" title={t("Generating…")}>
+                  <div className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                </div>
+              ) : item.isPlaceholder ? (
+                <>
                   <PanelIconButton
-                    label={t("Create with KieAI")}
-                    icon={<Sparkles size={12} className="text-primary" />}
-                    onClick={(e) => { e.stopPropagation(); onKieAI(); }}
+                    label={t("Replace asset")}
+                    icon={<RefreshCw size={12} className="text-yellow-500" />}
+                    onClick={(e) => { e.stopPropagation(); onReplace(); }}
+                    className="p-1 bg-yellow-500/20 rounded hover:bg-yellow-500/40 transition-colors"
+                  />
+                  <PanelIconButton
+                    label={t("Delete")}
+                    icon={<Trash2 size={12} className="text-red-400" />}
+                    onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                    className="p-1 bg-red-500/20 rounded hover:bg-red-500/40 transition-colors"
+                  />
+                </>
+              ) : (
+                <>
+                  {item.type === "image" && onKieAI && (
+                    <PanelIconButton
+                      label={t("Create with KieAI")}
+                      icon={<Sparkles size={12} className="text-primary" />}
+                      onClick={(e) => { e.stopPropagation(); onKieAI(); }}
+                      className="p-1 bg-primary/20 rounded hover:bg-primary/40 transition-colors"
+                    />
+                  )}
+                  <PanelIconButton
+                    label={t("Add to timeline")}
+                    icon={<Plus size={12} className="text-primary" />}
+                    onClick={(e) => { e.stopPropagation(); onAddToTimeline(); }}
                     className="p-1 bg-primary/20 rounded hover:bg-primary/40 transition-colors"
                   />
-                )}
-                <PanelIconButton
-                  label={t("Add to timeline")}
-                  icon={<Plus size={12} className="text-primary" />}
-                  onClick={(e) => { e.stopPropagation(); onAddToTimeline(); }}
-                  className="p-1 bg-primary/20 rounded hover:bg-primary/40 transition-colors"
-                />
-                <PanelIconButton
-                  label={t("Delete")}
-                  icon={<Trash2 size={12} className="text-red-400" />}
-                  onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                  className="p-1 bg-red-500/20 rounded hover:bg-red-500/40 transition-colors"
-                />
-              </>
-            )}
-          </div>
-        )}
+                  <PanelIconButton
+                    label={t("Delete")}
+                    icon={<Trash2 size={12} className="text-red-400" />}
+                    onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                    className="p-1 bg-red-500/20 rounded hover:bg-red-500/40 transition-colors"
+                  />
+                </>
+              )}
+            </div>
+          )}
 
-        {isSelected && (
-          <div className="w-2 h-2 bg-accent rounded-full shadow-sm flex-shrink-0" />
-        )}
+          {isSelected && (
+            <div className="w-2 h-2 bg-accent rounded-full shadow-sm shrink-0" />
+          )}
+        </div>
+      );
+    }
+
+    // --- Grid view (large & small) ---
+    const thumbnailIconSize = viewMode === "small" ? 16 : 24;
+
+    const actionMenuItems = [
+      ...(item.kieaiError
+        ? [{ key: "retry", icon: <RefreshCw size={14} />, label: t("Retry generation"), disabled: !onRetryKieAI, onClick: () => onRetryKieAI?.() }]
+        : item.isPending
+          ? [{ key: "pending", label: t("Generation in progress…"), disabled: true }]
+          : item.isPlaceholder
+            ? [{ key: "replace", icon: <RefreshCw size={14} />, label: t("Replace asset"), onClick: () => onReplace() }]
+            : [
+                { key: "open-source", icon: <Plus size={14} />, label: t("Open in Source monitor"), onClick: () => onOpenInSource() },
+                { key: "add-timeline", icon: <Plus size={14} />, label: t("Add to timeline"), onClick: () => onAddToTimeline() },
+                ...(item.type === "image" && onKieAI
+                  ? [{ key: "kieai", icon: <Sparkles size={14} />, label: t("Create with KieAI"), onClick: () => onKieAI() }]
+                  : []),
+              ]),
+      ...(item.metadata.stockSource
+        ? [{ key: "copy-credits", label: t("Copy credits"), onClick: () => copyCredits() }]
+        : []),
+      { type: "divider" as const },
+      { key: "delete", danger: true, icon: <Trash2 size={14} />, label: t("Delete"), onClick: () => onDelete() },
+    ];
+
+    return (
+      <div className="workspace-media-tile group relative flex flex-col">
+        {/* Thumbnail container */}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={t("Select media {name}", { name: item.name })}
+          aria-pressed={isSelected}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onOpenInSource(); } else if (e.key === " ") { e.preventDefault(); onSelect(); } }}
+          draggable
+          onDragStart={onDragStart}
+          onClick={onSelect}
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            onOpenInSource();
+          }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className={`workspace-media-thumbnail bg-bg-2 border relative group cursor-pointer transition-all overflow-hidden ${borderClass}`}
+        >
+          {/* Thumbnail or placeholder */}
+          {item.type === "video" && <PreviewProxyBadge mediaId={item.id} />}
+          {item.type === "video" && <ProxyStateBadge mediaId={item.id} />}
+          {item.type === "audio" && audioPeaks.length > 0 && !item.isPlaceholder ? (
+            <div className="workspace-media-audio-wave" data-testid="media-audio-wave" aria-hidden="true">
+              {audioPeaks.map((amplitude, i) => (
+                <i key={i} style={{ height: `${Math.max(6, Math.min(100, amplitude * 100))}%` }} />
+              ))}
+            </div>
+          ) : item.isPlaceholder && !item.isPending && !item.kieaiError ? (
+            <>
+              {(item.thumbnailUrl || thumbnailState.imageUrl) && (
+                <img
+                  src={item.thumbnailUrl || thumbnailState.imageUrl || undefined}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-cover"
+                />
+              )}
+              <div
+                className={`workspace-media-offline${item.thumbnailUrl || thumbnailState.imageUrl ? " has-thumbnail" : ""}`}
+                data-testid="media-offline-tile"
+                aria-label={t("{name}: media offline", { name: item.name })}
+              >
+                <Icon size={thumbnailIconSize} />
+                <span>{t("Media offline")}</span>
+              </div>
+            </>
+          ) : item.thumbnailUrl || thumbnailState.imageUrl ? (
+            <img
+              src={item.thumbnailUrl || thumbnailState.imageUrl || undefined}
+              alt={item.name}
+              className="w-full h-full object-cover"
+            />
+          ) : thumbnailState.waiting ? (
+            <div className="workspace-media-skeleton" data-testid="media-thumbnail-skeleton" aria-label={t("Generating thumbnail")} role="img" />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-bg-2">
+              <Icon size={thumbnailIconSize} className={iconColor} />
+            </div>
+          )}
+
+          {/* KieAI Error Badge */}
+          {item.kieaiError && (
+            <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-red-500 rounded text-[8px] text-white font-bold flex items-center gap-1">
+              <AlertTriangle size={8} />
+              {t("Failed")}
+            </div>
+          )}
+
+          {/* Pending KieAI Badge */}
+          {!item.kieaiError && item.isPending && (
+            <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-primary rounded text-[8px] text-primary-foreground font-bold flex items-center gap-1">
+              <div className="h-2 w-2 animate-spin rounded-full border border-white border-t-transparent" />
+              AI
+            </div>
+          )}
+
+          {/* Missing Asset Badge */}
+          {!item.kieaiError && !item.isPending && item.isPlaceholder && (
+            <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-yellow-500 rounded text-[8px] text-black font-bold flex items-center gap-1">
+              <AlertTriangle size={10} />
+              {desktopIngestAvailable() ? t("Offline") : t("Missing")}
+            </div>
+          )}
+
+          {/* Duration badge on thumbnail */}
+          {(item.type === "image" || item.metadata.duration > 0) && (
+            <div className="workspace-media-duration" data-testid={item.raw ? "raw-badge" : undefined} title={item.raw ? t("Camera RAW ({value})", { value: String(item.raw.format.toUpperCase()) }) : undefined}>
+              {item.raw ? t("RAW") : item.type === "image" ? t("IMG") : formatDuration(item.metadata.duration)}
+            </div>
+          )}
+
+          {isUsed && !item.isPlaceholder && !item.isPending && !item.kieaiError && (
+            <span className="workspace-media-used" aria-label={t("Used in timeline")} />
+          )}
+
+          {(t(item.label ?? "") || item.subclip) && (
+            <div className="absolute bottom-1 left-1 flex items-center gap-1 rounded-[3px] bg-black/60 px-1 py-0.5" data-testid="media-badges">
+              {t(item.label ?? "") && <LabelChip label={item.label} />}
+              {item.subclip && <Scissors size={10} className="text-accent" aria-label={t("Subclip")} />}
+            </div>
+          )}
+
+          {/* Error overlay */}
+          {item.kieaiError && !isHovered && (
+            <div className="absolute inset-0 flex items-center justify-center bg-red-500/10">
+              <AlertTriangle size={viewMode === "small" ? 20 : 32} className="text-red-400/60" />
+            </div>
+          )}
+
+          {/* Pending overlay */}
+          {!item.kieaiError && item.isPending && !isHovered && (
+            <div className="absolute inset-0 flex items-center justify-center bg-primary/10">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            </div>
+          )}
+
+          {/* Warning icon overlay for placeholders */}
+          {!item.kieaiError && !item.isPending && item.isPlaceholder && !isHovered && (
+            <div className="absolute inset-0 flex items-center justify-center bg-yellow-500/10">
+              <AlertTriangle size={viewMode === "small" ? 20 : 32} className="text-yellow-500/50" />
+            </div>
+          )}
+
+          {/* Selection indicator */}
+          {isSelected && (
+            <div className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full shadow-sm" />
+          )}
+
+          {/* Hover actions */}
+          <span
+            className="workspace-media-actions"
+            data-state={menuOpen ? "open" : "closed"}
+            onClick={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+          >
+            <Dropdown
+              trigger={["click"]}
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              placement="bottomRight"
+              menu={{ items: actionMenuItems, className: "w-[220px] [&_[role=menuitem]]:text-xs" }}
+            >
+              <ShadcnButton
+                type="text"
+                size="small"
+                aria-label={t("Media actions for {name}", { name: item.name })}
+                className="!flex !h-full !w-full !items-center !justify-center !rounded-md !bg-black/55 !p-0 !text-white shadow-sm backdrop-blur-sm hover:!bg-black/75 hover:!text-white"
+              >
+                <MoreHorizontal size={16} />
+              </ShadcnButton>
+            </Dropdown>
+          </span>
+        </div>
+
+        {/* Filename below thumbnail */}
+        <div
+          className="workspace-media-filename truncate text-fg-2"
+          title={item.name}
+        >
+          {item.name}
+        </div>
       </div>
     );
-  }
-
-  // --- Grid view (large & small) ---
-  const thumbnailIconSize = viewMode === "small" ? 16 : 24;
-
-  return (
-    <div className="workspace-media-tile group relative flex flex-col">
-      {/* Thumbnail container */}
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label={t("Select media {name}", { name: item.name })}
-        aria-pressed={isSelected}
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onOpenInSource(); } else if (e.key === " ") { e.preventDefault(); onSelect(); } }}
-        draggable
-        onDragStart={onDragStart}
-        onClick={onSelect}
-        onDoubleClick={(e) => {
-          e.stopPropagation();
-          onOpenInSource();
-        }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className={`workspace-media-thumbnail bg-bg-2 border relative group cursor-pointer transition-all overflow-hidden ${borderClass}`}
-      >
-        {/* Thumbnail or placeholder */}
-        {item.type === "video" && <PreviewProxyBadge mediaId={item.id} />}
-        {item.type === "video" && <ProxyStateBadge mediaId={item.id} />}
-        {item.type === "audio" && audioPeaks.length > 0 && !item.isPlaceholder ? (
-          <div className="workspace-media-audio-wave" data-testid="media-audio-wave" aria-hidden="true">
-            {audioPeaks.map((amplitude, i) => (
-              <i key={i} style={{ height: `${Math.max(6, Math.min(100, amplitude * 100))}%` }} />
-            ))}
-          </div>
-        ) : item.isPlaceholder && !item.isPending && !item.kieaiError ? (
-          <>
-            {(item.thumbnailUrl || thumbnailState.imageUrl) && (
-              <img
-                src={item.thumbnailUrl || thumbnailState.imageUrl || undefined}
-                alt=""
-                aria-hidden="true"
-                className="h-full w-full object-cover"
-              />
-            )}
-            <div
-              className={`workspace-media-offline${item.thumbnailUrl || thumbnailState.imageUrl ? " has-thumbnail" : ""}`}
-              data-testid="media-offline-tile"
-              aria-label={t("{name}: media offline", { name: item.name })}
-            >
-              <Icon size={thumbnailIconSize} />
-              <span>{t("Media offline")}</span>
-            </div>
-          </>
-        ) : item.thumbnailUrl || thumbnailState.imageUrl ? (
-          <img
-            src={item.thumbnailUrl || thumbnailState.imageUrl || undefined}
-            alt={item.name}
-            className="w-full h-full object-cover"
-          />
-        ) : thumbnailState.waiting ? (
-          <div className="workspace-media-skeleton" data-testid="media-thumbnail-skeleton" aria-label={t("Generating thumbnail")} role="img" />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-bg-2">
-            <Icon size={thumbnailIconSize} className={iconColor} />
-          </div>
-        )}
-
-        {/* KieAI Error Badge */}
-        {item.kieaiError && (
-          <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-red-500 rounded text-[8px] text-white font-bold flex items-center gap-1">
-            <AlertTriangle size={8} />
-            {t("Failed")}
-          </div>
-        )}
-
-        {/* Pending KieAI Badge */}
-        {!item.kieaiError && item.isPending && (
-          <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-primary rounded text-[8px] text-primary-foreground font-bold flex items-center gap-1">
-            <div className="h-2 w-2 animate-spin rounded-full border border-white border-t-transparent" />
-            AI
-          </div>
-        )}
-
-        {/* Missing Asset Badge */}
-        {!item.kieaiError && !item.isPending && item.isPlaceholder && (
-          <div className="absolute top-1 left-1 px-1.5 py-0.5 bg-yellow-500 rounded text-[8px] text-black font-bold flex items-center gap-1">
-            <AlertTriangle size={10} />
-            {desktopIngestAvailable() ? t("Offline") : t("Missing")}
-          </div>
-        )}
-
-        {/* Duration badge on thumbnail */}
-        {(item.type === "image" || item.metadata.duration > 0) && (
-          <div className="workspace-media-duration" data-testid={item.raw ? "raw-badge" : undefined} title={item.raw ? t("Camera RAW ({value})", { value: String(item.raw.format.toUpperCase()) }) : undefined}>
-            {item.raw ? t("RAW") : item.type === "image" ? t("IMG") : formatDuration(item.metadata.duration)}
-          </div>
-        )}
-
-        {isUsed && !item.isPlaceholder && !item.isPending && !item.kieaiError && (
-          <span className="workspace-media-used" aria-label={t("Used in timeline")} />
-        )}
-
-        {(t(item.label ?? "") || item.subclip) && (
-          <div className="absolute bottom-1 left-1 flex items-center gap-1 rounded-[3px] bg-black/60 px-1 py-0.5" data-testid="media-badges">
-            {t(item.label ?? "") && <LabelChip label={item.label} />}
-            {item.subclip && <Scissors size={10} className="text-accent" aria-label={t("Subclip")} />}
-          </div>
-        )}
-
-        {/* Error overlay */}
-        {item.kieaiError && !isHovered && (
-          <div className="absolute inset-0 flex items-center justify-center bg-red-500/10">
-            <AlertTriangle size={viewMode === "small" ? 20 : 32} className="text-red-400/60" />
-          </div>
-        )}
-
-        {/* Pending overlay */}
-        {!item.kieaiError && item.isPending && !isHovered && (
-          <div className="absolute inset-0 flex items-center justify-center bg-primary/10">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          </div>
-        )}
-
-        {/* Warning icon overlay for placeholders */}
-        {!item.kieaiError && !item.isPending && item.isPlaceholder && !isHovered && (
-          <div className="absolute inset-0 flex items-center justify-center bg-yellow-500/10">
-            <AlertTriangle size={viewMode === "small" ? 20 : 32} className="text-yellow-500/50" />
-          </div>
-        )}
-
-        {/* Selection indicator */}
-        {isSelected && (
-          <div className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full shadow-sm" />
-        )}
-      </div>
-
-      {/* Filename below thumbnail */}
-      <div
-        className="workspace-media-filename truncate text-fg-2"
-        title={item.name}
-      >
-        {item.name}
-      </div>
-      <Dropdown
-  trigger={["click"]}
-  menu={{ items: [...((item.kieaiError ? [({ label: (<><RefreshCw size={14} />{t("Retry generation")}</>), onClick: () => (onRetryKieAI)({ preventDefault() {}, stopPropagation() {} } as any), disabled: !onRetryKieAI })] : (item.isPending ? [({ label: (<>{t("Generation in progress…")}</>), disabled: true })] : (item.isPlaceholder ? [({ label: (<><RefreshCw size={14} />{t("Replace asset")}</>), onClick: () => (onReplace)({ preventDefault() {}, stopPropagation() {} } as any) })] : [[({ label: (<><Plus size={14} />{t("Open in Source monitor")}</>), onClick: () => (onOpenInSource)({ preventDefault() {}, stopPropagation() {} } as any) })], [({ label: (<><Plus size={14} />{t("Add to timeline")}</>), onClick: () => (onAddToTimeline)({ preventDefault() {}, stopPropagation() {} } as any) })], (item.type === "image" && onKieAI ? [({ label: (<><Sparkles size={14} />{t("Create with KieAI")}</>), onClick: () => (onKieAI)({ preventDefault() {}, stopPropagation() {} } as any) })] : [])])))), ...((item.metadata.stockSource ? [({ label: (<>{t("Copy credits")}</>), onClick: () => (copyCredits)({ preventDefault() {}, stopPropagation() {} } as any) })] : [])), ({ key: "k0", label: (<><Trash2 size={14} />{t("Delete")}</>), onClick: () => (onDelete)({ preventDefault() {}, stopPropagation() {} } as any) })] }}
-  placement="bottomRight"
->
-  <ShadcnButton type="default"  className="workspace-media-actions"
-            aria-label={t("Media actions for {name}", { name: item.name })}>
-            <MoreHorizontal size={16} />
-          </ShadcnButton>
-</Dropdown>
-    </div>
-  );
-};
+  };
 
 const LoadingIndicator: React.FC<{ message: string }> = ({ message }) => (
   <div className="absolute inset-0 bg-bg-1/90 backdrop-blur-sm flex flex-col items-center justify-center z-50">
@@ -965,19 +1002,19 @@ export const AssetsPanel: React.FC = () => {
       const handlePromises =
         typeof DataTransferItem !== "undefined" && "getAsFileSystemHandle" in DataTransferItem.prototype
           ? Array.from(e.dataTransfer.items)
-              .filter((item) => item.kind === "file")
-              .map(async (item) => {
-                try {
-                  const handle = await (item as DataTransferItem & { getAsFileSystemHandle(): Promise<FileSystemHandle> }).getAsFileSystemHandle();
-                  if (handle.kind === "file") {
-                    const fileHandle = handle as FileSystemFileHandle;
-                    const file = await fileHandle.getFile();
-                    await saveFileHandle(file.name, file.size, fileHandle);
-                  }
-                } catch {
-                  // Ignore — handle capture is best-effort
+            .filter((item) => item.kind === "file")
+            .map(async (item) => {
+              try {
+                const handle = await (item as DataTransferItem & { getAsFileSystemHandle(): Promise<FileSystemHandle> }).getAsFileSystemHandle();
+                if (handle.kind === "file") {
+                  const fileHandle = handle as FileSystemFileHandle;
+                  const file = await fileHandle.getFile();
+                  await saveFileHandle(file.name, file.size, fileHandle);
                 }
-              })
+              } catch {
+                // Ignore — handle capture is best-effort
+              }
+            })
           : [];
 
       await Promise.all(handlePromises);
@@ -1327,176 +1364,175 @@ export const AssetsPanel: React.FC = () => {
           >
             <WorkspaceTabs label="Media sources" value={mediaSource} onChange={(value) => {
               setMediaSource(value);
-            }} options={[{value:"project",label:<>{t("Project")} {mediaItems.length > 0 && <span className="workspace-count">{mediaItems.length}</span>}</>},{value:"stock",label:t("Stock")},{value:"recordings",label:t("Recordings")}]} />
-            <div className="flex flex-col flex-1 min-h-0" {...workspaceTabPanel("Media sources",mediaSource)}>{mediaSource === "stock" ? <WorkspaceStockPanel backgrounds={BACKGROUND_PRESETS} onImportBackground={handleImportBackground} generatingBackground={generatingBackground} /> : mediaSource === "recordings" ? <RecordingsPanel items={mediaItems} onVoiceOver={openVoiceOver} onRecord={() => openModal("recorder")} onAddToTimeline={(item) => handleAddToTimeline(item)} onOpenInSource={(item) => openInSourceMonitor(item.id)} /> : <>
-            <div className="workspace-media-browser flex flex-col shrink-0">
-              <div className="workspace-media-toolbar flex gap-1.5">
-                <label className="workspace-search"><MediaLibraryIcon name="search" /><Input ref={searchInputRef} aria-label={t("Search media")} placeholder={t("Search media")} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label>
-                <ShadcnButton type="default" className="h-[30px] shrink-0 px-2.5 text-[13px] gap-1.5" aria-label={t("Import media")} onClick={triggerFileInput}><MediaLibraryIcon name="import" />{t("Import")}</ShadcnButton>
-                <Dropdown
-  trigger={["click"]}
-  menu={{ items: [({ key: "k1", label: (<><AudioLibraryIcon name="voiceover" />{t("Record voice-over")}</>), onClick: () => (openVoiceOver)({ preventDefault() {}, stopPropagation() {} } as any) }), ({ key: "k2", label: (<><MediaLibraryIcon name="record-start" />{t("Record screen or camera")}</>), onClick: () => (() => openModal("recorder"))({ preventDefault() {}, stopPropagation() {} } as any) })] }}
-  placement="bottomRight"
->
-  <ShadcnButton type="default" className="h-[30px] shrink-0 gap-1 px-2 text-xs"><MediaLibraryIcon name="record" />{t("Record")}</ShadcnButton>
-</Dropdown>
-              </div>
-              <div className="workspace-chips">{[["all","All"],["video","Video"],["audio","Audio"],["image","Images"]].map(([value,label]) => <ShadcnButton key={value} type="text" aria-pressed={mediaFilter===value} onClick={() => setMediaFilter(value)}>{t(label)}</ShadcnButton>)}</div>
-            </div>
-            <ProjectPanelBar data={panelData} selectionCount={mediaSelectionCount} />
-            <ProxyIngestPanel />
-            <SequencesSection
-              data={panelData}
-              trailing={missingAssetsCount > 0 ? (
-                <div className="flex min-w-0 items-center gap-1" data-testid="missing-assets-bar">
-                  <PanelButton
-                    label={t("Show Only Missing Assets")}
-                    onClick={() => setShowOnlyMissing(!showOnlyMissing)}
-                    className={`flex h-5 min-w-0 items-center gap-1 rounded-[4px] border px-1.5 text-[10.5px] font-medium normal-case tracking-normal transition-all ${
-                      showOnlyMissing
-                        ? "bg-yellow-500/10 border-yellow-500 text-yellow-500"
-                        : "bg-background-tertiary border-border text-text-secondary hover:border-yellow-500/50"
-                    }`}
+            }} options={[{ value: "project", label: <>{t("Project")} {mediaItems.length > 0 && <span className="workspace-count">{mediaItems.length}</span>}</> }, { value: "stock", label: t("Stock") }, { value: "recordings", label: t("Recordings") }]} />
+            <div className="flex flex-col flex-1 min-h-0" {...workspaceTabPanel("Media sources", mediaSource)}>{mediaSource === "stock" ? <WorkspaceStockPanel backgrounds={BACKGROUND_PRESETS} onImportBackground={handleImportBackground} generatingBackground={generatingBackground} /> : mediaSource === "recordings" ? <RecordingsPanel items={mediaItems} onVoiceOver={openVoiceOver} onRecord={() => openModal("recorder")} onAddToTimeline={(item) => handleAddToTimeline(item)} onOpenInSource={(item) => openInSourceMonitor(item.id)} /> : <>
+              <div className="workspace-media-browser flex flex-col shrink-0">
+                <div className="workspace-media-toolbar flex gap-1.5">
+                  <label className="workspace-search"><MediaLibraryIcon name="search" /><Input ref={searchInputRef} aria-label={t("Search media")} placeholder={t("Search media")} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label>
+                  <ShadcnButton type="default" className="h-[30px] shrink-0 px-2.5 text-[13px] gap-1.5" aria-label={t("Import media")} onClick={triggerFileInput}><MediaLibraryIcon name="import" />{t("Import")}</ShadcnButton>
+                  <Dropdown
+                    trigger={["click"]}
+                    menu={{ items: [({ key: "k1", label: (<><AudioLibraryIcon name="voiceover" />{t("Record voice-over")}</>), onClick: () => (openVoiceOver)({ preventDefault() { }, stopPropagation() { } } as any) }), ({ key: "k2", label: (<><MediaLibraryIcon name="record-start" />{t("Record screen or camera")}</>), onClick: () => (() => openModal("recorder"))({ preventDefault() { }, stopPropagation() { } } as any) })] }}
+                    placement="bottomRight"
                   >
-                    <AlertTriangle size={10} className="shrink-0" />
-                    <span>{t("Missing")}</span>
-                    <span className="shrink-0 rounded-full bg-yellow-500 px-1 text-[9.5px] font-bold text-black">{missingAssetsCount}</span>
-                  </PanelButton>
-                  <PanelButton
-                    label={t("Relink from Folder")}
-                    onClick={desktopIngestAvailable() ? () => void relinkFromFolder("full") : handleRelinkFromFolder}
-                    className="flex h-5 min-w-0 items-center gap-1 rounded-[4px] border border-yellow-500/40 bg-yellow-500/5 px-1.5 text-[10.5px] font-medium normal-case tracking-normal text-yellow-500 transition-all hover:bg-yellow-500/15"
-                  >
-                    <RefreshCw size={10} className="shrink-0" />
-                    <span>{t("Relink")}</span>
-                  </PanelButton>
+                    <ShadcnButton type="default" className="h-[30px] shrink-0 gap-1 px-2 text-xs"><MediaLibraryIcon name="record" />{t("Record")}</ShadcnButton>
+                  </Dropdown>
                 </div>
-              ) : null}
-            />
-
-            {panelView === "list" && mediaItems.length > 0 ? (
-              <div
-                className={`workspace-media-scroll flex min-h-0 flex-1 flex-col ${isDragOver ? "bg-accent-soft" : ""}`}
-                data-testid="media-list-container"
-                onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-              >
-                {filteredItems.length === 0 && panelData.visibleBins.length === 0 ? (
-                  <div className="flex flex-1 items-center justify-center text-[12px] text-fg-muted">
-                    {panelData.searching || mediaFilter !== "all" || showOnlyMissing ? t("No matching media") : t("This bin is empty")}
-                  </div>
-                ) : (
-                  <MediaListView
-                    data={panelData}
-                    onSelectItem={(item, event, ordered) => handleSelectItem(item.id, event, ordered)}
-                    onOpenInSource={(item) => openInSourceMonitor(item.id)}
-                    onAddToTimeline={(item) => handleAddToTimeline(item)}
-                    onDelete={(item) => handleDeleteItem(item.id)}
-                    onDragStart={(event, item) => handleItemDragStart(event, item)}
-                  />
-                )}
+                <div className="workspace-chips">{[["all", "All"], ["video", "Video"], ["audio", "Audio"], ["image", "Images"]].map(([value, label]) => <ShadcnButton key={value} type="text" aria-pressed={mediaFilter === value} onClick={() => setMediaFilter(value)}>{t(label)}</ShadcnButton>)}</div>
               </div>
-            ) : filteredItems.length > 0 || panelData.visibleBins.length > 0 ? (
-              <MediaGridView
+              <ProjectPanelBar data={panelData} selectionCount={mediaSelectionCount} />
+              <ProxyIngestPanel />
+              <SequencesSection
                 data={panelData}
-                className={isDragOver ? "bg-accent-soft" : ""}
-                onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                renderItem={(item) => (
-                  <MediaItemContextMenu
-                    item={item}
-                    onOpenInSource={() => openInSourceMonitor(item.id)}
-                    onAddToTimeline={() => handleAddToTimeline(item)}
-                    onDelete={() => handleDeleteItem(item.id)}
-                  >
-                    <MediaThumbnailRow
-                      item={item}
-                      isSelected={selectedMediaIds.has(item.id)}
-                      isUsed={usedMediaIds.has(item.id)}
-                      handlers={mediaRowHandlers}
-                    />
-                  </MediaItemContextMenu>
-                )}
-                trailing={
-                  <div className="flex flex-col">
+                trailing={missingAssetsCount > 0 ? (
+                  <div className="flex min-w-0 items-center gap-1" data-testid="missing-assets-bar">
                     <PanelButton
-                      label={t("Add media")}
-                      onClick={triggerFileInput}
-                      className="h-[78px] bg-bg-2 rounded-lg border border-dashed border-border hover:border-accent/50 hover:bg-accent-soft relative flex items-center justify-center cursor-pointer transition-all overflow-hidden group [&_svg]:size-5"
+                      label={t("Show Only Missing Assets")}
+                      onClick={() => setShowOnlyMissing(!showOnlyMissing)}
+                      className={`flex h-5 min-w-0 items-center gap-1 rounded-[4px] border px-1.5 text-[10.5px] font-medium normal-case tracking-normal transition-all ${showOnlyMissing
+                          ? "bg-yellow-500/10 border-yellow-500 text-yellow-500"
+                          : "bg-background-tertiary border-border text-text-secondary hover:border-yellow-500/50"
+                        }`}
                     >
-                      <div className="flex flex-col items-center gap-1.5">
-                        <Upload size={20} className="text-fg-muted group-hover:text-accent transition-colors" />
-                        <span className="text-[10px] text-fg-muted group-hover:text-accent transition-colors font-medium">{t("Add media")}</span>
-                      </div>
+                      <AlertTriangle size={10} className="shrink-0" />
+                      <span>{t("Missing")}</span>
+                      <span className="shrink-0 rounded-full bg-yellow-500 px-1 text-[9.5px] font-bold text-black">{missingAssetsCount}</span>
+                    </PanelButton>
+                    <PanelButton
+                      label={t("Relink from Folder")}
+                      onClick={desktopIngestAvailable() ? () => void relinkFromFolder("full") : handleRelinkFromFolder}
+                      className="flex h-5 min-w-0 items-center gap-1 rounded-[4px] border border-yellow-500/40 bg-yellow-500/5 px-1.5 text-[10.5px] font-medium normal-case tracking-normal text-yellow-500 transition-all hover:bg-yellow-500/15"
+                    >
+                      <RefreshCw size={10} className="shrink-0" />
+                      <span>{t("Relink")}</span>
                     </PanelButton>
                   </div>
-                }
-                footer={mediaItems.filter((item) => item.type === "video" && selectedMediaIds.has(item.id)).slice(0, 1).map((item) => (
-                  <div key={item.id} className="mt-4"><PreviewProxyControls item={item} /></div>
-                ))}
-              >
-                {isDragOver && (
-                  <div className="absolute inset-4 border-2 border-dashed border-accent rounded-xl flex items-center justify-center bg-accent-soft pointer-events-none z-50 backdrop-blur-sm">
-                    <div className="text-accent text-sm font-bold bg-bg-1 px-4 py-2 rounded-full shadow-lg">
-                      {t("Drop files to import")}
-                    </div>
-                  </div>
-                )}
-              </MediaGridView>
-            ) : (
-            <div
-              data-empty={filteredItems.length === 0 && mediaItems.length === 0}
-              className={cn("relative overflow-auto", `workspace-media-scroll min-h-0 flex-1 ${isDragOver ? "bg-accent-soft" : ""}`)}
-              onDrop={handleDrop}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-            >
-              <div className="workspace-media-content px-[10px] pb-3 relative" data-empty={filteredItems.length === 0 && mediaItems.length === 0}>
-                {filteredItems.length === 0 && panelData.visibleBins.length === 0 ? (
-                  <>
-                    <ShadcnButton type="text" onClick={triggerFileInput} className="workspace-empty-bin w-full h-auto whitespace-normal" aria-label={t("Import Media")}>
-                      <span><MediaLibraryIcon name="empty-upload" /></span><strong>{mediaItems.length ? (panelData.searching || mediaFilter !== "all" || showOnlyMissing ? t("No matching media") : t("This bin is empty")) : t("Drop video, audio or images")}</strong>
-                      <p>{t("MP4, MOV, WebM, MP3, WAV, PNG, JPG")}<br />{t("Files stay on your device")}</p>
-                    </ShadcnButton>
-                    {!mediaItems.length && <div className="workspace-other-starts">
-                      <h3>{t("OTHER WAYS TO START")}</h3>
-                      <ShadcnButton type="default" className="workspace-start-link" onClick={() => openModal("recorder")}><span className="workspace-start-icon"><MediaLibraryIcon name="record-start" /></span><span>{t("Record screen or camera")}<small>{t("Webcam, screen, or both")}</small></span></ShadcnButton>
-                      <ShadcnButton type="default" className="workspace-start-link" onClick={() => setMediaSource("stock")}><span className="workspace-start-icon"><MediaLibraryIcon name="stock-start" /></span><span>{t("Browse stock footage")}<small>{t("Free clips, music and SFX")}</small></span></ShadcnButton>
-                      <ShadcnButton type="default" className="workspace-start-link" onClick={() => setActiveTab("recipes")}><span className="workspace-start-icon"><MediaLibraryIcon name="recipe-start" /></span><span>{t("Start from a recipe")}<small>{t("Podcast clip, montage, explainer")}</small></span></ShadcnButton>
-                    </div>}
-                  </>
                 ) : null}
+              />
 
-                {isDragOver && (
-                  <div className="absolute inset-4 border-2 border-dashed border-accent rounded-xl flex items-center justify-center bg-accent-soft pointer-events-none z-50 backdrop-blur-sm">
-                    <div className="text-accent text-sm font-bold bg-bg-1 px-4 py-2 rounded-full shadow-lg">
-                      {t("Drop files to import")}
+              {panelView === "list" && mediaItems.length > 0 ? (
+                <div
+                  className={`workspace-media-scroll flex min-h-0 flex-1 flex-col ${isDragOver ? "bg-accent-soft" : ""}`}
+                  data-testid="media-list-container"
+                  onDrop={handleDrop}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                >
+                  {filteredItems.length === 0 && panelData.visibleBins.length === 0 ? (
+                    <div className="flex flex-1 items-center justify-center text-[12px] text-fg-muted">
+                      {panelData.searching || mediaFilter !== "all" || showOnlyMissing ? t("No matching media") : t("This bin is empty")}
                     </div>
+                  ) : (
+                    <MediaListView
+                      data={panelData}
+                      onSelectItem={(item, event, ordered) => handleSelectItem(item.id, event, ordered)}
+                      onOpenInSource={(item) => openInSourceMonitor(item.id)}
+                      onAddToTimeline={(item) => handleAddToTimeline(item)}
+                      onDelete={(item) => handleDeleteItem(item.id)}
+                      onDragStart={(event, item) => handleItemDragStart(event, item)}
+                    />
+                  )}
+                </div>
+              ) : filteredItems.length > 0 || panelData.visibleBins.length > 0 ? (
+                <MediaGridView
+                  data={panelData}
+                  className={isDragOver ? "bg-accent-soft" : ""}
+                  onDrop={handleDrop}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  renderItem={(item) => (
+                    <MediaItemContextMenu
+                      item={item}
+                      onOpenInSource={() => openInSourceMonitor(item.id)}
+                      onAddToTimeline={() => handleAddToTimeline(item)}
+                      onDelete={() => handleDeleteItem(item.id)}
+                    >
+                      <MediaThumbnailRow
+                        item={item}
+                        isSelected={selectedMediaIds.has(item.id)}
+                        isUsed={usedMediaIds.has(item.id)}
+                        handlers={mediaRowHandlers}
+                      />
+                    </MediaItemContextMenu>
+                  )}
+                  trailing={
+                    <div className="flex flex-col">
+                      <PanelButton
+                        label={t("Add media")}
+                        onClick={triggerFileInput}
+                        className="h-[78px] bg-bg-2 rounded-lg border border-dashed border-border hover:border-accent/50 hover:bg-accent-soft relative flex items-center justify-center cursor-pointer transition-all overflow-hidden group [&_svg]:size-5"
+                      >
+                        <div className="flex flex-col items-center gap-1.5">
+                          <Upload size={20} className="text-fg-muted group-hover:text-accent transition-colors" />
+                          <span className="text-[10px] text-fg-muted group-hover:text-accent transition-colors font-medium">{t("Add media")}</span>
+                        </div>
+                      </PanelButton>
+                    </div>
+                  }
+                  footer={mediaItems.filter((item) => item.type === "video" && selectedMediaIds.has(item.id)).slice(0, 1).map((item) => (
+                    <div key={item.id} className="mt-4"><PreviewProxyControls item={item} /></div>
+                  ))}
+                >
+                  {isDragOver && (
+                    <div className="absolute inset-4 border-2 border-dashed border-accent rounded-xl flex items-center justify-center bg-accent-soft pointer-events-none z-50 backdrop-blur-sm">
+                      <div className="text-accent text-sm font-bold bg-bg-1 px-4 py-2 rounded-full shadow-lg">
+                        {t("Drop files to import")}
+                      </div>
+                    </div>
+                  )}
+                </MediaGridView>
+              ) : (
+                <div
+                  data-empty={filteredItems.length === 0 && mediaItems.length === 0}
+                  className={cn("relative overflow-auto", `workspace-media-scroll min-h-0 flex-1 ${isDragOver ? "bg-accent-soft" : ""}`)}
+                  onDrop={handleDrop}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                >
+                  <div className="workspace-media-content px-[10px] pb-3 relative" data-empty={filteredItems.length === 0 && mediaItems.length === 0}>
+                    {filteredItems.length === 0 && panelData.visibleBins.length === 0 ? (
+                      <>
+                        <ShadcnButton type="text" onClick={triggerFileInput} className="workspace-empty-bin w-full h-auto whitespace-normal" aria-label={t("Import Media")}>
+                          <span><MediaLibraryIcon name="empty-upload" /></span><strong>{mediaItems.length ? (panelData.searching || mediaFilter !== "all" || showOnlyMissing ? t("No matching media") : t("This bin is empty")) : t("Drop video, audio or images")}</strong>
+                          <p>{t("MP4, MOV, WebM, MP3, WAV, PNG, JPG")}<br />{t("Files stay on your device")}</p>
+                        </ShadcnButton>
+                        {!mediaItems.length && <div className="workspace-other-starts">
+                          <h3>{t("OTHER WAYS TO START")}</h3>
+                          <ShadcnButton type="default" className="workspace-start-link" onClick={() => openModal("recorder")}><span className="workspace-start-icon"><MediaLibraryIcon name="record-start" /></span><span>{t("Record screen or camera")}<small>{t("Webcam, screen, or both")}</small></span></ShadcnButton>
+                          <ShadcnButton type="default" className="workspace-start-link" onClick={() => setMediaSource("stock")}><span className="workspace-start-icon"><MediaLibraryIcon name="stock-start" /></span><span>{t("Browse stock footage")}<small>{t("Free clips, music and SFX")}</small></span></ShadcnButton>
+                          <ShadcnButton type="default" className="workspace-start-link" onClick={() => setActiveTab("recipes")}><span className="workspace-start-icon"><MediaLibraryIcon name="recipe-start" /></span><span>{t("Start from a recipe")}<small>{t("Podcast clip, montage, explainer")}</small></span></ShadcnButton>
+                        </div>}
+                      </>
+                    ) : null}
+
+                    {isDragOver && (
+                      <div className="absolute inset-4 border-2 border-dashed border-accent rounded-xl flex items-center justify-center bg-accent-soft pointer-events-none z-50 backdrop-blur-sm">
+                        <div className="text-accent text-sm font-bold bg-bg-1 px-4 py-2 rounded-full shadow-lg">
+                          {t("Drop files to import")}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
+              )}
+              <div className="workspace-panel-footer">
+                <span>
+                  {mediaItems.length === 0 ? t("No media yet") : (mediaItems.length === 1 ? t("1 item") : t("{count} items", { count: mediaItems.length }))}
+                  {mediaItems.length > 0 && mediaSizeLabel && ` · ${mediaSizeLabel}`}
+                </span>
+                <ShadcnButton type="text" className="p-0 h-auto text-[11px] text-fg-muted" aria-label={t("Sort media")} onClick={cycleNameSort}>
+                  {panelSort && panelSort.column !== "name"
+                    ? t("Sort: {column} {direction}", { column: t(MEDIA_COLUMNS.find(({ id }) => id === panelSort.column)?.title ?? panelSort.column), direction: panelSort.direction === "asc" ? "↑" : "↓" })
+                    : t("Sort: {order} ▾", { order: sortOrder === "none" ? t("Recent") : sortOrder === "asc" ? "A–Z" : "Z–A" })}
+                </ShadcnButton>
               </div>
-            </div>
-            )}
-            <div className="workspace-panel-footer">
-              <span>
-                {mediaItems.length === 0 ? t("No media yet") : (mediaItems.length === 1 ? t("1 item") : t("{count} items", { count: mediaItems.length }))}
-                {mediaItems.length > 0 && mediaSizeLabel && ` · ${mediaSizeLabel}`}
-              </span>
-              <ShadcnButton type="text" className="p-0 h-auto text-[11px] text-fg-muted" aria-label={t("Sort media")} onClick={cycleNameSort}>
-                {panelSort && panelSort.column !== "name"
-                  ? t("Sort: {column} {direction}", { column: t(MEDIA_COLUMNS.find(({ id }) => id === panelSort.column)?.title ?? panelSort.column), direction: panelSort.direction === "asc" ? "↑" : "↓" })
-                  : t("Sort: {order} ▾", { order: sortOrder === "none" ? t("Recent") : sortOrder === "asc" ? "A–Z" : "Z–A" })}
-              </ShadcnButton>
-            </div>
             </>}</div>
           </div>
         );
       case "settings":
         return <WorkspaceSettingsPanel />;
       case "audio":
-        return <div className="workspace-audio-panel flex flex-col h-full min-h-0"><WorkspaceTabs label="Audio sources" value={audioSource === "tts" ? "voiceover" : audioSource} onChange={setAudioSource} options={[{value:"music",label:"Music"},{value:"sfx",label:"Sound FX"},{value:"voiceover",label:"Voiceover"}]} /><div className="flex-1 min-h-0 overflow-auto" {...workspaceTabPanel("Audio sources",audioSource === "tts" ? "voiceover" : audioSource)}>{audioSource === "voiceover" ? <VoiceOverPanel /> : audioSource === "tts" ? <TextToSpeechPanel /> : <Suspense fallback={null}><MusicLibraryPanel source={audioSource === "sfx" ? "sfx" : "music"} /></Suspense>}</div><div className="workspace-audio-footer p-2.5 border-t border-border flex gap-2"><ShadcnButton type="default" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("voiceover")}><AudioLibraryIcon name="voiceover" className="workspace-audio-icon workspace-audio-voice-icon" />{t("Voiceover")}</ShadcnButton><ShadcnButton type="default" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("tts")}><AudioLibraryIcon name="speech" className="workspace-audio-icon workspace-audio-speech-icon" />{t("Text to speech")}</ShadcnButton></div></div>;
+        return <div className="workspace-audio-panel flex flex-col h-full min-h-0"><WorkspaceTabs label="Audio sources" value={audioSource === "tts" ? "voiceover" : audioSource} onChange={setAudioSource} options={[{ value: "music", label: "Music" }, { value: "sfx", label: "Sound FX" }, { value: "voiceover", label: "Voiceover" }]} /><div className="flex-1 min-h-0 overflow-auto" {...workspaceTabPanel("Audio sources", audioSource === "tts" ? "voiceover" : audioSource)}>{audioSource === "voiceover" ? <VoiceOverPanel /> : audioSource === "tts" ? <TextToSpeechPanel /> : <Suspense fallback={null}><MusicLibraryPanel source={audioSource === "sfx" ? "sfx" : "music"} /></Suspense>}</div><div className="workspace-audio-footer p-2.5 border-t border-border flex gap-2"><ShadcnButton type="default" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("voiceover")}><AudioLibraryIcon name="voiceover" className="workspace-audio-icon workspace-audio-voice-icon" />{t("Voiceover")}</ShadcnButton><ShadcnButton type="default" className="flex-1 h-8 text-xs" onClick={() => setAudioSource("tts")}><AudioLibraryIcon name="speech" className="workspace-audio-icon workspace-audio-speech-icon" />{t("Text to speech")}</ShadcnButton></div></div>;
       case "graphics":
         return <Suspense fallback={null}><WorkspaceGraphicsPanel backgrounds={BACKGROUND_PRESETS} onImportBackground={handleImportBackground} generatingBackground={generatingBackground} /></Suspense>;
       case "text":

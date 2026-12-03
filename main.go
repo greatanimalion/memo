@@ -12,6 +12,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 
 	"memo/internal/db"
+	"memo/internal/ffmpeg"
 	"memo/internal/server"
 )
 
@@ -65,6 +66,7 @@ func main() {
 }
 
 func (a *App) shutdown(ctx context.Context) {
+	ffmpeg.CloseDefault()
 	stopCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	apiServer.Stop(stopCtx)

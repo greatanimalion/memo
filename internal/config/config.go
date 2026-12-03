@@ -69,3 +69,9 @@ func DBPath() string    { return filepath.Join(DataDir(), "storage.db") }
 func UploadDir() string { return filepath.Join(DataDir(), "uploads") }
 func FilesDir() string  { return filepath.Join(UploadDir(), "files") }
 func ImagesDir() string { return filepath.Join(UploadDir(), "images") }
+
+// VideoDir 是视频板块的资产根目录（位于 /uploads 静态服务范围内）。
+func VideoDir() string { return filepath.Join(UploadDir(), "video") }
+
+// VideoJobsDir 保存 ffmpeg 作业的临时输入/产物，由 TTL 清理。
+func VideoJobsDir() string { return filepath.Join(VideoDir(), "jobs") }

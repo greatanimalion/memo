@@ -26,7 +26,8 @@ func NewRouter(token string) http.Handler {
 
 	r.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.Body != nil {
+			// ffmpeg 上传/产物接口自行按流式限制处理，避免被 100MB 上限截断。
+			if r.Body != nil && !strings.HasPrefix(r.URL.Path, "/api/ffmpeg/") {
 				r.Body = http.MaxBytesReader(w, r.Body, 100<<20)
 			}
 			next.ServeHTTP(w, r)
@@ -42,6 +43,7 @@ func NewRouter(token string) http.Handler {
 		registerEntityRoutes(api)
 		registerChatRoutes(api)
 		registerBookAgentRoutes(api)
+		registerFFmpegRoutes(api)
 	})
 
 	return r

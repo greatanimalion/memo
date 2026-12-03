@@ -1,6 +1,4 @@
-import { Input, Button, Menu, Popover, theme } from "antd";
-
-
+import { Input, Button, Popover } from "antd";
 import React, {
   lazy,
   Suspense,
@@ -17,12 +15,6 @@ import {
   Pencil,
   FileVideo,
 } from "@video-app/icons/lucide-compat";
-
-
-
-
-
-
 import { useProjectStore } from "../../stores/project-store";
 import {
   autoSaveManager,
@@ -50,9 +42,32 @@ function formatTimeAgo(timestamp: number): string {
   return translateNow("{days}d ago", { days });
 }
 
+function ProjectMenuItem({ icon, title, description, disabled, onClick }: {
+  icon: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex w-full cursor-pointer items-start gap-2.5 rounded-[7px] px-2.5 py-2 text-left transition-colors hover:bg-bg-3 focus-visible:bg-bg-3 active:bg-bg-3 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+    >
+      <span className="mt-0.5 shrink-0 text-(--text-secondary)">{icon}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate text-[13px] font-medium leading-[1.35] text-(--text-primary)">{title}</span>
+        {description && <span className="truncate text-[11.5px] leading-4 text-(--text-secondary)">{description}</span>}
+      </span>
+    </button>
+  );
+}
+
 export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?: React.ReactNode }> = ({ trigger, menuContent }) => {
   const t = useT();
-  const { token } = theme.useToken();
   const { project, createNewProject, recoverFromAutoSave, renameProject } = useProjectStore();
   const [isOpen, setIsOpen] = useState(false);
   const [savedProjects, setSavedProjects] = useState<AutoSaveMetadata[]>([]);
@@ -152,51 +167,6 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
 
   const otherProjects = savedProjects.filter((s) => s.projectId !== project.id);
 
-  // 两行式菜单项：主标题 + 次要说明，高度交给内容撑开。
-  const twoLineLabel = (title: string, description?: string) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 2, paddingBlock: 2, minWidth: 0 }}>
-      <span style={{ fontSize: 13, fontWeight: 500 }}>{title}</span>
-      {description && (
-        <span style={{ fontSize: 11.5, lineHeight: "16px", color: token.colorTextTertiary }}>{description}</span>
-      )}
-    </div>
-  );
-  const rowStyle: React.CSSProperties = { height: "auto", paddingBlock: 8, marginInline: 4, borderRadius: 7 };
-
-  const menuItems: any[] = [
-    {
-      key: "backups",
-      icon: <FolderOpen size={15} aria-hidden />,
-      style: rowStyle,
-      label: twoLineLabel(t("Project backups"), t("Download or open a project with media")),
-      onClick: () => {
-        setIsOpen(false);
-        setFilesOpen(true);
-      },
-    },
-    {
-      key: "new",
-      icon: <Plus size={15} aria-hidden />,
-      disabled: isLoading,
-      style: rowStyle,
-      label: twoLineLabel(t("New Project"), t("Start fresh with a new canvas")),
-      onClick: () => { void handleNewProject(); },
-    },
-    ...(otherProjects.length > 0 ? [{
-      type: "group" as const,
-      key: "recent",
-      label: t("Recent Projects"),
-      children: otherProjects.map((save) => ({
-        key: save.id,
-        icon: <FolderOpen size={15} aria-hidden />,
-        disabled: isLoading,
-        style: rowStyle,
-        label: twoLineLabel(save.projectName, formatTimeAgo(save.timestamp)),
-        onClick: () => { void handleSwitchProject(save.id); },
-      })),
-    }] : []),
-  ];
-
   return (
     <div className="relative min-w-0 max-w-full">
       <Popover
@@ -208,13 +178,13 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
         trigger="click"
         arrow={false}
         placement="bottomLeft"
-        content={<div aria-label={t("Project menu")} style={{ width: 300, maxHeight: "min(70vh, 480px)", overflowY: "auto", color: token.colorText }}>
-          <div style={{ padding: 12, borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
-            <div style={{ marginBottom: 8, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: token.colorTextTertiary }}>
+        content={<div aria-label={t("Project menu")} className="w-[300px] max-h-[min(70vh,480px)] overflow-y-auto text-(--text-primary)">
+          <div className="border-b border-border p-3">
+            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-(--text-secondary)">
               {t("Current Project")}
             </div>
             {isEditing ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <div className="flex items-center gap-1.5">
                 <Input
                   ref={inputRef as any}
                   size="small"
@@ -223,7 +193,7 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
                   onKeyDown={handleKeyDown}
                   aria-label={t("Project name")}
                   onChange={(event) => setEditName(event.currentTarget.value)}
-                  style={{ flex: 1, minWidth: 0 }}
+                  className="min-w-0 flex-1"
                 />
                 <Button
                   type="primary"
@@ -235,9 +205,9 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
                 />
               </div>
             ) : (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <FileVideo size={15} aria-hidden style={{ flexShrink: 0, color: token.colorPrimary }} />
-                <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 13, fontWeight: 500 }}>
+              <div className="flex items-center gap-2">
+                <FileVideo size={15} aria-hidden className="shrink-0 text-primary" />
+                <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
                   {project.name}
                 </span>
                 <Button
@@ -251,14 +221,40 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
               </div>
             )}
           </div>
-          <Menu
-            mode="vertical"
-            selectable={false}
-            items={menuItems}
-            style={{ background: "transparent", borderInlineEnd: 0, paddingBlock: 4 }}
-          />
+          <div role="menu" className="flex flex-col gap-0.5 p-1">
+            <ProjectMenuItem
+              icon={<FolderOpen size={15} aria-hidden />}
+              title={t("Project backups")}
+              description={t("Download or open a project with media")}
+              onClick={() => { setIsOpen(false); setFilesOpen(true); }}
+            />
+            <ProjectMenuItem
+              icon={<Plus size={15} aria-hidden />}
+              title={t("New Project")}
+              description={t("Start fresh with a new canvas")}
+              disabled={isLoading}
+              onClick={() => { void handleNewProject(); }}
+            />
+            {otherProjects.length > 0 && (
+              <>
+                <div className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-(--text-secondary)">
+                  {t("Recent Projects")}
+                </div>
+                {otherProjects.map((save) => (
+                  <ProjectMenuItem
+                    key={save.id}
+                    icon={<FolderOpen size={15} aria-hidden />}
+                    title={save.projectName}
+                    description={formatTimeAgo(save.timestamp)}
+                    disabled={isLoading}
+                    onClick={() => { void handleSwitchProject(save.id); }}
+                  />
+                ))}
+              </>
+            )}
+          </div>
           {menuContent && (
-            <div style={{ padding: 6, borderTop: `1px solid ${token.colorBorderSecondary}` }}>{menuContent}</div>
+            <div className="border-t border-border p-1.5">{menuContent}</div>
           )}
         </div>}
       >

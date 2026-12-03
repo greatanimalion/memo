@@ -258,7 +258,6 @@ export const Toolbar: React.FC = () => {
         </Suspense>
       )}
       <ProjectSwitcher trigger={<ShadcnButton type="text" className="workspace-brand p-0 h-auto" aria-label={t("Project menu")}>
-        <img src={`${import.meta.env.BASE_URL}icons/editor-reel.svg`} alt="" />OpenReel
       </ShadcnButton>} />
       <EditorMenuBar onExport={openExportDialog} onQuickExport={handleQuickExport} onCompress={() => setIsCompressOpen(true)} />
       <div className="workspace-project">

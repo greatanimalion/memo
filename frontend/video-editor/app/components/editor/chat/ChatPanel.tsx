@@ -41,10 +41,8 @@ const SUGGESTIONS: ReadonlyArray<string> = CHAT_STARTER_PROMPTS.map((p) => p.tex
 
 function EmptyState({
   hasOpenProject,
-  compact = false,
 }: {
   hasOpenProject: boolean;
-  compact?: boolean;
 }): JSX.Element {
   const t = useT();
   const send = useChatStore((s) => s.send);
@@ -77,7 +75,7 @@ function EmptyState({
           {t("Connect a model")}
         </ShadcnButton>
       )}
-      {hasOpenProject && ready && !compact && (
+      {hasOpenProject && ready && (
         <div className="mt-4 w-full space-y-1.5">
           {SUGGESTIONS.map((s) => (
             <ShadcnButton
@@ -196,7 +194,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
                 : []),
             ];
   const conversation = <>
-    {messages.length === 0 ? <EmptyState hasOpenProject={hasOpenProject} compact={false}/> : messages.map((message, index) =>
+    {messages.length === 0 ? <EmptyState hasOpenProject={hasOpenProject}/> : messages.map((message, index) =>
       <ChatMessage key={message.id} message={message} pending={busy && index === messages.length - 1 && message.role === "assistant"}/>
     )}
     {keepGoing && <ShadcnButton htmlType="button" type="default" size="small" disabled={busy} onClick={() => void useChatStore.getState().send("Continue where you left off.")}

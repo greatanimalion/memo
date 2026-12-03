@@ -283,3 +283,6 @@ routes/index.tsx  (主应用 createHashRouter)
 - [x] P2 3.2：删除 `useAnalytics` 与 Toolbar 中的 posthog 埋点。
 - [ ] P2 3.2 保留（功能在用）：kieai AI 生图、collab 协作、agent/MCP、`api-proxy`（ElevenLabs）、`desktop-ingest` 的 Web 部分、project-lock/project-manager 的无 bridge guard、`webkitSpeechRecognition` 语音编辑。
 - [ ] P2 3.2 剩余需产品决策后再删除（如确认不需要协作/云 AI/语音编辑）。
+- [x] 冗余文件清理：删除 27 个零引用模块（`WhichProjectDialog`/`which-project-prompt`、`ProjectManagerDialog`、`SearchModal`、`CompositionWindow`、`SceneDetectionDialog`、`ScriptViewDialog`、`KieAIPollerHost`、`useCollabInvite`、`useEditorPreload`+`editor-loader`、`native-*` 三件套、`mcp-listener`、`export-job-runner`、`ai-connection-test`、`ollama-detect`、`template-catalog`、`template-customization`、`raw-thumbnails`、`raw-worker-client`、`font-fixtures`、`export-chapters-metadata`、`project-creation`、`McpPanel`、`WatchFoldersPanel`），并清理 `SettingsDialog` 的死导入与 desktop 专属 tab。
+- [x] 修复 `SettingsDialog` 空壳：`items` 恢复映射 General / AI Editor / API Keys / Render cache 四个面板，`RenderCachePanel` 保持懒加载；`SettingsTab` 去掉 mcp / watch-folders。
+- [ ] 待确认的冗余/断链：场景检测的 store 与触发按钮仍在但对话框已无；`openLinkedCompositionWindow` 无对应窗口组件；`posthog-js` 依赖已无引用；`project-lock`/`desktop-ingest` 的 no-op 层保留。

@@ -6,7 +6,6 @@ import { Flag, X } from "@video-app/icons/lucide-compat";
 import type { Marker } from "@openreel/core";
 import { useT } from "@openreel/i18n/react";
 import { MARKER_COLORS } from "../../../services/marker-commands";
-import { OPEN_COMMENT_COLOR, RESOLVED_COMMENT_COLOR } from "../../../services/review-commands";
 
 type DragMode = "move" | "start" | "end";
 
@@ -151,31 +150,12 @@ export const MarkerIndicator: React.FC<MarkerIndicatorProps> = ({
     window.addEventListener("mouseup", onUp);
   };
 
-  const isComment = marker.author !== undefined || marker.status !== undefined;
-  const resolvedComment = marker.status === "resolved";
-  const tooltip = [marker.author ? `${marker.author}:` : "", marker.label, marker.comment && marker.comment !== marker.label ? marker.comment : ""]
-    .filter(Boolean)
-    .join(" ");
-
   const menuItems = [
     {
       label: (<>{t("Edit marker")}</>),
       onClick: () => onEdit?.(marker.id),
       disabled: !onEdit,
     },
-    ...(isComment
-      ? [
-          {
-            label: (<>{t(resolvedComment ? "Reopen comment" : "Resolve comment")}</>),
-            onClick: () =>
-              onUpdate?.(marker.id, {
-                status: resolvedComment ? "open" : "resolved",
-                color: resolvedComment ? OPEN_COMMENT_COLOR : RESOLVED_COMMENT_COLOR,
-              }),
-            disabled: !onUpdate,
-          },
-        ]
-      : []),
     {
       label: (<>{t("Change colour")}</>),
       disabled: !onUpdate,
@@ -205,10 +185,9 @@ export const MarkerIndicator: React.FC<MarkerIndicatorProps> = ({
         <div
           data-testid={isRange ? "ruler-marker-range" : "ruler-marker"}
             data-marker-id={marker.id}
-            data-review-status={isComment ? (resolvedComment ? "resolved" : "open") : undefined}
-            title={isComment ? tooltip : [marker.label, marker.comment].filter(Boolean).join(": ")}
+            title={[marker.label, marker.comment].filter(Boolean).join(": ")}
             className={`absolute bottom-0 z-10 h-[10px] ${drag ? "cursor-grabbing" : "cursor-grab"}`}
-            style={{ left: `${x}px`, width: isRange ? `${barWidth}px` : 0, opacity: resolvedComment ? 0.55 : undefined }}
+            style={{ left: `${x}px`, width: isRange ? `${barWidth}px` : 0 }}
             onMouseDown={beginDrag("move")}
             onClick={(event) => event.stopPropagation()}
             onDoubleClick={handleDoubleClick}

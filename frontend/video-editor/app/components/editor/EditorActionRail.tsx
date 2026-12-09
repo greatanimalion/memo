@@ -11,7 +11,6 @@ import {
   BookText,
   SlidersHorizontal,
   Bookmark,
-  MessageCircle,
   History,
   FolderSearch,
   Tags,
@@ -38,7 +37,6 @@ const tools = [
   ["markers", "Markers", Bookmark],
   ["browser", "Media Browser", FolderSearch],
   ["metadata", "Metadata", Tags],
-  ["comments", "Comments", MessageCircle],
   ["versions", "Versions", History],
 ] as const;
 

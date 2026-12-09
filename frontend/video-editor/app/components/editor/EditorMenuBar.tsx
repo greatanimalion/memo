@@ -298,7 +298,6 @@ export function EditorMenuBar({
       { label: t("Markers"), action: section("markers") },
       { label: t("Media Browser"), action: section("browser") },
       { label: t("Metadata"), action: section("metadata") },
-      { label: t("Review comments"), action: section("comments") },
       { label: t("Version history"), action: section("versions") },
       { label: t("Project templates"), action: section("templates") },
       null,

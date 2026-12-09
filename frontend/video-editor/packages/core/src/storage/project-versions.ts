@@ -16,8 +16,6 @@ export interface VersionSummary {
   readonly clips: number;
   readonly sequences: number;
   readonly markers: number;
-  readonly comments: number;
-  readonly openComments: number;
   readonly mediaItems: number;
   readonly width: number;
   readonly height: number;
@@ -62,15 +60,12 @@ export const DEFAULT_VERSION_POLICY: VersionPolicy = {
 export function summarizeProject(project: Project): VersionSummary {
   const tracks = project.timeline.tracks;
   const markers = project.timeline.markers ?? [];
-  const comments = markers.filter((m) => m.author !== undefined || m.status !== undefined);
   return {
     duration: project.timeline.duration,
     tracks: tracks.length,
     clips: tracks.reduce((sum, track) => sum + track.clips.length, 0),
     sequences: project.sequences?.length ?? 1,
     markers: markers.length,
-    comments: comments.length,
-    openComments: comments.filter((m) => m.status !== "resolved").length,
     mediaItems: project.mediaLibrary.items.length,
     width: project.settings.width,
     height: project.settings.height,

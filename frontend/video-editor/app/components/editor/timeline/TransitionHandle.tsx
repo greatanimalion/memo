@@ -238,6 +238,7 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = React.memo(func
       aria-pressed={isSelected}
       data-transition-id={transition?.id}
       data-timeline-transition
+      data-active={isActive ? "true" : undefined}
       // Until the pointer or focus reaches the badge it is a plain button: the Radix dropdown chain
       // (about 15 components per cut, hundreds per lane) mounts on first contact instead of with every cut.
       onPointerDownCapture={watchForDoublePress}
@@ -273,7 +274,7 @@ export const TransitionHandle: React.FC<TransitionHandleProps> = React.memo(func
           setOpen(true);
         }
       }}
-      className={`${trimToolActive ? "pointer-events-none" : "pointer-events-auto"} flex items-center justify-center rounded-[3px] p-0 border transition-colors ${isActive ? "border-accent bg-accent/20 text-(--text-primary)" : "border-border-strong bg-bg-2 text-(--text-muted) hover:border-accent"}`}
+      className={`workspace-transition-handle ${trimToolActive ? "pointer-events-none" : "pointer-events-auto"} flex items-center justify-center rounded-[3px] p-0 border transition-colors ${isActive ? "border-accent bg-accent/20 text-(--text-primary)" : "border-border-strong bg-bg-2 text-(--text-muted) hover:border-accent"}`}
       style={{
         width: BADGE_SIZE,
         height: transition ? 34 : 18,

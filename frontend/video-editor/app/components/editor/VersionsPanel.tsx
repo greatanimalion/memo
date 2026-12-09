@@ -34,7 +34,6 @@ function Detail({ version }: { version: ProjectVersionMeta }) {
     ["Sequences", String(s.sequences)],
     ["Media items", String(s.mediaItems)],
     ["Markers", String(s.markers)],
-    ["Comments", `${s.comments} (${s.openComments} open)`],
     ["Size", formatBytes(version.bytes)],
   ];
   return (

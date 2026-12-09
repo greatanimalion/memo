@@ -397,7 +397,6 @@ export type {
   SourceSearchOptions,
   SourceSearchHit,
 } from "./captions/source-transcript";
-export * from "./review/review-comments";
 export { nextMarker, prevMarker, markersInRange, markerAt, sortMarkers } from "./editing/marker-nav";
 export type { MarkerNavOptions } from "./editing/marker-nav";
 export {

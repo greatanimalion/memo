@@ -1503,12 +1503,63 @@
   letter-spacing: normal;
 }
 .workspace-timeline-scroll { background: var(--tl-bg); }
-.workspace-timeline-scroll[data-timeline-tool="hand"],
-.workspace-timeline-scroll[data-timeline-tool="hand"] * { cursor: grab !important; }
-.workspace-timeline-scroll[data-timeline-tool="zoom"],
-.workspace-timeline-scroll[data-timeline-tool="zoom"] * { cursor: zoom-in !important; }
-.workspace-timeline-scroll[data-timeline-tool="zoom"][data-zoom-out="true"],
-.workspace-timeline-scroll[data-timeline-tool="zoom"][data-zoom-out="true"] * { cursor: zoom-out !important; }
+/* Transition badge between adjacent clips. antd button defaults (padding / min-width / transparent
+   text-button border) otherwise collapse this icon-only 18px badge into a dot. */
+.workspace-timeline-scroll .ant-btn.workspace-transition-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg-2);
+  color: var(--text-muted);
+  box-shadow: none;
+  line-height: 1;
+}
+.workspace-timeline-scroll .ant-btn.workspace-transition-handle:hover {
+  border-color: var(--accent);
+  background: var(--bg-2);
+  color: var(--text-primary);
+}
+.workspace-timeline-scroll .ant-btn.workspace-transition-handle[data-active="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--text-primary);
+}
+/* Draggable divider between the track-header column and the lanes. */
+.workspace-timeline-splitter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  transform: translateX(-50%);
+  z-index: 30;
+  cursor: col-resize;
+  touch-action: none;
+}
+.workspace-timeline-splitter::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+.workspace-timeline-splitter:hover::after,
+.workspace-timeline-splitter:active::after {
+  background: var(--accent);
+}
+.workspace-timeline-scroll[data-timeline-tool="hand"] .workspace-timeline-lanes,
+.workspace-timeline-scroll[data-timeline-tool="hand"] .workspace-timeline-lanes * { cursor: grab !important; }
+.workspace-timeline-scroll[data-timeline-tool="zoom"] .workspace-timeline-lanes,
+.workspace-timeline-scroll[data-timeline-tool="zoom"] .workspace-timeline-lanes * { cursor: zoom-in !important; }
+.workspace-timeline-scroll[data-timeline-tool="zoom"][data-zoom-out="true"] .workspace-timeline-lanes,
+.workspace-timeline-scroll[data-timeline-tool="zoom"][data-zoom-out="true"] .workspace-timeline-lanes * { cursor: zoom-out !important; }
 .workspace-timeline-scroll[data-timeline-tool="trackSelectForward"] [data-timeline-clip],
 .workspace-timeline-scroll[data-timeline-tool="trackSelectBackward"] [data-timeline-clip] { cursor: cell; }
 .workspace-timeline-empty strong {

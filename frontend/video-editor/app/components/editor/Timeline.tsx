@@ -110,9 +110,12 @@ const TRACK_LAYER_FILTERS: readonly {
   ];
 
 const ADD_TRACK_ROW_HEIGHT = 36;
+const DEFAULT_HEADER_WIDTH = 169;
+const MIN_HEADER_WIDTH = 120;
+const MAX_HEADER_WIDTH = 420;
+const HEADER_WIDTH_STORAGE_KEY = "openreel.timeline.headerWidth";
 const NO_SELECTED_CLIPS: string[] = [];
 const NO_GRAPHICS: Array<{ instance: GraphicInstance; anchorId: string }> = [];
-const TIMELINE_SCROLLBAR_SIZE = 10;
 
 // Small, mockup-styled timeline tool button
 const TLTool = ({
@@ -147,7 +150,19 @@ const TLTool = ({
 
 export const Timeline: React.FC = () => {
   const t = useT();
-  const headerWidth = 169;
+  const [headerWidth, setHeaderWidth] = useState<number>(() => {
+    try {
+      const stored = Number(localStorage.getItem(HEADER_WIDTH_STORAGE_KEY));
+      if (Number.isFinite(stored) && stored >= MIN_HEADER_WIDTH) {
+        return Math.min(stored, MAX_HEADER_WIDTH);
+      }
+    } catch {
+      // Storage unavailable; fall back to the default width.
+    }
+    return DEFAULT_HEADER_WIDTH;
+  });
+  const headerWidthRef = useRef(headerWidth);
+  headerWidthRef.current = headerWidth;
   const containerRef = useRef<HTMLDivElement>(null);
   const tracksRef = useRef<HTMLDivElement>(null);
   const trackHeadersRef = useRef<HTMLDivElement>(null);
@@ -277,10 +292,8 @@ export const Timeline: React.FC = () => {
   const {
     pixelsPerSecond,
     scrollX: viewportScrollX,
-    scrollY,
     viewportWidth,
     setScrollX,
-    setScrollY,
     setViewportDimensions,
     zoomIn,
     zoomOut,
@@ -295,10 +308,8 @@ export const Timeline: React.FC = () => {
   } = useTimelineStore(useShallow(state => ({
     pixelsPerSecond: state.pixelsPerSecond,
     scrollX: state.scrollX,
-    scrollY: state.scrollY,
     viewportWidth: state.viewportWidth,
     setScrollX: state.setScrollX,
-    setScrollY: state.setScrollY,
     setViewportDimensions: state.setViewportDimensions,
     zoomIn: state.zoomIn,
     zoomOut: state.zoomOut,
@@ -328,7 +339,7 @@ export const Timeline: React.FC = () => {
   const scrubAudio = useScrubAudioStore((s) => s.enabled);
   const toggleScrubAudio = useScrubAudioStore((s) => s.toggle);
   const tool = useEditorWorkspaceStore(s => s.timelineTool);
-  const navTools = useTimelineNavTools(tracksRef, true);
+  const navTools = useTimelineNavTools(tracksRef, true, headerWidth);
   const [showLayersPanel, setShowLayersPanel] = useState(false);
   const [trackLayerQuery, setTrackLayerQuery] = useState("");
   const [trackLayerFilter, setTrackLayerFilter] =
@@ -585,7 +596,9 @@ export const Timeline: React.FC = () => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const rect = el.getBoundingClientRect();
-        const pointerX = e.clientX - rect.left;
+        // The sticky header column is not part of the time scale.
+        const pointerX = e.clientX - rect.left - headerWidthRef.current;
+        if (pointerX < 0) return;
         const { pixelsPerSecond: pps, setZoom: applyZoom } =
           useTimelineStore.getState();
         const inset = 0;
@@ -802,17 +815,64 @@ export const Timeline: React.FC = () => {
     clearSelection();
   }, [clearSelection]);
 
+  const handleHeaderSplitterPointerDown = useCallback((e: React.PointerEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const content = containerRef.current;
+    if (!content) return;
+
+    const contentLeft = content.getBoundingClientRect().left;
+    const maxWidth = Math.min(MAX_HEADER_WIDTH, content.clientWidth - 220);
+    document.body.style.cursor = "col-resize";
+
+    let frame: number | null = null;
+    let latest = headerWidthRef.current;
+    const apply = () => {
+      frame = null;
+      setHeaderWidth(latest);
+    };
+    const move = (event: PointerEvent) => {
+      latest = Math.max(
+        MIN_HEADER_WIDTH,
+        Math.min(maxWidth, event.clientX - contentLeft),
+      );
+      if (frame === null) frame = requestAnimationFrame(apply);
+    };
+    const stop = () => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+      }
+      setHeaderWidth(latest);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      document.body.style.cursor = "";
+      try {
+        localStorage.setItem(HEADER_WIDTH_STORAGE_KEY, String(latest));
+      } catch {
+        // Storage unavailable; the width still applies for this session.
+      }
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  }, []);
+
   const handleBoxSelectionStart = useCallback(
     (e: React.MouseEvent) => {
       if (e.button !== 0) return;
       if ((e.target as HTMLElement).closest("[data-timeline-clip]")) return;
+      if ((e.target as HTMLElement).closest("[data-timeline-headers]")) return;
 
-      const rect = tracksRef.current?.getBoundingClientRect();
-      if (!rect) return;
+      const el = tracksRef.current;
+      const rect = el?.getBoundingClientRect();
+      if (!el || !rect) return;
 
-      // Convert viewport coordinates to timeline coordinates by accounting for scroll position
-      const x = e.clientX - rect.left + scrollX;
-      const y = e.clientY - rect.top + scrollY;
+      // Convert viewport coordinates to timeline coordinates, skipping the sticky header column.
+      const x = e.clientX - rect.left - headerWidth + el.scrollLeft;
+      const y = e.clientY - rect.top + el.scrollTop;
 
       setIsBoxSelecting(true);
       setSelectionBox({
@@ -823,18 +883,19 @@ export const Timeline: React.FC = () => {
         additive: e.shiftKey || e.metaKey || e.ctrlKey,
       });
     },
-    [scrollX, scrollY],
+    [headerWidth],
   );
 
   const handleBoxSelectionMove = useCallback(
     (e: React.MouseEvent) => {
       if (!isBoxSelecting || !selectionBox) return;
 
-      const rect = tracksRef.current?.getBoundingClientRect();
-      if (!rect) return;
+      const el = tracksRef.current;
+      const rect = el?.getBoundingClientRect();
+      if (!el || !rect) return;
 
-      const x = e.clientX - rect.left + scrollX;
-      const y = e.clientY - rect.top + scrollY;
+      const x = e.clientX - rect.left - headerWidth + el.scrollLeft;
+      const y = e.clientY - rect.top + el.scrollTop;
 
       setSelectionBox({
         ...selectionBox,
@@ -842,7 +903,7 @@ export const Timeline: React.FC = () => {
         currentY: y,
       });
     },
-    [isBoxSelecting, selectionBox, scrollX, scrollY],
+    [isBoxSelecting, selectionBox, headerWidth],
   );
 
   const handleBoxSelectionEnd = useCallback(() => {
@@ -1541,64 +1602,6 @@ export const Timeline: React.FC = () => {
 
         <div className="flex-1 flex overflow-hidden">
           <div
-            ref={trackHeadersRef}
-            data-testid="timeline-track-headers-scroll"
-            style={{ width: headerWidth }}
-            className="bg-bg-1 border-r border-border shrink-0 z-20 overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain"
-            onDragOverCapture={handleTrackDragOver}
-            onScroll={(e) => {
-              const nextScrollTop = e.currentTarget.scrollTop;
-              const timeline = tracksRef.current;
-              if (timeline && Math.abs(timeline.scrollTop - nextScrollTop) > 0.5) {
-                timeline.scrollTop = nextScrollTop;
-              }
-              setScrollY(nextScrollTop);
-            }}
-          >
-            <div className="flex flex-col">
-              {visualOrderTracks.map((track, i) => {
-                const keyframeCount = track.clips.reduce(
-                  (sum, clip) => sum + (clip.keyframes?.length || 0),
-                  0
-                );
-                return (
-                  <div
-                    key={track.id}
-                    className={draggedTrackId === track.id ? "opacity-50" : ""}
-                  >
-                    <TrackHeader
-                      track={track}
-                      active={track.id === primarySelectedTrackId}
-                      audioDivider={audioDividerTrackIds.has(track.id)}
-                      index={i}
-                      onDragStart={handleTrackDragStart}
-                      onDragOver={handleTrackDragOver}
-                      onDrop={handleTrackDrop}
-                      onDragEnd={stopTrackDrag}
-                      keyframeCount={keyframeCount}
-                    />
-                    {automationLaneTracks[track.id] ? <TrackAutomationHeaderRows track={track} /> : null}
-                  </div>
-                );
-              })}
-              <ShadcnButton type="text" size="small"
-                htmlType="button"
-                onClick={() =>
-                  addTrack("video", undefined, { mode: "standard" })
-                }
-                className="mx-3 my-1 h-7 flex items-center justify-center gap-1.5 rounded-[7px] border border-dashed border-border-strong text-(--text-muted) hover:text-(--text-secondary) hover:border-fg-3 transition-colors"
-                aria-label={t("Add track")}
-              >
-                <Plus size={16} aria-hidden />
-              </ShadcnButton>
-              <div
-                aria-hidden="true"
-                style={{ height: TIMELINE_SCROLLBAR_SIZE }}
-              />
-            </div>
-          </div>
-
-          <div
             ref={tracksRef}
             data-testid="timeline-tracks-scroll"
             data-timeline-tool={tool}
@@ -1606,12 +1609,6 @@ export const Timeline: React.FC = () => {
             className="workspace-timeline-scroll flex-1 bg-background relative overflow-auto custom-scrollbar"
             onScroll={(e) => {
               setScrollX(e.currentTarget.scrollLeft);
-              const nextScrollTop = e.currentTarget.scrollTop;
-              const headers = trackHeadersRef.current;
-              if (headers && Math.abs(headers.scrollTop - nextScrollTop) > 0.5) {
-                headers.scrollTop = nextScrollTop;
-              }
-              setScrollY(nextScrollTop);
             }}
             onMouseDown={handleBoxSelectionStart}
             onMouseMove={handleBoxSelectionMove}
@@ -1647,9 +1644,13 @@ export const Timeline: React.FC = () => {
             onDrop={async (e) => {
               e.preventDefault();
 
-              const rect = tracksRef.current?.getBoundingClientRect();
-              if (!rect) return;
-              const x = e.clientX - rect.left + (tracksRef.current?.scrollLeft ?? 0) - timelineInset;
+              const el = tracksRef.current;
+              const rect = el?.getBoundingClientRect();
+              if (!el || !rect) return;
+              const dropViewportX = e.clientX - rect.left;
+              // Drops on the sticky track-header column are not timeline placements.
+              if (dropViewportX < headerWidth) return;
+              const x = dropViewportX - headerWidth + el.scrollLeft - timelineInset;
               const playheadPosition = useTimelineStore.getState().playheadPosition;
               const rawTime = Math.max(0, x / pixelsPerSecond);
 
@@ -1729,11 +1730,58 @@ export const Timeline: React.FC = () => {
               }
             }}
           >
-            {project.timeline.duration === 0 && <div className="workspace-timeline-empty" aria-hidden="true"><MediaLibraryIcon name="stock-start" /><strong>{t("Drag clips here to start your sequence")}</strong><span>{t("Or use + on anything in the media bin · Press")} {keyboardShortcuts.formatShortcut("playback.markLoopStart") || keyboardShortcuts.formatShortcut("file.import")} {t("to import")}</span></div>}
-            <div
-              style={{ width: `${timelineDuration * pixelsPerSecond + timelineInset * 2}px`, paddingLeft: timelineInset, paddingRight: timelineInset }}
-              className="workspace-timeline-lanes min-w-full min-h-full relative"
-            >
+            <div className="flex w-max min-w-full min-h-full">
+              <div
+                ref={trackHeadersRef}
+                data-testid="timeline-track-headers-scroll"
+                data-timeline-headers="true"
+                style={{ width: headerWidth }}
+                className="bg-bg-1 border-r border-border shrink-0 sticky left-0 z-20 self-stretch"
+                onDragOverCapture={handleTrackDragOver}
+              >
+                <div className="flex flex-col">
+                  {visualOrderTracks.map((track, i) => {
+                    const keyframeCount = track.clips.reduce(
+                      (sum, clip) => sum + (clip.keyframes?.length || 0),
+                      0
+                    );
+                    return (
+                      <div
+                        key={track.id}
+                        className={draggedTrackId === track.id ? "opacity-50" : ""}
+                      >
+                        <TrackHeader
+                          track={track}
+                          active={track.id === primarySelectedTrackId}
+                          audioDivider={audioDividerTrackIds.has(track.id)}
+                          index={i}
+                          onDragStart={handleTrackDragStart}
+                          onDragOver={handleTrackDragOver}
+                          onDrop={handleTrackDrop}
+                          onDragEnd={stopTrackDrag}
+                          keyframeCount={keyframeCount}
+                        />
+                        {automationLaneTracks[track.id] ? <TrackAutomationHeaderRows track={track} /> : null}
+                      </div>
+                    );
+                  })}
+                  <ShadcnButton type="text" size="small"
+                    htmlType="button"
+                    onClick={() =>
+                      addTrack("video", undefined, { mode: "standard" })
+                    }
+                    className="mx-3 my-1 h-7 flex items-center justify-center gap-1.5 rounded-[7px] border border-dashed border-border-strong text-(--text-muted) hover:text-(--text-secondary) hover:border-fg-3 transition-colors"
+                    aria-label={t("Add track")}
+                  >
+                    <Plus size={16} aria-hidden />
+                  </ShadcnButton>
+                </div>
+              </div>
+              <div
+                style={{ minWidth: `${timelineDuration * pixelsPerSecond + timelineInset * 2}px`, paddingLeft: timelineInset, paddingRight: timelineInset }}
+                className="workspace-timeline-lanes relative flex-1 min-h-full"
+              >
+                {project.timeline.duration === 0 && <div className="workspace-timeline-empty" aria-hidden="true"><MediaLibraryIcon name="stock-start" /><strong>{t("Drag clips here to start your sequence")}</strong><span>{t("Or use + on anything in the media bin · Press")} {keyboardShortcuts.formatShortcut("playback.markLoopStart") || keyboardShortcuts.formatShortcut("file.import")} {t("to import")}</span></div>}
 
               {navTools.zoomBand ? (
                 <div
@@ -1840,8 +1888,22 @@ export const Timeline: React.FC = () => {
                 />
               )}
             </div>
+            </div>
           </div>
         </div>
+
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t("Resize track headers")}
+          aria-valuemin={MIN_HEADER_WIDTH}
+          aria-valuemax={MAX_HEADER_WIDTH}
+          aria-valuenow={Math.round(headerWidth)}
+          className="workspace-timeline-splitter"
+          style={{ left: headerWidth }}
+          onPointerDown={handleHeaderSplitterPointerDown}
+          onClick={(e) => e.stopPropagation()}
+        />
 
         <Playhead
           pixelsPerSecond={pixelsPerSecond}

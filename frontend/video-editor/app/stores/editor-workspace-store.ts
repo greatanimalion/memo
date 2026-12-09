@@ -26,7 +26,6 @@ export type AssetSection =
   | "markers"
   | "browser"
   | "metadata"
-  | "comments"
   | "versions"
   | "templates"
   | "settings";

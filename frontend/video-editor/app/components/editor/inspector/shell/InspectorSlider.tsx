@@ -57,6 +57,8 @@ export function InspectorSlider({ historyKey, onValueChange, onValueCommit, onPo
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) finish();
     }}
     onChange={values => {
+      // antd 6 hands single sliders a number instead of a one-element array.
+      const list = Array.isArray(values) ? values : [values];
       // Native accessibility adjustments can arrive without a pointer/key
       // gesture. Treat each as a discrete edit and never leave a group open.
       const discrete = !gesture.current;
@@ -68,11 +70,12 @@ export function InspectorSlider({ historyKey, onValueChange, onValueCommit, onPo
         active.history = useProjectStore.getState().actionHistory;
         active.history.beginGroup(`Adjust ${props["aria-label"] ?? "clip property"}`);
       }
-      try { onValueChange?.(values); }
+      try { onValueChange?.(list); }
       finally { if (discrete) finish(); }
     }}
     onChangeComplete={values => {
-      try { onValueCommit?.(values); }
+      const list = Array.isArray(values) ? values : [values];
+      try { onValueCommit?.(list); }
       finally {
         // Radix commits each keyboard step before its value-change callback;
         // key-up, blur or unmount owns the end of a held-key adjustment.

@@ -69,6 +69,8 @@ export function applyTrackSelect(
 export function useTimelineNavTools(
   scroll: RefObject<HTMLDivElement | null>,
   enabled: boolean,
+  /** Width of the sticky track-header column, pinned at the container's left edge. */
+  contentInset = 0,
 ) {
   const tool = useEditorWorkspaceStore((state) => state.timelineTool);
   const [zoomBand, setZoomBand] = useState<{ left: number; width: number } | null>(null);
@@ -129,12 +131,15 @@ export function useTimelineNavTools(
 
   const startZoom = (el: HTMLElement, event: ReactMouseEvent) => {
     const rect = el.getBoundingClientRect();
-    const startX = event.clientX - rect.left;
+    const startX = event.clientX - rect.left - contentInset;
     const startContentX = startX + el.scrollLeft;
     let dragged = false;
     let lastX = startX;
     const move = (input: MouseEvent) => {
-      lastX = Math.max(0, Math.min(el.clientWidth, input.clientX - rect.left));
+      lastX = Math.max(
+        0,
+        Math.min(el.clientWidth - contentInset, input.clientX - rect.left - contentInset),
+      );
       if (!dragged && Math.abs(lastX - startX) >= DRAG_THRESHOLD) dragged = true;
       if (dragged) {
         const endContentX = lastX + el.scrollLeft;
@@ -158,7 +163,7 @@ export function useTimelineNavTools(
         const view = zoomToRange(
           Math.min(startContentX, endContentX) / pixelsPerSecond,
           Math.max(startContentX, endContentX) / pixelsPerSecond,
-          el.clientWidth,
+          el.clientWidth - contentInset,
           LIMITS,
         );
         if (view) applyView(el, view);
@@ -188,8 +193,10 @@ export function useTimelineNavTools(
       return;
     }
     if (tool !== "hand" && tool !== "zoom") return;
-    // Leave the scrollbars alone.
+    // The sticky header column keeps its own interactions (track controls, drag, rename).
     const rect = el.getBoundingClientRect();
+    if (event.clientX - rect.left < contentInset) return;
+    // Leave the scrollbars alone.
     if (event.clientX - rect.left > el.clientWidth || event.clientY - rect.top > el.clientHeight) return;
     event.preventDefault();
     event.stopPropagation();

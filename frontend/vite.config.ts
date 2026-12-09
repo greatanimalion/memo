@@ -24,7 +24,6 @@ const openReelPackages = [
   "agent",
   // 以下包当前嵌入页面未使用，已删除，别名一并关闭
   // "agent-runner",
-  "collab",
   // "creation-bindings",
   // "creation-core",
   "creation-schema",

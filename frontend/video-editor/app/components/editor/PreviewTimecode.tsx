@@ -34,7 +34,7 @@ export function PreviewTimecode({ position, duration, frameRate, disabled = fals
     <Input aria-label={t("Playhead timecode")} aria-describedby={id} title={startTimecode ? t("Go to a frame · {frameRate} fps · sequence timecode starting at {startTimecode}. You can also enter seconds.", { frameRate: String(frameRate), startTimecode: String(startTimecode) }) : t("Go to a frame · {frameRate} fps · HH:MM:SS:FF (non-drop-frame). You can also enter seconds.", { frameRate: String(frameRate) })}
       disabled={disabled} value={editing ? draft : label(position)}
       aria-invalid={error} spellCheck={false}
-      className="h-auto w-[104px] rounded border border-transparent bg-transparent px-1 py-2 text-[length:inherit] leading-[inherit] text-(--text-secondary) outline-none hover:border-border focus:border-accent disabled:opacity-50 md:text-[length:inherit]"
+      className="h-auto w-22! rounded border border-transparent bg-inherit! px-1 py-2 leading-[inherit] text-(--text-secondary) outline-none hover:border-border focus:border-accent disabled:opacity-50 "
       onFocus={() => { cancel.current = false; setError(false); setDraft(label(position)); setEditing(true); useTimelineStore.getState().pause(); }}
       onChange={(event) => { setDraft(event.currentTarget.value); setError(false); }}
       onBlur={() => {

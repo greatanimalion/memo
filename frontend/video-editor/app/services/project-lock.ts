@@ -45,14 +45,7 @@ export function readOnlyMessage(holder: ProjectLockHolder | null = useProjectLoc
 /** The reason edits are refused, or null when the project is editable. */
 export function readOnlyReason(): string | null {
   const state = useProjectLockStore.getState();
-  return state.readOnly ? readOnlyMessage(state.holder) : externalReadOnly;
-}
-
-let externalReadOnly: string | null = null;
-
-/** Another subsystem (a view-only collaboration invite) can make the project read-only; null clears it. */
-export function setExternalReadOnly(reason: string | null): void {
-  externalReadOnly = reason;
+  return state.readOnly ? readOnlyMessage(state.holder) : null;
 }
 
 let sequence = 0;

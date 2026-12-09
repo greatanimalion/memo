@@ -70,7 +70,6 @@ import {
 import { renderSelectedLinkedComposition } from "../services/linked-comp-render";
 import { toggleGainKeyframeAtPlayhead } from "../services/clip-gain-edit";
 import { nudgeSelectedToolEdit } from "../services/timeline-tool-nudge";
-import { useCollabStore } from "../services/collab/collab-store";
 import { useEditPointStore } from "../stores/edit-point-store";
 import {
   clearInOut,
@@ -530,7 +529,6 @@ export function useKeyboardShortcuts() {
       ["view.toggleComparison", () => useColorMonitorStore.getState().toggleComparison()],
       ["view.showShortcuts", () => setShowShortcutsOverlay((open) => !open)],
       ["file.saveAs", () => runSave(true)],
-      ["collab.open", () => useCollabStore.getState().openDialog()],
       ["file.save", () => runSave(false)],
       ["file.import", openMediaImport],
       ["file.export", () => { if (window.openreel?.platform === "desktop") window.dispatchEvent(new CustomEvent("openreel:menu:export")); else useUIStore.getState().openModal("export"); }],

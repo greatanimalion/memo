@@ -26,8 +26,6 @@ import { deriveSourceExportMatch } from "../../services/export-source-match";
 import { useExportRunner, extForFormat, exportFilename, type ExportDeliveryMode } from "../../services/export-runner";
 import { HistoryPanel } from "./inspector/HistoryPanel";
 import { ProjectSwitcher } from "./ProjectSwitcher";
-import { CollaboratorAvatars } from "./CollaboratorAvatars";
-import { connectionOf, useCollabStore } from "../../services/collab/collab-store";
 import { useSettingsStore } from "../../stores/settings-store";
 import { toast } from "../../stores/notification-store";
 import { useT } from "@openreel/i18n/react";
@@ -38,7 +36,6 @@ import { translateNow } from "@openreel/i18n/translate";
 const SettingsDialog = lazy(() => import("./settings/SettingsDialog").then((m) => ({ default: m.SettingsDialog })));
 const AIConnectionDialog = lazy(() => import("./chat/AIConnectionDialog").then((m) => ({ default: m.AIConnectionDialog })));
 const CompressDialog = lazy(() => import("./CompressDialog").then((m) => ({ default: m.CompressDialog })));
-const CollaborationDialog = lazy(() => import("./CollaborationDialog").then((m) => ({ default: m.CollaborationDialog })));
 const ExportDialog = lazy(() => import("./ExportDialog").then((m) => ({ default: m.ExportDialog })));
 const ScreenRecorder = lazy(() => import("./ScreenRecorder").then((m) => ({ default: m.ScreenRecorder })));
 const ProjectPackageDialog = lazy(() => import("./ProjectPackageDialog").then((m) => ({ default: m.ProjectPackageDialog })));
@@ -62,14 +59,10 @@ export const Toolbar: React.FC = () => {
   const [isCompressOpen, setIsCompressOpen] = useState(false);
   // Dialogs are fetched the first time they open and then stay mounted so their close animation still plays.
   const aiConnectionOpen = useEditorWorkspaceStore((s) => s.aiConnectionOpen);
-  const collabOpen = useCollabStore((s) => s.dialogOpen);
   const aiConnectionLatched = useLatch(aiConnectionOpen);
   const compressLatched = useLatch(isCompressOpen);
-  const collabLatched = useLatch(collabOpen);
   const settingsLatched = useLatch(useSettingsStore((state) => state.settingsOpen));
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const collabConnection = useCollabStore((state) => connectionOf(state.snapshot));
-  const openCollabDialog = useCollabStore((state) => state.openDialog);
   const importMedia = useProjectStore((state) => state.importMedia);
   // Export renders the chosen sequence (default: the active one) as if it were open.
   const exportSequenceId = useUIStore((state) => state.exportSequenceId);
@@ -277,10 +270,6 @@ export const Toolbar: React.FC = () => {
           <ShadcnButton type="text"  aria-label={t("Redo")} onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></ShadcnButton>
         </div>
         <ExportQueueButton className="workspace-queue h-7 w-7 text-(--text-secondary)" />
-        <CollaboratorAvatars compact />
-        <ShadcnButton type="text" className="workspace-collab" data-testid="collab-button" data-connection={collabConnection} aria-label={t("Collaborate")} title={t("Edit this project with other people")} onClick={openCollabDialog}>
-          {collabConnection === "off" ? t("Collaborate") : collabConnection === "live" ? t("Live") : collabConnection === "offline" ? t("Offline") : t("Joining…")}
-        </ShadcnButton>
         <ShadcnButton type="default" className="workspace-share" title={t("Back up or package this project")} aria-label={t("Project backup")} onClick={() => setIsShareOpen(true)}>{t("Backup")}</ShadcnButton>
         {/* Export */}
         <EditorExportControl
@@ -326,11 +315,6 @@ export const Toolbar: React.FC = () => {
       {settingsLatched && (
         <Suspense fallback={null}>
           <SettingsDialog />
-        </Suspense>
-      )}
-      {collabLatched && (
-        <Suspense fallback={null}>
-          <CollaborationDialog />
         </Suspense>
       )}
       {isShareOpen && (

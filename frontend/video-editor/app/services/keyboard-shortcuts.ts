@@ -997,16 +997,6 @@ const DEFAULT_SHORTCUTS: ShortcutDefinition[] = [
     enabled: true,
   },
   {
-    id: "collab.open",
-    name: "Collaborate",
-    description: "Start or join a live editing session",
-    category: "file",
-    defaultKey: "cmd+shift+j",
-    currentKey: "cmd+shift+j",
-    action: "collab.open",
-    enabled: true,
-  },
-  {
     id: "file.export",
     name: "Export",
     description: "Export video",

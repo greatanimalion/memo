@@ -31,14 +31,14 @@ export function PreviewTransformControls({ kind, aspectLocked, onToggleAspect, o
   const AspectIcon = aspectLocked ? Lock : LockOpen;
   return <>
     {showBorder && <div className="workspace-transform-border absolute inset-0 pointer-events-none" />}
-    <Button type="text" 
+    <div type="text" 
       aria-label={t("Move selected {kind}", { kind })}
       title={t("Drag to move {kind}", { kind })}
-      className="workspace-transform-move absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full p-0 cursor-move pointer-events-auto"
+      className="workspace-transform-move absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full p-0 cursor-move pointer-events-auto flex items-center justify-center"
       style={moveStyle}
       onMouseDown={onMove}
       onClick={onFocusCanvas}
-    ><Move aria-hidden="true" /></Button>
+    ><Move aria-hidden="true" /></div>
     <Button type="text" size="small"
       aria-label={aspectLocked ? t("Unlock aspect ratio") : t("Lock aspect ratio")}
       aria-pressed={aspectLocked}

@@ -41,7 +41,6 @@ import { GAIN_LINE_MIN_TRACK_HEIGHT } from "./clip-gain-geometry";
 import { openNestClip } from "../../../services/sequence-commands";
 import { SplitEditBadge } from "./SplitEditBadge";
 import { beginClipDragActivity, endClipDragActivity } from "./clip-drag-activity";
-import { RemoteClipSelection } from "./RemotePresence";
 import {
   AUDIO_TYPE_LABELS,
   clipDropOptionsFromModifiers,
@@ -1087,7 +1086,6 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
           }}
         >
       {isSelected && !track.locked && <TimelineTouchMoveHandle label={t("Move {clipName}", { clipName })} onPointerDown={(event) => touchGesture.start(event, handleMouseDown)} />}
-      <RemoteClipSelection clipId={clip.id} />
       {isSelected && <span className="mobile-clip-duration">{clip.duration.toFixed(1)}s</span>}
       {clip.groupId && (
         <span data-testid="clip-group-indicator" title={t("Grouped clip: selects, moves and deletes with its group")} className="pointer-events-none absolute right-1 top-[6px] z-20 flex h-3.5 w-3.5 items-center justify-center rounded-[3px] bg-black/55 text-white">

@@ -163,7 +163,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
                 disabled: busy,
               },
               {
-                label: (<><Link2 />{t("Edit sharing & collaboration")}</>),
+                label: (<><Link2 />{t("Edit JSON & reusable presets")}</>),
                 onClick: () => setSharingOpen(!sharingOpen),
               },
               { type: "divider" },

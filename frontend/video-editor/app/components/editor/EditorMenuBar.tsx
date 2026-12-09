@@ -121,7 +121,6 @@ export function EditorMenuBar({
           action: () => onQuickExport(preset.id),
         })),
       }] : []),
-      { label: t("Collaborate…"), description: t("Edit this project live with other people"), action: command("collab.open"), shortcut: "⇧⌘J" },
       { label: t("Compress video…"), action: onCompress },
       { label: t("Import captions…"), description: t("SRT, WebVTT, SBV, TTML / DFXP / iTT, SCC, MCC or EBU-STL as caption cues (one undo step); anything a format carries that OpenReel cannot show is listed"), disabled: exporting || applying || playbackLocked, action: () => { void import("../../services/caption-file-import").then((module) => module.openCaptionImport()); } },
       { label: t("Embed CEA-608 captions…"), description: t("Write the captions into an exported MP4 / MOV video stream (H.264 SEI), no re-encode"), disabled: exporting || applying || playbackLocked, action: () => { void import("../../services/caption-sei").then((module) => module.openCea608Embed()); } },

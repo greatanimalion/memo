@@ -8844,7 +8844,6 @@ export const Preview: React.FC = () => {
       {/* Shared transport controls, backed by the existing playback engine. */}
       <div className="workspace-preview-controls">
         <div className="workspace-preview-scrub-row"><PreviewScrubber position={playheadPosition} duration={actualEndTime} frameRate={settings.frameRate} disabled={Boolean(playbackLockedReason) || exportState.isExporting} onSeek={seekTo} /></div>
-
         {/* Controls row */}
         <div data-preview-transport className="min-h-12 px-3 py-1 flex flex-wrap items-center gap-2">
         <div data-preview-timecode className="flex items-center gap-2">

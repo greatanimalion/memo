@@ -411,7 +411,6 @@ export const ExportQueueButton: React.FC<{ className?: string }> = ({ className 
     <Button
       htmlType="button"
       type="text"
-      
       className={cn("relative", className)}
       aria-label={t("Export queue")}
       aria-pressed={open}
@@ -422,7 +421,7 @@ export const ExportQueueButton: React.FC<{ className?: string }> = ({ className 
       {active > 0 && (
         <span
           data-testid="export-queue-badge"
-          className="absolute -right-0.5 -top-0.5 min-w-[14px] rounded-full bg-accent px-1 text-[9px] font-semibold leading-[14px] text-white"
+          className="absolute -right-0.5 -top-0.5 min-w-3.5 rounded-full bg-accent px-1 text-[9px] font-semibold leading-[14px] text-white"
         >
           {active}
         </span>

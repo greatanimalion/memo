@@ -264,6 +264,13 @@
   font-size: 12px;
   padding: 0 12px;
 }
+/* 纯图标按钮不继承上面的 12px 文本内边距：28px 宽的按钮扣掉 24px 后
+   内容区只剩 4px，15px 的 SVG 会被 flex 压成一个小点。 */
+.workspace-actions > .workspace-queue {
+  padding: 0;
+  min-width: 28px;
+  flex-shrink: 0;
+}
 .workspace-history {
   display: flex;
   gap: 12px;
@@ -795,24 +802,59 @@
   display: flex;
   align-items: center;
 }
-.workspace-preview-scrub {
-  position: relative;
-  height: 3px;
-  border-radius: 2px;
+.workspace-preview-scrub.ant-slider {
+  flex: 1;
+  min-width: 0;
+  height: 14px;
+  margin: 0;
+  padding: 0;
   cursor: pointer;
 }
-.workspace-preview-scrub::before { content: ""; position: absolute; inset: -6px 0; }
-.workspace-preview-scrub > span:first-child { height: 3px; background: var(--bg-3); }
-.workspace-preview-scrub > span:first-child > span {
+.workspace-preview-scrub.ant-slider .ant-slider-rail,
+.workspace-preview-scrub.ant-slider .ant-slider-track {
+  inset-block-start: 50%;
+  height: 3px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+.workspace-preview-scrub.ant-slider .ant-slider-rail,
+.workspace-preview-scrub.ant-slider:hover .ant-slider-rail {
+  background: var(--bg-3);
+}
+.workspace-preview-scrub.ant-slider .ant-slider-track,
+.workspace-preview-scrub.ant-slider:hover .ant-slider-track {
   background: var(--accent);
 }
-.workspace-preview-scrub [role="slider"] {
+.workspace-preview-scrub.ant-slider-disabled .ant-slider-rail,
+.workspace-preview-scrub.ant-slider-disabled:hover .ant-slider-rail,
+.workspace-preview-scrub.ant-slider-disabled .ant-slider-track,
+.workspace-preview-scrub.ant-slider-disabled:hover .ant-slider-track {
+  background: var(--bg-3);
+}
+.workspace-preview-scrub.ant-slider .ant-slider-handle {
   width: 11px;
   height: 11px;
+  inset-block-start: 50%;
+  margin-block-start: -5.5px;
+}
+.workspace-preview-scrub.ant-slider .ant-slider-handle::after {
+  width: 11px;
+  height: 11px;
+  inset-inline-start: 0;
+  inset-block-start: 0;
   background: #fff;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  box-shadow: none;
+  box-shadow: 0 0 0 2px var(--accent);
+  outline: none;
+}
+.workspace-preview-scrub.ant-slider .ant-slider-handle:hover::after,
+.workspace-preview-scrub.ant-slider .ant-slider-handle:active::after,
+.workspace-preview-scrub.ant-slider .ant-slider-handle:focus::after {
+  width: 11px;
+  height: 11px;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .workspace-preview-controls [data-preview-transport] {
   height: 48px;
@@ -1844,6 +1886,15 @@ button.workspace-track-badge:hover {
   border-color: var(--accent);
 }
 .workspace-preview-area .workspace-transform-border { border: 1px solid var(--accent); }
+/* antd Button 自带 position: relative，且优先级高于 Tailwind 的 absolute，
+   会让缩放点按文档流排列后再叠加 left/top 百分比，整体散到选区框外。
+   这里用更高优先级强制绝对定位，保证 8 个点贴合选区边缘。 */
+.workspace-preview-area .workspace-transform-border,
+.workspace-preview-area .workspace-transform-move,
+.workspace-preview-area .workspace-transform-aspect,
+.workspace-preview-area .workspace-transform-resize {
+  position: absolute;
+}
 .workspace-preview-area .workspace-transform-move {
   color: var(--accent-fg);
   background: var(--accent);
@@ -4376,17 +4427,6 @@ button.workspace-track-badge:hover {
 }
 .editor-shell:not(.editor-compact) .workspace-timeline-lanes [data-audio-divider="true"] {
   border-bottom: 2px solid var(--border-strong); box-shadow: inset 0 -1px var(--border);
-}
-
-/* Live collaboration state on the toolbar button */
-.workspace-actions > .workspace-collab {
-  color: var(--fg-2);
-}
-.workspace-collab[data-connection="live"] {
-  color: var(--status-success, #30a46c);
-}
-.workspace-collab[data-connection="offline"] {
-  color: var(--status-warning, #f76b15);
 }
 
 .workspace-brand-empty {

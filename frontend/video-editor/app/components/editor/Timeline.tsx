@@ -93,7 +93,6 @@ import { SequenceTabs } from "./timeline/SequenceTabs";
 import { useScrubAudioStore } from "../../stores/scrub-audio-store";
 import { TrackAutomationHeaderRows, TrackAutomationRows } from "./timeline/TrackAutomationLanes";
 import { AUTOMATION_LANES_HEIGHT } from "./timeline/track-automation-geometry";
-import { RemotePlayheads } from "./timeline/RemotePresence";
 import { placeSequenceOnTimeline } from "../../services/sequence-commands";
 import { addMarkerAtPlayhead, addRangeMarker, editMarker } from "../../services/marker-commands";
 import { cn } from "@video-app/utils/cn";
@@ -1844,7 +1843,6 @@ export const Timeline: React.FC = () => {
           </div>
         </div>
 
-        <RemotePlayheads pixelsPerSecond={pixelsPerSecond} scrollX={scrollX} headerOffset={headerWidth} />
         <Playhead
           pixelsPerSecond={pixelsPerSecond}
           scrollX={scrollX}

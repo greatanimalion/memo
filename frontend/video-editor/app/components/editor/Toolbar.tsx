@@ -2,7 +2,7 @@
 import { useLatch } from "./use-latch";
 import { useAIConnectionStore } from "../../stores/ai-connection-store";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
-import { Button as ShadcnButton, Input } from "antd";
+import { Button, Input } from "antd";
 
 import { EditorHeaderIcon } from "./EditorHeaderIcon";
 import { EditorExportControl } from "./EditorExportControl";
@@ -250,8 +250,8 @@ export const Toolbar: React.FC = () => {
           <AIConnectionDialog />
         </Suspense>
       )}
-      <ProjectSwitcher trigger={<ShadcnButton type="text" className="workspace-brand p-0 h-auto" aria-label={t("Project menu")}>
-      </ShadcnButton>} />
+      <ProjectSwitcher trigger={<Button type="text" className="workspace-brand p-0 h-auto" aria-label={t("Project menu")}>
+      </Button>} />
       <EditorMenuBar onExport={openExportDialog} onQuickExport={handleQuickExport} onCompress={() => setIsCompressOpen(true)} />
       <div className="workspace-project">
         <Input aria-label={t("Project name")} value={projectNameDraft} onChange={(e) => setProjectNameDraft(e.target.value)}
@@ -262,15 +262,15 @@ export const Toolbar: React.FC = () => {
       </div>
       <div className="workspace-actions">
         <div role="group" aria-label={t("Editing mode")} className="workspace-mode">
-          <ShadcnButton type="text" aria-pressed={!aiMode} onClick={() => useUIStore.getState().setPanelVisible("agentChat", false)}>{t("Manual")}</ShadcnButton>
-          <ShadcnButton type="text" aria-pressed={aiMode} onClick={() => { const c = useAIConnectionStore.getState(); if (!c.model.trim() || (!c.apiKey && c.provider !== "compatible")) useEditorWorkspaceStore.getState().setAIConnectionOpen(true); else useUIStore.getState().setPanelVisible("agentChat", true); }}><EditorHeaderIcon kind="ai" /> {t("AI assist")}</ShadcnButton>
+          <Button type="text" aria-pressed={!aiMode} onClick={() => useUIStore.getState().setPanelVisible("agentChat", false)}>{t("Manual")}</Button>
+          <Button type="text" aria-pressed={aiMode} onClick={() => { const c = useAIConnectionStore.getState(); if (!c.model.trim() || (!c.apiKey && c.provider !== "compatible")) useEditorWorkspaceStore.getState().setAIConnectionOpen(true); else useUIStore.getState().setPanelVisible("agentChat", true); }}><EditorHeaderIcon kind="ai" /> {t("AI assist")}</Button>
         </div>
         <div className="workspace-history">
-          <ShadcnButton type="text"  aria-label={t("Undo")} onClick={() => void useProjectStore.getState().undo()}><EditorHeaderIcon kind="undo" /></ShadcnButton>
-          <ShadcnButton type="text"  aria-label={t("Redo")} onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></ShadcnButton>
+          <Button type="text"  aria-label={t("Undo")} onClick={() => void useProjectStore.getState().undo()}><EditorHeaderIcon kind="undo" /></Button>
+          <Button type="text"  aria-label={t("Redo")} onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></Button>
         </div>
         <ExportQueueButton className="workspace-queue h-7 w-7 text-(--text-secondary)" />
-        <ShadcnButton type="default" className="workspace-share" title={t("Back up or package this project")} aria-label={t("Project backup")} onClick={() => setIsShareOpen(true)}>{t("Backup")}</ShadcnButton>
+        <Button type="default" className="workspace-share" title={t("Back up or package this project")} aria-label={t("Project backup")} onClick={() => setIsShareOpen(true)}>{t("Backup")}</Button>
         {/* Export */}
         <EditorExportControl
           state={exportState} disabled={false} onOpen={openExportDialog}
@@ -334,9 +334,9 @@ export const Toolbar: React.FC = () => {
               <span className="font-bold text-sm text-(--text-primary)">
                 {t("Action history")}
               </span>
-              <ShadcnButton type="text" size="small" onClick={closeModal} htmlType="button" aria-label={t("Close action history")} title={t("Close action history")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1.5 rounded hover:bg-hover text-(--text-tertiary) hover:text-(--text-primary) transition-colors">
+              <Button type="text" size="small" onClick={closeModal} htmlType="button" aria-label={t("Close action history")} title={t("Close action history")} className="inline-flex shrink-0 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent p-1.5 rounded hover:bg-hover text-(--text-tertiary) hover:text-(--text-primary) transition-colors">
                 {<X size={14} aria-hidden />}
-              </ShadcnButton>
+              </Button>
             </div>
             <div className="h-[calc(100%-49px)]">
               <HistoryPanel />

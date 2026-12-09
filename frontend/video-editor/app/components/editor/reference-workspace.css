@@ -457,7 +457,6 @@
   gap: 8px;
 }
 .workspace-media-toolbar {
-  background: var(--bg-1);
   margin-right: -10px;
   padding-right: 10px;
   overflow-x: auto;
@@ -490,25 +489,8 @@
   font: 12px Inter, sans-serif;
   letter-spacing: normal;
 }
-.workspace-media-toolbar .workspace-search input::placeholder { color: var(--fg-muted); opacity: 1; }
-.workspace-media-toolbar > button {
-  color: var(--fg);
-  font-size: 12.5px;
-  line-height: normal;
-  font-weight: 500;
-  padding: 0 10px;
-  border: 1px solid var(--bg-3);
-  background: var(--text-button-bg);
-  border-radius: 7px;
-}
-.workspace-media-toolbar > button[aria-label="Import media"] > svg { width: 14px; height: 14px; }
-.workspace-media-toolbar > button[aria-label="Record"] {
-  padding: 0;
-  flex-shrink: 1;
-  min-width: 18px;
-  color: var(--fg-3);
-}
-.workspace-media-toolbar > button[aria-label="Record"] svg { flex-shrink: 0; }
+
+
 .workspace-media-browser .workspace-chips button {
   font-size: 11.5px;
   font-weight: 400;
@@ -516,10 +498,7 @@
   border-color: var(--bg-3);
   background: var(--text-button-bg);
 }
-.workspace-media-browser .workspace-chips button[aria-pressed="true"] {
-  background: var(--chip-selected-bg);
-  border-color: var(--border-strong);
-}
+
 .workspace-media-scroll [data-radix-scroll-area-viewport] { background: var(--bg-1); }
 .workspace-media-scroll[data-empty="true"] [data-radix-scroll-area-viewport] > div {
   display: block !important;

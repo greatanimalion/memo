@@ -1075,15 +1075,15 @@ const EffectCard: React.FC<{
   );
 
   return (
-    <Button type="text" draggable onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
+    <div draggable onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           onApply();
         }
-      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} htmlType="button" aria-label={t("{label}. Drag onto a clip to apply, or double-click to apply to selected clip.", { label: def.label })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
+      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} htmlType="button" aria-label={t("{label}. Drag onto a clip to apply, or double-click to apply to selected clip.", { label: def.label })} className="group/card h-auto! min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0! workspace-catalog-card group relative flex flex-col items-stretch! text-left cursor-grab active:cursor-grabbing">
       <div
         data-effect-preview={def.id ?? def.type}
-        className="relative aspect-video bg-bg-3 overflow-hidden"
+        className="relative w-full aspect-video bg-bg-3 overflow-hidden"
       >
         <EffectLivePreview def={def} active={isHover || isFocus} />
         <span className="font-normal absolute bottom-1 right-1 text-[8.5px] uppercase px-1.5 py-0.5 rounded bg-black/55 text-white/85 backdrop-blur-sm">
@@ -1100,7 +1100,7 @@ const EffectCard: React.FC<{
           {t(def.description)}
         </span>
       </div>
-    </Button>
+    </div>
   );
 };
 
@@ -1135,14 +1135,14 @@ const TransitionCard: React.FC<{
   );
 
   return (
-    <Button type="text" draggable aria-pressed={selected} onClick={onSelect} onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
+    <div  draggable aria-pressed={selected} onClick={onSelect} onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           onSelect();
           onApply();
         }
-      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} htmlType="button" aria-label={t("{label}. Drag onto a clip edge, or double-click to apply to the selected cut.", { label: def.label })} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
-      <div className="workspace-transition-tile relative aspect-video overflow-hidden">
+      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} htmlType="button" aria-label={t("{label}. Drag onto a clip edge, or double-click to apply to the selected cut.", { label: def.label })} className="group/card h-auto! min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0! workspace-catalog-card group relative flex flex-col items-stretch! text-left cursor-grab active:cursor-grabbing">
+      <div className="workspace-transition-tile relative w-full aspect-video overflow-hidden">
         <EffectLivePreview def={previewDef} active={isHover || isFocus} />
         {used && <span className="workspace-transition-used" aria-label={t("Used in timeline")} />}
       </div>
@@ -1156,7 +1156,7 @@ const TransitionCard: React.FC<{
           {t(def.description)}
         </span>
       </div>
-    </Button>
+    </div>
   );
 };
 

@@ -77,6 +77,110 @@ var schemaStatements = []string{
 		"issues TEXT NOT NULL DEFAULT '[]'," +
 		"updatedAt INTEGER NOT NULL DEFAULT 0," +
 		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	// ─────────── 创作资料：小说背景 / 大纲 / 主线 ───────────
+	// 一本书一条背景设定（1:1），承载世界观、基调等长期稳定信息。
+	"CREATE TABLE IF NOT EXISTS bookBackgrounds (" +
+		"bookId TEXT PRIMARY KEY," +
+		"genre TEXT NOT NULL DEFAULT ''," +
+		"theme TEXT NOT NULL DEFAULT ''," +
+		"era TEXT NOT NULL DEFAULT ''," +
+		"worldview TEXT NOT NULL DEFAULT ''," +
+		"setting TEXT NOT NULL DEFAULT ''," +
+		"tone TEXT NOT NULL DEFAULT ''," +
+		"synopsis TEXT NOT NULL DEFAULT ''," +
+		"rules TEXT NOT NULL DEFAULT '[]'," +
+		"keywords TEXT NOT NULL DEFAULT '[]'," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"updatedAt INTEGER NOT NULL DEFAULT 0," +
+		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	// 大纲按层级组织：book（总纲）→ volume（卷纲）→ chapter（章纲），
+	// 通过 parentId 形成树，volumeId/chapterId 关联正式卷章。
+	"CREATE TABLE IF NOT EXISTS outlines (" +
+		"id TEXT PRIMARY KEY," +
+		"bookId TEXT NOT NULL," +
+		"parentId TEXT NOT NULL DEFAULT ''," +
+		"volumeId TEXT NOT NULL DEFAULT ''," +
+		"chapterId TEXT NOT NULL DEFAULT ''," +
+		"level TEXT NOT NULL DEFAULT 'chapter'," +
+		"title TEXT NOT NULL DEFAULT ''," +
+		"content TEXT NOT NULL DEFAULT ''," +
+		"sortOrder INTEGER NOT NULL DEFAULT 0," +
+		"status TEXT NOT NULL DEFAULT 'planned'," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"updatedAt INTEGER NOT NULL DEFAULT 0," +
+		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	"CREATE INDEX IF NOT EXISTS idx_outlines_book ON outlines(bookId, level, sortOrder)",
+	// 主线 / 支线：记录整本书的叙事线及其推进进度与章节区间。
+	"CREATE TABLE IF NOT EXISTS storylines (" +
+		"id TEXT PRIMARY KEY," +
+		"bookId TEXT NOT NULL," +
+		"title TEXT NOT NULL," +
+		"type TEXT NOT NULL DEFAULT 'main'," +
+		"description TEXT NOT NULL DEFAULT ''," +
+		"goal TEXT NOT NULL DEFAULT ''," +
+		"status TEXT NOT NULL DEFAULT 'active'," +
+		"priority INTEGER NOT NULL DEFAULT 0," +
+		"startChapter INTEGER NOT NULL DEFAULT 0," +
+		"endChapter INTEGER NOT NULL DEFAULT 0," +
+		"progress TEXT NOT NULL DEFAULT ''," +
+		"sortOrder INTEGER NOT NULL DEFAULT 0," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"updatedAt INTEGER NOT NULL DEFAULT 0," +
+		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	"CREATE INDEX IF NOT EXISTS idx_storylines_book ON storylines(bookId, type)",
+	// 人物章节快照：每章定稿后物化该人物当时的完整状态（JSON），
+	// 便于回溯“第 N 章时他是什么样的”，无需重放全部事件。
+	"CREATE TABLE IF NOT EXISTS characterSnapshots (" +
+		"id TEXT PRIMARY KEY," +
+		"bookId TEXT NOT NULL," +
+		"characterId TEXT NOT NULL," +
+		"chapter INTEGER NOT NULL DEFAULT 0," +
+		"chapterId TEXT NOT NULL DEFAULT ''," +
+		"snapshot TEXT NOT NULL DEFAULT '{}'," +
+		"summary TEXT NOT NULL DEFAULT ''," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"UNIQUE(characterId, chapter)," +
+		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	"CREATE INDEX IF NOT EXISTS idx_characterSnapshots_character ON characterSnapshots(characterId, chapter)",
+	// 人物阶段图片：同一人物可按阶段（如少年期/黑化后）保存多张图片，
+	// 用 startChapter/endChapter 标注该阶段适用的章节区间（0 表示不限）。
+	"CREATE TABLE IF NOT EXISTS characterImages (" +
+		"id TEXT PRIMARY KEY," +
+		"bookId TEXT NOT NULL," +
+		"characterId TEXT NOT NULL," +
+		"stage TEXT NOT NULL DEFAULT ''," +
+		"startChapter INTEGER NOT NULL DEFAULT 0," +
+		"endChapter INTEGER NOT NULL DEFAULT 0," +
+		"image TEXT NOT NULL," +
+		"description TEXT NOT NULL DEFAULT ''," +
+		"isCover INTEGER NOT NULL DEFAULT 0," +
+		"sortOrder INTEGER NOT NULL DEFAULT 0," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"updatedAt INTEGER NOT NULL DEFAULT 0," +
+		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	"CREATE INDEX IF NOT EXISTS idx_characterImages_character ON characterImages(characterId, stage, sortOrder)",
+	// 人物阶段：结构与人物表基本一致（不含姓名），可含多张图片；
+	// 人物信息每修改一次就新增一个阶段，用于回溯人物在不同阶段的状态。
+	"CREATE TABLE IF NOT EXISTS characterStages (" +
+		"id TEXT PRIMARY KEY," +
+		"bookId TEXT NOT NULL," +
+		"characterId TEXT NOT NULL," +
+		"importance TEXT NOT NULL DEFAULT 'support'," +
+		"status TEXT NOT NULL DEFAULT 'alive'," +
+		"profile TEXT NOT NULL DEFAULT ''," +
+		"role TEXT NOT NULL DEFAULT ''," +
+		"gender TEXT NOT NULL DEFAULT ''," +
+		"age TEXT NOT NULL DEFAULT ''," +
+		"appearance TEXT NOT NULL DEFAULT ''," +
+		"personality TEXT NOT NULL DEFAULT ''," +
+		"background TEXT NOT NULL DEFAULT ''," +
+		"goal TEXT NOT NULL DEFAULT ''," +
+		"images TEXT NOT NULL DEFAULT '[]'," +
+		"sortOrder INTEGER NOT NULL DEFAULT 0," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"updatedAt INTEGER NOT NULL DEFAULT 0," +
+		"FOREIGN KEY (characterId) REFERENCES storyCharacters(id) ON DELETE CASCADE)",
+	"CREATE INDEX IF NOT EXISTS idx_characterStages_character ON characterStages(characterId, sortOrder)",
 	// ─────────── 结构化台账（Ledger）：长篇记忆的唯一真相源 ───────────
 	"CREATE TABLE IF NOT EXISTS storyCharacters (" +
 		"id TEXT PRIMARY KEY," +
@@ -162,7 +266,7 @@ var schemaStatements = []string{
 
 // migrations 对应此前 DatabaseHelper.runMigrations() 中尽力执行的 ALTER 语句：
 // 执行失败意味着该列已存在。
-var migrations = []string{
+var migrations = []string{ 
 	"ALTER TABLE books DROP COLUMN author",
 	"ALTER TABLE books ADD COLUMN volumes TEXT NOT NULL DEFAULT '[]'",
 	"ALTER TABLE books ADD COLUMN settings TEXT NOT NULL DEFAULT '{}'",
@@ -176,4 +280,16 @@ var migrations = []string{
 	"ALTER TABLE chapters ADD COLUMN isAi INTEGER NOT NULL DEFAULT 0",
 	// 兼容历史数据：已有 aiRes 但 content 为空的行视为 AI 写的章节。
 	"UPDATE chapters SET isAi = 1 WHERE aiRes <> '' AND content = ''",
+	// storyCharacters：长篇人物档案扩展字段。会变化的状态仍写 characterEvents，
+	// 这里只放头像、外貌、性格等相对稳定的基础信息。
+	"ALTER TABLE storyCharacters ADD COLUMN avatar TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN aliases TEXT NOT NULL DEFAULT '[]'",
+	"ALTER TABLE storyCharacters ADD COLUMN role TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN gender TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN age TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN appearance TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN personality TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN background TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN goal TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN relations TEXT NOT NULL DEFAULT '[]'",
 }

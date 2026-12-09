@@ -70,11 +70,10 @@ export const routes: RouteObject[] = [
       { path: "settings", element: <SettingPage /> },
       { path: "diary", element: <DiaryPage /> },
       { path: "person", element: <PersonPage /> },
-      // web 页面已注销（保留页面文件，仅移除路由入口）
       // { path: "web", element: <WebPage /> },
-      { path: "video", element: <VideoPage /> },
       { path: "book", element: <BookPage /> },
       { path: "canvas", element: <CanvasPage /> },
+      { path: "video", element: <VideoPage /> },
       { path: "canvas/:id", element: <CanvasProjectPage /> },
     ],
   },

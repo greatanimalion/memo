@@ -446,6 +446,16 @@ func (r *bookAgentRun) run(ctx context.Context) {
 				node = next
 				continue
 			}
+			// Writer 已把本章正文写入数据库却没有主动 route：不再让它反复
+			// get_book_info/get_chapter 读回同一章或重复重写，直接进入 guard。
+			// 否则节点上下文每轮重建会“忘记”已写过，导致读→写→读的死循环。
+			if r.currentAgent == "writer" && r.currentDraft() != "" {
+				r.pendingToolMsg = nil
+				r.pendingToolResults = nil
+				r.toolRounds = 0
+				node = "guard"
+				continue
+			}
 			// 否则回到发起工具的 agent（ReAct），让它消费工具结果后继续。
 			node = r.currentAgent
 			continue
@@ -895,6 +905,9 @@ func (r *bookAgentRun) buildWriterInput() string {
 		sb.WriteString("\n" + previous + "\n")
 	}
 	sb.WriteString("\n只输出本章正文（Markdown），不要输出其它章节，也不要输出调度/说明文字。完成后调用 route 切换到 guard。")
+	if r.currentDraft() != "" {
+		sb.WriteString("\n\n【状态】本章正文已保存到数据库，切勿再次调用 get_chapter/get_book_info 读取本章或重复写作，请直接调用 route 切换到 guard。")
+	}
 	return sb.String()
 }
 

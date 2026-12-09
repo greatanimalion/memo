@@ -2,13 +2,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useWriterStore } from "@renderer/store/useWriterStore";
 import { DiffText } from "./diffText";
 import { BookAgentPanel } from "./bookAgent";
+import CharacterStagePanel from "@renderer/pages/book/components/character/CharacterStagePanel";
+import type { StoryCharacter } from "@type/book";
 
 interface AgentEditorProps {
   /** 返回普通编辑器（由 book.tsx 控制 AgentEditor / ManusEditor 的切换） */
   onClose?: () => void;
+  /** 左侧选中的角色：有值时左栏显示人物详情，否则显示章节正文 */
+  character?: StoryCharacter | null;
+  /** 处于角色面板模式：即使没有人物，左栏也显示人物空状态 */
+  characterMode?: boolean;
 }
 
-export function AgentEditor({ onClose }: AgentEditorProps) {
+export function AgentEditor({ onClose, character, characterMode }: AgentEditorProps) {
   const currentChapter = useWriterStore((s) => s.currentChapter);
 
   // 左右两栏的显示状态：各自可通过另一侧头部的箭头收起/展开
@@ -19,6 +25,11 @@ export function AgentEditor({ onClose }: AgentEditorProps) {
   useEffect(() => {
     if (currentChapter?.id) setLeftVisible(true);
   }, [currentChapter?.id]);
+
+  // 选中角色或进入角色模式时自动展开左侧人物详情
+  useEffect(() => {
+    if (character?.id || characterMode) setLeftVisible(true);
+  }, [character?.id, characterMode]);
 
   // ───────── 左右分栏拖拽 ─────────
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
@@ -57,8 +68,21 @@ export function AgentEditor({ onClose }: AgentEditorProps) {
 
   return (
     <div ref={splitContainerRef} className="flex h-full w-full min-w-0">
-      {/* ───────── 左侧：章节正文 / diff ───────── */}
-      {currentChapter && leftVisible && (
+      {/* ───────── 左侧：人物详情 / 章节正文 / diff ───────── */}
+      {leftVisible && characterMode ? (
+        <div
+          style={
+            !rightVisible
+              ? { flex: 1, width: "auto", maxWidth: "none" }
+              : leftWidth !== null
+                ? { width: leftWidth }
+                : undefined
+          }
+          className="flex h-full w-[45%] min-w-75 max-w-180 shrink-0 flex-col border-r border-theme-light bg-theme-primary/40"
+        >
+          <CharacterStagePanel character={character ?? null} />
+        </div>
+      ) : currentChapter && leftVisible ? (
         <DiffText
           rightVisible={rightVisible}
           onToggleRight={() => setRightVisible((value) => !value)}
@@ -70,10 +94,10 @@ export function AgentEditor({ onClose }: AgentEditorProps) {
                 : undefined
           }
         />
-      )}
+      ) : null}
 
       {/* 左右分栏拖拽条：拖动改变宽度，双击恢复默认 */}
-      {currentChapter && leftVisible && rightVisible && (
+      {(characterMode || (character || currentChapter)) && leftVisible && rightVisible && (
         <div
           role="separator"
           aria-orientation="vertical"

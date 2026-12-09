@@ -1,6 +1,18 @@
 
 import api from ".";
-import type { Book, BookDetail, Chapter, Volume } from "@type/book";
+import type {
+  Book,
+  BookDetail,
+  Chapter,
+  Volume,
+  BookBackground,
+  Outline,
+  Storyline,
+  StoryCharacter,
+  CharacterStage,
+  CharacterSnapshot,
+  CharacterImage,
+} from "@type/book";
 
 /** 通用 CRUD 工厂：三套接口完全同构，仅 base 路径与类型不同。 */
 function createCrudApi<Item, CreateInput = Partial<Item>, CreateResult = Item>(base: string) {
@@ -93,4 +105,179 @@ export const deleteVolume = volumeApi.remove;
 export async function getVolumes(bookId: string): Promise<Volume[]> {
   const res = await api.get(`/api/books/${bookId}/volumes`);
   return res.data.data || [];
+}
+
+// ========== 小说背景 ==========
+
+export async function getBookBackground(bookId: string): Promise<BookBackground> {
+  const res = await api.get(`/api/books/${bookId}/background`);
+  return res.data.data;
+}
+
+export async function saveBookBackground(
+  bookId: string,
+  data: Partial<BookBackground>,
+): Promise<BookBackground> {
+  const res = await api.put(`/api/books/${bookId}/background`, data);
+  return res.data.data;
+}
+
+// ========== 大纲 ==========
+
+export async function getOutlines(bookId: string): Promise<Outline[]> {
+  const res = await api.get(`/api/books/${bookId}/outlines`);
+  return res.data.data || [];
+}
+
+export async function createOutline(
+  bookId: string,
+  data: Partial<Outline>,
+): Promise<Outline> {
+  const res = await api.post(`/api/books/${bookId}/outlines`, data);
+  return res.data.data;
+}
+
+export async function updateOutline(
+  id: string,
+  data: Partial<Outline>,
+): Promise<Outline> {
+  const res = await api.put(`/api/outlines/${id}`, data);
+  return res.data.data;
+}
+
+export async function deleteOutline(id: string): Promise<void> {
+  await api.delete(`/api/outlines/${id}`);
+}
+
+// ========== 主线 / 支线 ==========
+
+export async function getStorylines(bookId: string): Promise<Storyline[]> {
+  const res = await api.get(`/api/books/${bookId}/storylines`);
+  return res.data.data || [];
+}
+
+export async function createStoryline(
+  bookId: string,
+  data: Partial<Storyline>,
+): Promise<Storyline> {
+  const res = await api.post(`/api/books/${bookId}/storylines`, data);
+  return res.data.data;
+}
+
+export async function updateStoryline(
+  id: string,
+  data: Partial<Storyline>,
+): Promise<Storyline> {
+  const res = await api.put(`/api/storylines/${id}`, data);
+  return res.data.data;
+}
+
+export async function deleteStoryline(id: string): Promise<void> {
+  await api.delete(`/api/storylines/${id}`);
+}
+
+// ========== 人物 ==========
+
+export async function getCharacters(bookId: string): Promise<StoryCharacter[]> {
+  const res = await api.get(`/api/books/${bookId}/characters`);
+  return res.data.data || [];
+}
+
+export async function createCharacter(
+  bookId: string,
+  data: Partial<StoryCharacter>,
+): Promise<StoryCharacter> {
+  const res = await api.post(`/api/books/${bookId}/characters`, data);
+  return res.data.data;
+}
+
+export async function updateCharacter(
+  id: string,
+  data: Partial<StoryCharacter>,
+): Promise<StoryCharacter> {
+  const res = await api.put(`/api/characters/${id}`, data);
+  return res.data.data;
+}
+
+export async function deleteCharacter(id: string): Promise<void> {
+  await api.delete(`/api/characters/${id}`);
+}
+
+// ========== 人物阶段 ==========
+
+export async function getCharacterStages(
+  characterId: string,
+): Promise<CharacterStage[]> {
+  const res = await api.get(`/api/characters/${characterId}/stages`);
+  return res.data.data || [];
+}
+
+export async function createCharacterStage(
+  characterId: string,
+  data: Partial<CharacterStage>,
+): Promise<CharacterStage> {
+  const res = await api.post(`/api/characters/${characterId}/stages`, data);
+  return res.data.data;
+}
+
+export async function updateCharacterStage(
+  id: string,
+  data: Partial<CharacterStage>,
+): Promise<CharacterStage> {
+  const res = await api.put(`/api/character-stages/${id}`, data);
+  return res.data.data;
+}
+
+export async function deleteCharacterStage(id: string): Promise<void> {
+  await api.delete(`/api/character-stages/${id}`);
+}
+
+// ========== 人物章节快照 ==========
+
+export async function getCharacterSnapshots(
+  characterId: string,
+): Promise<CharacterSnapshot[]> {
+  const res = await api.get(`/api/characters/${characterId}/snapshots`);
+  return res.data.data || [];
+}
+
+export async function createCharacterSnapshot(
+  characterId: string,
+  data: Partial<CharacterSnapshot>,
+): Promise<CharacterSnapshot> {
+  const res = await api.post(`/api/characters/${characterId}/snapshots`, data);
+  return res.data.data;
+}
+
+export async function deleteCharacterSnapshot(id: string): Promise<void> {
+  await api.delete(`/api/character-snapshots/${id}`);
+}
+
+// ========== 人物阶段图片 ==========
+
+export async function getCharacterImages(
+  characterId: string,
+): Promise<CharacterImage[]> {
+  const res = await api.get(`/api/characters/${characterId}/images`);
+  return res.data.data || [];
+}
+
+export async function createCharacterImage(
+  characterId: string,
+  data: Partial<CharacterImage>,
+): Promise<CharacterImage> {
+  const res = await api.post(`/api/characters/${characterId}/images`, data);
+  return res.data.data;
+}
+
+export async function updateCharacterImage(
+  id: string,
+  data: Partial<CharacterImage>,
+): Promise<CharacterImage> {
+  const res = await api.put(`/api/character-images/${id}`, data);
+  return res.data.data;
+}
+
+export async function deleteCharacterImage(id: string): Promise<void> {
+  await api.delete(`/api/character-images/${id}`);
 }

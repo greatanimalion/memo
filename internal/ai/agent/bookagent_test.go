@@ -594,3 +594,86 @@ func TestHasValidBookToolCallsAllowsEmptyArguments(t *testing.T) {
 		t.Fatal("tool calls with empty arguments must still be executed")
 	}
 }
+
+// TestWriterSavedDraftForcesGuardWithoutReread 复现「写完章节后又反复读取同一章」
+// 的循环：Writer 保存正文但未主动 route 时，调度层应直接推进到 guard，
+// 而不是把 Writer 再跑一遍（其上下文每轮重建会忘记已经写过）。
+func TestWriterSavedDraftForcesGuardWithoutReread(t *testing.T) {
+	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "防循环测试"})
+	if err != nil {
+		t.Fatalf("create book: %v", err)
+	}
+
+	roleOf := func(sent sentRequest) string {
+		if len(sent.Messages) == 0 {
+			return ""
+		}
+		first := sent.Messages[0].Content
+		switch {
+		case strings.Contains(first, "总调度员"):
+			return "orchestrator"
+		case strings.Contains(first, "Architect"):
+			return "architect"
+		case strings.Contains(first, "Character"):
+			return "character"
+		case strings.Contains(first, "Writer"):
+			return "writer"
+		case strings.Contains(first, "Guard"):
+			return "guard"
+		}
+		return ""
+	}
+
+	writerCalls := 0
+	orchestratorCalls := 0
+	stubTransport(t, func(req *http.Request) (*http.Response, error) {
+		raw, _ := io.ReadAll(req.Body)
+		sent := decodeSent(t, raw)
+		var content string
+		switch roleOf(sent) {
+		case "orchestrator":
+			orchestratorCalls++
+			if orchestratorCalls == 1 {
+				content = dsmlInvoke("route", map[string]any{"target": "architect"})
+			} else {
+				content = dsmlInvoke("route", map[string]any{"target": "end"})
+			}
+		case "architect":
+			plan := `{"core":"觉醒","synopsis":"","characters":[],"chapters":[{"title":"灵根觉醒","summary":"主角觉醒灵根"}]}`
+			content = plan + "\n" + dsmlInvoke("route", map[string]any{"target": "writer"})
+		case "writer":
+			writerCalls++
+			// 只保存正文、不主动 route：调度层应直接推进到 guard。
+			content = dsmlInvoke("save_chapter", map[string]any{
+				"title":   "灵根觉醒",
+				"content": strings.Repeat("灵根觉醒的正文内容。", 60),
+			})
+		case "guard":
+			content = "检查完毕，无矛盾。\n结论：通过"
+		default:
+			content = "完成"
+		}
+		return sseResponse(sseDelta(content) + "data: [DONE]\n\n"), nil
+	})
+
+	em := &recordingEmitter{}
+	RunBookAgent(context.Background(), BookAgentRequest{
+		Prompt: "写一本书", BookID: book.ID, Model: "deepseek-chat",
+		BaseURL: "https://test.local/v1", APIKey: "test-key",
+	}, em)
+
+	if writerCalls != 1 {
+		t.Fatalf("writer re-invoked after saving draft: writerCalls=%d\n%s", writerCalls, em.String())
+	}
+
+	metas, err := db.GetChapterMetaByBookID(book.ID)
+	if err != nil {
+		t.Fatalf("list chapters: %v", err)
+	}
+	if len(metas) != 1 {
+		t.Fatalf("expected 1 chapter, got %d", len(metas))
+	}
+	if !strings.Contains(em.String(), "event: done\ndata: [DONE]") {
+		t.Fatalf("run did not finish cleanly:\n%s", em.String())
+	}
+}

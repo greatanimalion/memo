@@ -160,6 +160,10 @@ func bookDelete(w http.ResponseWriter, r *http.Request) {
 		response.Fail(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	if err := db.DeleteStoryDataByBookID(id); err != nil {
+		response.Fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	ok, err := db.DeleteBook(id)
 	if err != nil {
 		response.Fail(w, http.StatusInternalServerError, err.Error())

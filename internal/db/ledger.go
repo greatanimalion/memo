@@ -23,19 +23,29 @@ const (
 	ForeshadowStatusResolved = "resolved"
 )
 
-// StoryCharacter 是角色基础档案。性格、外表等会变化的字段不存于此，
-// 而是记录在 characterEvents 中。
+// StoryCharacter 是角色基础档案。会变化的状态（状态、位置等）记录在
+// characterEvents 中，此处只保存相对稳定的基础信息。
 type StoryCharacter struct {
-	ID           string
-	BookID       string
-	Name         string
-	Importance   string
-	Profile      string
-	Status       string
-	FirstChapter int
-	LastChapter  int
-	CreatedAt    int64
-	UpdatedAt    int64
+	ID           string          `json:"id"`
+	BookID       string          `json:"bookId"`
+	Name         string          `json:"name"`
+	Importance   string          `json:"importance"`
+	Profile      string          `json:"profile"`
+	Status       string          `json:"status"`
+	FirstChapter int             `json:"firstChapter"`
+	LastChapter  int             `json:"lastChapter"`
+	Avatar       string          `json:"avatar"`
+	Aliases      json.RawMessage `json:"aliases"`
+	Role         string          `json:"role"`
+	Gender       string          `json:"gender"`
+	Age          string          `json:"age"`
+	Appearance   string          `json:"appearance"`
+	Personality  string          `json:"personality"`
+	Background   string          `json:"background"`
+	Goal         string          `json:"goal"`
+	Relations    json.RawMessage `json:"relations"`
+	CreatedAt    int64           `json:"createdAt"`
+	UpdatedAt    int64           `json:"updatedAt"`
 }
 
 // CharacterEvent 是一次角色状态变化事件（事件溯源的最小单元）。
@@ -127,13 +137,17 @@ type LocationProjection struct {
 
 // ──────────────────── 角色 ────────────────────
 
-const storyCharacterColumns = "id, bookId, name, importance, profile, status, firstChapter, lastChapter, createdAt, updatedAt"
+const storyCharacterColumns = "id, bookId, name, importance, profile, status, firstChapter, lastChapter, " +
+	"avatar, aliases, role, gender, age, appearance, personality, background, goal, relations, createdAt, updatedAt"
 
 func scanStoryCharacter(row rowScanner) (*StoryCharacter, error) {
 	c := &StoryCharacter{}
-	var importance, profile, status sql.NullString
+	var importance, profile, status, avatar, aliases, role, gender, age sql.NullString
+	var appearance, personality, background, goal, relations sql.NullString
 	var first, last, created, updated sql.NullInt64
-	if err := row.Scan(&c.ID, &c.BookID, &c.Name, &importance, &profile, &status, &first, &last, &created, &updated); err != nil {
+	if err := row.Scan(&c.ID, &c.BookID, &c.Name, &importance, &profile, &status, &first, &last,
+		&avatar, &aliases, &role, &gender, &age, &appearance, &personality, &background, &goal,
+		&relations, &created, &updated); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
 		}
@@ -150,6 +164,16 @@ func scanStoryCharacter(row rowScanner) (*StoryCharacter, error) {
 	}
 	c.FirstChapter = int(first.Int64)
 	c.LastChapter = int(last.Int64)
+	c.Avatar = avatar.String
+	c.Aliases = normalizeJSON(aliases.String, "[]")
+	c.Role = role.String
+	c.Gender = gender.String
+	c.Age = age.String
+	c.Appearance = appearance.String
+	c.Personality = personality.String
+	c.Background = background.String
+	c.Goal = goal.String
+	c.Relations = normalizeJSON(relations.String, "[]")
 	c.CreatedAt = created.Int64
 	c.UpdatedAt = updated.Int64
 	return c, nil
@@ -212,12 +236,46 @@ func UpsertStoryCharacter(c *StoryCharacter) (*StoryCharacter, error) {
 		if c.LastChapter > existing.LastChapter {
 			updates["lastChapter"] = c.LastChapter
 		}
+		if c.Avatar != "" {
+			updates["avatar"] = c.Avatar
+		}
+		if len(c.Aliases) > 0 {
+			updates["aliases"] = string(c.Aliases)
+		}
+		if c.Role != "" {
+			updates["role"] = c.Role
+		}
+		if c.Age != "" {
+			updates["age"] = c.Age
+		}
+		if c.Appearance != "" {
+			updates["appearance"] = c.Appearance
+		}
+		if c.Personality != "" {
+			updates["personality"] = c.Personality
+		}
+		if c.Background != "" {
+			updates["background"] = c.Background
+		}
+		if c.Goal != "" {
+			updates["goal"] = c.Goal
+		}
+		if len(c.Relations) > 0 {
+			updates["relations"] = string(c.Relations)
+		}
 		fields, args := buildUpdate(updates)
 		args = append(args, existing.ID)
 		if _, err := DB().Exec("UPDATE storyCharacters SET "+joinFields(fields)+" WHERE id = ?", args...); err != nil {
 			return nil, err
 		}
-		return GetStoryCharacterByID(existing.ID)
+		updated, err := GetStoryCharacterByID(existing.ID)
+		if err != nil {
+			return nil, err
+		}
+		if characterProfileChanged(existing, updated) {
+			appendCharacterStage(updated)
+		}
+		return updated, nil
 	}
 
 	if c.ID == "" {
@@ -229,18 +287,268 @@ func UpsertStoryCharacter(c *StoryCharacter) (*StoryCharacter, error) {
 	if c.Status == "" {
 		c.Status = "alive"
 	}
+	if len(c.Aliases) == 0 {
+		c.Aliases = json.RawMessage("[]")
+	}
+	if len(c.Relations) == 0 {
+		c.Relations = json.RawMessage("[]")
+	}
 	if c.CreatedAt == 0 {
 		c.CreatedAt = now
 	}
 	c.UpdatedAt = now
 	if _, err := DB().Exec(
-		"INSERT INTO storyCharacters ("+storyCharacterColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		"INSERT INTO storyCharacters ("+storyCharacterColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 		c.ID, c.BookID, c.Name, c.Importance, c.Profile, c.Status,
-		c.FirstChapter, c.LastChapter, c.CreatedAt, c.UpdatedAt,
+		c.FirstChapter, c.LastChapter, c.Avatar, string(c.Aliases), c.Role, c.Gender, c.Age,
+		c.Appearance, c.Personality, c.Background, c.Goal, string(c.Relations), c.CreatedAt, c.UpdatedAt,
 	); err != nil {
 		return nil, err
 	}
-	return GetStoryCharacterByID(c.ID)
+	created, err := GetStoryCharacterByID(c.ID)
+	if err != nil {
+		return nil, err
+	}
+	appendCharacterStage(created)
+	return created, nil
+}
+
+// UpdateStoryCharacter 按 id 局部更新人物档案。
+// 档案发生实际变化时追加一个阶段，便于按阶段回溯人物状态。
+func UpdateStoryCharacter(id string, updates map[string]any) (*StoryCharacter, error) {
+	before, err := GetStoryCharacterByID(id)
+	if err != nil {
+		return nil, err
+	}
+	updates["updatedAt"] = time.Now().UnixMilli()
+	fields, args := buildUpdate(updates, "id")
+	if len(fields) == 0 {
+		return before, nil
+	}
+	args = append(args, id)
+	if _, err := DB().Exec("UPDATE storyCharacters SET "+joinFields(fields)+" WHERE id = ?", args...); err != nil {
+		return nil, err
+	}
+	updated, err := GetStoryCharacterByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if characterProfileChanged(before, updated) {
+		appendCharacterStage(updated)
+	}
+	return updated, nil
+}
+
+// characterProfileChanged 判断人物档案中可供阶段展示的字段是否发生变化。
+func characterProfileChanged(before, after *StoryCharacter) bool {
+	if before == nil || after == nil {
+		return false
+	}
+	return before.Name != after.Name ||
+		before.Importance != after.Importance ||
+		before.Profile != after.Profile ||
+		before.Status != after.Status ||
+		before.Avatar != after.Avatar ||
+		before.Role != after.Role ||
+		before.Gender != after.Gender ||
+		before.Age != after.Age ||
+		before.Appearance != after.Appearance ||
+		before.Personality != after.Personality ||
+		before.Background != after.Background ||
+		before.Goal != after.Goal
+}
+
+// appendCharacterStage 为人物追加一个阶段记录。
+// 阶段表结构与人物表基本一致（不含姓名），图片默认取人物当前头像。
+func appendCharacterStage(c *StoryCharacter) {
+	if c == nil || c.ID == "" {
+		return
+	}
+	images := []string{}
+	if c.Avatar != "" {
+		images = append(images, c.Avatar)
+	}
+	raw, _ := json.Marshal(images)
+	_, _ = CreateCharacterStage(&CharacterStage{
+		BookID:      c.BookID,
+		CharacterID: c.ID,
+		Importance:  c.Importance,
+		Status:      c.Status,
+		Profile:     c.Profile,
+		Role:        c.Role,
+		Gender:      c.Gender,
+		Age:         c.Age,
+		Appearance:  c.Appearance,
+		Personality: c.Personality,
+		Background:  c.Background,
+		Goal:        c.Goal,
+		Images:      raw,
+	})
+}
+
+// SetStoryCharacterAvatar 只更新人物头像，不触发新阶段。
+func SetStoryCharacterAvatar(id, avatar string) error {
+	_, err := DB().Exec(
+		"UPDATE storyCharacters SET avatar = ?, updatedAt = ? WHERE id = ?",
+		avatar, time.Now().UnixMilli(), id,
+	)
+	return err
+}
+
+// ──────────────────── 人物阶段 ────────────────────
+
+// CharacterStage 是人物在某一阶段的档案快照。字段与人物表基本一致，
+// 但不含姓名；图片可有多张，人物头像取最新阶段的第一张图片。
+type CharacterStage struct {
+	ID          string          `json:"id"`
+	BookID      string          `json:"bookId"`
+	CharacterID string          `json:"characterId"`
+	Importance  string          `json:"importance"`
+	Status      string          `json:"status"`
+	Profile     string          `json:"profile"`
+	Role        string          `json:"role"`
+	Gender      string          `json:"gender"`
+	Age         string          `json:"age"`
+	Appearance  string          `json:"appearance"`
+	Personality string          `json:"personality"`
+	Background  string          `json:"background"`
+	Goal        string          `json:"goal"`
+	Images      json.RawMessage `json:"images"`
+	SortOrder   int64           `json:"sortOrder"`
+	CreatedAt   int64           `json:"createdAt"`
+	UpdatedAt   int64           `json:"updatedAt"`
+}
+
+const characterStageColumns = "id, bookId, characterId, importance, status, profile, role, gender, age, appearance, personality, background, goal, images, sortOrder, createdAt, updatedAt"
+
+func scanCharacterStage(row rowScanner) (*CharacterStage, error) {
+	s := &CharacterStage{}
+	var importance, status, profile, role, gender, age sql.NullString
+	var appearance, personality, background, goal, images sql.NullString
+	var sortOrder, created, updated sql.NullInt64
+	if err := row.Scan(&s.ID, &s.BookID, &s.CharacterID, &importance, &status, &profile,
+		&role, &gender, &age, &appearance, &personality, &background, &goal, &images,
+		&sortOrder, &created, &updated); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	s.Importance = importance.String
+	if s.Importance == "" {
+		s.Importance = CharacterImportanceSupport
+	}
+	s.Status = status.String
+	s.Profile = profile.String
+	s.Role = role.String
+	s.Gender = gender.String
+	s.Age = age.String
+	s.Appearance = appearance.String
+	s.Personality = personality.String
+	s.Background = background.String
+	s.Goal = goal.String
+	s.Images = normalizeJSON(images.String, "[]")
+	s.SortOrder = sortOrder.Int64
+	s.CreatedAt = created.Int64
+	s.UpdatedAt = updated.Int64
+	return s, nil
+}
+
+func ListCharacterStages(characterID string) ([]CharacterStage, error) {
+	rows, err := DB().Query(
+		"SELECT "+characterStageColumns+" FROM characterStages WHERE characterId = ? "+
+			"ORDER BY sortOrder ASC, createdAt ASC, id ASC", characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []CharacterStage{}
+	for rows.Next() {
+		s, err := scanCharacterStage(rows)
+		if err != nil {
+			return nil, err
+		}
+		if s != nil {
+			out = append(out, *s)
+		}
+	}
+	return out, rows.Err()
+}
+
+func GetCharacterStage(id string) (*CharacterStage, error) {
+	return scanCharacterStage(DB().QueryRow(
+		"SELECT "+characterStageColumns+" FROM characterStages WHERE id = ?", id))
+}
+
+func CreateCharacterStage(s *CharacterStage) (*CharacterStage, error) {
+	if s == nil || s.CharacterID == "" {
+		return nil, nil
+	}
+	now := time.Now().UnixMilli()
+	if s.ID == "" {
+		s.ID = NewID()
+	}
+	if s.Importance == "" {
+		s.Importance = CharacterImportanceSupport
+	}
+	if s.Status == "" {
+		s.Status = "alive"
+	}
+	if len(s.Images) == 0 {
+		s.Images = json.RawMessage("[]")
+	}
+	var maxSort int64 = -1
+	_ = DB().QueryRow(
+		"SELECT COALESCE(MAX(sortOrder), -1) FROM characterStages WHERE characterId = ?", s.CharacterID,
+	).Scan(&maxSort)
+	s.SortOrder = maxSort + 1
+	s.CreatedAt = now
+	s.UpdatedAt = now
+	if _, err := DB().Exec(
+		"INSERT INTO characterStages ("+characterStageColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		s.ID, s.BookID, s.CharacterID, s.Importance, s.Status, s.Profile, s.Role, s.Gender,
+		s.Age, s.Appearance, s.Personality, s.Background, s.Goal, string(s.Images),
+		s.SortOrder, s.CreatedAt, s.UpdatedAt,
+	); err != nil {
+		return nil, err
+	}
+	return GetCharacterStage(s.ID)
+}
+
+func UpdateCharacterStage(id string, updates map[string]any) (*CharacterStage, error) {
+	updates["updatedAt"] = time.Now().UnixMilli()
+	fields, args := buildUpdate(updates, "id")
+	if len(fields) == 0 {
+		return GetCharacterStage(id)
+	}
+	args = append(args, id)
+	if _, err := DB().Exec("UPDATE characterStages SET "+joinFields(fields)+" WHERE id = ?", args...); err != nil {
+		return nil, err
+	}
+	return GetCharacterStage(id)
+}
+
+func DeleteCharacterStage(id string) (bool, error) {
+	res, err := DB().Exec("DELETE FROM characterStages WHERE id = ?", id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+// DeleteStoryCharacter 删除人物档案，并清理其事件流、章节快照与阶段图片。
+func DeleteStoryCharacter(id string) (bool, error) {
+	_, _ = DB().Exec("DELETE FROM characterEvents WHERE characterId = ?", id)
+	_, _ = DB().Exec("DELETE FROM characterSnapshots WHERE characterId = ?", id)
+	_, _ = DB().Exec("DELETE FROM characterImages WHERE characterId = ?", id)
+	_, _ = DB().Exec("DELETE FROM characterStages WHERE characterId = ?", id)
+	res, err := DB().Exec("DELETE FROM storyCharacters WHERE id = ?", id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 // AppendCharacterEvent 追加一条角色变化事件，并同步角色的最后出现章节/状态。

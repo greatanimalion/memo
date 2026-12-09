@@ -19,6 +19,7 @@ func registerEntityRoutes(api chi.Router) {
 	registerSessionRoutes(api)
 	registerAgentRoutes(api)
 	registerBookRoutes(api)
+	registerStoryRoutes(api)
 	registerBookAgentEntityRoutes(api)
 	registerUsageRoutes(api)
 }

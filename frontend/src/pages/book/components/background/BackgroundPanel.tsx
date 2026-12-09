@@ -22,7 +22,9 @@ const FIELDS: BackgroundField[] = [
   { key: "synopsis", label: "故事梗概", placeholder: "简述故事的核心走向", rows: 4 },
 ];
 
-const BackgroundPanel: React.FC = () => {
+const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
+  readOnly = false,
+}) => {
   const bookId = useWriterStore((s) => s.book.id);
   const [form, setForm] = useState<Partial<BookBackground>>({});
   const [loading, setLoading] = useState(true);
@@ -80,6 +82,7 @@ const BackgroundPanel: React.FC = () => {
               onChange={(e) => handleChange(field.key, e.target.value)}
               placeholder={field.placeholder}
               rows={field.rows}
+              disabled={readOnly}
               className="resize-none text-[13px]"
             />
           ) : (
@@ -88,6 +91,7 @@ const BackgroundPanel: React.FC = () => {
               value={(form[field.key] as string) || ""}
               onChange={(e) => handleChange(field.key, e.target.value)}
               placeholder={field.placeholder}
+              disabled={readOnly}
             />
           )}
         </div>
@@ -98,6 +102,7 @@ const BackgroundPanel: React.FC = () => {
         size="small"
         icon={<SaveOutlined />}
         loading={saving}
+        disabled={readOnly}
         onClick={handleSave}
         className="w-full rounded-lg"
       >

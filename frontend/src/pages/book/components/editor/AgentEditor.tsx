@@ -3,7 +3,8 @@ import { useWriterStore } from "@renderer/store/useWriterStore";
 import { DiffText } from "./diffText";
 import { BookAgentPanel } from "./bookAgent";
 import CharacterStagePanel from "@renderer/pages/book/components/character/CharacterStagePanel";
-import type { StoryCharacter } from "@type/book";
+import OutlineMarkdownPanel from "@renderer/pages/book/components/outline/OutlineMarkdownPanel";
+import type { Outline, StoryCharacter } from "@type/book";
 
 interface AgentEditorProps {
   /** 返回普通编辑器（由 book.tsx 控制 AgentEditor / ManusEditor 的切换） */
@@ -12,9 +13,25 @@ interface AgentEditorProps {
   character?: StoryCharacter | null;
   /** 处于角色面板模式：即使没有人物，左栏也显示人物空状态 */
   characterMode?: boolean;
+  /** 选中的大纲：大纲模式下左栏显示其 Markdown 内容 */
+  outline?: Outline | null;
+  /** 处于大纲面板模式：即使没有大纲，左栏也显示大纲空状态 */
+  outlineMode?: boolean;
+  /** AI 正在生成：仅此时锁定大纲与角色 */
+  agentRunning?: boolean;
+  /** AI 运行状态变化回调（由 book.tsx 汇总，用于左侧面板只读） */
+  onRunningChange?: (running: boolean) => void;
 }
 
-export function AgentEditor({ onClose, character, characterMode }: AgentEditorProps) {
+export function AgentEditor({
+  onClose,
+  character,
+  characterMode,
+  outline,
+  outlineMode,
+  agentRunning,
+  onRunningChange,
+}: AgentEditorProps) {
   const currentChapter = useWriterStore((s) => s.currentChapter);
 
   // 左右两栏的显示状态：各自可通过另一侧头部的箭头收起/展开
@@ -26,10 +43,10 @@ export function AgentEditor({ onClose, character, characterMode }: AgentEditorPr
     if (currentChapter?.id) setLeftVisible(true);
   }, [currentChapter?.id]);
 
-  // 选中角色或进入角色模式时自动展开左侧人物详情
+  // 选中角色或进入角色/大纲模式时自动展开左栏
   useEffect(() => {
-    if (character?.id || characterMode) setLeftVisible(true);
-  }, [character?.id, characterMode]);
+    if (character?.id || characterMode || outlineMode) setLeftVisible(true);
+  }, [character?.id, characterMode, outlineMode]);
 
   // ───────── 左右分栏拖拽 ─────────
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
@@ -80,7 +97,20 @@ export function AgentEditor({ onClose, character, characterMode }: AgentEditorPr
           }
           className="flex h-full w-[45%] min-w-75 max-w-180 shrink-0 flex-col border-r border-theme-light bg-theme-primary/40"
         >
-          <CharacterStagePanel character={character ?? null} />
+          <CharacterStagePanel character={character ?? null} readOnly={agentRunning} />
+        </div>
+      ) : leftVisible && outlineMode ? (
+        <div
+          style={
+            !rightVisible
+              ? { flex: 1, width: "auto", maxWidth: "none" }
+              : leftWidth !== null
+                ? { width: leftWidth }
+                : undefined
+          }
+          className="flex h-full w-[45%] min-w-75 max-w-180 shrink-0 flex-col border-r border-theme-light bg-theme-primary/40"
+        >
+          <OutlineMarkdownPanel outline={outline ?? null} readOnly={agentRunning} />
         </div>
       ) : currentChapter && leftVisible ? (
         <DiffText
@@ -97,7 +127,7 @@ export function AgentEditor({ onClose, character, characterMode }: AgentEditorPr
       ) : null}
 
       {/* 左右分栏拖拽条：拖动改变宽度，双击恢复默认 */}
-      {(characterMode || (character || currentChapter)) && leftVisible && rightVisible && (
+      {(characterMode || outlineMode || character || currentChapter) && leftVisible && rightVisible && (
         <div
           role="separator"
           aria-orientation="vertical"
@@ -120,6 +150,7 @@ export function AgentEditor({ onClose, character, characterMode }: AgentEditorPr
           leftVisible={leftVisible}
           onToggleLeft={() => setLeftVisible((value) => !value)}
           onClose={onClose}
+          onRunningChange={onRunningChange}
         />
       )}
     </div>

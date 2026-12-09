@@ -9,11 +9,14 @@ import CharacterFormModal from "../character/CharacterFormModal";
 import { IMPORTANCE_COLOR, IMPORTANCE_LABEL } from "../character/constants";
 
 interface CharacterPanelProps {
+  /** AI 写书模式下只读：不可新建/编辑/删除 */
+  readOnly?: boolean;
   selectedCharacterId: string | null;
   onSelectCharacter: (character: StoryCharacter | null) => void;
 }
 
 const CharacterPanel: React.FC<CharacterPanelProps> = ({
+  readOnly = false,
   selectedCharacterId,
   onSelectCharacter,
 }) => {
@@ -58,6 +61,7 @@ const CharacterPanel: React.FC<CharacterPanelProps> = ({
   };
 
   const openEdit = (character: StoryCharacter) => {
+    if (readOnly) return;
     setEditing(character);
     setModalOpen(true);
   };
@@ -85,14 +89,16 @@ const CharacterPanel: React.FC<CharacterPanelProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <Button
-        size="small"
-        icon={<PlusOutlined className="text-xs" />}
-        onClick={openCreate}
-        className="w-full border-dashed border-theme-light hover:border-accent hover:bg-accent-light/50 hover:text-accent text-theme-muted rounded-lg transition-all"
-      >
-        新建角色
-      </Button>
+      {!readOnly && (
+        <Button
+          size="small"
+          icon={<PlusOutlined className="text-xs" />}
+          onClick={openCreate}
+          className="w-full border-dashed border-theme-light hover:border-accent hover:bg-accent-light/50 hover:text-accent text-theme-muted rounded-lg transition-all"
+        >
+          新建角色
+        </Button>
+      )}
 
       {characters.length === 0 ? (
         <Empty
@@ -139,6 +145,7 @@ const CharacterPanel: React.FC<CharacterPanelProps> = ({
                 <Button
                   size="small"
                   type="text"
+                  disabled={readOnly}
                   icon={<EditOutlined className="text-[10px]" />}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -160,6 +167,7 @@ const CharacterPanel: React.FC<CharacterPanelProps> = ({
                   <Button
                     size="small"
                     type="text"
+                    disabled={readOnly}
                     icon={<DeleteOutlined className="text-[10px]" />}
                     onClick={(e) => e.stopPropagation()}
                     className="text-theme-muted hover:text-error hover:bg-error/10 rounded-md w-6 h-6 min-w-0 shrink-0"

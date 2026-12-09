@@ -8,26 +8,36 @@ import ChapterPanel from "./background/ChapterPanel";
 import OutlinePanel from "./background/OutlinePanel";
 import CharacterPanel from "./background/CharacterPanel";
 import BackgroundPanel from "./background/BackgroundPanel";
-import type { StoryCharacter } from "@type/book";
+import type { Outline, StoryCharacter } from "@type/book";
 
 export type PanelTab = "outline" | "characters" | "background" | "chapters";
 
 interface LeftPanelProps {
   isBookScreen: boolean;
   onOpenBookAgent: () => void;
+  /** AI 写书（agent）面板已打开 */
+  agentMode: boolean;
+  /** AI 正在生成：仅此时大纲/角色/背景只读，章节不受影响 */
+  agentRunning: boolean;
   activeTab: PanelTab;
   onTabChange: (tab: PanelTab) => void;
   selectedCharacterId: string | null;
   onSelectCharacter: (character: StoryCharacter | null) => void;
+  selectedOutlineId: string | null;
+  onSelectOutline: (outline: Outline | null) => void;
 }
 
 const LeftPanel: React.FC<LeftPanelProps> = ({
   isBookScreen,
   onOpenBookAgent,
+  agentMode,
+  agentRunning,
   activeTab,
   onTabChange,
   selectedCharacterId,
   onSelectCharacter,
+  selectedOutlineId,
+  onSelectOutline,
 }) => {
   const navigate = useNavigate();
 
@@ -67,8 +77,12 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
             type="text"
             icon={<Bot />}
             onClick={onOpenBookAgent}
-            className="text-theme-muted hover:text-accent hover:bg-accent-light rounded-lg transition-all"
-            title="AI 写书助手"
+            className={`rounded-lg transition-all ${
+              agentMode
+                ? "text-accent bg-accent-light"
+                : "text-theme-muted hover:text-accent hover:bg-accent-light"
+            }`}
+            title={agentMode ? "退出 AI 写书模式" : "AI 写书助手"}
           />
           <Button
             size="small"
@@ -97,14 +111,21 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
       {/* 面板内容 */}
       <div className="flex-1 overflow-y-auto py-2 px-2">
         {activeTab === "chapters" && <ChapterPanel />}
-        {activeTab === "outline" && <OutlinePanel />}
+        {activeTab === "outline" && (
+          <OutlinePanel
+            readOnly={agentRunning}
+            selectedOutlineId={selectedOutlineId}
+            onSelectOutline={onSelectOutline}
+          />
+        )}
         {activeTab === "characters" && (
           <CharacterPanel
+            readOnly={agentRunning}
             selectedCharacterId={selectedCharacterId}
             onSelectCharacter={onSelectCharacter}
           />
         )}
-        {activeTab === "background" && <BackgroundPanel />}
+        {activeTab === "background" && <BackgroundPanel readOnly={agentRunning} />}
       </div>
     </div>
   );

@@ -35,6 +35,8 @@ import {
 
 interface CharacterStagePanelProps {
   character: StoryCharacter | null;
+  /** AI 写书模式下只读：不可编辑/删除阶段 */
+  readOnly?: boolean;
 }
 
 const DETAIL_FIELDS: { key: keyof CharacterStage; label: string }[] = [
@@ -44,13 +46,13 @@ const DETAIL_FIELDS: { key: keyof CharacterStage; label: string }[] = [
   { key: "appearance", label: "外貌" },
   { key: "personality", label: "性格" },
   { key: "background", label: "背景" },
-  { key: "goal", label: "目标" },
   { key: "profile", label: "简介" },
 ];
 
 /** 右侧人物阶段：上下排列、可滚动，阶段可编辑/删除，一个阶段可多张图片 */
 const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
   character,
+  readOnly = false,
 }) => {
   const [stages, setStages] = useState<CharacterStage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -65,7 +67,6 @@ const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
   const [appearance, setAppearance] = useState("");
   const [personality, setPersonality] = useState("");
   const [background, setBackground] = useState("");
-  const [goal, setGoal] = useState("");
   const [profile, setProfile] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -95,6 +96,7 @@ const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
   }, [load]);
 
   const openEdit = (stage: CharacterStage) => {
+    if (readOnly) return;
     setEditing(stage);
     setRole(stage.role || "");
     setGender(stage.gender || "");
@@ -103,7 +105,6 @@ const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
     setAppearance(stage.appearance || "");
     setPersonality(stage.personality || "");
     setBackground(stage.background || "");
-    setGoal(stage.goal || "");
     setProfile(stage.profile || "");
     setImages([...(stage.images || [])]);
     setEditOpen(true);
@@ -141,7 +142,6 @@ const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
         appearance,
         personality,
         background,
-        goal,
         profile,
         images,
       });
@@ -228,6 +228,7 @@ const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
                   <Button
                     size="small"
                     type="text"
+                    disabled={readOnly}
                     icon={<EditOutlined className="text-[11px]" />}
                     onClick={() => openEdit(stage)}
                     className="text-theme-muted hover:text-accent hover:bg-accent-light rounded-md w-6 h-6 min-w-0 shrink-0"
@@ -242,6 +243,7 @@ const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
                     <Button
                       size="small"
                       type="text"
+                      disabled={readOnly}
                       icon={<DeleteOutlined className="text-[11px]" />}
                       className="text-theme-muted hover:text-error hover:bg-error/10 rounded-md w-6 h-6 min-w-0 shrink-0"
                     />
@@ -409,15 +411,6 @@ const CharacterStagePanel: React.FC<CharacterStagePanelProps> = ({
             <Input.TextArea
               value={background}
               onChange={(e) => setBackground(e.target.value)}
-              rows={2}
-              className="resize-none"
-            />
-          </div>
-          <div>
-            <div className="text-xs text-theme-muted mb-1">目标</div>
-            <Input.TextArea
-              value={goal}
-              onChange={(e) => setGoal(e.target.value)}
               rows={2}
               className="resize-none"
             />

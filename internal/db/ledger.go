@@ -381,7 +381,6 @@ func appendCharacterStage(c *StoryCharacter) {
 		Appearance:  c.Appearance,
 		Personality: c.Personality,
 		Background:  c.Background,
-		Goal:        c.Goal,
 		Images:      raw,
 	})
 }
@@ -412,22 +411,21 @@ type CharacterStage struct {
 	Appearance  string          `json:"appearance"`
 	Personality string          `json:"personality"`
 	Background  string          `json:"background"`
-	Goal        string          `json:"goal"`
 	Images      json.RawMessage `json:"images"`
 	SortOrder   int64           `json:"sortOrder"`
 	CreatedAt   int64           `json:"createdAt"`
 	UpdatedAt   int64           `json:"updatedAt"`
 }
 
-const characterStageColumns = "id, bookId, characterId, importance, status, profile, role, gender, age, appearance, personality, background, goal, images, sortOrder, createdAt, updatedAt"
+const characterStageColumns = "id, bookId, characterId, importance, status, profile, role, gender, age, appearance, personality, background, images, sortOrder, createdAt, updatedAt"
 
 func scanCharacterStage(row rowScanner) (*CharacterStage, error) {
 	s := &CharacterStage{}
 	var importance, status, profile, role, gender, age sql.NullString
-	var appearance, personality, background, goal, images sql.NullString
+	var appearance, personality, background, images sql.NullString
 	var sortOrder, created, updated sql.NullInt64
 	if err := row.Scan(&s.ID, &s.BookID, &s.CharacterID, &importance, &status, &profile,
-		&role, &gender, &age, &appearance, &personality, &background, &goal, &images,
+		&role, &gender, &age, &appearance, &personality, &background, &images,
 		&sortOrder, &created, &updated); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
@@ -446,7 +444,6 @@ func scanCharacterStage(row rowScanner) (*CharacterStage, error) {
 	s.Appearance = appearance.String
 	s.Personality = personality.String
 	s.Background = background.String
-	s.Goal = goal.String
 	s.Images = normalizeJSON(images.String, "[]")
 	s.SortOrder = sortOrder.Int64
 	s.CreatedAt = created.Int64
@@ -505,9 +502,9 @@ func CreateCharacterStage(s *CharacterStage) (*CharacterStage, error) {
 	s.CreatedAt = now
 	s.UpdatedAt = now
 	if _, err := DB().Exec(
-		"INSERT INTO characterStages ("+characterStageColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		"INSERT INTO characterStages ("+characterStageColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 		s.ID, s.BookID, s.CharacterID, s.Importance, s.Status, s.Profile, s.Role, s.Gender,
-		s.Age, s.Appearance, s.Personality, s.Background, s.Goal, string(s.Images),
+		s.Age, s.Appearance, s.Personality, s.Background, string(s.Images),
 		s.SortOrder, s.CreatedAt, s.UpdatedAt,
 	); err != nil {
 		return nil, err

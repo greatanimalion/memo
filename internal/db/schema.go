@@ -174,7 +174,6 @@ var schemaStatements = []string{
 		"appearance TEXT NOT NULL DEFAULT ''," +
 		"personality TEXT NOT NULL DEFAULT ''," +
 		"background TEXT NOT NULL DEFAULT ''," +
-		"goal TEXT NOT NULL DEFAULT ''," +
 		"images TEXT NOT NULL DEFAULT '[]'," +
 		"sortOrder INTEGER NOT NULL DEFAULT 0," +
 		"createdAt INTEGER NOT NULL DEFAULT 0," +
@@ -292,4 +291,6 @@ var migrations = []string{
 	"ALTER TABLE storyCharacters ADD COLUMN background TEXT NOT NULL DEFAULT ''",
 	"ALTER TABLE storyCharacters ADD COLUMN goal TEXT NOT NULL DEFAULT ''",
 	"ALTER TABLE storyCharacters ADD COLUMN relations TEXT NOT NULL DEFAULT '[]'",
+	// characterStages.goal：阶段不再需要目标字段，移除该列。
+	"ALTER TABLE characterStages DROP COLUMN goal",
 }

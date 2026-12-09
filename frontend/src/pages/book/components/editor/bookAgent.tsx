@@ -47,6 +47,8 @@ interface BookAgentPanelProps {
   onToggleLeft: () => void;
   /** 返回普通编辑器（由 book.tsx 控制 AgentEditor / ManusEditor 的切换） */
   onClose?: () => void;
+  /** AI 是否正在生成（流式输出/后台任务运行），用于上层锁定大纲、角色、背景 */
+  onRunningChange?: (running: boolean) => void;
 }
 
 type ChatRole = "user" | "ai";
@@ -188,6 +190,7 @@ export function BookAgentPanel({
   leftVisible,
   onToggleLeft,
   onClose,
+  onRunningChange,
 }: BookAgentPanelProps) {
   const book = useWriterStore((s) => s.book);
   const currentChapter = useWriterStore((s) => s.currentChapter);
@@ -229,6 +232,11 @@ export function BookAgentPanel({
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages]);
+
+  // 把 AI 运行状态同步给上层：仅真正生成期间锁定大纲/角色/背景
+  useEffect(() => {
+    onRunningChange?.(streaming);
+  }, [streaming, onRunningChange]);
 
   const syncMessages = useCallback(() => {
     setMessages([...messagesRef.current]);

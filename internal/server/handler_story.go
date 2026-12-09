@@ -435,7 +435,6 @@ type characterStageInput struct {
 	Appearance  string          `json:"appearance"`
 	Personality string          `json:"personality"`
 	Background  string          `json:"background"`
-	Goal        string          `json:"goal"`
 	Images      json.RawMessage `json:"images"`
 	SortOrder   *int64          `json:"sortOrder"`
 }
@@ -492,7 +491,6 @@ func characterStageCreate(w http.ResponseWriter, r *http.Request) {
 		Appearance:  in.Appearance,
 		Personality: in.Personality,
 		Background:  in.Background,
-		Goal:        in.Goal,
 		Images:      in.Images,
 	}
 	created, err := db.CreateCharacterStage(stage)
@@ -523,7 +521,7 @@ func characterStageUpdate(w http.ResponseWriter, r *http.Request) {
 	// 性别继承自人物表，阶段中不允许修改。
 	for _, key := range []string{
 		"importance", "status", "profile", "role",
-		"age", "appearance", "personality", "background", "goal",
+		"age", "appearance", "personality", "background",
 	} {
 		if raw, has := body[key]; has {
 			updates[key] = db.RawToString(raw)

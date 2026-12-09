@@ -198,7 +198,6 @@ export interface CharacterStage {
   appearance: string;
   personality: string;
   background: string;
-  goal: string;
   images: string[];
   sortOrder: number;
   createdAt?: number;

@@ -10,7 +10,7 @@ import {
   Tag,
   message,
 } from "antd";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
 import {
   getOutlines,
@@ -38,7 +38,18 @@ const LEVEL_COLOR: Record<OutlineLevel, string> = {
   chapter: "green",
 };
 
-const OutlinePanel: React.FC = () => {
+interface OutlinePanelProps {
+  /** AI 写书模式下只读：不可新建/编辑/删除 */
+  readOnly?: boolean;
+  selectedOutlineId: string | null;
+  onSelectOutline: (outline: Outline | null) => void;
+}
+
+const OutlinePanel: React.FC<OutlinePanelProps> = ({
+  readOnly = false,
+  selectedOutlineId,
+  onSelectOutline,
+}) => {
   const bookId = useWriterStore((s) => s.book.id);
   const [outlines, setOutlines] = useState<Outline[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,6 +76,19 @@ const OutlinePanel: React.FC = () => {
     load();
   }, [load]);
 
+  // 大纲列表为空时清空选中；有数据且未选中时默认选中第一个
+  useEffect(() => {
+    if (outlines.length === 0) {
+      if (selectedOutlineId) {
+        onSelectOutline(null);
+      }
+      return;
+    }
+    if (!selectedOutlineId) {
+      onSelectOutline(outlines[0]);
+    }
+  }, [outlines, selectedOutlineId, onSelectOutline]);
+
   const openCreate = () => {
     setEditing(null);
     setTitle("");
@@ -74,6 +98,7 @@ const OutlinePanel: React.FC = () => {
   };
 
   const openEdit = (outline: Outline) => {
+    if (readOnly) return;
     setEditing(outline);
     setTitle(outline.title);
     setContent(outline.content);
@@ -130,14 +155,16 @@ const OutlinePanel: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-2">
-      <Button
-        size="small"
-        icon={<PlusOutlined className="text-xs" />}
-        onClick={openCreate}
-        className="w-full border-dashed border-theme-light hover:border-accent hover:bg-accent-light/50 hover:text-accent text-theme-muted rounded-lg transition-all"
-      >
-        新建大纲
-      </Button>
+      {!readOnly && (
+        <Button
+          size="small"
+          icon={<PlusOutlined className="text-xs" />}
+          onClick={openCreate}
+          className="w-full border-dashed border-theme-light hover:border-accent hover:bg-accent-light/50 hover:text-accent text-theme-muted rounded-lg transition-all"
+        >
+          新建大纲
+        </Button>
+      )}
 
       {outlines.length === 0 ? (
         <Empty
@@ -146,11 +173,17 @@ const OutlinePanel: React.FC = () => {
           description={<span className="text-xs text-theme-muted">暂无大纲</span>}
         />
       ) : (
-        outlines.map((outline) => (
+        outlines.map((outline) => {
+          const isSelected = selectedOutlineId === outline.id;
+          return (
           <div
             key={outline.id}
-            onClick={() => openEdit(outline)}
-            className="group rounded-lg border border-theme-light bg-theme-secondary/30 px-2.5 py-2 cursor-pointer hover:border-accent transition-colors"
+            onClick={() => onSelectOutline(outline)}
+            className={`group rounded-lg border px-2.5 py-2 cursor-pointer transition-colors ${
+              isSelected
+                ? "border-accent bg-accent-light/40"
+                : "border-theme-light bg-theme-secondary/30 hover:border-accent"
+            }`}
           >
             <div className="flex items-center gap-1.5">
               <Tag
@@ -162,6 +195,17 @@ const OutlinePanel: React.FC = () => {
               <span className="flex-1 text-[13px] font-medium text-theme-primary truncate">
                 {outline.title || "未命名大纲"}
               </span>
+              <Button
+                size="small"
+                type="text"
+                icon={<EditOutlined className="text-[10px]" />}
+                disabled={readOnly}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openEdit(outline);
+                }}
+                className="text-theme-muted hover:text-accent hover:bg-accent-light rounded-md w-6 h-6 min-w-0 shrink-0"
+              />
               <Popconfirm
                 title="确认删除这条大纲？"
                 onConfirm={(e) => {
@@ -176,6 +220,7 @@ const OutlinePanel: React.FC = () => {
                 <Button
                   size="small"
                   type="text"
+                  disabled={readOnly}
                   icon={<DeleteOutlined className="text-[10px]" />}
                   onClick={(e) => e.stopPropagation()}
                   className="text-theme-muted hover:text-error hover:bg-error/10 rounded-md w-6 h-6 min-w-0 shrink-0"
@@ -188,7 +233,8 @@ const OutlinePanel: React.FC = () => {
               </div>
             )}
           </div>
-        ))
+          );
+        })
       )}
 
       <Modal

@@ -1,11 +1,11 @@
 // @ts-nocheck
-import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { openEditorProject } from "../../services/project-replacement";
 import { openMediaImport } from "../../services/open-media-import";
 import { toast } from "../../stores/notification-store";
 import { Menu } from "lucide-react";
 import { Button, Dropdown } from "antd";
-
+import GlobalDropdown from "@/components/ui/GlobalDropdown";
 import { useProjectStore } from "../../stores/project-store";
 import { useTimelineStore } from "../../stores/timeline-store";
 import { useUIStore } from "../../stores/ui-store";
@@ -47,8 +47,6 @@ import { useWorkspaceLayoutStore, layoutsEqual } from "../../stores/workspace-la
 import { getQuickExportPresets, type QuickExportPresetId } from "../../services/quick-export-presets";
 import { translateNow } from "@openreel/i18n/translate";
 
-const AboutDialog = lazy(() => import("./AboutDialog").then((m) => ({ default: m.AboutDialog })));
-
 type MenuAction = { label: string; action: () => void; shortcut?: string; description?: string; disabled?: boolean };
 type Entry = MenuAction | { label: string; children: MenuAction[]; disabled?: boolean; heading?: string } | null;
 export function EditorMenuBar({
@@ -63,7 +61,6 @@ export function EditorMenuBar({
   const { navigate } = useRouter();
   const t = useT();
   const includeMarkers = useInterchangeExportPickerStore((s) => s.includeMarkers);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const canReset = useSyncExternalStore(subscribeResetInputs, readCanResetSelectedTransform);
   const exporting = useUIStore(state => state.exportState.isExporting);
   const applying = useUIStore(state => state.effectApplicationClipId !== null);
@@ -365,8 +362,6 @@ export function EditorMenuBar({
       },
       { label: t("Editor tour"), action: launchEditorTour },
       { label: t("Animation & effects tour"), action: launchMoGraphTour },
-      null,
-      { label: t("About 多功能记事本"), action: () => setAboutOpen(true) },
     ],
   };
   // 把内部 Entry 结构翻译成 antd Dropdown 的 items：说明文字放在第二行，快捷键右对齐。
@@ -413,7 +408,7 @@ export function EditorMenuBar({
     <>
       <div aria-label={t("Application menu")} className="workspace-menu">
         {Object.entries(menus).map(([label, entries]) => (
-          <Dropdown
+          <GlobalDropdown
             key={label}
             trigger={["click"]}
             placement="bottomLeft"
@@ -422,10 +417,10 @@ export function EditorMenuBar({
             <button type="button" className="workspace-menu-trigger cursor-pointer border-0 font-normal">
               {t(label)}
             </button>
-          </Dropdown>
+          </GlobalDropdown>
         ))}
       </div>
-      <Dropdown
+      <GlobalDropdown
         trigger={["click"]}
         placement="bottomLeft"
         menu={{ items: compactItems, className: "min-w-56 max-w-[calc(100vw-16px)]" }}
@@ -438,12 +433,7 @@ export function EditorMenuBar({
         >
           <Menu size={17} />
         </Button>
-      </Dropdown>
-      {aboutOpen && (
-        <Suspense fallback={null}>
-          <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
-        </Suspense>
-      )}
+      </GlobalDropdown>
     </>
   );
 }

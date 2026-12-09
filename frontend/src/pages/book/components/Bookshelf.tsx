@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Button, Empty, Spin, Popconfirm, Modal, Input, message, Tag } from 'antd';
+import { Button, Empty, Spin, Popconfirm, Popover, Modal, Input, message, Tag } from 'antd';
 import {
   PlusOutlined,
   BookOutlined,
   EditOutlined,
   DeleteOutlined,
   ClockCircleOutlined,
+  MoreOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { getBooks, getBookDetail, createBook, deleteBook, updateBook } from '@renderer/services/book';
@@ -227,35 +228,55 @@ const Bookshelf: React.FC = () => {
                   ) : (
                     <BookOutlined className="text-4xl text-accent/40" />
                   )}
-                  {/* 操作按钮 */}
-                  <div className="absolute inset-0 bg-theme-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2">
-                    <Button
-                      type="primary"
-                      size="small"
-                      icon={<EditOutlined />}
-                      onClick={(e) => handleOpenEdit(book, e)}
-                      className="rounded-lg"
-                    >
-                      编辑
-                    </Button>
-                    <Popconfirm
-                      title="确认删除这部作品？"
-                      onConfirm={(e) => handleDeleteBook(book.id, e as any)}
-                      onCancel={(e) => e?.stopPropagation()}
-                      okText="删除"
-                      cancelText="取消"
-                      okButtonProps={{ danger: true }}
+                  {/* 更多操作 */}
+                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <Popover
+                      trigger="hover"
+                      placement="bottomRight"
+                      content={
+                        <div
+                          className="flex flex-col gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<EditOutlined />}
+                            onClick={(e) => handleOpenEdit(book, e)}
+                            className="justify-start w-full"
+                          >
+                            编辑
+                          </Button>
+                          <Popconfirm
+                            title="确认删除这部作品？"
+                            onConfirm={(e) => handleDeleteBook(book.id, e as any)}
+                            onCancel={(e) => e?.stopPropagation()}
+                            okText="删除"
+                            cancelText="取消"
+                            okButtonProps={{ danger: true }}
+                          >
+                            <Button
+                              type="text"
+                              size="small"
+                              danger
+                              icon={<DeleteOutlined />}
+                              onClick={(e) => e.stopPropagation()}
+                              className="justify-start w-full"
+                            >
+                              删除
+                            </Button>
+                          </Popconfirm>
+                        </div>
+                      }
                     >
                       <Button
+                        type="text"
                         size="small"
-                        danger
-                        icon={<DeleteOutlined />}
+                        icon={<MoreOutlined />}
                         onClick={(e) => e.stopPropagation()}
-                        className="rounded-lg"
-                      >
-                        删除
-                      </Button>
-                    </Popconfirm>
+                        className="rounded-lg bg-black/30 hover:bg-black/50 text-white"
+                      />
+                    </Popover>
                   </div>
                 </div>
 

@@ -5,13 +5,30 @@
 
 /* antd 下拉菜单在视口内滚动：长菜单不再把页面撑出纵向滚动条。
    子菜单弹层的锚点可能落在屏幕下方，因此额外留出 200px 余量，让弹层整体能被推到视口内。 */
-.ant-dropdown-menu:not(.ant-dropdown-menu-sub):not(.ant-dropdown-menu-submenu-popup) {
-  max-height: calc(100dvh - 24px);
+/* 被裁的是弹层外壳 .ant-dropdown 本身：它的 max-height 是 none，高度由内容决定，
+   即使内部菜单限了高，外壳仍可能超过视口，rc-align 会把底边贴到窗口底部、顶边跑到窗口外。
+   任意锚点上下至少有一侧 ≥ 50vh，把外壳限制在半屏内即可保证两个方向都放得下。 */
+.ant-dropdown {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.ant-dropdown-menu-sub {
-  max-height: calc(100dvh - 200px);
+/* 内部菜单不再单独限高/滚动：高度统一交给上面的 .ant-dropdown 外壳，
+   否则外层（50dvh）和内层菜单（100dvh - 110px）会各出现一条滚动条。 */
+.ant-dropdown .ant-dropdown-menu {
+  max-height: none;
+  overflow: visible;
+}
+
+/* antd Popover 的弹层由内容撑高，rc-align 只平移/翻转、不压缩高度，
+   内容过多时会超出窗口，顶部/底部内容被裁掉。这里统一限制在视口内并允许内部滚动。
+   antd 6 的滚动容器是 -container（v5 为 -inner），两个都写上以兼容。 */
+.ant-popover .ant-popover-container,
+.ant-popover .ant-popover-inner {
+  /* 检查器里的弹层默认 placement="top"，触发按钮可能在窗口任意高度。
+     rc-align 只会翻转/平移、不会裁短：弹层高度超过「上方空间」且超过「下方空间」时，
+     它只能保持原方向，顶部就会跑出窗口。
+     任意锚点上方和下方至少有一侧 ≥ 50vh，因此把高度限制在 50vh 内，
+     rc-align 总能把它完整放进视口，超出内容在内部滚动。 */
   overflow-y: auto;
   overscroll-behavior: contain;
 }

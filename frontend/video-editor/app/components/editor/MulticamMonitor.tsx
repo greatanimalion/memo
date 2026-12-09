@@ -221,43 +221,43 @@ export function MulticamMonitor() {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border px-3 py-1.5" data-testid="multicam-toolbar">
             {sources.length > 1 && (
               <Select
-  value={source.id}
-  onChange={(id) => setSourceId(id)}
-  aria-label={t("Multi-camera source")}
-  className="h-7 w-[150px] px-2 text-[11px]"
-  options={[
-    ...(sources.map((s) => (
+                value={source.id}
+                onChange={(id) => setSourceId(id)}
+                aria-label={t("Multi-camera source")}
+                className="h-7 w-37.5 px-2 text-[11px]"
+                options={[
+                  ...(sources.map((s) => (
                     ({ value: s.id, label: s.name })
                   )))
-  ]}
-/>
+                ]}
+              />
             )}
             <Select
-  value={grid}
-  onChange={(next) => setGrid(next as MulticamGrid)}
-  aria-label={t("Angle grid")}
-  data-testid="multicam-grid"
-  className="h-7 w-[96px] px-2 text-[11px]"
-  options={[
-    ({ value: "auto", label: t("Grid: Auto") }),
-    ({ value: "2x2", label: t("Grid: 2 × 2") }),
-    ({ value: "3x3", label: t("Grid: 3 × 3") })
-  ]}
-/>
+              value={grid}
+              onChange={(next) => setGrid(next as MulticamGrid)}
+              aria-label={t("Angle grid")}
+              data-testid="multicam-grid"
+              className="h-7 w-24 px-2 text-[11px]"
+              options={[
+                ({ value: "auto", label: t("Grid: Auto") }),
+                ({ value: "2x2", label: t("Grid: 2 × 2") }),
+                ({ value: "3x3", label: t("Grid: 3 × 3") })
+              ]}
+            />
             <Select
-  value={audioValue}
-  disabled={recording || disabled}
-  onChange={(next) => void setAudioModeCommand(source.id, next === FOLLOW ? { mode: "follow" } : { mode: "fixed", angleId: next })}
-  aria-label={t("Multicam audio")}
-  data-testid="multicam-audio"
-  className="h-7 w-[170px] px-2 text-[11px]"
-  options={[
-    ({ value: FOLLOW, label: t("Audio follows video") }),
-    ...(source.angles.map((angle, index) => (
+              value={audioValue}
+              disabled={recording || disabled}
+              onChange={(next) => void setAudioModeCommand(source.id, next === FOLLOW ? { mode: "follow" } : { mode: "fixed", angleId: next })}
+              aria-label={t("Multicam audio")}
+              data-testid="multicam-audio"
+              className="h-7 w-42.5 px-2 text-[11px]"
+              options={[
+                ({ value: FOLLOW, label: t("Audio follows video") }),
+                ...(source.angles.map((angle, index) => (
                   ({ value: angle.id, label: <>{t("Fixed audio:")}{index + 1}{angle.name}</> })
                 )))
-  ]}
-/>
+              ]}
+            />
             <div className="ml-auto flex items-center gap-1.5">
               <Button
                 htmlType="button"

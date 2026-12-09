@@ -8763,9 +8763,9 @@ export const Preview: React.FC = () => {
   const previewHeader = (<>
       {/* ── Panel bar header (mockup: 'Player') ───────────────── */}
       {!isMaximized && !isFullscreen && (
-        <div className="workspace-preview-header">
-          <MonitorTabs active="program" /><span>{t("Timeline 1")}</span>
-          <div className="workspace-preview-options">
+        <div className="workspace-preview-header flex items-center justify-between">
+          <div className="flex items-center gap-1.5"><MonitorTabs active="program" /><span>{t("Timeline 1")}</span></div>
+          <div className="flex items-center gap-1.5 text-2xl!">
             <MaskPenButton />
             <ObjectMaskButton />
             <ProxyToggleButton />

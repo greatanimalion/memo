@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { useLatch } from "./use-latch";
-import { useAIConnectionStore } from "../../stores/ai-connection-store";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { Button, Input } from "antd";
 
@@ -55,7 +54,6 @@ export const Toolbar: React.FC = () => {
     if (useUIStore.getState().exportState.isExporting) return;
     useUIStore.getState().openModal("export");
   }, []);
-  const aiMode = useUIStore((s) => s.panels.agentChat?.visible ?? false);
   const [isCompressOpen, setIsCompressOpen] = useState(false);
   // Dialogs are fetched the first time they open and then stay mounted so their close animation still plays.
   const aiConnectionOpen = useEditorWorkspaceStore((s) => s.aiConnectionOpen);
@@ -261,10 +259,6 @@ export const Toolbar: React.FC = () => {
         <WorkspaceSaveStatus />
       </div>
       <div className="workspace-actions">
-        <div role="group" aria-label={t("Editing mode")} className="workspace-mode">
-          <Button type="text" aria-pressed={!aiMode} onClick={() => useUIStore.getState().setPanelVisible("agentChat", false)}>{t("Manual")}</Button>
-          <Button type="text" aria-pressed={aiMode} onClick={() => { const c = useAIConnectionStore.getState(); if (!c.model.trim() || (!c.apiKey && c.provider !== "compatible")) useEditorWorkspaceStore.getState().setAIConnectionOpen(true); else useUIStore.getState().setPanelVisible("agentChat", true); }}><EditorHeaderIcon kind="ai" /> {t("AI assist")}</Button>
-        </div>
         <div className="workspace-history">
           <Button type="text"  aria-label={t("Undo")} onClick={() => void useProjectStore.getState().undo()}><EditorHeaderIcon kind="undo" /></Button>
           <Button type="text"  aria-label={t("Redo")} onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></Button>

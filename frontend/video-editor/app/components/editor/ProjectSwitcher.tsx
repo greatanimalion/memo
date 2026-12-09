@@ -178,7 +178,7 @@ export const ProjectSwitcher: React.FC<{ trigger?: React.ReactNode; menuContent?
         trigger="click"
         arrow={false}
         placement="bottomLeft"
-        content={<div aria-label={t("Project menu")} className="w-[300px] max-h-[min(70vh,480px)] overflow-y-auto text-(--text-primary)">
+        content={<div aria-label={t("Project menu")} className="w-75 max-h-[min(70vh,480px)] overflow-y-auto text-(--text-primary)">
           <div className="border-b border-border p-3">
             <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-(--text-secondary)">
               {t("Current Project")}

@@ -228,37 +228,6 @@
   gap: 12px;
   flex-shrink: 0;
 }
-.workspace-mode {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--bg-2);
-}
-.workspace-mode button {
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 5px;
-  font-size: 12px;
-  color: var(--fg-3);
-  background: transparent;
-  font-weight: 400;
-  gap: 5px;
-}
-.workspace-mode button[aria-pressed="true"] {
-  background: var(--bg-3);
-  color: var(--fg);
-  font-weight: 500;
-}
-.workspace-mode button:last-child[aria-pressed="true"] {
-  background: var(--ai-selected-bg);
-  color: var(--ai-selected-fg);
-}
-.workspace-mode svg {
-  width: 13px;
-  height: 13px;
-}
 .workspace-actions > button {
   height: 30px;
   font-size: 12px;
@@ -285,15 +254,6 @@
   padding: 0;
   color: var(--fg-3);
   border-radius: 6px;
-}
-.workspace-history::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: calc(50% - 9px);
-  width: 1px;
-  height: 18px;
-  background: var(--bg-3);
 }
 .workspace-share {
   border: 1px solid var(--bg-3);
@@ -726,13 +686,7 @@
   font-weight: 400;
   line-height: normal;
 }
-.workspace-preview-header .workspace-preview-guides {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-}
+
 :where(.editor-shell:not(.editor-phone)) .workspace-preview-area {
   background: var(--stage-bg) !important;
   padding: 37.5px 40px !important;
@@ -3315,16 +3269,6 @@ button.workspace-track-badge:hover {
     width: 100%;
     justify-content: space-between;
     gap: 5px;
-  }
-  .workspace-mode {
-    padding: 2px;
-    gap: 0;
-  }
-  .workspace-mode button {
-    min-height: 34px;
-    height: 34px;
-    font-size: 11px;
-    padding: 0 7px;
   }
   .workspace-actions > button {
     min-height: 40px;

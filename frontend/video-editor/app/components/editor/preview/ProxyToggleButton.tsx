@@ -30,7 +30,7 @@ export function ProxyToggleButton() {
       data-testid="toggle-proxies"
       title={on ? (ready ? t("Toggle proxies (Shift+P): preview is using proxies · {ready} ready. Exports always use full resolution.", { ready: String(ready) }) : t("Toggle proxies (Shift+P): preview is using proxies. Exports always use full resolution.")) : (ready ? t("Toggle proxies (Shift+P): preview is using full-resolution media · {ready} ready. Exports always use full resolution.", { ready: String(ready) }) : t("Toggle proxies (Shift+P): preview is using full-resolution media. Exports always use full resolution."))}
       onClick={toggleProxiesWithFeedback}
-      className={`workspace-preview-guides relative h-7 w-7 p-0 ${on ? "text-accent bg-accent-soft" : ""}`}
+      className={`h-7 w-7`}
     >
       <Gauge size={14} aria-hidden />
       {ready > 0 && <span aria-hidden className={`absolute right-0.5 top-0.5 size-1.5 rounded-full ${on ? "bg-accent" : "bg-fg-muted"}`} />}

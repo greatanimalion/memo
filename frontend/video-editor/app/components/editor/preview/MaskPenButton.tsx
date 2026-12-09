@@ -51,7 +51,7 @@ export function MaskPenButton() {
       aria-pressed={active}
       title={t("Mask pen tool: draw and edit Bezier masks on the Program monitor (Esc to leave)")}
       onClick={toggleMaskPen}
-      className={`workspace-preview-guides h-7 w-7 p-0 ${active ? "text-accent bg-accent-soft" : ""}`}
+      className={` h-7 w-7`}
     >
       <Pen size={14} aria-hidden />
     </Button>

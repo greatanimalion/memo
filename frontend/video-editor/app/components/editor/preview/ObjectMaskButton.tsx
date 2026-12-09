@@ -36,7 +36,7 @@ export function ObjectMaskButton() {
       aria-pressed={active}
       title={t("Object mask: click or brush an object on the Program monitor to mask it, then track it in the Mask panel (Esc to leave)")}
       onClick={toggleObjectMask}
-      className={`workspace-preview-guides h-7 w-7 p-0 ${active ? "text-accent bg-accent-soft" : ""}`}
+      className={`h-7 w-7 `}
     >
       <MousePointerClick size={14} aria-hidden />
     </Button>

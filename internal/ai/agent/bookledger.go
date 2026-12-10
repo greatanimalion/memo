@@ -196,6 +196,10 @@ func trimList(items []string) []string {
 func (r *bookAgentRun) applyArchitectPlan(content string) {
 	plan, chapters := parseArchitectPlan(content)
 	if len(chapters) > 0 {
+		// 用户明确要求章节数时按该数量截断，避免模型自行扩章。
+		if r.constraints.Chapters > 0 && len(chapters) > r.constraints.Chapters {
+			chapters = chapters[:r.constraints.Chapters]
+		}
 		r.outlineChapters = chapters
 		r.completedChapters = 0
 	} else if len(r.outlineChapters) == 0 {
@@ -247,11 +251,21 @@ func (r *bookAgentRun) prepareChapterCast(ctx context.Context) {
 			// 章纲明确点名的出场角色默认按主要角色处理。
 			importance = db.CharacterImportanceMain
 		}
+		// 用户已创建的人物优先：不用 Architect 的规划覆盖用户填写的档案与定位。
+		profile := meta.Profile
+		if existing, _ := db.GetStoryCharacterByName(r.bookID, name); existing != nil {
+			if strings.TrimSpace(existing.Profile) != "" {
+				profile = existing.Profile
+			}
+			if existing.Importance != "" {
+				importance = existing.Importance
+			}
+		}
 		c, err := db.UpsertStoryCharacter(&db.StoryCharacter{
 			BookID:       r.bookID,
 			Name:         name,
 			Importance:   importance,
-			Profile:      meta.Profile,
+			Profile:      profile,
 			FirstChapter: chapter,
 		})
 		if err != nil {
@@ -411,6 +425,13 @@ func (r *bookAgentRun) buildCharacterContext(member castMember) string {
 	fmt.Fprintf(&sb, "## 你是角色：%s\n\n", c.Name)
 	sb.WriteString("### 1. 你的变化轨迹\n")
 	fmt.Fprintf(&sb, "- 基础档案：%s\n", clipText(strings.TrimSpace(c.Profile), 400))
+	// 用户在前端人物表填写的是分散字段，这里合并进角色记忆。
+	if extra := storyCharacterProfileText(c); extra != "" {
+		sb.WriteString("- 人物档案：" + extra + "\n")
+	}
+	if stage := latestCharacterStageText(c.ID); stage != "" {
+		sb.WriteString("- 最新阶段：" + stage + "\n")
+	}
 	if proj, err := db.ProjectCharacterState(c.ID, chapter); err == nil && proj != nil {
 		if len(proj.Fields) == 0 {
 			sb.WriteString("- 当前状态：暂无变化记录\n")
@@ -527,6 +548,53 @@ func (r *bookAgentRun) ledgerSummary() string {
 		}
 	}
 	return strings.TrimSpace(sb.String())
+}
+
+// storyCharacterProfileText 汇总用户在人物表填写的分散档案字段。
+func storyCharacterProfileText(c *db.StoryCharacter) string {
+	if c == nil {
+		return ""
+	}
+	entries := []struct{ label, value string }{
+		{"定位", c.Role},
+		{"性别", c.Gender},
+		{"年龄", c.Age},
+		{"外貌", c.Appearance},
+		{"性格", c.Personality},
+		{"背景", c.Background},
+		{"目标", c.Goal},
+	}
+	parts := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if v := strings.TrimSpace(e.value); v != "" {
+			parts = append(parts, e.label+"："+clipText(v, 120))
+		}
+	}
+	return strings.Join(parts, "；")
+}
+
+// latestCharacterStageText 取最新一个阶段的档案摘要（阶段由人物信息变更自动生成）。
+func latestCharacterStageText(characterID string) string {
+	stages, err := db.ListCharacterStages(characterID)
+	if err != nil || len(stages) == 0 {
+		return ""
+	}
+	s := stages[len(stages)-1]
+	entries := []struct{ label, value string }{
+		{"定位", s.Role},
+		{"年龄", s.Age},
+		{"外貌", s.Appearance},
+		{"性格", s.Personality},
+		{"背景", s.Background},
+		{"简介", s.Profile},
+	}
+	parts := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if v := strings.TrimSpace(e.value); v != "" {
+			parts = append(parts, e.label+"："+clipText(v, 120))
+		}
+	}
+	return strings.Join(parts, "；")
 }
 
 func (r *bookAgentRun) describeCharacter(c *db.StoryCharacter, chapter int) string {
@@ -795,6 +863,11 @@ func (r *bookAgentRun) orchestratorState() string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "## 当前状态\n\n")
 	fmt.Fprintf(&sb, "- 章节进度：已完成 %d/%d 章\n", r.completedChapters, len(r.outlineChapters))
+	if r.brief != nil {
+		sb.WriteString("- 需求拆解：已完成\n")
+	} else {
+		sb.WriteString("- 需求拆解：未完成\n")
+	}
 	fmt.Fprintf(&sb, "- 当前章节：第%d章《%s》\n", chapter, ch.Title)
 	fmt.Fprintf(&sb, "- 角色决策：已收集 %d 个，待处理 %d 个\n", len(r.decisionPacks), len(r.castQueue))
 	if draft == "" {
@@ -812,6 +885,8 @@ func (r *bookAgentRun) orchestratorState() string {
 
 func (r *bookAgentRun) orchestratorHint() string {
 	switch {
+	case r.brief == nil:
+		return "尚未拆解用户需求：route({ \"target\": \"planner\" })。"
 	case len(r.outlineChapters) == 0:
 		return "尚未冻结全书章位：route({ \"target\": \"architect\" })。"
 	case !r.hasMoreChapters():

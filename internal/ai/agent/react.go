@@ -214,9 +214,10 @@ func RunAgent(parent context.Context, req ChatRequest, sse Emitter) {
 		// 把已生成文本交给用户，避免基于残缺参数产生副作用。
 		if msg.FinishReason == llm.FinishLength && len(msg.ToolCalls) > 0 {
 			for _, tc := range msg.ToolCalls {
-				sse.Write("tool_call", jsonPayload(toolCallEvent{Name: tc.Function.Name}))
+				sse.Write("tool_call", jsonPayload(toolCallEvent{Name: tc.Function.Name, Type: tools.ChatTools().Type(tc.Function.Name)}))
 				sse.Write("tool", jsonPayload(toolResultEvent{
 					Name:   tc.Function.Name,
+					Type:   tools.ChatTools().Type(tc.Function.Name),
 					Result: "工具参数因输出长度上限被截断，未执行。请用更小的参数重试。",
 				}))
 			}
@@ -242,7 +243,7 @@ func RunAgent(parent context.Context, req ChatRequest, sse Emitter) {
 
 		if len(msg.ToolCalls) > 0 {
 			for _, tc := range msg.ToolCalls {
-				sse.Write("tool_call", jsonPayload(toolCallEvent{Name: tc.Function.Name}))
+				sse.Write("tool_call", jsonPayload(toolCallEvent{Name: tc.Function.Name, Type: tools.ChatTools().Type(tc.Function.Name)}))
 			}
 			messages = append(messages, *msg)
 
@@ -283,7 +284,7 @@ func RunAgent(parent context.Context, req ChatRequest, sse Emitter) {
 				if preview == "" {
 					preview = result
 				}
-				sse.Write("tool", jsonPayload(toolResultEvent{Name: tc.Function.Name, Result: preview}))
+				sse.Write("tool", jsonPayload(toolResultEvent{Name: tc.Function.Name, Type: tools.ChatTools().Type(tc.Function.Name), Result: preview}))
 				messages = append(messages, llm.Message{
 					Role:       "tool",
 					Content:    result,

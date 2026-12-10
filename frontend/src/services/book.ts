@@ -176,6 +176,22 @@ export async function deleteStoryline(id: string): Promise<void> {
   await api.delete(`/api/storylines/${id}`);
 }
 
+/** AI 大纲编写：生成全书大纲并创建主线/支线。 */
+export interface OutlineGeneratePayload {
+  prompt?: string;
+  model: string;
+  baseUrl: string;
+  apiKey: string;
+}
+
+export async function generateBookOutline(
+  bookId: string,
+  data: OutlineGeneratePayload,
+): Promise<{ outline: Outline; storylines: Storyline[] }> {
+  const res = await api.post(`/api/books/${bookId}/outline/generate`, data);
+  return res.data.data;
+}
+
 // ========== 人物 ==========
 
 export async function getCharacters(bookId: string): Promise<StoryCharacter[]> {

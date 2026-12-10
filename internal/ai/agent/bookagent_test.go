@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"memo/internal/ai/llm"
+	"memo/internal/ai/tools"
 	"memo/internal/db"
 )
 
@@ -37,23 +38,18 @@ func TestBookToolPreviews(t *testing.T) {
   ]
 }`
 	got := previewBookInfo(bookInfo)
-	if strings.Contains(got, "80232b19b4a7faee962cf05f489ebf29") || strings.Contains(got, `"chapters"`) {
-		t.Fatalf("book info preview still looks like raw JSON: %q", got)
-	}
-	for _, want := range []string{"《恐怖》", "共 3 章", "第 1 章 镜子（1210 字）", "第 2 章 对视（1030 字）"} {
-		if !strings.Contains(got, want) {
-			t.Fatalf("book info preview %q missing %q", got, want)
-		}
+	if got != "《恐怖》" {
+		t.Fatalf("book info preview = %q, want only book title", got)
 	}
 
 	chapter := previewBookChapter("# 镜子\n\n他在镜子里看到了自己身后的影子。")
-	if !strings.Contains(chapter, "章节名称：镜子") || !strings.Contains(chapter, "字数：16") {
-		t.Fatalf("chapter preview = %q", chapter)
+	if chapter != "镜子" {
+		t.Fatalf("chapter preview = %q, want only chapter title", chapter)
 	}
-	// 超过 50 字的正文只保留开头并加省略号
+	// 正文不进入前端预览。
 	long := previewBookChapter("# 长章\n\n" + strings.Repeat("正", 80))
-	if strings.Contains(long, strings.Repeat("正", 80)) || !strings.HasSuffix(long, "…") {
-		t.Fatalf("long chapter preview should be truncated: %q", long)
+	if long != "长章" {
+		t.Fatalf("long chapter preview = %q, want only chapter title", long)
 	}
 
 	if got = previewChapterOpResult("章节保存成功: 镜子 (id: abc123)"); got != "章节保存成功: 镜子" {
@@ -120,7 +116,7 @@ func TestRunBookAgentStreamsAndFinishes(t *testing.T) {
 	out := em.String()
 	for _, want := range []string{
 		"event: agent\ndata: {\"name\":\"orchestrator\"}",
-		"event: tool_call\ndata: {\"agent\":\"orchestrator\",\"name\":\"route\"}",
+		"event: tool_call\ndata: {\"agent\":\"orchestrator\",\"name\":\"route\",\"type\":\"control\"}",
 		"流程已结束",
 		"event: done\ndata: [DONE]",
 	} {
@@ -194,7 +190,9 @@ func TestBookAgentRouteDoesNotReplayAckTurn(t *testing.T) {
 	}
 
 	calls := 0
-	stubTransport(t, func(*http.Request) (*http.Response, error) {
+	// Planner 先执行并直接请求结束：Planner 不能自行收尾，应把控制权交给
+	// orchestrator，由 orchestrator 决定是否结束。
+	stubTransportWithPlanner(t, dsmlInvoke("route", map[string]any{"target": "end"}), func(*http.Request) (*http.Response, error) {
 		calls++
 		content := dsmlInvoke("route", map[string]any{"target": "end"})
 		return sseResponse(sseDelta(content) + "data: [DONE]\n\n"), nil
@@ -207,6 +205,7 @@ func TestBookAgentRouteDoesNotReplayAckTurn(t *testing.T) {
 	}, em)
 
 	// route 之后应直接跳转，不能再用工具回执重跑当前 Agent。
+	// Planner 首轮执行后由 orchestrator 收尾，因此只调用一次 orchestrator。
 	if calls != 1 {
 		t.Fatalf("expected 1 model call after route, got %d", calls)
 	}
@@ -246,6 +245,22 @@ func TestBookAgentToolWhitelist(t *testing.T) {
 	}
 	if bookAgentToolAllowed("unknown", "route") {
 		t.Fatal("unknown role must not be allowed anything")
+	}
+}
+
+func TestBookAgentToolTypes(t *testing.T) {
+	reg := newBookToolRegistry(nil)
+	cases := map[string]string{
+		"route":          tools.ToolTypeControl,
+		"get_book_info":  tools.ToolTypeFind,
+		"get_chapter":    tools.ToolTypeFind,
+		"save_chapter":   tools.ToolTypeWrite,
+		"update_chapter": tools.ToolTypeWrite,
+	}
+	for name, want := range cases {
+		if got := reg.Type(name); got != want {
+			t.Errorf("tool %s type = %q, want %q", name, got, want)
+		}
 	}
 }
 

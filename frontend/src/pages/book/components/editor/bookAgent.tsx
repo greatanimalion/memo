@@ -5,19 +5,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bubble, Sender, Think, ThoughtChain } from "@ant-design/x";
 import { XMarkdown } from "@ant-design/x-markdown";
-import { Button, Flex, Modal, message as antdMessage } from "antd";
+import { Button, Flex, Input, Modal, message as antdMessage } from "antd";
 import {
   CloseOutlined,
   CodeOutlined,
   DeleteOutlined,
+  EditOutlined,
+  FileTextOutlined,
   LeftOutlined,
   RightOutlined,
+  SearchOutlined,
 } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
 import {
   deleteBookAgent,
   getBookAgentsByBookId,
 } from "@renderer/services/bookAgent";
+import { generateBookOutline } from "@renderer/services/book";
 // 原 parseSSEBuffer 仅用于同步 SSE 消费，已改为后台任务轮询
 // import { dispatchSSE, parseSSEBuffer } from "@renderer/utils/sse";
 import { dispatchSSE, parseSSEPayload } from "@renderer/utils/sse";
@@ -58,6 +62,10 @@ type ChatStatus = "local" | "loading" | "updating" | "success" | "error" | "abor
 interface ChatToolStep {
   key: string;
   name: string;
+  /** 工具类型（find/write/control 等），由后端 tool 事件下发 */
+  type?: string;
+  /** 工具结果的结构化标题（如书名），由后端 tool 事件下发 */
+  title?: string;
   status: "loading" | "success" | "error";
   /** 工具返回结果的文本 */
   result?: string;
@@ -108,6 +116,7 @@ function groupMessages(messages: ChatMessage[]): ChatBlock[] {
 /** 写书 Agent 的中文名称，对应后端 SSE 的 agent 事件。 */
 const AGENT_LABELS: Record<string, string> = {
   orchestrator: "总调度",
+  planner: "需求拆解",
   architect: "章纲规划",
   character: "角色决策",
   writer: "正文写作",
@@ -125,6 +134,18 @@ function clipToolResult(result: unknown, max = 1200): string {
     typeof result === "string" ? result : JSON.stringify(result ?? "");
   if (!text) return "（无返回内容）";
   return text.length > max ? `${text.slice(0, max)}…（已截断）` : text;
+}
+
+/** 按后端下发的工具类型选择图标；未识别的类型沿用代码图标。 */
+function toolIcon(type?: string) {
+  switch (type) {
+    case "find":
+      return <SearchOutlined />;
+    case "write":
+      return <EditOutlined />;
+    default:
+      return <CodeOutlined />;
+  }
 }
 
 /** 后端保存的工具记录形如 "[工具名] 返回内容"，此处拆出名称与结果。 */
@@ -168,9 +189,11 @@ function buildHistory(
       if (msg.role === "tool") {
         const matched = TOOL_RECORD_RE.exec(msg.content || "");
         const tools = entry.tools || (entry.tools = []);
+        const name = matched ? matched[1] : "tool";
         tools.push({
           key: `h-t-${record.id}-${agent}-${tools.length}`,
-          name: matched ? matched[1] : "tool",
+          name,
+          type: msg.type,
           status: "success",
           result: matched ? matched[2] : msg.content || "",
         });
@@ -202,6 +225,10 @@ export function BookAgentPanel({
   const [prompt, setPrompt] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [requestId, setRequestId] = useState<string | null>(null);
+  // 大纲编写：根据作品设定生成全书大纲并创建主线/支线
+  const [outlineOpen, setOutlineOpen] = useState(false);
+  const [outlinePrompt, setOutlinePrompt] = useState("");
+  const [outlineGenerating, setOutlineGenerating] = useState(false);
 
   const messagesRef = useRef<ChatMessage[]>([]);
   const activeKeyRef = useRef<string | null>(null);
@@ -430,8 +457,9 @@ export function BookAgentPanel({
             appendToMessage(ensureActive(), data);
           },
           tool_call: (data) => {
-            const payload = parseSSEPayload<{ name?: string }>(data);
+            const payload = parseSSEPayload<{ name?: string; type?: string }>(data);
             const name = payload?.name || "unknown";
+            const type = payload?.type;
             const key = ensureActive();
             // 工具调用作为独立步骤，渲染为嵌套的 ThoughtChain.Item
             mutateMessage(key, (m) => ({
@@ -441,14 +469,22 @@ export function BookAgentPanel({
                 {
                   key: `tool-${Date.now()}-${seqRef.current++}`,
                   name,
+                  type,
                   status: "loading",
                 },
               ],
             }));
           },
           tool: (data) => {
-            const payload = parseSSEPayload<{ name?: string; result?: unknown }>(data);
+            const payload = parseSSEPayload<{
+              name?: string;
+              type?: string;
+              title?: string;
+              result?: unknown;
+            }>(data);
             const name = payload?.name || "unknown";
+            const type = payload?.type;
+            const title = payload?.title;
             // 展示后台工具的真实返回，便于确认 AI 读到了什么内容
             const result = clipToolResult(payload ? payload.result : data);
             const key = ensureActive();
@@ -466,7 +502,13 @@ export function BookAgentPanel({
                 target >= 0
                   ? tools.map((tool, index) =>
                       index === target
-                        ? { ...tool, status: "success" as const, result }
+                        ? {
+                            ...tool,
+                            type: type ?? tool.type,
+                            title: title ?? tool.title,
+                            status: "success" as const,
+                            result,
+                          }
                         : tool,
                     )
                   : [
@@ -474,6 +516,8 @@ export function BookAgentPanel({
                       {
                         key: `tool-${Date.now()}-${seqRef.current++}`,
                         name,
+                        type,
+                        title,
                         status: "success" as const,
                         result,
                       },
@@ -622,6 +666,47 @@ export function BookAgentPanel({
       if (polling) pollTokenRef.current += 1;
     };
   }, [historyLoadedBookId, loadHistory, runTask]);
+
+  /** 读取「APIKey管理」中选中的模型配置，供大纲编写复用。 */
+  const resolveAgentConfig = useCallback(() => {
+    const aiKeys = (getLocalStore<AIKey[]>("model")?.value || []) as AIKey[];
+    const selected = getLocalStore<string>("selectedAI")?.value || "";
+    const chosen = aiKeys.find((item) => item.model === selected) || aiKeys[0];
+    if (!chosen?.model || !chosen.key) {
+      antdMessage.warning("请先在「APIKey管理」中配置模型密钥");
+      return null;
+    }
+    const config = resolveModelConfig(chosen.model);
+    return { model: config.model, baseUrl: config.url, apiKey: chosen.key };
+  }, []);
+
+  /** 生成全书大纲并创建主线/支线，完成后通知左侧大纲列表刷新。 */
+  const handleGenerateOutline = useCallback(async () => {
+    if (outlineGenerating) return;
+    const bookId = useWriterStore.getState().book?.id;
+    if (!bookId) {
+      antdMessage.warning("请先打开一本书");
+      return;
+    }
+    const config = resolveAgentConfig();
+    if (!config) return;
+
+    setOutlineGenerating(true);
+    try {
+      await generateBookOutline(bookId, {
+        prompt: outlinePrompt.trim(),
+        ...config,
+      });
+      antdMessage.success("大纲与主线已生成");
+      setOutlineOpen(false);
+      setOutlinePrompt("");
+      window.dispatchEvent(new CustomEvent("book-outline-updated"));
+    } catch (error: any) {
+      antdMessage.error(error?.message || "生成失败，请稍后重试");
+    } finally {
+      setOutlineGenerating(false);
+    }
+  }, [outlineGenerating, outlinePrompt, resolveAgentConfig]);
 
   const handleSend = useCallback(
     async (input?: string) => {
@@ -853,6 +938,30 @@ export function BookAgentPanel({
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       {modalContextHolder}
+      <Modal
+        title="AI 大纲编写"
+        open={outlineOpen}
+        onOk={() => void handleGenerateOutline()}
+        onCancel={() => setOutlineOpen(false)}
+        okText="生成大纲"
+        cancelText="取消"
+        confirmLoading={outlineGenerating}
+        width={520}
+        destroyOnHidden
+      >
+        <div className="flex flex-col gap-2">
+          <div className="text-xs text-theme-muted">
+            将根据作品背景与已有角色生成全书大纲，并创建主线/支线。重复生成会更新总纲、跳过同名主线。
+          </div>
+          <Input.TextArea
+            value={outlinePrompt}
+            onChange={(e) => setOutlinePrompt(e.target.value)}
+            placeholder="补充写作要求（可选），例如：三幕式结构，主线围绕主角复仇展开"
+            rows={4}
+            className="resize-none"
+          />
+        </div>
+      </Modal>
       <div className="flex items-center gap-2 border-b border-theme-light px-4 py-2.5 shrink-0">
         <Button
           type="text"
@@ -863,6 +972,16 @@ export function BookAgentPanel({
           onClick={onToggleLeft}
         />
         <span className="text-sm font-semibold text-theme-primary">AI写书</span>
+        <Button
+          type="text"
+          size="small"
+          icon={<FileTextOutlined />}
+          disabled={streaming || outlineGenerating}
+          onClick={() => setOutlineOpen(true)}
+          title="根据作品设定生成全书大纲并创建主线"
+        >
+          大纲编写
+        </Button>
         <div className="flex-1" />
         {onClose && (
           <Button
@@ -938,12 +1057,20 @@ export function BookAgentPanel({
                             <ThoughtChain.Item
                               key={tool.key}
                               variant="solid"
-                              icon={<CodeOutlined />}
-                              status={tool.status}
+                              icon={toolIcon(tool.type)}
+                              // status 会自动覆盖 icon：成功时留空以显示工具类型图标，
+                              // 仅执行中/失败时使用状态图标。
+                              status={
+                                tool.status === "success" ? undefined : tool.status
+                              }
                               title={`工具：${tool.name}`}
                               // 结果已由后端加工为多行可读文本，用 pre-wrap 保留换行并隐藏内部 id
                               description={
-                                tool.result ? (
+                                tool.title ? (
+                                  <div className="whitespace-pre-wrap text-xs">
+                                    {tool.title}
+                                  </div>
+                                ) : tool.result ? (
                                   <div className="whitespace-pre-wrap text-xs">
                                     {clipToolResult(tool.result, 1000)}
                                   </div>

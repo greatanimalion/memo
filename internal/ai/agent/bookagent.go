@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -30,6 +31,7 @@ const bookAgentOrchestratorPrompt = `你是图书项目的总调度员（主 Age
 你不构思内容、不写作、不编辑，也不直接操作台账。
 
 ## 调度目标
+- planner：拆解用户需求，产出结构化写作任务书
 - architect：冻结全书章位，标注每章功能槽位与情节需求
 - character：按需为本章出场的主要角色收集决策包
 - writer：把章纲与决策包渲染成正文
@@ -37,9 +39,37 @@ const bookAgentOrchestratorPrompt = `你是图书项目的总调度员（主 Age
 - end：全部章节完成
 
 ## 重要
-1. 每次只调用一个 route 工具，不要同时调用其他工具。
-2. 不要在回复中描述你要做什么，直接调用 route。
-3. 系统会按“当前状态”做兜底纠偏，但请尽量选择正确目标。`
+1. 流程由 planner 开始：它完成需求拆解后会把控制权交给你，由你分发后续节点。
+2. 每次只调用一个 route 工具，不要同时调用其他工具。
+3. 不要在回复中描述你要做什么，直接调用 route。
+4. 系统会按“当前状态”做兜底纠偏，但请尽量选择正确目标。`
+
+const bookAgentPlannerPrompt = `你是需求拆解 Agent（Planner）。
+
+## 职责
+把用户的写作需求拆解为结构化写作任务书，供 Architect / Writer / Guard 执行。
+你不规划具体章纲，也不写正文。
+
+## 输出
+只输出一个 JSON 对象，不要输出额外解释：
+{
+  "genre": "题材",
+  "chapters": 10,
+  "wordsPerChapter": 1000,
+  "structure": "整体结构，如三幕式/起承转合",
+  "style": "文风要求",
+  "pov": "叙事视角",
+  "coreConflict": "核心冲突",
+  "themes": ["主题"],
+  "constraints": ["必须遵守的硬性要求"],
+  "tasks": ["architect: 规划 10 章三幕式结构", "writer: 每章约 1000 字，冷峻文风", "guard: 校验字数与风格"]
+}
+
+## 规则
+1. 用户明确给出的章节数、每章字数、风格、禁忌必须原样保留，不得改写或忽略。
+2. 用户没指定的项，根据作品设定给出合理默认值。
+3. constraints 至少包含每章字数与文风约束。
+4. 输出完成后调用 route({ "target": "orchestrator" })，由总调度员继续分发。`
 
 const bookAgentArchitectPrompt = `你是总纲规划 Agent（Architect）。
 
@@ -72,8 +102,9 @@ const bookAgentArchitectPrompt = `你是总纲规划 Agent（Architect）。
 ## 规则
 1. 主要角色必须给出 name 与 profile；次要角色标 support。
 2. 需要临时配角时，不要直接给姓名，写进 slots，由轻量档案生成器填充。
-3. 小说 15-30 章，非虚构 8-15 章。
-4. 输出完成后调用 route({ "target": "character" })；若本章不需要角色决策，可直接 route({ "target": "writer" })。`
+3. 章节数量以「用户篇幅要求」与用户需求为准；未指定时，小说 15-30 章，非虚构 8-15 章。
+4. 若系统提供了「用户既定大纲」或「已有角色」，必须在其基础上规划：章纲不得与用户大纲矛盾；已有角色优先复用，不得改名或重名，也不要覆盖用户已填写的角色档案。
+5. 输出完成后调用 route({ "target": "character" })；若本章不需要角色决策，可直接 route({ "target": "writer" })。`
 
 const bookAgentCharacterPrompt = `你是角色决策 Agent（Character Agent），只代表一个角色。
 
@@ -110,6 +141,7 @@ const bookAgentWriterPrompt = `你是写作 Agent（Writer）。
 你不决定人物该不该变化，也不新增未登记的主要角色。
 
 ## 输入
+- 用户既定大纲（若有，优先级高于自动生成的章纲）
 - 全书大纲与本章章纲
 - 各角色的决策包（行动、台词、内心状态）
 - 台账中的角色当前状态、地点状态、未回收伏笔
@@ -119,7 +151,7 @@ const bookAgentWriterPrompt = `你是写作 Agent（Writer）。
 1. 角色行为必须与决策包和台账状态一致，不得与当前状态矛盾。
 2. 功能槽位配角使用台账中已生成的档案，不要自行另起名字。
 3. 不要输出调度信息、解释或“我将……”。
-4. 只输出本章正文（Markdown），至少 800 字。
+4. 只输出本章正文（Markdown）。有「目标字数」时严格按该字数写作（允许 ±15%），不要超出目标扩写；没有目标字数时至少 800 字。
 5. 完成后调用 route({ "target": "guard" })。`
 
 const bookAgentGuardPrompt = `你是连续性守卫（Guard）。
@@ -131,6 +163,7 @@ const bookAgentGuardPrompt = `你是连续性守卫（Guard）。
 - 角色行为是否与当前状态、变化轨迹、决策包一致
 - 地点描写是否与地点状态一致
 - 伏笔是否按计划推进（系统会给出超期预警）
+- 是否偏离用户既定大纲与作品设定
 - 时间线、因果是否自洽
 
 ## 输出
@@ -145,6 +178,7 @@ const bookAgentGuardPrompt = `你是连续性守卫（Guard）。
 
 var bookAgentPrompts = map[string]string{
 	"orchestrator": bookAgentOrchestratorPrompt,
+	"planner":      bookAgentPlannerPrompt,
 	"architect":    bookAgentArchitectPrompt,
 	"character":    bookAgentCharacterPrompt,
 	"writer":       bookAgentWriterPrompt,
@@ -202,9 +236,11 @@ func RunBookAgent(parent context.Context, req BookAgentRequest, sse Emitter) {
 // ──────────────────── 运行状态 ────────────────────
 
 type convMessage struct {
-	Agent     string `json:"agent"`
-	Role      string `json:"role"`
-	Content   string `json:"content"`
+	Agent   string `json:"agent"`
+	Role    string `json:"role"`
+	Content string `json:"content"`
+	// Type 仅工具记录使用：find / write / control，前端据此选择图标。
+	Type      string `json:"type,omitempty"`
 	Timestamp int64  `json:"timestamp"`
 }
 
@@ -233,6 +269,7 @@ type agentHandoff struct {
 // “不要调用 X”约束（纵深防御）。
 var bookAgentToolPermissions = map[string]map[string]bool{
 	"orchestrator": {"route": true},
+	"planner":      {"route": true},
 	"architect":    {"route": true, "get_book_info": true},
 	"character":    {"route": true, "get_book_info": true, "get_chapter": true},
 	"writer":       {"route": true, "get_book_info": true, "get_chapter": true, "save_chapter": true, "update_chapter": true},
@@ -245,6 +282,15 @@ func bookAgentToolAllowed(role, tool string) bool {
 		return false
 	}
 	return perms[tool]
+}
+
+// toolType 返回工具类型（find/write/control 等），供 SSE 事件与历史记录使用。
+func (r *bookAgentRun) toolType(name string) string {
+	reg := r.toolsReg
+	if reg == nil {
+		reg = newBookToolRegistry(nil)
+	}
+	return reg.Type(name)
 }
 
 // ──────────────────── 原生工具声明 ────────────────────
@@ -275,6 +321,158 @@ type outlineChapter struct {
 	ResolveForeshadow string
 }
 
+// writingConstraints 是用户需求中显式给出的篇幅要求。
+type writingConstraints struct {
+	Chapters        int
+	WordsPerChapter int
+}
+
+var (
+	// 匹配「10章」「共 10 章」等章节数描述。
+	chapterCountPattern = regexp.MustCompile(`(\d+)\s*章`)
+	// 匹配「每章 1000 字」「每张1000字」等单章字数描述。
+	chapterWordsPattern = regexp.MustCompile(`每[章张篇]\s*(\d+)\s*字`)
+)
+
+// parseWritingConstraints 从用户需求里提取章节数与每章字数，
+// 让 Architect/Writer 不再使用固定默认值。
+func parseWritingConstraints(prompt string) writingConstraints {
+	var c writingConstraints
+	for _, m := range chapterCountPattern.FindAllStringSubmatch(prompt, -1) {
+		if n, err := strconv.Atoi(m[1]); err == nil && n > 0 && n <= 200 && n > c.Chapters {
+			c.Chapters = n
+		}
+	}
+	if m := chapterWordsPattern.FindStringSubmatch(prompt); len(m) == 2 {
+		if n, err := strconv.Atoi(m[1]); err == nil && n > 0 && n <= 20000 {
+			c.WordsPerChapter = n
+		}
+	}
+	return c
+}
+
+func (c writingConstraints) empty() bool {
+	return c.Chapters == 0 && c.WordsPerChapter == 0
+}
+
+// text 渲染为提示词片段。
+func (c writingConstraints) text() string {
+	var sb strings.Builder
+	if c.Chapters > 0 {
+		fmt.Fprintf(&sb, "- 全书共 %d 章\n", c.Chapters)
+	}
+	if c.WordsPerChapter > 0 {
+		fmt.Fprintf(&sb, "- 每章约 %d 字（允许 ±15%%）\n", c.WordsPerChapter)
+	}
+	return strings.TrimSpace(sb.String())
+}
+
+// bookBrief 是 Planner 拆解用户需求后的结构化任务书。
+type bookBrief struct {
+	Genre           string   `json:"genre"`
+	Chapters        int      `json:"chapters"`
+	WordsPerChapter int      `json:"wordsPerChapter"`
+	Structure       string   `json:"structure"`
+	Style           string   `json:"style"`
+	POV             string   `json:"pov"`
+	CoreConflict    string   `json:"coreConflict"`
+	Themes          []string `json:"themes"`
+	Constraints     []string `json:"constraints"`
+	Tasks           []string `json:"tasks"`
+}
+
+func parseBookBrief(content string) (*bookBrief, bool) {
+	raw := extractJSONObject(content)
+	if raw == "" {
+		return nil, false
+	}
+	var brief bookBrief
+	if err := json.Unmarshal([]byte(raw), &brief); err != nil {
+		return nil, false
+	}
+	return &brief, true
+}
+
+// applyBookBrief 解析 Planner 输出并更新篇幅约束。
+func (r *bookAgentRun) applyBookBrief(content string) {
+	brief, ok := parseBookBrief(content)
+	if !ok {
+		log.Printf("BookAgent 任务书解析失败，沿用用户需求中的篇幅约束")
+		return
+	}
+	r.brief = brief
+	// Planner 的拆解结果优先于从用户输入直接解析的约束。
+	if brief.Chapters > 0 {
+		r.constraints.Chapters = brief.Chapters
+	}
+	if brief.WordsPerChapter > 0 {
+		r.constraints.WordsPerChapter = brief.WordsPerChapter
+	}
+}
+
+// briefContext 渲染完整任务书，供 Architect 规划章节使用。
+func (r *bookAgentRun) briefContext() string {
+	b := r.brief
+	if b == nil {
+		return ""
+	}
+	var sb strings.Builder
+	sb.WriteString("## 写作任务书（需求拆解结果，必须遵循）\n")
+	if b.Genre != "" {
+		fmt.Fprintf(&sb, "- 题材：%s\n", b.Genre)
+	}
+	if b.Chapters > 0 {
+		fmt.Fprintf(&sb, "- 章节数：%d 章\n", b.Chapters)
+	}
+	if b.WordsPerChapter > 0 {
+		fmt.Fprintf(&sb, "- 每章字数：约 %d 字\n", b.WordsPerChapter)
+	}
+	if b.Structure != "" {
+		fmt.Fprintf(&sb, "- 结构：%s\n", b.Structure)
+	}
+	if b.Style != "" {
+		fmt.Fprintf(&sb, "- 文风：%s\n", b.Style)
+	}
+	if b.POV != "" {
+		fmt.Fprintf(&sb, "- 叙事视角：%s\n", b.POV)
+	}
+	if b.CoreConflict != "" {
+		fmt.Fprintf(&sb, "- 核心冲突：%s\n", b.CoreConflict)
+	}
+	if len(b.Themes) > 0 {
+		fmt.Fprintf(&sb, "- 主题：%s\n", strings.Join(b.Themes, "、"))
+	}
+	if len(b.Constraints) > 0 {
+		fmt.Fprintf(&sb, "- 硬性约束：%s\n", strings.Join(b.Constraints, "；"))
+	}
+	return strings.TrimSpace(sb.String())
+}
+
+// briefWriterContext 只保留写作阶段需要的字段，控制上下文体积。
+func (r *bookAgentRun) briefWriterContext() string {
+	b := r.brief
+	if b == nil {
+		return ""
+	}
+	var sb strings.Builder
+	if b.Style != "" {
+		fmt.Fprintf(&sb, "- 文风：%s\n", b.Style)
+	}
+	if b.POV != "" {
+		fmt.Fprintf(&sb, "- 叙事视角：%s\n", b.POV)
+	}
+	if b.WordsPerChapter > 0 {
+		fmt.Fprintf(&sb, "- 每章字数：约 %d 字\n", b.WordsPerChapter)
+	}
+	if len(b.Constraints) > 0 {
+		fmt.Fprintf(&sb, "- 硬性约束：%s\n", strings.Join(b.Constraints, "；"))
+	}
+	if len(b.Tasks) > 0 {
+		fmt.Fprintf(&sb, "- 写作任务：%s\n", strings.Join(b.Tasks, "；"))
+	}
+	return strings.TrimSpace(sb.String())
+}
+
 type bookAgentRun struct {
 	// client 依赖 llm.StreamingLLM 抽象而非具体实现，便于替换与测试。
 	// 原实现为 *llm.Client，保留备查。
@@ -283,6 +481,12 @@ type bookAgentRun struct {
 	sse    Emitter
 	prompt string
 	bookID string
+	// constraints 是从用户需求中解析出的篇幅要求（章节数 / 每章字数）。
+	constraints writingConstraints
+	// brief 是 Planner 拆解后的结构化任务书，优先级高于正则解析的约束。
+	brief *bookBrief
+	// plannerTried 表示已执行过需求拆解，避免解析失败时反复进入 planner。
+	plannerTried bool
 
 	recordID     string
 	currentPhase string
@@ -323,6 +527,8 @@ type bookAgentRun struct {
 	lastDraftCursor int
 	// board 是按书籍持久化的共享黑板。
 	board *db.BookAgentState
+	// userBackground 是用户在前端填写的世界观背景，整轮不变，初始化时读取一次。
+	userBackground *db.BookBackground
 	// toolsReg 是本运行实例的工具注册表（工具声明 + 绑定运行态的执行函数）。
 	toolsReg *tools.Registry
 
@@ -356,7 +562,9 @@ type bookAgentRun struct {
 }
 
 func (r *bookAgentRun) run(ctx context.Context) {
+	r.constraints = parseWritingConstraints(r.prompt)
 	r.board = r.loadBoard()
+	r.loadUserBackground()
 	r.toolsReg = newBookToolRegistry(r)
 	r.characterProfiles = map[string]architectCharacter{}
 	r.decisionPacks = map[string]string{}
@@ -365,12 +573,14 @@ func (r *bookAgentRun) run(ctx context.Context) {
 	if maxOrder, err := db.GetMaxChapterOrder(r.bookID); err == nil && maxOrder > 0 {
 		r.chapterOffset = int(maxOrder)
 	}
-	r.currentPhase = "orchestrator"
-	r.currentAgent = "orchestrator"
+	// 流程从 Planner 开始：先拆解用户需求，再把控制权交给 Orchestrator
+	// 统一分发。Orchestrator 仍保留兜底纠偏职责。
+	r.currentPhase = "planner"
+	r.currentAgent = "planner"
 	r.stepCount = 0
 	r.handoff = agentHandoff{From: "user", Kind: "task", Summary: r.prompt, Output: r.prompt}
 
-	node := "orchestrator"
+	node := "planner"
 	status := "done"
 	exhausted := true
 
@@ -392,18 +602,32 @@ func (r *bookAgentRun) run(ctx context.Context) {
 		if node == "tools" {
 			results := r.executeTools()
 			for _, res := range results {
-				// 前端展示使用工具声明的预览（如 get_book_info 只展示书名/章节名/字数），
-				// 模型仍拿到完整工具结果。
-				// r.sse.Write("tool", jsonPayload(toolResultEvent{Agent: r.currentAgent, Name: res.Name, Result: res.Content}))
+				// 前端展示使用工具声明的预览；有结构化标题（如书名）时直接下发
+				// title 字段，不再重复塞进 result。模型仍拿到完整工具结果。
 				preview := res.Content
+				title := ""
 				if reg := r.toolsReg; reg != nil {
 					preview = reg.Preview(res.Name, res.Content)
+					title = reg.PreviewTitle(res.Name, res.Content)
 				}
-				r.sse.Write("tool", jsonPayload(toolResultEvent{Agent: r.currentAgent, Name: res.Name, Result: preview}))
+				resultText := preview
+				if title != "" {
+					resultText = ""
+				}
+				r.sse.Write("tool", jsonPayload(toolResultEvent{
+					Agent:  r.currentAgent,
+					Name:   res.Name,
+					Type:   r.toolType(res.Name),
+					Title:  title,
+					Result: resultText,
+				}))
 				r.conversation = append(r.conversation, convMessage{
-					Agent:     r.currentAgent,
-					Role:      "tool",
-					Content:   fmt.Sprintf("[%s] %s", res.Name, clipText(res.Content, 2000)),
+					Agent: r.currentAgent,
+					Role:  "tool",
+					// 历史记录保存前端预览，避免把工具返回的完整 JSON 持久化后
+					// 再次展示到界面；模型上下文仍使用 res.Content。
+					Content:   fmt.Sprintf("[%s] %s", res.Name, preview),
+					Type:      r.toolType(res.Name),
 					Timestamp: time.Now().UnixMilli(),
 				})
 				r.pendingToolResults = append(r.pendingToolResults, llm.Message{
@@ -500,6 +724,10 @@ func (r *bookAgentRun) run(ctx context.Context) {
 		// 记录结构化 handoff（上下文隔离：默认只透传摘要，正文留在本节点）。
 		r.captureHandoff(node, msg.Content)
 		switch node {
+		case "planner":
+			// 拆解用户需求，更新篇幅约束，供后续节点使用。
+			r.plannerTried = true
+			r.applyBookBrief(msg.Content)
 		case "architect":
 			// 解析章纲与角色基础档案，初始化章节游标。
 			r.applyArchitectPlan(msg.Content)
@@ -785,6 +1013,15 @@ func (r *bookAgentRun) buildAgentMessages(node string) []llm.Message {
 	if !ok {
 		prompt = bookAgentPrompts["orchestrator"]
 	}
+	// 用户填写的背景设定是硬约束，拼进第一条 system：既让所有节点共享，
+	// 也避免上下文裁剪时被丢弃（trimMessages 只保证保留首条 system）。
+	if background := r.userBackgroundContext(); background != "" {
+		prompt += "\n\n## 作品设定（用户提供，必须遵守）\n\n" + background
+	}
+	// 篇幅要求同样放进首条 system，Architect 与 Writer 都必须遵守。
+	if !r.constraints.empty() {
+		prompt += "\n\n## 用户篇幅要求（必须遵守）\n\n" + r.constraints.text()
+	}
 
 	msgs := make([]llm.Message, 0, 6)
 	msgs = append(msgs, llm.Message{Role: "system", Content: prompt})
@@ -829,14 +1066,40 @@ func (r *bookAgentRun) buildNodeInput(node string) string {
 	switch node {
 	case "orchestrator":
 		return header + "\n\n" + r.orchestratorState()
+	case "planner":
+		input := header
+		if outline := r.userOutlineContext(true); outline != "" {
+			input += "\n\n## 用户既定大纲\n\n" + outline
+		}
+		if characters := r.userCharacterContext(); characters != "" {
+			input += "\n\n## 已有角色\n\n" + characters
+		}
+		return input
 	case "architect":
-		return header + "\n\n## 用户需求\n\n" + r.prompt
+		input := header + "\n\n## 用户需求\n\n" + r.prompt
+		if brief := r.briefContext(); brief != "" {
+			input += "\n\n" + brief
+		}
+		if r.constraints.Chapters > 0 {
+			input += fmt.Sprintf("\n\n## 硬性要求\n全书必须正好 %d 章，章节数不得多也不得少。\n", r.constraints.Chapters)
+		}
+		if outline := r.userOutlineContext(true); outline != "" {
+			input += "\n\n## 用户既定大纲（必须遵循，不得另起一套）\n\n" + outline
+		}
+		if characters := r.userCharacterContext(); characters != "" {
+			input += "\n\n## 已有角色（用户已创建，优先复用，不得改名或重名）\n\n" + characters
+		}
+		return input
 	case "character":
 		return header + "\n\n" + r.buildCharacterContext(r.currentCastMember())
 	case "writer":
 		return header + "\n\n" + r.buildWriterInput()
 	case "guard":
-		return header + "\n\n" + r.buildGuardInput()
+		input := header + "\n\n" + r.buildGuardInput()
+		if outline := r.userOutlineContext(false); outline != "" {
+			input += "\n\n## 用户既定大纲（校验依据）\n\n" + outline
+		}
+		return input
 	}
 	return header
 }
@@ -852,6 +1115,13 @@ func (r *bookAgentRun) buildWriterInput() string {
 	}
 
 	var sb strings.Builder
+	if brief := r.briefWriterContext(); brief != "" {
+		sb.WriteString("## 写作任务书\n\n" + brief + "\n\n")
+	}
+	// 用户手写的大纲优先于 Architect 自动生成的章节规划。
+	if outline := r.userOutlineContext(false); outline != "" {
+		sb.WriteString("## 用户既定大纲（必须遵守，优先级高于自动规划）\n\n" + outline + "\n\n")
+	}
 	if r.board != nil && r.board.Plan != "" {
 		plan := r.board.Plan
 		if len([]rune(plan)) > 4000 {
@@ -876,6 +1146,9 @@ func (r *bookAgentRun) buildWriterInput() string {
 	}
 	if ch.NarrativeTime != "" {
 		fmt.Fprintf(&sb, "- 叙事时间：%s\n", ch.NarrativeTime)
+	}
+	if r.constraints.WordsPerChapter > 0 {
+		fmt.Fprintf(&sb, "- 目标字数：约 %d 字（必须控制在 ±15%% 内）\n", r.constraints.WordsPerChapter)
 	}
 	if ch.Foreshadow != "" {
 		fmt.Fprintf(&sb, "- 本章伏笔：%s\n", ch.Foreshadow)
@@ -904,7 +1177,11 @@ func (r *bookAgentRun) buildWriterInput() string {
 	if previous := r.previousChapterContext(); previous != "" {
 		sb.WriteString("\n" + previous + "\n")
 	}
-	sb.WriteString("\n只输出本章正文（Markdown），不要输出其它章节，也不要输出调度/说明文字。完成后调用 route 切换到 guard。")
+	sb.WriteString("\n只输出本章正文（Markdown），不要输出其它章节，也不要输出调度/说明文字。")
+	if r.constraints.WordsPerChapter > 0 {
+		fmt.Fprintf(&sb, "本章严格控制在约 %d 字（±15%%）以内，不要扩写。", r.constraints.WordsPerChapter)
+	}
+	sb.WriteString("完成后调用 route 切换到 guard。")
 	if r.currentDraft() != "" {
 		sb.WriteString("\n\n【状态】本章正文已保存到数据库，切勿再次调用 get_chapter/get_book_info 读取本章或重复写作，请直接调用 route 切换到 guard。")
 	}
@@ -932,6 +1209,12 @@ func (r *bookAgentRun) buildGuardInput() string {
 	}
 	if summary := r.ledgerSummary(); summary != "" {
 		sb.WriteString("\n## 结构台账\n\n" + summary + "\n")
+	}
+	if r.brief != nil && len(r.brief.Constraints) > 0 {
+		sb.WriteString("\n## 需求硬性约束\n")
+		for _, item := range r.brief.Constraints {
+			fmt.Fprintf(&sb, "- %s\n", item)
+		}
 	}
 	sb.WriteString("\n## 连续性与伏笔预警\n\n" + r.guardWarnings() + "\n")
 	sb.WriteString("\n请检查正文与台账是否一致，输出报告和结论标记。完成后调用 route 切换到 orchestrator。")
@@ -1085,7 +1368,7 @@ func (r *bookAgentRun) runAgent(ctx context.Context, node string) (*llm.Message,
 	// 并返回拒绝结果，这样模型能收到反馈并自行纠正（而不是被静默丢弃）。
 	out := &llm.Message{Role: "assistant", Content: fullContent, FinishReason: msg.FinishReason}
 	for _, c := range calls {
-		r.sse.Write("tool_call", jsonPayload(bookAgentToolCallEvent{Agent: node, Name: c.Name}))
+		r.sse.Write("tool_call", jsonPayload(bookAgentToolCallEvent{Agent: node, Name: c.Name, Type: r.toolType(c.Name)}))
 		argsJSON, _ := json.Marshal(c.Args)
 		out.ToolCalls = append(out.ToolCalls, llm.ToolCall{
 			ID:   c.ID,
@@ -1180,7 +1463,8 @@ func (r *bookAgentRun) hasPendingRoute() bool {
 // bookAgentRouteTransitions 限定显式 route 的合法跳转，防止模型在节点之间
 // 互相跳转形成死循环；end 永远允许。
 var bookAgentRouteTransitions = map[string]map[string]bool{
-	"orchestrator": {"architect": true, "character": true, "writer": true, "guard": true},
+	"orchestrator": {"planner": true, "architect": true, "character": true, "writer": true, "guard": true},
+	"planner":      {"architect": true, "orchestrator": true},
 	"architect":    {"orchestrator": true, "character": true, "writer": true},
 	"character":    {"writer": true, "orchestrator": true},
 	"writer":       {"guard": true},
@@ -1197,10 +1481,10 @@ func bookAgentRouteAllowed(from, to string) bool {
 // progressKey 是流程进度的指纹：章节游标、当前章节 id、大纲长度、
 // 角色决策数量与正文内容。
 func (r *bookAgentRun) progressKey() string {
-	return fmt.Sprintf("%d|%s|%d|%d|%d|%t|%d|%t",
+	return fmt.Sprintf("%d|%s|%d|%d|%d|%t|%d|%t|%t",
 		r.completedChapters, r.chapterID, len(r.outlineChapters),
 		r.lastDraftCursor, crc32.ChecksumIEEE([]byte(r.lastDraft)),
-		r.castPrepared, len(r.decisionPacks), r.chapterFinalized)
+		r.castPrepared, len(r.decisionPacks), r.chapterFinalized, r.brief != nil)
 }
 
 // trackStall 在每次节点/工具轮结束后记录进度；连续无进展达到上限返回 false。
@@ -1271,6 +1555,11 @@ func (r *bookAgentRun) routePhase() string {
 		log.Printf("BookAgent 非法路由 %s -> %s，已忽略", r.currentPhase, target)
 		target = ""
 	}
+	// Planner 只负责拆解需求：完成后统一交给 Orchestrator 分发，
+	// 不直接跳转到 Architect/Writer 等执行节点。
+	if r.currentPhase == "planner" {
+		return "orchestrator"
+	}
 	// 只有调度层可以结束流程，防止 Writer/Guard 绕过校验直接收尾。
 	if target == "end" && r.currentPhase != "orchestrator" {
 		target = ""
@@ -1282,6 +1571,11 @@ func (r *bookAgentRun) routePhase() string {
 		(target == "" || target == "guard") {
 		r.writerRetries++
 		return "writer"
+	}
+
+	// 首轮调度必须先拆解用户需求：orchestrator 的任何跳转都先进入 planner。
+	if r.currentPhase == "orchestrator" && !r.plannerTried {
+		return "planner"
 	}
 
 	if target == "end" {
@@ -1820,6 +2114,157 @@ func (r *bookAgentRun) emitChapterSaved(chapter *db.Chapter, created bool) {
 		Order:     chapter.Order,
 		Created:   created,
 	}))
+}
+
+// ──────────────────── 用户设定（背景 / 大纲 / 人物） ────────────────────
+
+// loadUserBackground 在运行开始时读取一次背景设定；整轮写作期间不变。
+func (r *bookAgentRun) loadUserBackground() {
+	bg, err := db.GetBookBackground(r.bookID)
+	if err != nil {
+		log.Printf("BookAgent 读取背景设定失败: %v", err)
+		return
+	}
+	r.userBackground = bg
+}
+
+// userBackgroundContext 把背景七项渲染为紧凑文本，空项跳过。
+func (r *bookAgentRun) userBackgroundContext() string {
+	bg := r.userBackground
+	if bg == nil {
+		return ""
+	}
+	entries := []struct{ label, value string }{
+		{"题材", bg.Genre},
+		{"主题", bg.Theme},
+		{"时代", bg.Era},
+		{"世界观", bg.Worldview},
+		{"设定", bg.Setting},
+		{"基调", bg.Tone},
+		{"梗概", bg.Synopsis},
+	}
+	var sb strings.Builder
+	for _, e := range entries {
+		if v := strings.TrimSpace(e.value); v != "" {
+			fmt.Fprintf(&sb, "- %s：%s\n", e.label, clipText(v, 800))
+		}
+	}
+	return strings.TrimSpace(sb.String())
+}
+
+// userOutlineContext 汇总用户手写的大纲。
+// full=true 供 Architect 规划使用：总纲全文 + 卷纲标题 + 全部章纲摘要；
+// full=false 供 Writer/Guard 使用：总纲全文 + 卷纲标题 + 当前章匹配的章纲。
+func (r *bookAgentRun) userOutlineContext(full bool) string {
+	outlines, err := db.ListOutlines(r.bookID)
+	if err != nil || len(outlines) == 0 {
+		return ""
+	}
+	var sb strings.Builder
+	for _, o := range outlines {
+		if o.Level != "book" || strings.TrimSpace(o.Content) == "" {
+			continue
+		}
+		fmt.Fprintf(&sb, "### 总纲：%s\n%s\n\n", o.Title, clipText(o.Content, 2000))
+	}
+	var volumes []string
+	for _, o := range outlines {
+		if o.Level == "volume" && strings.TrimSpace(o.Title) != "" {
+			volumes = append(volumes, o.Title)
+		}
+	}
+	if len(volumes) > 0 {
+		sb.WriteString("### 卷纲\n")
+		for _, title := range volumes {
+			fmt.Fprintf(&sb, "- %s\n", title)
+		}
+		sb.WriteString("\n")
+	}
+	if full {
+		sb.WriteString("### 章纲\n")
+		count := 0
+		for _, o := range outlines {
+			if o.Level != "chapter" {
+				continue
+			}
+			count++
+			if count > 30 {
+				sb.WriteString("- （其余章纲已省略）\n")
+				break
+			}
+			line := "- " + o.Title
+			if content := strings.TrimSpace(o.Content); content != "" {
+				line += "：" + clipText(content, 200)
+			}
+			sb.WriteString(line + "\n")
+		}
+		sb.WriteString("\n")
+	} else if cur := r.matchChapterOutline(outlines); cur != nil && strings.TrimSpace(cur.Content) != "" {
+		fmt.Fprintf(&sb, "### 当前章章纲：%s\n%s\n\n", cur.Title, clipText(cur.Content, 1500))
+	}
+	return strings.TrimSpace(sb.String())
+}
+
+// matchChapterOutline 按标题匹配当前写作章对应的用户章纲；匹配不到就不注入，
+// 避免把别的章纲误当成约束。
+func (r *bookAgentRun) matchChapterOutline(outlines []db.Outline) *db.Outline {
+	title := strings.TrimSpace(r.currentChapter().Title)
+	if title == "" {
+		return nil
+	}
+	for i := range outlines {
+		o := &outlines[i]
+		if o.Level != "chapter" {
+			continue
+		}
+		ot := strings.TrimSpace(o.Title)
+		if ot == "" {
+			continue
+		}
+		if strings.Contains(ot, title) || strings.Contains(title, ot) {
+			return o
+		}
+	}
+	return nil
+}
+
+// userCharacterContext 汇总用户已创建的人物档案，供 Architect 复用。
+func (r *bookAgentRun) userCharacterContext() string {
+	characters, err := db.ListStoryCharacters(r.bookID)
+	if err != nil || len(characters) == 0 {
+		return ""
+	}
+	var sb strings.Builder
+	shown := 0
+	for i := range characters {
+		c := &characters[i]
+		// 跳过 Agent 为功能槽位生成的临时配角。
+		if c.Importance == db.CharacterImportanceBit && strings.Contains(c.Profile, "[槽位]") {
+			continue
+		}
+		shown++
+		if shown > 30 {
+			sb.WriteString("- （其余角色已省略）\n")
+			break
+		}
+		fmt.Fprintf(&sb, "- %s（%s）", c.Name, characterImportanceText(c.Importance))
+		if extra := storyCharacterProfileText(c); extra != "" {
+			sb.WriteString("：" + extra)
+		}
+		sb.WriteString("\n")
+	}
+	return strings.TrimSpace(sb.String())
+}
+
+func characterImportanceText(importance string) string {
+	switch importance {
+	case db.CharacterImportanceMain:
+		return "主角"
+	case db.CharacterImportanceBit:
+		return "龙套"
+	default:
+		return "配角"
+	}
 }
 
 // ──────────────────── 书籍信息头部 ────────────────────

@@ -43,8 +43,28 @@ func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { re
 
 func stubTransport(t *testing.T, fn roundTripFunc) {
 	t.Helper()
+	stubTransportWithPlanner(t,
+		`{"genre":"小说","chapters":3,"wordsPerChapter":1000,"constraints":["每章约 1000 字"]}`+
+			dsmlInvoke("route", map[string]any{"target": "architect"}), fn)
+}
+
+// stubTransportWithPlanner 允许用例自定义 Planner 的固定应答。
+func stubTransportWithPlanner(t *testing.T, plannerContent string, fn roundTripFunc) {
+	t.Helper()
 	orig := http.DefaultTransport
-	http.DefaultTransport = fn
+	// 统一应答 Planner：用例只关注各自节点行为，不必重复编写需求拆解脚本。
+	http.DefaultTransport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.Body != nil {
+			body, err := io.ReadAll(req.Body)
+			if err == nil {
+				req.Body = io.NopCloser(strings.NewReader(string(body)))
+				if strings.Contains(string(body), "需求拆解 Agent") {
+					return sseResponse(sseDelta(plannerContent) + "data: [DONE]\n\n"), nil
+				}
+			}
+		}
+		return fn(req)
+	})
 	t.Cleanup(func() { http.DefaultTransport = orig })
 }
 

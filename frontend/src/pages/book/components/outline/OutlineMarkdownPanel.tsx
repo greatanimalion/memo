@@ -44,9 +44,9 @@ const OutlineMarkdownPanel: React.FC<OutlineMarkdownPanelProps> = ({
   };
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col bg-theme-primary">
+    <div className="grid h-full w-full min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-theme-primary">
       {/* 标题栏 */}
-      <div className="px-4 py-2.5 border-b border-theme-light flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 border-b border-theme-light px-4 py-2.5">
         {outline && (
           <>
             <span className="text-sm font-semibold text-theme-primary">
@@ -79,7 +79,7 @@ const OutlineMarkdownPanel: React.FC<OutlineMarkdownPanelProps> = ({
 
       {/* 内容区 */}
       {!outline ? (
-        <div className="flex-1 min-h-0 flex items-center justify-center">
+        <div className="flex min-h-0 items-center justify-center overflow-hidden">
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
             description={
@@ -88,20 +88,19 @@ const OutlineMarkdownPanel: React.FC<OutlineMarkdownPanelProps> = ({
           />
         </div>
       ) : mode === "raw" ? (
-        <div className="flex-1 min-h-0 p-3 flex">
+        <div className="min-h-0 overflow-hidden">
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="用 Markdown 语法编辑大纲原文"
             disabled={readOnly}
-            className="flex-1 text-[13px] outline-none"
-            style={{ height: "100%", resize: "none" }}
+            className="h-full w-full resize-none text-[13px] outline-none p-3"
           />
         </div>
       ) : (
-        <div className="flex-1 min-h-0  p-3">
+        <div className="min-h-0 overflow-y-auto overflow-x-hidden p-3">
           {content ? (
-            <div className="text-[13px] leading-7 text-theme-secondary">
+            <div className="text-[13px] leading-7 text-theme-secondary wrap-break-word [&_pre]:overflow-x-auto [&_pre]:max-w-full [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_img]:max-w-full [&_code]:break-words">
               <XMarkdown content={content} />
             </div>
           ) : (

@@ -76,6 +76,16 @@ const OutlinePanel: React.FC<OutlinePanelProps> = ({
     load();
   }, [load]);
 
+  // AI 大纲编写完成后刷新列表
+  useEffect(() => {
+    const onUpdated = () => {
+      void load();
+    };
+    window.addEventListener("book-outline-updated", onUpdated);
+    return () =>
+      window.removeEventListener("book-outline-updated", onUpdated);
+  }, [load]);
+
   // 大纲列表为空时清空选中；有数据且未选中时默认选中第一个
   useEffect(() => {
     if (outlines.length === 0) {

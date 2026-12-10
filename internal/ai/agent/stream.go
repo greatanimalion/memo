@@ -18,13 +18,17 @@ type Emitter interface {
 
 type toolCallEvent struct {
 	Name string `json:"name"`
+	Type string `json:"type,omitempty"`
 }
 
 type toolResultEvent struct {
 	// Agent 标识发起本次工具调用的角色（多 Agent 写书流程会带上）
-	Agent  string `json:"agent,omitempty"`
-	Name   string `json:"name"`
-	Result string `json:"result"`
+	Agent string `json:"agent,omitempty"`
+	Name  string `json:"name"`
+	Type  string `json:"type,omitempty"`
+	// Title 是结构化标题（如书名），供前端直接展示；有值时不再重复下发 Result。
+	Title  string `json:"title,omitempty"`
+	Result string `json:"result,omitempty"`
 }
 
 // userMessageEvent 是 user_message 事件的载荷：除回显用户输入外，

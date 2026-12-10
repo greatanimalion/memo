@@ -14,7 +14,7 @@ import (
 // 解析参数后交给 bookAgentRun 上带运行态的方法。
 type (
 	routeArgs struct {
-		Target string `json:"target" jsonschema:"description=目标 Agent 或 end,enum=orchestrator,enum=architect,enum=character,enum=writer,enum=guard,enum=end"`
+		Target string `json:"target" jsonschema:"description=目标 Agent 或 end,enum=orchestrator,enum=planner,enum=architect,enum=character,enum=writer,enum=guard,enum=end"`
 	}
 	getBookInfoArgs struct {
 		BookID string `json:"bookId,omitempty" jsonschema:"description=书籍 ID，省略时使用当前书籍"`
@@ -44,73 +44,66 @@ func newBookToolRegistry(r *bookAgentRun) *tools.Registry {
 		tools.Must(tools.NewTool[routeArgs]("route", "切换流程到下一个 Agent。一次只调用一个 route。",
 			func(_ context.Context, args routeArgs) (string, error) {
 				return r.toolRoute(args)
-			})),
+			})).SetType(tools.ToolTypeControl),
 		tools.Must(tools.NewTool[getBookInfoArgs]("get_book_info", "获取书籍信息与已保存章节列表（不含正文）",
 			func(_ context.Context, args getBookInfoArgs) (string, error) {
 				return r.toolGetBookInfo(args)
-			})).SetPreview(previewBookInfo),
+			})).SetType(tools.ToolTypeFind).SetPreview(previewBookInfo).SetPreviewTitle(bookInfoTitle),
 		tools.Must(tools.NewTool[getChapterArgs]("get_chapter", "读取指定章节的完整正文；省略 chapterId 时返回当前书籍最后一章",
 			func(_ context.Context, args getChapterArgs) (string, error) {
 				return r.toolGetChapter(args)
-			})).SetPreview(previewBookChapter),
+			})).SetType(tools.ToolTypeFind).SetPreview(previewBookChapter).SetPreviewTitle(bookChapterTitle),
 		// 写章节的工具会读写 r.chapterID / lastDraft，必须串行执行。
 		tools.Must(tools.NewTool[saveChapterArgs]("save_chapter", "新建章节并保存正文",
 			func(_ context.Context, args saveChapterArgs) (string, error) {
 				return r.toolSaveChapter(args)
-			})).SetExclusive(true).SetPreview(previewChapterOpResult),
+			})).SetType(tools.ToolTypeWrite).SetExclusive(true).SetPreview(previewChapterOpResult),
 		tools.Must(tools.NewTool[updateChapterArgs]("update_chapter", "更新已有章节的标题或正文",
 			func(_ context.Context, args updateChapterArgs) (string, error) {
 				return r.toolUpdateChapter(args)
-			})).SetExclusive(true).SetPreview(previewChapterOpResult),
+			})).SetType(tools.ToolTypeWrite).SetExclusive(true).SetPreview(previewChapterOpResult),
 	)
 }
 
 // previewChapterOpIDRe 匹配保存/更新结果末尾的 " (id: xxx)"，前端预览时移除。
 var previewChapterOpIDRe = regexp.MustCompile(` \(id: [^)]+\)`)
 
-// previewBookInfo 把 get_book_info 的 JSON 结果加工成前端可读摘要：
-// 只保留书名、简介、标签与章节序号/标题/字数，隐藏内部 id。
-func previewBookInfo(result string) string {
+// bookInfoTitle 从 get_book_info 的 JSON 结果中提取书名。
+func bookInfoTitle(result string) string {
 	var payload bookInfoPayload
 	if err := json.Unmarshal([]byte(result), &payload); err != nil {
-		return result
+		return ""
 	}
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "《%s》", payload.Title)
-	if desc := strings.TrimSpace(payload.Description); desc != "" {
-		fmt.Fprintf(&sb, "\n简介：%s", desc)
-	}
-	if tags := strings.TrimSpace(string(payload.Tags)); tags != "" && tags != "[]" && tags != "null" {
-		fmt.Fprintf(&sb, "\n标签：%s", tags)
-	}
-	fmt.Fprintf(&sb, "\n共 %d 章", payload.ChapterCount)
-	for _, c := range payload.Chapters {
-		fmt.Fprintf(&sb, "\n第 %d 章 %s（%d 字）", c.Order, c.Title, c.WordCount)
-	}
-	return sb.String()
+	return strings.TrimSpace(payload.Title)
 }
 
-// previewBookChapter 把 get_chapter 的 "# 标题\n\n正文" 加工成
-// 章节名称/字数/内容开头，避免前端直接看到整章正文。
-func previewBookChapter(result string) string {
-	if !strings.HasPrefix(result, "# ") {
+// previewBookInfo 只向前端展示书名，避免把章节列表等大段信息塞进工具节点。
+// 模型仍会拿到完整工具结果，不影响后续写作。
+func previewBookInfo(result string) string {
+	title := bookInfoTitle(result)
+	if title == "" {
 		return result
+	}
+	return fmt.Sprintf("《%s》", title)
+}
+
+// bookChapterTitle 从 get_chapter 的 "# 标题\n\n正文" 结果中提取章节名称。
+func bookChapterTitle(result string) string {
+	if !strings.HasPrefix(result, "# ") {
+		return ""
 	}
 	rest := strings.TrimPrefix(result, "# ")
-	idx := strings.Index(rest, "\n\n")
-	if idx < 0 {
-		return result
+	title, _, _ := strings.Cut(rest, "\n")
+	return strings.TrimSpace(title)
+}
+
+// previewBookChapter 只向前端展示章节名称，不返回正文内容。
+// 模型仍会拿到完整章节正文。
+func previewBookChapter(result string) string {
+	if title := bookChapterTitle(result); title != "" {
+		return title
 	}
-	title := strings.TrimSpace(rest[:idx])
-	body := strings.TrimSpace(rest[idx+2:])
-	if body == "" {
-		body = "（正文为空）"
-	}
-	oneLine := strings.Join(strings.Fields(body), " ")
-	if runes := []rune(oneLine); len(runes) > 50 {
-		oneLine = string(runes[:50]) + "…"
-	}
-	return fmt.Sprintf("章节名称：%s\n字数：%d\n内容：%s", title, jsLen(body), oneLine)
+	return result
 }
 
 // previewChapterOpResult 去掉保存/更新成功结果里的内部 id。

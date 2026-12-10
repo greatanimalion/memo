@@ -34,6 +34,16 @@ type Middleware func(tool *Tool, next Handler) Handler
 // ErrToolNameRequired 由 NewTool / NewRawTool 在工具名为空时返回。
 var ErrToolNameRequired = errors.New("tool name is required")
 
+// 工具类型用于前端按类型展示图标；类型是开放字符串，后续可继续扩展。
+const (
+	// ToolTypeFind 表示只读查找类工具。
+	ToolTypeFind = "find"
+	// ToolTypeWrite 表示会修改数据的写入类工具。
+	ToolTypeWrite = "write"
+	// ToolTypeControl 表示流程控制类工具（如 route）。
+	ToolTypeControl = "control"
+)
+
 // Tool 是一个可被模型调用的工具（对应 phero 的 llm.Tool）。
 type Tool struct {
 	// name 是展示给模型的稳定工具名。
@@ -52,8 +62,12 @@ type Tool struct {
 	middlewares []Middleware
 	// exclusive 表示该工具的调用不能与其他调用重叠。
 	exclusive bool
+	// typ 是工具类型（find/write/control 等），供前端选择展示图标。
+	typ string
 	// preview 可选：把工具结果转换为给前端展示的预览文本，模型仍拿到完整结果。
 	preview func(result string) string
+	// previewTitle 可选：提取结构化标题（如书名），供前端直接展示。
+	previewTitle func(result string) string
 	// keepFullResult 为 true 时，回填给模型的结果不做长度截断。
 	keepFullResult bool
 }
@@ -99,6 +113,15 @@ func (t *Tool) SetExclusive(exclusive bool) *Tool {
 // Exclusive 报告工具是否为独占。
 func (t *Tool) Exclusive() bool { return t.exclusive }
 
+// SetType 设置工具类型（find/write/control 等），用于前端按类型展示图标。
+func (t *Tool) SetType(typ string) *Tool {
+	t.typ = typ
+	return t
+}
+
+// Type 返回工具类型；未设置时返回空字符串。
+func (t *Tool) Type() string { return t.typ }
+
 // SetPreview 设置工具结果的前端预览转换函数：
 // SSE 下发给前端的内容使用预览，回填给模型的内容保持完整。
 func (t *Tool) SetPreview(fn func(result string) string) *Tool {
@@ -112,6 +135,20 @@ func (t *Tool) Preview(result string) string {
 		return result
 	}
 	return t.preview(result)
+}
+
+// SetPreviewTitle 设置结构化标题提取函数，供前端直接展示标题字段。
+func (t *Tool) SetPreviewTitle(fn func(result string) string) *Tool {
+	t.previewTitle = fn
+	return t
+}
+
+// PreviewTitle 返回结构化标题；未设置提取函数时返回空字符串。
+func (t *Tool) PreviewTitle(result string) string {
+	if t.previewTitle == nil {
+		return ""
+	}
+	return t.previewTitle(result)
 }
 
 // SetKeepFullResult 标记该工具结果回填给模型时不做长度截断。
@@ -232,12 +269,28 @@ func (r *Registry) Tools() []*Tool {
 	return out
 }
 
+// Type 返回指定工具的类型；工具不存在或未设置类型时返回空字符串。
+func (r *Registry) Type(name string) string {
+	if tool, ok := r.tools[name]; ok {
+		return tool.Type()
+	}
+	return ""
+}
+
 // Preview 返回指定工具结果的前端预览文本；工具不存在或未设置预览时原样返回。
 func (r *Registry) Preview(name, result string) string {
 	if tool, ok := r.tools[name]; ok {
 		return tool.Preview(result)
 	}
 	return result
+}
+
+// PreviewTitle 返回指定工具结果的结构化标题；未设置时返回空字符串。
+func (r *Registry) PreviewTitle(name, result string) string {
+	if tool, ok := r.tools[name]; ok {
+		return tool.PreviewTitle(result)
+	}
+	return ""
 }
 
 // KeepFullResult 报告指定工具结果是否不做长度截断。

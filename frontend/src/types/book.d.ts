@@ -85,6 +85,8 @@ export interface BookAgentMessage {
   agent: string;
   role: string;
   content: string;
+  /** 工具类型（find/write/control 等），仅 tool 记录携带 */
+  type?: string;
   timestamp: number;
 }
 

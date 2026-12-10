@@ -17,6 +17,7 @@ type agentEvent struct {
 type bookAgentToolCallEvent struct {
 	Agent string `json:"agent"`
 	Name  string `json:"name"`
+	Type  string `json:"type,omitempty"`
 }
 
 // ──────────────────── DSML 标记常量 ────────────────────

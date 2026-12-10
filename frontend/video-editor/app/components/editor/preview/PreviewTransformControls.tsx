@@ -39,14 +39,14 @@ export function PreviewTransformControls({ kind, aspectLocked, onToggleAspect, o
       onMouseDown={onMove}
       onClick={onFocusCanvas}
     ><Move aria-hidden="true" /></div>
-    <Button type="text" size="small"
+    <div type="text" size="small"
       aria-label={aspectLocked ? t("Unlock aspect ratio") : t("Lock aspect ratio")}
       aria-pressed={aspectLocked}
       title={aspectLocked ? t("Aspect ratio locked") : t("Aspect ratio free")}
       className="workspace-transform-aspect absolute -top-8 left-1/2 -translate-x-1/2 pointer-events-auto"
       onClick={onToggleAspect}
-    ><AspectIcon aria-hidden="true" /></Button>
-    {handles.map(handle => <Button key={handle.position} type="text" 
+    ><AspectIcon aria-hidden="true" /></div>
+    {handles.map(handle => <div key={handle.position} type="text" 
       // Pointer-only resize targets stay out of the tab sequence. The Move
       // control returns keyboard users to the canvas; inspector size fields
       // retain precise keyboard resizing without eight extra tab stops.
@@ -56,6 +56,6 @@ export function PreviewTransformControls({ kind, aspectLocked, onToggleAspect, o
       data-resize-handle={handle.position}
       className={`workspace-transform-resize absolute -translate-x-1/2 -translate-y-1/2 p-0 pointer-events-auto ${handle.className}`}
       onMouseDown={event => onResize(event, handle.position)}
-    ><span aria-hidden="true" className={`workspace-transform-resize-mark pointer-events-none ${handle.position === "n" || handle.position === "s" ? "h-4 w-6" : handle.position === "e" || handle.position === "w" ? "h-6 w-4" : "h-4 w-4"}`} /></Button>)}
+    ><span aria-hidden="true" className={`workspace-transform-resize-mark pointer-events-none ${handle.position === "n" || handle.position === "s" ? "h-4 w-6" : handle.position === "e" || handle.position === "w" ? "h-6 w-4" : "h-4 w-4"}`} /></div>)}
   </>;
 }

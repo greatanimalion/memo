@@ -24,19 +24,11 @@ const Sidebar: React.FC = () => {
   const menuItems = [
     { id: "home" as ViewType, label: "首页", icon: <HomeOutlined /> },
     { id: "memo" as ViewType, label: "备忘录", icon: <SnippetsOutlined /> },
-    {
-      id: "diary" as ViewType,
-      label: "日记",
-      icon: <InsertRowAboveOutlined />,
-    },
+    {id: "diary" as ViewType,label: "日记",icon: <InsertRowAboveOutlined />,},
     { id: "chat" as ViewType, label: "AI 聊天", icon: <MessageOutlined /> },
-    {
-      id: "book" as ViewType,
-      label: "文本编辑器",
-      icon: <BookOutlined />,
-    },
-    { id: "video" as ViewType, label: "视频编辑器", icon: <VideoCameraOutlined /> },
+    {id: "book" as ViewType,label: "文本编辑器",icon: <BookOutlined />,},
     { id: "canvas" as ViewType, label: "AI 画布", icon: <PictureOutlined /> },
+    { id: "video" as ViewType, label: "视频编辑器", icon: <VideoCameraOutlined /> },
     { id: "settings" as ViewType, label: "设置", icon: <SettingOutlined /> },
   ];
 

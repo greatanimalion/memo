@@ -17,7 +17,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
-import { canvasThemes, type CanvasBackgroundMode } from "@/lib/canvas-theme";
+import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/store/use-theme-store";
 import type { CanvasConnection, CanvasNodeData, Position, ViewportTransform } from "@/types/canvas";
 import { fromFlowNodes, toFlowEdges, toFlowNodes, type FlowCanvasEdge, type FlowCanvasNode } from "./flow/flow-adapter";
@@ -33,7 +33,6 @@ type InfiniteCanvasProps = {
     containerRef: React.RefObject<HTMLDivElement | null>;
     viewport: ViewportTransform;
     tool: "select" | "pan";
-    backgroundMode?: CanvasBackgroundMode;
     nodes: CanvasNodeData[];
     connections: CanvasConnection[];
     selectedNodeIds: Set<string>;
@@ -75,7 +74,7 @@ const selectionOf = (flowNodes: FlowCanvasNode[]) => {
 const toFlowViewport = (viewport: ViewportTransform): Viewport => ({ x: viewport.x, y: viewport.y, zoom: viewport.k });
 const fromFlowViewport = (viewport: Viewport): ViewportTransform => ({ x: viewport.x, y: viewport.y, k: viewport.zoom });
 
-export function InfiniteCanvas({ containerRef, viewport, tool, backgroundMode = "dots", nodes, connections, selectedNodeIds, selectedConnectionId, highlightedConnectionIds, interactive = true, renderNode, instanceRef, overlay, onViewportChange, onCanvasNodesChange, onCanvasSelectionChange, onNodesDelete, onConnectionSelect, onConnectionDelete, onNodeContextMenu, onConnectionContextMenu, validateConnection, onCanvasConnect, onConnectEnd, onNodeDragStart, onNodeDragStop, onPaneClick, onPaneDoubleClick, onPaneContextMenu, onDrop }: InfiniteCanvasProps) {
+export function InfiniteCanvas({ containerRef, viewport, tool, nodes, connections, selectedNodeIds, selectedConnectionId, highlightedConnectionIds, interactive = true, renderNode, instanceRef, overlay, onViewportChange, onCanvasNodesChange, onCanvasSelectionChange, onNodesDelete, onConnectionSelect, onConnectionDelete, onNodeContextMenu, onConnectionContextMenu, validateConnection, onCanvasConnect, onConnectEnd, onNodeDragStart, onNodeDragStop, onPaneClick, onPaneDoubleClick, onPaneContextMenu, onDrop }: InfiniteCanvasProps) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     const localInstanceRef = useRef<CanvasFlowInstance | null>(null);
     const flowNodesRef = useRef<FlowCanvasNode[]>([]);
@@ -317,9 +316,7 @@ export function InfiniteCanvas({ containerRef, viewport, tool, backgroundMode = 
                         proOptions={{ hideAttribution: true }} // 隐藏右下角水印
                         connectionLineStyle={{ stroke: theme.node.activeStroke, strokeWidth: 2, strokeDasharray: "5,5" }}
                     >
-                        {backgroundMode !== "blank" ? (
-                            <Background variant={backgroundMode === "dots" ? BackgroundVariant.Dots : BackgroundVariant.Lines} gap={48} size={1} color={backgroundMode === "dots" ? theme.canvas.dot : theme.canvas.line} />
-                        ) : null}
+                        <Background variant={BackgroundVariant.Dots} gap={48} size={1} color={theme.canvas.dot} />
                         <ViewportPortal>{overlay}</ViewportPortal>
                     </ReactFlow>
                 </ReactFlowProvider>

@@ -42,7 +42,7 @@ const CharacterPanel: React.FC<CharacterPanelProps> = ({
     load();
   }, [load]);
 
-  // 人物列表为空时清空选中；有数据时默认选中第一个
+  // 人物列表为空时清空选中；有数据时恢复上次选中的人物，找不到则选中第一个
   useEffect(() => {
     if (characters.length === 0) {
       if (selectedCharacterId) {
@@ -50,9 +50,10 @@ const CharacterPanel: React.FC<CharacterPanelProps> = ({
       }
       return;
     }
-    if (!selectedCharacterId) {
-      onSelectCharacter(characters[0]);
-    }
+    const target =
+      characters.find((item) => item.id === selectedCharacterId) ||
+      characters[0];
+    onSelectCharacter(target);
   }, [characters, selectedCharacterId, onSelectCharacter]);
 
   const openCreate = () => {

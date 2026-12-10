@@ -56,6 +56,8 @@ export interface SSEHandlers {
   chapter_saved?: (data: string) => void;
   /** 第三方大模型的流式文本（纯文本） */
   message?: (data: string) => void;
+  /** 推理模型的思考增量（纯文本），与正文分开 */
+  reasoning?: (data: string) => void;
   /** 异常消息（纯文本） */
   error?: (data: string) => void;
   /** 任务被取消（纯文本） */

@@ -84,7 +84,7 @@ interface WriterState {
   editorBg: { type: 'color'; value: string } | { type: 'image'; value: string } | null
   aiPanelOpen: boolean
 
-  loadBookById: (id: string) => Promise<void>
+  loadBookById: (id: string) => Promise<boolean>
   saveBook: () => Promise<void>
 
   saveCurrentChapter: () => Promise<void>
@@ -150,8 +150,10 @@ export const useWriterStore = create<WriterState>((set, get) => ({
         currentChapterId: first.id,
       })
       await get().setCurrentChapter(first.id)
+      return true
     } catch {
       console.error('加载作品失败')
+      return false
     }
   },
 

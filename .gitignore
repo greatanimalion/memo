@@ -28,4 +28,6 @@ Thumbs.db
 .vscode/
 *.swp
 
+memo.exe
+
 **/wailsjs/**/*

@@ -14,6 +14,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"memo/internal/ai/agent"
+	"memo/internal/ai/agent/bookagent"
 	"memo/internal/ai/service"
 	"memo/internal/response"
 )
@@ -65,8 +66,12 @@ func RegisterBookAgentRoutes(api chi.Router) {
 	api.Get("/book-agent/tasks/{id}", bookAgentTaskStatusHandler)
 	api.Post("/book-agent/tasks/{id}/cancel", bookAgentTaskCancelHandler)
 	api.Get("/book-agent/active", bookAgentActiveTaskHandler)
+	// 切换书籍时预热该书的后端写书上下文快照
+	api.Post("/books/{bookId}/agent-context/load", bookAgentContextLoadHandler)
 	// AI 大纲编写：生成全书大纲并创建主线/支线
 	api.Post("/books/{bookId}/outline/generate", outlineGenerateHandler)
+	// AI 大纲编写（流式）：边生成边推送总纲文本
+	api.Post("/books/{bookId}/outline/generate/stream", outlineGenerateStreamHandler)
 	// AI 背景生成：根据书籍信息生成背景设定
 	api.Post("/books/{bookId}/background/generate", backgroundGenerateHandler)
 }
@@ -136,7 +141,7 @@ func chatCancelHandler(w http.ResponseWriter, r *http.Request) {
 
 // bookAgentHandler 校验请求体后，运行多 Agent 写书工作流。
 func bookAgentHandler(w http.ResponseWriter, r *http.Request) {
-	var req agent.BookAgentRequest
+	var req bookagent.BookAgentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		response.Raw(w, http.StatusBadRequest, map[string]any{"error": "Missing prompt, bookId, model, or apiKey"})
 		return
@@ -161,7 +166,7 @@ func bookAgentHandler(w http.ResponseWriter, r *http.Request) {
 // bookAgentTaskStartHandler 在服务器后台启动写书任务，立即返回 taskId。
 // 任务不依赖 HTTP 连接，前端可随时凭 taskId 拉取事件恢复现场。
 func bookAgentTaskStartHandler(w http.ResponseWriter, r *http.Request) {
-	var req agent.BookAgentRequest
+	var req bookagent.BookAgentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		response.Raw(w, http.StatusBadRequest, map[string]any{"error": "Missing prompt, bookId, model, or apiKey"})
 		return
@@ -215,6 +220,18 @@ func bookAgentActiveTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeChatJSON(w, http.StatusOK, map[string]any{"taskId": id})
+}
+
+// bookAgentContextLoadHandler 在前端切换书籍时调用，把该书上次任务写入
+// 临时目录的上下文快照加载进进程缓存，供后续写书任务直接复用。
+func bookAgentContextLoadHandler(w http.ResponseWriter, r *http.Request) {
+	bookID := strings.TrimSpace(chi.URLParam(r, "bookId"))
+	if bookID == "" {
+		response.Raw(w, http.StatusBadRequest, map[string]any{"error": "Missing bookId"})
+		return
+	}
+	loaded := bookagent.PrimeBookContext(bookID)
+	writeChatJSON(w, http.StatusOK, map[string]any{"bookId": bookID, "loaded": loaded})
 }
 
 // ──────────────────── 后台聊天任务 ────────────────────

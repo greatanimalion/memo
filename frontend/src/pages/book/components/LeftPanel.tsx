@@ -1,5 +1,6 @@
 import React from "react";
 import { useWriterStore } from "@renderer/store/useWriterStore";
+import { useBookUiStore } from "@renderer/store/bookUi";
 import { useNavigate } from "react-router-dom";
 import { Button, Select } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
@@ -47,6 +48,8 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
   const addChapter = useWriterStore((s) => s.addChapter);
 
   const backHome = () => {
+    // 显式返回书架：清除记忆中的书，下次进入 /book 不再自动恢复
+    useBookUiStore.getState().clearBook();
     navigate("/book");
     setSelectedVolumeId(null);
     setCurrentChapter(null);

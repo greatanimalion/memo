@@ -61,6 +61,159 @@ const outlineGenerateSystemPrompt = `你是一名小说大纲策划。请根据�
 2. outline.content 必须给出清晰的分卷和章节规划，章节 12-30 章。
 3. 严格遵守用户提供的作品设定与已有角色，不得与之矛盾。`
 
+// AI 大纲编写（流式）：先逐字输出 Markdown 总纲，再输出主线/支线 JSON，
+// 前端可以边生成边展示真实内容。
+
+const outlineStorylinesMarker = "<<<STORYLINES>>>"
+
+const outlineStreamSystemPrompt = `你是一名小说大纲策划。请根据作品设定与用户要求设计全书大纲与叙事线。
+
+输出顺序（严格遵守）：
+1. 先输出全书总纲，中文 Markdown，包含核心设定、故事梗概、分卷结构、各章梗概。
+   不要加任何前缀、解释或代码块标记。
+2. 然后单独一行输出：<<<STORYLINES>>>
+3. 最后输出 JSON 数组（不要代码块），每项格式：
+   {"title": "主线名称", "type": "main", "description": "内容", "goal": "目标", "priority": 100}
+
+要求：
+1. 至少包含 1 条 type 为 main 的主线，可附带 0-3 条 type 为 sub 的支线。
+2. 总纲必须给出清晰的分卷和章节规划，章节 12-30 章。
+3. 严格遵守用户提供的作品设定与已有角色，不得与之矛盾。`
+
+type outlineStreamEvent struct {
+	Type       string          `json:"type"`
+	Text       string          `json:"text,omitempty"`
+	Phase      string          `json:"phase,omitempty"`
+	Outline    *db.Outline     `json:"outline,omitempty"`
+	Storylines []db.Storyline  `json:"storylines,omitempty"`
+	Message    string          `json:"message,omitempty"`
+}
+
+func outlineGenerateStreamHandler(w http.ResponseWriter, r *http.Request) {
+	bookID := strings.TrimSpace(chi.URLParam(r, "bookId"))
+	var req outlineGenerateRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		response.Fail(w, http.StatusBadRequest, "请求参数解析失败")
+		return
+	}
+	if bookID == "" || req.Model == "" || req.APIKey == "" || strings.TrimSpace(req.BaseURL) == "" {
+		response.Fail(w, http.StatusBadRequest, "缺少 bookId、model、apiKey 或 baseUrl")
+		return
+	}
+	book, err := db.GetBook(bookID)
+	if err != nil || book == nil {
+		response.Fail(w, http.StatusNotFound, "未找到指定书籍")
+		return
+	}
+
+	flusher, _ := w.(http.Flusher)
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.WriteHeader(http.StatusOK)
+
+	send := func(evt outlineStreamEvent) {
+		data, marshalErr := json.Marshal(evt)
+		if marshalErr != nil {
+			return
+		}
+		fmt.Fprintf(w, "data: %s\n\n", data)
+		if flusher != nil {
+			flusher.Flush()
+		}
+	}
+
+	client := llm.NewClient(config.ResolveRequest(req.Model, req.BaseURL), req.APIKey, "", 0.7)
+	var buf strings.Builder
+	sent := 0
+	outlinePhase := true
+	_, streamErr := client.Stream(r.Context(), []llm.Message{
+		{Role: "system", Content: outlineStreamSystemPrompt},
+		{Role: "user", Content: buildOutlineGeneratePrompt(book, bookID, req.Prompt)},
+	}, nil, func(delta string) {
+		buf.WriteString(delta)
+		if !outlinePhase {
+			return
+		}
+		full := buf.String()
+		if idx := strings.Index(full, outlineStorylinesMarker); idx >= 0 {
+			// 只把标记之前的总纲内容推给前端。
+			if idx > sent {
+				send(outlineStreamEvent{Type: "delta", Text: full[sent:idx]})
+			}
+			sent = idx + len(outlineStorylinesMarker)
+			outlinePhase = false
+			send(outlineStreamEvent{Type: "phase", Phase: "storylines"})
+			return
+		}
+		if len(full) > sent {
+			send(outlineStreamEvent{Type: "delta", Text: full[sent:]})
+			sent = len(full)
+		}
+	})
+	if streamErr != nil {
+		send(outlineStreamEvent{Type: "error", Message: "AI 生成失败：" + streamErr.Error()})
+		return
+	}
+
+	full := buf.String()
+	var plan generatedPlan
+	if idx := strings.Index(full, outlineStorylinesMarker); idx >= 0 {
+		plan.Outline.Content = strings.TrimSpace(full[:idx])
+		plan.Storylines = parseStreamStorylines(strings.TrimSpace(full[idx+len(outlineStorylinesMarker):]))
+	} else if legacy, ok := parseGeneratedPlan(full); ok {
+		// 兼容模型直接返回旧版整段 JSON 的情况。
+		plan = legacy
+	} else {
+		plan.Outline.Content = strings.TrimSpace(full)
+	}
+	plan.Outline.Title = outlineTitleFromContent(plan.Outline.Content)
+
+	if strings.TrimSpace(plan.Outline.Content) == "" && len(plan.Storylines) == 0 {
+		send(outlineStreamEvent{Type: "error", Message: "AI 返回内容无法解析为大纲"})
+		return
+	}
+
+	outline, storylines, saveErr := saveGeneratedPlan(bookID, plan)
+	if saveErr != nil {
+		send(outlineStreamEvent{Type: "error", Message: "保存失败：" + saveErr.Error()})
+		return
+	}
+	send(outlineStreamEvent{Type: "done", Outline: outline, Storylines: storylines})
+}
+
+// parseStreamStorylines 解析标记之后的 JSON 数组，容忍代码块包裹。
+func parseStreamStorylines(raw string) []generatedStoryline {
+	raw = strings.TrimSpace(raw)
+	raw = strings.TrimPrefix(raw, "```json")
+	raw = strings.TrimPrefix(raw, "```")
+	raw = strings.TrimSuffix(raw, "```")
+	raw = strings.TrimSpace(raw)
+	start := strings.Index(raw, "[")
+	end := strings.LastIndex(raw, "]")
+	if start < 0 || end <= start {
+		return nil
+	}
+	var items []generatedStoryline
+	if err := json.Unmarshal([]byte(raw[start:end+1]), &items); err != nil {
+		return nil
+	}
+	return items
+}
+
+// outlineTitleFromContent 从 Markdown 首个标题提取大纲标题。
+func outlineTitleFromContent(content string) string {
+	for _, line := range strings.Split(content, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "#") {
+			if title := strings.TrimSpace(strings.TrimLeft(line, "#")); title != "" {
+				return title
+			}
+		}
+	}
+	return "全书总纲"
+}
+
 func outlineGenerateHandler(w http.ResponseWriter, r *http.Request) {
 	bookID := strings.TrimSpace(chi.URLParam(r, "bookId"))
 	var req outlineGenerateRequest

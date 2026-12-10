@@ -65,6 +65,8 @@ type Result struct {
 type StreamChunk struct {
 	// TextDelta 是增量文本，非文本分块为空。
 	TextDelta string
+	// ReasoningDelta 是推理模型的思考增量（reasoning_content），普通模型为空。
+	ReasoningDelta string
 	// ToolCall 是组装完成的工具调用，仅在工具调用分块中出现。
 	ToolCall *ToolCall
 	// Message 是完整组装的 assistant 消息，仅在终止块中设置。

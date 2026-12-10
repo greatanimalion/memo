@@ -1,7 +1,7 @@
 // 左侧章节预览：正文视图与 AI 改写对比（react-diff-view），以及「确认覆盖」操作。
 // 左右分栏的宽度与拖拽由 AgentEditor 负责，本组件只渲染左栏内容。
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Segmented, message as antdMessage } from "antd";
 import {
   CheckOutlined,
@@ -23,6 +23,8 @@ interface DiffTextProps {
   onToggleRight: () => void;
   /** 由父级计算的左栏宽度样式 */
   style?: React.CSSProperties;
+  /** Writer 正在流式写出的正文；非空时覆盖当前章节预览并跟随滚动 */
+  streamDraft?: string;
 }
 
 /** 深色主题判断，与 AntDesignThemeProvider 保持一致。 */
@@ -36,7 +38,7 @@ function isDarkTheme(): boolean {
   return darkThemes.some((cls) => document.body.classList.contains(cls));
 }
 
-export function DiffText({ rightVisible, onToggleRight, style }: DiffTextProps) {
+export function DiffText({ rightVisible, onToggleRight, style, streamDraft = "" }: DiffTextProps) {
   const book = useWriterStore((s) => s.book);
   const currentChapter = useWriterStore((s) => s.currentChapter);
   const loadBookById = useWriterStore((s) => s.loadBookById);
@@ -44,6 +46,15 @@ export function DiffText({ rightVisible, onToggleRight, style }: DiffTextProps) 
   const [viewMode, setViewMode] = useState<"text" | "diff">("text");
   // 正在把 AI 正文合并到 content
   const [merging, setMerging] = useState(false);
+  // Writer 流式写入时锁定为正文视图，并跟随滚动到底部
+  const streaming = streamDraft.length > 0;
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!streaming) return;
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [streamDraft, streaming]);
 
   // 切换章节时重置为正文视图
   useEffect(() => {
@@ -55,6 +66,8 @@ export function DiffText({ rightVisible, onToggleRight, style }: DiffTextProps) 
   const previewText = isAiChapter
     ? currentChapter?.aiRes || ""
     : currentChapter?.content || "";
+  // 流式写入时优先展示实时正文
+  const displayText = streaming ? streamDraft : previewText;
 
   // 对比视图：content（原文）与 aiRes（AI 更改）的 unified diff 与词级高亮
   const diffData = useMemo(() => {
@@ -101,7 +114,7 @@ export function DiffText({ rightVisible, onToggleRight, style }: DiffTextProps) 
     }
   }, [currentChapter?.id, merging, loadBookById, book.id]);
 
-  if (!currentChapter) return null;
+  if (!currentChapter && !streaming) return null;
 
   return (
     <aside
@@ -111,28 +124,33 @@ export function DiffText({ rightVisible, onToggleRight, style }: DiffTextProps) 
       <div className="flex items-center gap-2 border-b border-theme-light px-3 py-2.5 shrink-0">
         <FileTextOutlined className="text-accent shrink-0" />
         <span className="truncate text-sm font-semibold text-theme-primary">
-          {currentChapter.title || "未命名章节"}
+          {streaming ? "AI 正在写入" : currentChapter?.title || "未命名章节"}
         </span>
-        {isAiChapter && (
+        {streaming && (
+          <span className="shrink-0 rounded-full bg-accent-light px-2 py-0.5 text-[10px] text-accent">
+            实时
+          </span>
+        )}
+        {!streaming && isAiChapter && (
           <span className="shrink-0 rounded-full bg-accent-light px-2 py-0.5 text-[10px] text-accent">
             AI 生成
           </span>
         )}
         <div className="flex-1" />
-        {isAiChapter && (
+        {!streaming && isAiChapter && (
           <Button
             type="primary"
             size="small"
             icon={<CheckOutlined />}
             loading={merging}
-            disabled={!currentChapter.aiRes}
+            disabled={!currentChapter?.aiRes}
             title="用 AI 正文覆盖 content，并标记为人工内容"
             onClick={() => void handleMergeAI()}
           >
             确认覆盖
           </Button>
         )}
-        {isAiChapter && (
+        {!streaming && isAiChapter && (
           <Segmented
             size="small"
             value={viewMode}
@@ -152,7 +170,7 @@ export function DiffText({ rightVisible, onToggleRight, style }: DiffTextProps) 
         />
       </div>
 
-      {viewMode === "diff" && isAiChapter ? (
+      {viewMode === "diff" && isAiChapter && !streaming ? (
         <div
           className={isDarkTheme() ? "diff-wrap diff-wrap-dark" : "diff-wrap"}
         >
@@ -189,10 +207,16 @@ export function DiffText({ rightVisible, onToggleRight, style }: DiffTextProps) 
           />
         </div>
         */
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3">
-          {previewText ? (
+        <div
+          ref={scrollRef}
+          className="flex-1 min-h-0 overflow-y-auto px-4 py-3"
+        >
+          {displayText ? (
             <div className="whitespace-pre-wrap wrap-break-word text-[13px] leading-7 text-theme-secondary">
-              {previewText}
+              {displayText}
+              {streaming && (
+                <span className="ml-0.5 animate-pulse text-accent">▍</span>
+              )}
             </div>
           ) : (
             <div className="text-sm italic text-theme-muted">暂无正文</div>

@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"memo/internal/ai/agent"
+	"memo/internal/ai/agent/bookagent"
 )
 
 // 后台写书任务：任务生命周期与 HTTP 连接解耦，前端凭 taskId 轮询事件，
@@ -101,7 +101,7 @@ var defaultBookAgentTaskManager = &BookAgentTaskManager{
 func BookAgentTasks() *BookAgentTaskManager { return defaultBookAgentTaskManager }
 
 // Start 在后台启动写书任务并立即返回；req.RequestID 为空时自动生成。
-func (m *BookAgentTaskManager) Start(req agent.BookAgentRequest) *BookAgentTask {
+func (m *BookAgentTaskManager) Start(req bookagent.BookAgentRequest) *BookAgentTask {
 	id := strings.TrimSpace(req.RequestID)
 	if id == "" {
 		id = newBookAgentTaskID()
@@ -136,7 +136,7 @@ func (m *BookAgentTaskManager) Start(req agent.BookAgentRequest) *BookAgentTask 
 			cancel()
 			m.scheduleCleanup(id)
 		}()
-		agent.RunBookAgent(ctx, req, taskEmitter{task})
+		bookagent.RunBookAgent(ctx, req, taskEmitter{task})
 	}()
 
 	return task

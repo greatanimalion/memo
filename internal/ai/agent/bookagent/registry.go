@@ -1,4 +1,4 @@
-package agent
+package bookagent
 
 import (
 	"context"
@@ -35,6 +35,21 @@ type (
 		Title   *string `json:"title,omitempty" jsonschema:"description=新标题"`
 		Content *string `json:"content,omitempty" jsonschema:"description=新正文（Markdown）"`
 	}
+	getCharactersArgs struct {
+		Importance string `json:"importance,omitempty" jsonschema:"description=可选，按重要度过滤：main/support/bit"`
+	}
+	updateCharacterArgs struct {
+		Name        string `json:"name" jsonschema:"description=角色名，必须是已存在的角色"`
+		Importance  string `json:"importance,omitempty" jsonschema:"description=重要度：main/support/bit"`
+		Status      string `json:"status,omitempty" jsonschema:"description=当前状态，如重伤、失踪、立场转变"`
+		Role        string `json:"role,omitempty" jsonschema:"description=角色定位"`
+		Age         string `json:"age,omitempty" jsonschema:"description=年龄"`
+		Appearance  string `json:"appearance,omitempty" jsonschema:"description=外貌"`
+		Personality string `json:"personality,omitempty" jsonschema:"description=性格"`
+		Background  string `json:"background,omitempty" jsonschema:"description=背景"`
+		Goal        string `json:"goal,omitempty" jsonschema:"description=目标"`
+		Profile     string `json:"profile,omitempty" jsonschema:"description=简介"`
+	}
 )
 
 // newBookToolRegistry 构建绑定到某次写书运行的注册表。r 为 nil 时只用于
@@ -62,6 +77,14 @@ func newBookToolRegistry(r *bookAgentRun) *tools.Registry {
 			func(_ context.Context, args updateChapterArgs) (string, error) {
 				return r.toolUpdateChapter(args)
 			})).SetType(tools.ToolTypeWrite).SetExclusive(true).SetPreview(previewChapterOpResult),
+		tools.Must(tools.NewTool[getCharactersArgs]("get_characters", "获取本书全部人物信息（已省略头像、图片、内部 ID 等无用字段）",
+			func(_ context.Context, args getCharactersArgs) (string, error) {
+				return r.toolGetCharacters(args)
+			})).SetType(tools.ToolTypeFind),
+		tools.Must(tools.NewTool[updateCharacterArgs]("update_character", "更新已有角色的档案（只填写本章发生变化的字段）",
+			func(_ context.Context, args updateCharacterArgs) (string, error) {
+				return r.toolUpdateCharacter(args)
+			})).SetType(tools.ToolTypeWrite).SetExclusive(true),
 	)
 }
 

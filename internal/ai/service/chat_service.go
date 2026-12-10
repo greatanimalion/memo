@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"memo/internal/ai/agent"
+	"memo/internal/ai/agent/bookagent"
 	"memo/internal/ai/memory"
 )
 
@@ -22,8 +23,8 @@ func (ChatService) Agent(ctx context.Context, req agent.ChatRequest, sse agent.E
 }
 
 // BookAgent 启动多 Agent 写书工作流。
-func (ChatService) BookAgent(ctx context.Context, req agent.BookAgentRequest, sse agent.Emitter) {
-	agent.RunBookAgent(ctx, req, sse)
+func (ChatService) BookAgent(ctx context.Context, req bookagent.BookAgentRequest, sse agent.Emitter) {
+	bookagent.RunBookAgent(ctx, req, sse)
 }
 
 // Abort 取消指定 requestId 的进行中请求；返回 false 表示不存在。

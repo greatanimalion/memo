@@ -2,6 +2,7 @@ package agent
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -11,6 +12,50 @@ import (
 
 	"memo/internal/ai/llm"
 )
+
+// 以下两个辅助函数原先与 bookagent 测试共用，写书功能迁移到子包后保留在
+// 本包，供 stubTransport 构造 DSML 工具调用与 SSE 响应。
+const agentDSMLTag = "\uFF5C\uFF5C" + "DSML" + "\uFF5C\uFF5C"
+
+func sseDelta(content string) string {
+	payload := map[string]any{
+		"choices": []any{map[string]any{
+			"delta": map[string]any{"content": content},
+		}},
+	}
+	raw, _ := json.Marshal(payload)
+	return "data: " + string(raw) + "\n\n"
+}
+
+func dsmlInvoke(name string, params map[string]any) string {
+	var sb strings.Builder
+	sb.WriteString("<")
+	sb.WriteString(agentDSMLTag)
+	sb.WriteString("tool_calls>\n")
+	sb.WriteString("<")
+	sb.WriteString(agentDSMLTag)
+	sb.WriteString(`invoke name="`)
+	sb.WriteString(name)
+	sb.WriteString(`">`)
+	for k, v := range params {
+		sb.WriteString("<")
+		sb.WriteString(agentDSMLTag)
+		sb.WriteString(`parameter name="`)
+		sb.WriteString(k)
+		sb.WriteString(`">`)
+		sb.WriteString(fmt.Sprint(v))
+		sb.WriteString("</")
+		sb.WriteString(agentDSMLTag)
+		sb.WriteString("parameter>")
+	}
+	sb.WriteString("</")
+	sb.WriteString(agentDSMLTag)
+	sb.WriteString("invoke>\n")
+	sb.WriteString("</")
+	sb.WriteString(agentDSMLTag)
+	sb.WriteString("tool_calls>")
+	return sb.String()
+}
 
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "memo-agent-test-")

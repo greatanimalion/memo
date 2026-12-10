@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Button, Input, Spin, message } from "antd";
 import { RobotOutlined, SaveOutlined } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
+import { useBookUiStore } from "@renderer/store/bookUi";
 import {
   generateBookBackground,
   getBookBackground,
@@ -34,6 +35,7 @@ const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
 }) => {
   const bookId = useWriterStore((s) => s.book.id);
   const [form, setForm] = useState<Partial<BookBackground>>({});
+  const setBackgroundDraft = useBookUiStore((s) => s.setBackgroundDraft);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -43,7 +45,9 @@ const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
     try {
       setLoading(true);
       const bg = await getBookBackground(bookId);
-      setForm(bg || {});
+      // 有未保存草稿时优先恢复草稿，避免切页后丢失正在编辑的内容
+      const draft = useBookUiStore.getState().backgroundDraft;
+      setForm(draft ?? bg ?? {});
     } catch {
       message.error("加载背景设定失败");
     } finally {
@@ -56,13 +60,16 @@ const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
   }, [load]);
 
   const handleChange = (key: keyof BookBackground, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    const next = { ...form, [key]: value };
+    setForm(next);
+    setBackgroundDraft(next);
   };
 
   const handleSave = async () => {
     setSaving(true);
     try {
       await saveBookBackground(bookId, form);
+      setBackgroundDraft(null);
       message.success("背景已保存");
     } catch {
       message.error("保存失败");
@@ -104,7 +111,9 @@ const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
           ? `以下是当前表单已有内容，请在此基础上补全与细化：\n${current}`
           : undefined,
       });
-      setForm((prev) => ({ ...prev, ...generated }));
+      const next = { ...form, ...generated };
+      setForm(next);
+      setBackgroundDraft(next);
       message.success("AI 背景已生成，请确认后保存");
     } catch (error: any) {
       message.error(error?.message || "生成失败，请稍后重试");

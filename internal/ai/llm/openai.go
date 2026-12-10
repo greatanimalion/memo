@@ -76,8 +76,10 @@ type chatResponse struct {
 type streamChunk struct {
 	Choices []struct {
 		Delta struct {
-			Content   string `json:"content"`
-			ToolCalls []struct {
+			Content string `json:"content"`
+			// ReasoningContent 是推理模型（如 DeepSeek-R1）单独返回的思考内容。
+			ReasoningContent string `json:"reasoning_content"`
+			ToolCalls        []struct {
 				// Index 可能缺失（部分兼容服务端不返回），用指针区分“0”与“未提供”。
 				Index    *int   `json:"index"`
 				ID       string `json:"id"`
@@ -241,11 +243,12 @@ func (c *Client) chat(ctx context.Context, messages []Message, tools []Tool, max
 // 某些 OpenAI 兼容服务端会忽略 stream=true 直接返回完整 JSON；这里在读到
 // 首个非 SSE 数据时回退为缓冲解析，因此调用方无需区分两种服务端。
 func (c *Client) Stream(ctx context.Context, messages []Message, tools []Tool, onDelta func(string)) (*Message, error) {
-	return c.stream(ctx, messages, tools, 0, onDelta)
+	return c.stream(ctx, messages, tools, 0, onDelta, nil)
 }
 
 // stream 是流式补全的内部实现，maxTokens 为 0 时不限制输出长度。
-func (c *Client) stream(ctx context.Context, messages []Message, tools []Tool, maxTokens int, onDelta func(string)) (*Message, error) {
+// onReasoning 接收推理模型的思考增量，可为 nil。
+func (c *Client) stream(ctx context.Context, messages []Message, tools []Tool, maxTokens int, onDelta func(string), onReasoning func(string)) (*Message, error) {
 	body, err := c.buildBody(messages, tools, maxTokens, true)
 	if err != nil {
 		return nil, err
@@ -256,7 +259,7 @@ func (c *Client) stream(ctx context.Context, messages []Message, tools []Tool, m
 	}
 	defer resp.Body.Close()
 
-	return readStream(ctx, resp.Body, onDelta, len(tools) > 0)
+	return readStream(ctx, resp.Body, onDelta, onReasoning, len(tools) > 0)
 }
 
 // resolveCall 解析并校验单次调用选项。本后端只支持工具列表与输出长度上限，
@@ -319,6 +322,14 @@ func (c *Client) ExecuteStream(ctx context.Context, messages []Message, opts ...
 				stopped = true
 				cancel()
 			}
+		}, func(delta string) {
+			if stopped || delta == "" {
+				return
+			}
+			if !yield(StreamChunk{ReasoningDelta: delta}, nil) {
+				stopped = true
+				cancel()
+			}
 		})
 		if stopped {
 			return
@@ -345,7 +356,7 @@ func (c *Client) ExecuteStream(ctx context.Context, messages []Message, opts ...
 // readStream 解析 SSE 流；若响应体并非 SSE，则回退为一次性 JSON 解析。
 // allowContentCalls 为 true 时，会在标准 tool_calls 缺失的情况下尝试从正文
 // 中提取工具调用（DSML / <tool_call> / 整段 JSON）。
-func readStream(ctx context.Context, r io.Reader, onDelta func(string), allowContentCalls bool) (*Message, error) {
+func readStream(ctx context.Context, r io.Reader, onDelta, onReasoning func(string), allowContentCalls bool) (*Message, error) {
 	reader := bufio.NewReaderSize(r, 64<<10)
 	toolCalls := map[int]*ToolCall{}
 	idIndex := map[string]int{}
@@ -383,6 +394,9 @@ func readStream(ctx context.Context, r io.Reader, onDelta func(string), allowCon
 		for _, choice := range chunk.Choices {
 			if choice.Finish != "" {
 				finishReason = choice.Finish
+			}
+			if choice.Delta.ReasoningContent != "" && onReasoning != nil {
+				onReasoning(choice.Delta.ReasoningContent)
 			}
 			if choice.Delta.Content != "" {
 				content.WriteString(choice.Delta.Content)

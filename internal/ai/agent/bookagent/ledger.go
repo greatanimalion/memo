@@ -1,4 +1,4 @@
-package agent
+package bookagent
 
 import (
 	"context"
@@ -17,10 +17,8 @@ import (
 // 以及 Guard 的确定性预警。所有写回只发生在定稿之后，草稿不污染记忆。
 
 const (
-	// bookAgentMaxCastPerChapter 限制单章激活的角色 Agent 数量，避免成本失控。
+	// bookAgentMaxCastPerChapter 限制单章主要角色档案数量，避免上下文膨胀。
 	bookAgentMaxCastPerChapter = 4
-	// bookAgentRecentEventWindow 是角色/情节检索的章节窗口。
-	bookAgentRecentEventWindow = 3
 	// bookAgentForeshadowGrace 是伏笔允许超期的章数，超过即预警。
 	bookAgentForeshadowGrace = 3
 )
@@ -57,25 +55,6 @@ type castMember struct {
 	Name        string
 	CharacterID string
 	Importance  string
-}
-
-// characterChange 是决策包中的一条状态变化。
-type characterChange struct {
-	Field        string `json:"field"`
-	OldValue     string `json:"oldValue"`
-	NewValue     string `json:"newValue"`
-	Reason       string `json:"reason"`
-	TriggerEvent string `json:"triggerEvent"`
-}
-
-// characterDecision 是 Character Agent 输出的角色决策包。
-type characterDecision struct {
-	Character  string            `json:"character"`
-	Decision   string            `json:"decision"`
-	Actions    []string          `json:"actions"`
-	Dialogue   []string          `json:"dialogue"`
-	InnerState string            `json:"innerState"`
-	Changes    []characterChange `json:"changes"`
 }
 
 // bitPlayerProfile 是轻量配角档案生成器的输出。
@@ -154,21 +133,6 @@ func parseArchitectPlan(content string) (architectPlan, []outlineChapter) {
 		chapters = parseOutlineChapters(content)
 	}
 	return plan, chapters
-}
-
-// parseCharacterDecision 解析角色决策包；无法解析时返回 false，
-// 调用方会保留原始文本供 Writer 参考。
-func parseCharacterDecision(content string) (characterDecision, bool) {
-	var d characterDecision
-	raw := extractJSONObject(content)
-	if raw == "" || json.Unmarshal([]byte(raw), &d) != nil {
-		return d, false
-	}
-	if d.Character == "" && d.Decision == "" && len(d.Actions) == 0 &&
-		len(d.Dialogue) == 0 && len(d.Changes) == 0 {
-		return d, false
-	}
-	return d, true
 }
 
 func parseBitPlayer(content string) (bitPlayerProfile, bool) {
@@ -392,7 +356,6 @@ func (r *bookAgentRun) resetChapterState() {
 	r.nodeCalls = map[string]int{}
 	r.castPrepared = false
 	r.castQueue = nil
-	r.decisionPacks = map[string]string{}
 	r.chapterBitPlayers = nil
 	r.chapterFinalized = false
 	// 单章的 Writer 产出计数与工具回放计数一并重置。
@@ -403,104 +366,46 @@ func (r *bookAgentRun) resetChapterState() {
 
 // ──────────────────── 分层上下文 ────────────────────
 
-// currentCastMember 返回当前正在执行的角色 Agent。
-func (r *bookAgentRun) currentCastMember() castMember {
-	if len(r.castQueue) == 0 {
-		return castMember{}
+// writerCastContext 汇总本章出场角色的档案与最新阶段，直接提供给 Writer。
+// 角色 Agent 移除后，Writer 依据这份档案维持人物一致性。
+func (r *bookAgentRun) writerCastContext() string {
+	ids := make([]string, 0, len(r.castQueue)+len(r.chapterBitPlayers))
+	seen := map[string]bool{}
+	for _, member := range r.castQueue {
+		if member.CharacterID != "" && !seen[member.CharacterID] {
+			seen[member.CharacterID] = true
+			ids = append(ids, member.CharacterID)
+		}
 	}
-	return r.castQueue[0]
-}
-
-// buildCharacterContext 按“自己的轨迹 → 近期事件 → 场景/在场角色 → 章纲需求”
-// 的顺序组装角色记忆，避免全表扫描。
-func (r *bookAgentRun) buildCharacterContext(member castMember) string {
-	c, err := db.GetStoryCharacterByID(member.CharacterID)
-	if err != nil || c == nil {
-		return "## 角色台账\n\n未找到该角色的台账记录，请仅依据章纲做保守决策。"
+	// 功能槽位生成的临时配角也要提供档案，避免 Writer 自行编造人设。
+	for _, id := range r.chapterBitPlayers {
+		if id != "" && !seen[id] {
+			seen[id] = true
+			ids = append(ids, id)
+		}
 	}
-	chapter := r.chapterNumber()
-	ch := r.currentChapter()
-
+	if len(ids) == 0 {
+		return ""
+	}
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "## 你是角色：%s\n\n", c.Name)
-	sb.WriteString("### 1. 你的变化轨迹\n")
-	fmt.Fprintf(&sb, "- 基础档案：%s\n", clipText(strings.TrimSpace(c.Profile), 400))
-	// 用户在前端人物表填写的是分散字段，这里合并进角色记忆。
-	if extra := storyCharacterProfileText(c); extra != "" {
-		sb.WriteString("- 人物档案：" + extra + "\n")
-	}
-	if stage := latestCharacterStageText(c.ID); stage != "" {
-		sb.WriteString("- 最新阶段：" + stage + "\n")
-	}
-	if proj, err := db.ProjectCharacterState(c.ID, chapter); err == nil && proj != nil {
-		if len(proj.Fields) == 0 {
-			sb.WriteString("- 当前状态：暂无变化记录\n")
-		} else {
-			keys := make([]string, 0, len(proj.Fields))
-			for k := range proj.Fields {
-				keys = append(keys, k)
-			}
-			sort.Strings(keys)
-			for _, k := range keys {
-				fmt.Fprintf(&sb, "- 当前%s：%s\n", k, proj.Fields[k])
-			}
+	for _, id := range ids {
+		c, err := db.GetStoryCharacterByID(id)
+		if err != nil || c == nil {
+			continue
 		}
-		if len(proj.Events) > 0 {
-			sb.WriteString("- 近期变化事件：\n")
-			start := len(proj.Events) - 3
-			if start < 0 {
-				start = 0
-			}
-			for _, e := range proj.Events[start:] {
-				fmt.Fprintf(&sb, "  - [第%d章] %s：%s → %s（%s）\n", e.Chapter, e.Field, e.OldValue, e.NewValue, e.Reason)
-			}
+		fmt.Fprintf(&sb, "### %s（%s）\n", c.Name, characterImportanceText(c.Importance))
+		if profile := storyCharacterProfileText(c); profile != "" {
+			sb.WriteString(profile + "\n")
 		}
-	}
-
-	sb.WriteString("\n### 2. 你近期经历的事件\n")
-	events, err := db.ListStoryEvents(r.bookID, chapter-bookAgentRecentEventWindow, chapter)
-	if err != nil || len(events) == 0 {
-		sb.WriteString("- 暂无近期事件记录\n")
-	} else {
-		for _, e := range events {
-			if !containsString(e.CharacterIDs, c.ID) {
-				continue
-			}
-			fmt.Fprintf(&sb, "- [第%d章 %s] %s\n", e.Chapter, e.NarrativeTime, e.Summary)
+		if status := strings.TrimSpace(c.Status); status != "" {
+			sb.WriteString("当前状态：" + status + "\n")
 		}
-	}
-
-	sb.WriteString("\n### 3. 当前场景\n")
-	if ch.Location != "" {
-		sb.WriteString(r.describeLocations(ch.Location))
-	} else {
-		sb.WriteString("- 地点：未指定\n")
-	}
-	sb.WriteString("- 在场角色：")
-	present := make([]string, 0, len(ch.Characters))
-	for _, name := range trimList(ch.Characters) {
-		if name != c.Name {
-			present = append(present, name)
+		if stage := latestCharacterStageText(c.ID); stage != "" {
+			sb.WriteString("最新阶段：" + stage + "\n")
 		}
+		sb.WriteString("\n")
 	}
-	if len(present) == 0 {
-		sb.WriteString("无\n")
-	} else {
-		sb.WriteString(strings.Join(present, "、") + "\n")
-	}
-
-	sb.WriteString("\n### 4. 本章章纲需求\n")
-	fmt.Fprintf(&sb, "- 章节：第%d章《%s》\n", chapter, ch.Title)
-	if ch.Summary != "" {
-		fmt.Fprintf(&sb, "- 核心事件：%s\n", ch.Summary)
-	}
-	if ch.NarrativeTime != "" {
-		fmt.Fprintf(&sb, "- 叙事时间：%s\n", ch.NarrativeTime)
-	}
-	sb.WriteString("\n### 输出要求\n")
-	sb.WriteString("只输出一个 JSON 决策包：角色名、核心决策、行动、台词、内心状态、状态变化。\n")
-	sb.WriteString("状态变化必须有台账中已发生事件作为触发；没有触发事件时 changes 必须为空数组。\n")
-	return sb.String()
+	return strings.TrimSpace(sb.String())
 }
 
 // ledgerSummary 把本章相关的台账状态渲染为紧凑上下文。
@@ -676,18 +581,6 @@ func (r *bookAgentRun) guardWarnings() string {
 			}
 		}
 	}
-	for name, pack := range r.decisionPacks {
-		decision, ok := parseCharacterDecision(pack)
-		if !ok {
-			continue
-		}
-		for _, change := range decision.Changes {
-			if strings.TrimSpace(change.TriggerEvent) == "" {
-				warnings = append(warnings, fmt.Sprintf(
-					"角色「%s」的%s变化缺少触发事件，必须确认是否可成立", name, change.Field))
-			}
-		}
-	}
 	if len(warnings) == 0 {
 		return "暂无预警。"
 	}
@@ -758,40 +651,6 @@ func (r *bookAgentRun) writeBackLedger(draft string) error {
 	eventID := ""
 	if event != nil {
 		eventID = event.ID
-	}
-
-	for name, pack := range r.decisionPacks {
-		decision, ok := parseCharacterDecision(pack)
-		if !ok {
-			continue
-		}
-		c, _ := db.GetStoryCharacterByName(r.bookID, name)
-		if c == nil {
-			continue
-		}
-		for _, change := range decision.Changes {
-			if strings.TrimSpace(change.Field) == "" {
-				continue
-			}
-			trigger := strings.TrimSpace(change.TriggerEvent)
-			if trigger == "" {
-				// 章节本身即是一次已发生事件，作为兜底触发来源。
-				trigger = eventID
-			}
-			if _, err := db.AppendCharacterEvent(&db.CharacterEvent{
-				BookID:         r.bookID,
-				CharacterID:    c.ID,
-				Chapter:        chapter,
-				NarrativeTime:  narrativeTime,
-				TriggerEventID: trigger,
-				Field:          change.Field,
-				OldValue:       change.OldValue,
-				NewValue:       change.NewValue,
-				Reason:         change.Reason,
-			}); err != nil {
-				log.Printf("BookAgent 写入角色事件失败: %v", err)
-			}
-		}
 	}
 
 	// 功能槽位配角在本章按设定退场，写入死亡事件。
@@ -869,7 +728,7 @@ func (r *bookAgentRun) orchestratorState() string {
 		sb.WriteString("- 需求拆解：未完成\n")
 	}
 	fmt.Fprintf(&sb, "- 当前章节：第%d章《%s》\n", chapter, ch.Title)
-	fmt.Fprintf(&sb, "- 角色决策：已收集 %d 个，待处理 %d 个\n", len(r.decisionPacks), len(r.castQueue))
+	fmt.Fprintf(&sb, "- 本章出场角色：%d 个\n", len(r.castQueue))
 	if draft == "" {
 		sb.WriteString("- 本章正文：未产出\n")
 	} else {
@@ -899,13 +758,4 @@ func (r *bookAgentRun) orchestratorHint() string {
 	default:
 		return "本章正文已产出：route({ \"target\": \"guard\" }) 校验一致性。"
 	}
-}
-
-func containsString(items []string, target string) bool {
-	for _, item := range items {
-		if item == target {
-			return true
-		}
-	}
-	return false
 }

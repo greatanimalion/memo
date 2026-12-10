@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWriterStore } from "@renderer/store/useWriterStore";
+import { useBookUiStore } from "@renderer/store/bookUi";
 import { DiffText } from "./diffText";
 import { BookAgentPanel } from "./bookAgent";
 import CharacterStagePanel from "@renderer/pages/book/components/character/CharacterStagePanel";
@@ -34,24 +35,43 @@ export function AgentEditor({
 }: AgentEditorProps) {
   const currentChapter = useWriterStore((s) => s.currentChapter);
 
-  // 左右两栏的显示状态：各自可通过另一侧头部的箭头收起/展开
-  const [leftVisible, setLeftVisible] = useState(true);
-  const [rightVisible, setRightVisible] = useState(true);
+  // 左右两栏的显示状态与宽度存在全局 store，切换页面后返回时保持原样
+  const leftVisible = useBookUiStore((s) => s.leftVisible);
+  const rightVisible = useBookUiStore((s) => s.rightVisible);
+  const leftWidth = useBookUiStore((s) => s.leftWidth);
+  const setLeftVisible = useBookUiStore((s) => s.setLeftVisible);
+  const setRightVisible = useBookUiStore((s) => s.setRightVisible);
+  const setLeftWidth = useBookUiStore((s) => s.setLeftWidth);
+  // Writer 正在流式写出的正文，实时展示在左侧章节预览
+  const [writerDraft, setWriterDraft] = useState("");
 
-  // 选中新章节时自动展开左侧预览
+  // 只在章节真正变化时自动展开左侧预览；挂载时沿用上次的收起状态
+  const lastChapterIdRef = useRef(currentChapter?.id);
   useEffect(() => {
-    if (currentChapter?.id) setLeftVisible(true);
-  }, [currentChapter?.id]);
+    const id = currentChapter?.id;
+    if (id && id !== lastChapterIdRef.current) {
+      setLeftVisible(true);
+    }
+    lastChapterIdRef.current = id;
+  }, [currentChapter?.id, setLeftVisible]);
 
-  // 选中角色或进入角色/大纲模式时自动展开左栏
+  // 选中角色或进入角色/大纲模式时自动展开左栏；挂载时不强制展开
+  const lastModeRef = useRef<string>("");
   useEffect(() => {
-    if (character?.id || characterMode || outlineMode) setLeftVisible(true);
-  }, [character?.id, characterMode, outlineMode]);
+    const key = `${character?.id ?? ""}|${characterMode}|${outlineMode}`;
+    if (
+      lastModeRef.current !== "" &&
+      key !== lastModeRef.current &&
+      (character?.id || characterMode || outlineMode)
+    ) {
+      setLeftVisible(true);
+    }
+    lastModeRef.current = key;
+  }, [character?.id, characterMode, outlineMode, setLeftVisible]);
 
   // ───────── 左右分栏拖拽 ─────────
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const resizeCleanupRef = useRef<(() => void) | null>(null);
-  const [leftWidth, setLeftWidth] = useState<number | null>(null);
 
   // 组件卸载时移除拖拽监听，避免残留
   useEffect(() => () => resizeCleanupRef.current?.(), []);
@@ -112,10 +132,11 @@ export function AgentEditor({
         >
           <OutlineMarkdownPanel outline={outline ?? null} readOnly={agentRunning} />
         </div>
-      ) : currentChapter && leftVisible ? (
+      ) : leftVisible && (currentChapter || writerDraft) ? (
         <DiffText
           rightVisible={rightVisible}
-          onToggleRight={() => setRightVisible((value) => !value)}
+          onToggleRight={() => setRightVisible(!rightVisible)}
+          streamDraft={writerDraft}
           style={
             !rightVisible
               ? { flex: 1, width: "auto", maxWidth: "none" }
@@ -127,7 +148,7 @@ export function AgentEditor({
       ) : null}
 
       {/* 左右分栏拖拽条：拖动改变宽度，双击恢复默认 */}
-      {(characterMode || outlineMode || character || currentChapter) && leftVisible && rightVisible && (
+      {(characterMode || outlineMode || character || currentChapter || writerDraft) && leftVisible && rightVisible && (
         <div
           role="separator"
           aria-orientation="vertical"
@@ -148,9 +169,10 @@ export function AgentEditor({
       {rightVisible && (
         <BookAgentPanel
           leftVisible={leftVisible}
-          onToggleLeft={() => setLeftVisible((value) => !value)}
+          onToggleLeft={() => setLeftVisible(!leftVisible)}
           onClose={onClose}
           onRunningChange={onRunningChange}
+          onWriterStream={setWriterDraft}
         />
       )}
     </div>

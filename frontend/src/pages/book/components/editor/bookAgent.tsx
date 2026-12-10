@@ -16,6 +16,7 @@ import {
   SearchOutlined,
 } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
+import { useBookUiStore } from "@renderer/store/bookUi";
 import {
   deleteBookAgent,
   getBookAgentsByBookId,
@@ -51,6 +52,8 @@ interface BookAgentPanelProps {
   onClose?: () => void;
   /** AI 是否正在生成（流式输出/后台任务运行），用于上层锁定大纲、角色、背景 */
   onRunningChange?: (running: boolean) => void;
+  /** Writer 正文流式增量回调，用于在左侧章节预览实时展示 */
+  onWriterStream?: (text: string) => void;
 }
 
 type ChatRole = "user" | "ai";
@@ -131,7 +134,6 @@ const AGENT_LABELS: Record<string, string> = {
   orchestrator: "总调度",
   planner: "需求拆解",
   architect: "章纲规划",
-  character: "角色决策",
   writer: "正文写作",
   guard: "一致性校验",
 };
@@ -227,6 +229,7 @@ export function BookAgentPanel({
   onToggleLeft,
   onClose,
   onRunningChange,
+  onWriterStream,
 }: BookAgentPanelProps) {
   const book = useWriterStore((s) => s.book);
   const currentChapter = useWriterStore((s) => s.currentChapter);
@@ -235,7 +238,9 @@ export function BookAgentPanel({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   // 思考链中用户手动收起的节点；默认全部展开，点击标题即可收起。
   const [collapsedKeys, setCollapsedKeys] = useState<Set<string>>(new Set());
-  const [prompt, setPrompt] = useState("");
+  // 输入框草稿存在全局 store，切页后返回时保留未发送的内容
+  const prompt = useBookUiStore((s) => s.agentPrompt);
+  const setPrompt = useBookUiStore((s) => s.setAgentPrompt);
   const [streaming, setStreaming] = useState(false);
   const [requestId, setRequestId] = useState<string | null>(null);
 
@@ -262,6 +267,18 @@ export function BookAgentPanel({
   const runRecordMapRef = useRef<Map<string, string>>(new Map());
   // 已加载的历史记录 id，判断某个 runKey 是否本身就是后端记录 id
   const knownRecordIdsRef = useRef<Set<string>>(new Set());
+
+  // 当前正在输出的 Agent 名称与 Writer 正文累积，用于左侧实时预览
+  const activeAgentRef = useRef("");
+  const writerDraftRef = useRef("");
+  const onWriterStreamRef = useRef(onWriterStream);
+  onWriterStreamRef.current = onWriterStream;
+
+  const resetWriterDraft = useCallback(() => {
+    writerDraftRef.current = "";
+    activeAgentRef.current = "";
+    onWriterStreamRef.current?.("");
+  }, []);
 
   // 新消息到达时滚到底部（流式输出时同样保持跟随）
   useEffect(() => {
@@ -460,9 +477,26 @@ export function BookAgentPanel({
           },
           agent: (data) => {
             const payload = parseSSEPayload<{ name?: string }>(data);
-            if (payload?.name) startAgentMessage(payload.name);
+            if (payload?.name) {
+              startAgentMessage(payload.name);
+              activeAgentRef.current = payload.name;
+              // 切到 Writer 时重置上一章残留的流式正文
+              if (payload.name === "writer" && writerDraftRef.current) {
+                writerDraftRef.current = "";
+                onWriterStreamRef.current?.("");
+              }
+            }
           },
           message: (data) => {
+            appendToMessage(ensureActive(), data);
+            // Writer 的正文增量同步到左侧章节预览，实现边写边看
+            if (activeAgentRef.current === "writer") {
+              writerDraftRef.current += data;
+              onWriterStreamRef.current?.(writerDraftRef.current);
+            }
+          },
+          // 推理模型的思考增量：只展示在思考链，不混入正文
+          reasoning: (data) => {
             appendToMessage(ensureActive(), data);
           },
           tool_call: (data) => {
@@ -534,23 +568,29 @@ export function BookAgentPanel({
               return { ...m, tools: next };
             });
           },
-          // 章节已写库（AI 保存成功），立即刷新章节列表
+          // 章节已写库（AI 保存成功），立即刷新章节列表，并清空流式草稿
           chapter_saved: () => {
+            resetWriterDraft();
             refreshChapters();
           },
           error: (data) => {
             appendToMessage(ensureActive(), `\n\n[错误] ${data}`);
+            resetWriterDraft();
             finishActive("error");
           },
           cancel: () => {
             appendToMessage(ensureActive(), "\n\n[任务已取消]");
+            resetWriterDraft();
             finishActive("abort");
           },
-          done: () => finishActive("success"),
+          done: () => {
+            resetWriterDraft();
+            finishActive("success");
+          },
         });
       }
     },
-    [appendToMessage, ensureActive, finishActive, mutateMessage, refreshChapters, startAgentMessage],
+    [appendToMessage, ensureActive, finishActive, mutateMessage, refreshChapters, resetWriterDraft, startAgentMessage],
   );
 
   // 轮询后台任务：把新事件按 SSE 类型重放，running 期间持续拉取，

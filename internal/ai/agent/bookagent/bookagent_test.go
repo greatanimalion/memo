@@ -1,4 +1,4 @@
-package agent
+package bookagent
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -13,6 +15,84 @@ import (
 	"memo/internal/ai/tools"
 	"memo/internal/db"
 )
+
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "memo-agent-test-")
+	if err != nil {
+		panic(err)
+	}
+	if err := os.Setenv("MEMORY_DATA_DIR", filepath.ToSlash(dir)); err != nil {
+		panic(err)
+	}
+	code := m.Run()
+	_ = os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+type recordingEmitter struct {
+	events []string
+}
+
+func (r *recordingEmitter) Write(event, data string) {
+	r.events = append(r.events, "event: "+event+"\ndata: "+data+"\n\n")
+}
+
+func (r *recordingEmitter) String() string { return strings.Join(r.events, "") }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+func stubTransport(t *testing.T, fn roundTripFunc) {
+	t.Helper()
+	stubTransportWithPlanner(t,
+		`{"genre":"小说","chapters":3,"wordsPerChapter":1000,"constraints":["每章约 1000 字"]}`+
+			dsmlInvoke("route", map[string]any{"target": "architect"}), fn)
+}
+
+func stubTransportWithPlanner(t *testing.T, plannerContent string, fn roundTripFunc) {
+	t.Helper()
+	orig := http.DefaultTransport
+	// 统一应答 Planner：用例只关注各自节点行为，不必重复编写需求拆解脚本。
+	http.DefaultTransport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		if req.Body != nil {
+			body, err := io.ReadAll(req.Body)
+			if err == nil {
+				req.Body = io.NopCloser(strings.NewReader(string(body)))
+				if strings.Contains(string(body), "需求拆解 Agent") {
+					return sseResponse(sseDelta(plannerContent) + "data: [DONE]\n\n"), nil
+				}
+			}
+		}
+		return fn(req)
+	})
+	t.Cleanup(func() { http.DefaultTransport = orig })
+}
+
+func sseResponse(body string) *http.Response {
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     http.Header{"Content-Type": []string{"text/event-stream"}},
+		Body:       io.NopCloser(strings.NewReader(body)),
+	}
+}
+
+type sentRequest struct {
+	Model       string        `json:"model"`
+	Messages    []llm.Message `json:"messages"`
+	Stream      bool          `json:"stream"`
+	Temperature float64       `json:"temperature"`
+	Tools       []llm.Tool    `json:"tools"`
+}
+
+func decodeSent(t *testing.T, raw []byte) sentRequest {
+	t.Helper()
+	var sent sentRequest
+	if err := json.Unmarshal(raw, &sent); err != nil {
+		t.Fatalf("decode model request: %v (%s)", err, raw)
+	}
+	return sent
+}
 
 func sseDelta(content string) string {
 	payload := map[string]any{
@@ -231,14 +311,14 @@ func TestBookAgentToolWhitelist(t *testing.T) {
 	if bookAgentToolAllowed("architect", "save_chapter") {
 		t.Fatal("architect must not be allowed save_chapter")
 	}
-	if !bookAgentToolAllowed("character", "get_chapter") {
-		t.Fatal("character should be allowed get_chapter")
-	}
-	if bookAgentToolAllowed("character", "save_chapter") {
-		t.Fatal("character must not be allowed save_chapter")
+	if bookAgentToolAllowed("character", "get_chapter") {
+		t.Fatal("character agent 已移除，不应再授权任何工具")
 	}
 	if !bookAgentToolAllowed("writer", "save_chapter") {
 		t.Fatal("writer should be allowed save_chapter")
+	}
+	if !bookAgentToolAllowed("writer", "update_character") {
+		t.Fatal("writer should be allowed update_character")
 	}
 	if bookAgentToolAllowed("guard", "update_chapter") {
 		t.Fatal("guard must not be allowed update_chapter")
@@ -538,10 +618,14 @@ func TestBookAgentWriterToolSet(t *testing.T) {
 	for _, tool := range bookAgentToolsForRole("writer") {
 		names[tool.Function.Name] = true
 	}
-	for _, want := range []string{"route", "get_book_info", "get_chapter", "save_chapter", "update_chapter"} {
+	for _, want := range []string{"route", "get_chapter", "save_chapter", "update_chapter"} {
 		if !names[want] {
 			t.Errorf("writer tool set missing %q: %v", want, names)
 		}
+	}
+	// 书籍信息已在公共上下文（作品资料）中，writer 不应再拿 get_book_info。
+	if names["get_book_info"] {
+		t.Errorf("writer should not include get_book_info: %v", names)
 	}
 	if !names["route"] {
 		t.Fatal("writer must be able to route")
@@ -614,17 +698,18 @@ func TestWriterSavedDraftForcesGuardWithoutReread(t *testing.T) {
 			return ""
 		}
 		first := sent.Messages[0].Content
+		// Guard 提示词里可能提到 Writer（职责说明），先判断更精确的节点标识。
 		switch {
 		case strings.Contains(first, "总调度员"):
 			return "orchestrator"
-		case strings.Contains(first, "Architect"):
+		case strings.Contains(first, "总纲规划 Agent"):
 			return "architect"
+		case strings.Contains(first, "写作 Agent（Writer）"):
+			return "writer"
+		case strings.Contains(first, "连续性守卫"):
+			return "guard"
 		case strings.Contains(first, "Character"):
 			return "character"
-		case strings.Contains(first, "Writer"):
-			return "writer"
-		case strings.Contains(first, "Guard"):
-			return "guard"
 		}
 		return ""
 	}

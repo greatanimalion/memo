@@ -1,5 +1,8 @@
 
 import api from ".";
+import { getApiUrl } from "@renderer/utils";
+import { getAuthHeaders } from "@renderer/utils/apiBase";
+import { parseSSEBuffer } from "@renderer/utils/sse";
 import type {
   Book,
   BookDetail,
@@ -208,6 +211,74 @@ export async function generateBookOutline(
   return res.data.data;
 }
 
+export interface OutlineStreamCallbacks {
+  /** 大纲正文增量（Markdown 文本） */
+  onDelta?: (text: string) => void;
+  /** 阶段切换，例如 storylines（开始生成主线 JSON） */
+  onPhase?: (phase: string) => void;
+  /** 生成完成并已写入数据库 */
+  onDone?: (data: { outline: Outline; storylines: Storyline[] }) => void;
+}
+
+/** 流式生成全书大纲：总纲逐段推送，完成后返回落库结果。 */
+export async function streamBookOutline(
+  bookId: string,
+  data: OutlineGeneratePayload,
+  callbacks: OutlineStreamCallbacks,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await fetch(
+    getApiUrl(`/api/books/${bookId}/outline/generate/stream`),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+      body: JSON.stringify(data),
+      signal,
+    },
+  );
+  if (!response.ok || !response.body) {
+    throw new Error(`大纲生成请求失败（${response.status}）`);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const { events, remaining } = parseSSEBuffer(buffer);
+    buffer = remaining;
+    for (const evt of events) {
+      let payload: {
+        type?: string;
+        text?: string;
+        phase?: string;
+        message?: string;
+        outline?: Outline;
+        storylines?: Storyline[];
+      };
+      try {
+        payload = JSON.parse(evt.data);
+      } catch {
+        continue;
+      }
+      if (payload.type === "delta") {
+        callbacks.onDelta?.(payload.text || "");
+      } else if (payload.type === "phase") {
+        callbacks.onPhase?.(payload.phase || "");
+      } else if (payload.type === "done") {
+        callbacks.onDone?.({
+          outline: payload.outline as Outline,
+          storylines: payload.storylines || [],
+        });
+      } else if (payload.type === "error") {
+        throw new Error(payload.message || "生成失败");
+      }
+    }
+  }
+}
+
 // ========== 人物 ==========
 
 export async function getCharacters(bookId: string): Promise<StoryCharacter[]> {
@@ -312,4 +383,12 @@ export async function updateCharacterImage(
 
 export async function deleteCharacterImage(id: string): Promise<void> {
   await api.delete(`/api/character-images/${id}`);
+}
+
+// 切换书籍时预热该书的后端写书上下文快照
+export async function primeBookAgentContext(
+  bookId: string,
+): Promise<boolean> {
+  const res = await api.post(`/api/books/${bookId}/agent-context/load`);
+  return Boolean(res.data?.data?.loaded);
 }

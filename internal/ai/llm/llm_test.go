@@ -32,7 +32,7 @@ func TestAPIErrorClassification(t *testing.T) {
 func TestReadStreamFallbackToBufferedJSON(t *testing.T) {
 	body := `{"choices":[{"message":{"role":"assistant","content":"你好"},"finish_reason":"stop"}],"error":null}`
 	var deltas []string
-	msg, err := readStream(context.Background(), strings.NewReader(body), func(s string) { deltas = append(deltas, s) }, false)
+	msg, err := readStream(context.Background(), strings.NewReader(body), func(s string) { deltas = append(deltas, s) }, nil, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestReadStreamToolCallIndexFallback(t *testing.T) {
 		"",
 	}, "\n")
 
-	msg, err := readStream(context.Background(), strings.NewReader(body), nil, false)
+	msg, err := readStream(context.Background(), strings.NewReader(body), nil, nil, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestReadStreamToolCallIndexFallback(t *testing.T) {
 func TestReadStreamContentToolCalls(t *testing.T) {
 	content := "先保存章节\n<" + contentDSMLTag + `invoke name="save_chapter"><` + contentDSMLTag + `parameter name="bookId">b1</` + contentDSMLTag + `parameter><` + contentDSMLTag + `parameter name="order">2</` + contentDSMLTag + `parameter></` + contentDSMLTag + `invoke>`
 	payload := `{"choices":[{"message":{"role":"assistant","content":` + strconv.Quote(content) + `},"finish_reason":"stop"}]}`
-	msg, err := readStream(context.Background(), strings.NewReader(payload), nil, true)
+	msg, err := readStream(context.Background(), strings.NewReader(payload), nil, nil, true)
 	if err != nil {
 		t.Fatal(err)
 	}

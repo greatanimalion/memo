@@ -86,7 +86,7 @@ const OutlinePanel: React.FC<OutlinePanelProps> = ({
       window.removeEventListener("book-outline-updated", onUpdated);
   }, [load]);
 
-  // 大纲列表为空时清空选中；有数据且未选中时默认选中第一个
+  // 大纲列表为空时清空选中；有数据时恢复上次选中的大纲，找不到则选中第一个
   useEffect(() => {
     if (outlines.length === 0) {
       if (selectedOutlineId) {
@@ -94,9 +94,9 @@ const OutlinePanel: React.FC<OutlinePanelProps> = ({
       }
       return;
     }
-    if (!selectedOutlineId) {
-      onSelectOutline(outlines[0]);
-    }
+    const target =
+      outlines.find((item) => item.id === selectedOutlineId) || outlines[0];
+    onSelectOutline(target);
   }, [outlines, selectedOutlineId, onSelectOutline]);
 
   const openCreate = () => {

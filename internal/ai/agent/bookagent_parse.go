@@ -3,9 +3,6 @@ package agent
 import (
 	"encoding/json"
 	"fmt"
-	"regexp"
-	"strconv"
-	"strings"
 	"time"
 
 	"memo/internal/ai/llm"
@@ -22,116 +19,13 @@ type bookAgentToolCallEvent struct {
 	Name  string `json:"name"`
 }
 
-// ──────────────────── DSML 解析（对应 dsml.ts） ────────────────────
+// ──────────────────── DSML 标记常量 ────────────────────
 
-// dsmlBar 是 DeepSeek DSML 标记使用的全角竖线。
+// dsmlBar 是 DeepSeek DSML 标记使用的全角竖线。DSML 的解析已上移到
+// llm.ParseContentToolCalls，这里只保留常量供测试与提示词拼接使用。
 const dsmlBar = "\uFF5C"
 
-var (
-	bookAgentDSMLTag  = dsmlBar + dsmlBar + "DSML" + dsmlBar + dsmlBar
-	bookAgentInvokeRe = regexp.MustCompile(`(?s)<` + bookAgentDSMLTag + `invoke\s+name="([^"]+)">(.*?)</` + bookAgentDSMLTag + `invoke>`)
-	bookAgentParamRe  = regexp.MustCompile(`<` + bookAgentDSMLTag + `parameter\s+name="([^"]+)"(\s+string="true")?>(.*?)</` + bookAgentDSMLTag + `parameter>`)
-)
-
-var bookAgentParamTypes = map[string]map[string]string{
-	"get_book_info":  {"bookId": "string"},
-	"get_chapter":    {"chapterId": "string", "bookId": "string"},
-	"save_chapter":   {"bookId": "string", "title": "string", "content": "string", "order": "number"},
-	"update_chapter": {"chapterId": "string", "title": "string", "content": "string"},
-	"route":          {"target": "string"},
-}
-
-func convertArgType(value, toolName, paramName string) any {
-	types, ok := bookAgentParamTypes[toolName]
-	if !ok {
-		return inferScalar(value)
-	}
-	kind, ok := types[paramName]
-	if !ok {
-		return inferScalar(value)
-	}
-	switch kind {
-	case "number":
-		n, err := strconv.Atoi(value)
-		if err != nil {
-			return 0
-		}
-		return n
-	case "boolean":
-		return value == "true"
-	default:
-		return value
-	}
-}
-
-func inferScalar(value string) any {
-	if regexp.MustCompile(`^\d+$`).MatchString(value) {
-		n, err := strconv.Atoi(value)
-		if err == nil {
-			return n
-		}
-	}
-	if regexp.MustCompile(`^\d+\.\d+$`).MatchString(value) {
-		f, err := strconv.ParseFloat(value, 64)
-		if err == nil {
-			return f
-		}
-	}
-	if value == "true" {
-		return true
-	}
-	if value == "false" {
-		return false
-	}
-	return value
-}
-
-// parseDSMLToolCalls 从内容中提取 DeepSeek DSML invoke 块。
-func parseDSMLToolCalls(content string) []bookToolCall {
-	calls := []bookToolCall{}
-	start := 0
-	for {
-		loc := bookAgentInvokeRe.FindStringSubmatchIndex(content[start:])
-		if loc == nil {
-			break
-		}
-		relStart, relEnd := loc[0], loc[1]
-		name := content[start+loc[2] : start+loc[3]]
-		body := content[start+loc[4] : start+loc[5]]
-		args := parseDSMLParams(body, name)
-		calls = append(calls, bookToolCall{Name: name, Args: args, ID: dsmlCallID("dsml")})
-		start += relEnd
-		if relStart == relEnd {
-			break
-		}
-	}
-	return calls
-}
-
-func parseDSMLParams(body, toolName string) map[string]any {
-	args := map[string]any{}
-	matches := bookAgentParamRe.FindAllStringSubmatch(body, -1)
-	for _, m := range matches {
-		paramName := m[1]
-		isString := m[2] != ""
-		value := m[3]
-		if isString {
-			args[paramName] = value
-		} else {
-			args[paramName] = convertArgType(value, toolName, paramName)
-		}
-	}
-	return args
-}
-
-func containsBookToolCall(calls []bookToolCall, candidate bookToolCall) bool {
-	for _, c := range calls {
-		if c.Name == candidate.Name && stringifyArgs(c.Args) == stringifyArgs(candidate.Args) {
-			return true
-		}
-	}
-	return false
-}
+var bookAgentDSMLTag = dsmlBar + dsmlBar + "DSML" + dsmlBar + dsmlBar
 
 // parseMessageToolCalls 重新读取 runAgent 产生的 assistant 消息上
 // 存储的工具调用。
@@ -147,17 +41,6 @@ func parseMessageToolCalls(msg llm.Message) []bookToolCall {
 	return calls
 }
 
-func stringifyArgs(args map[string]any) string {
-	if len(args) == 0 {
-		return "{}"
-	}
-	raw, err := json.Marshal(args)
-	if err != nil {
-		return "{}"
-	}
-	return string(raw)
-}
-
 func dsmlCallID(prefix string) string {
 	return fmt.Sprintf("%s_%d_%s", prefix, time.Now().UnixMilli(), randomSuffix())
 }
@@ -170,5 +53,3 @@ func randomSuffix() string {
 	}
 	return string(b)
 }
-
-var _ = strings.TrimSpace

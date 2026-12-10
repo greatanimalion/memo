@@ -215,17 +215,7 @@ func TestBookAgentRouteDoesNotReplayAckTurn(t *testing.T) {
 	}
 }
 
-func TestParseDSMLAndTextToolCalls(t *testing.T) {
-	content := dsmlInvoke("save_chapter", map[string]any{"bookId": "b1", "title": "第一章", "content": "正文", "order": "2"})
-	calls := parseDSMLToolCalls(content)
-	if len(calls) != 1 || calls[0].Name != "save_chapter" {
-		t.Fatalf("dsml parse = %+v", calls)
-	}
-	order, ok := calls[0].Args["order"].(int)
-	if !ok || order != 2 {
-		t.Fatalf("order arg not converted to int: %#v", calls[0].Args["order"])
-	}
-
+func TestParseTextToolCalls(t *testing.T) {
 	textCalls := parseTextToolCalls(`route({ "target": "writer" })`)
 	if len(textCalls) != 1 || textCalls[0].Name != "route" || textCalls[0].Args["target"] != "writer" {
 		t.Fatalf("text parse = %+v", textCalls)

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useWriterStore } from "@renderer/store/useWriterStore";
-import { Button } from "antd";
+import { Button, message } from "antd";
 import {
   ExpandOutlined,
   CompressOutlined,
@@ -29,7 +29,7 @@ import {
   KEY_ENTER_COMMAND,
   COMMAND_PRIORITY_LOW,
 } from "lexical";
-import { debounce } from "@renderer/utils";
+import { debounce, validateSafeName } from "@renderer/utils";
 import { Chapter } from "@type";
 import { FontFamily } from "@renderer/types/common";
 import TypingDetectorPlugin from "@renderer/components/TypingDetectorPlugin";
@@ -224,7 +224,12 @@ const EditorArea: React.FC = () => {
 
   const handleSaveTitle = () => {
     const trimmed = titleValue.trim();
-    if (trimmed && currentChapter && trimmed !== currentChapter.title) {
+    const titleError = validateSafeName(trimmed, "章节名");
+    if (titleError) {
+      message.error(titleError);
+      return;
+    }
+    if (currentChapter && trimmed !== currentChapter.title) {
       updateChapterTitle(currentChapter.id, trimmed);
     }
     setEditingTitle(false);

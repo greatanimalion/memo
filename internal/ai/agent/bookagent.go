@@ -1131,8 +1131,8 @@ func (r *bookAgentRun) streamNode(ctx context.Context, msgs []llm.Message, toolL
 	return result, nil
 }
 
-// collectToolCalls 合并模型返回的标准工具调用、DSML 编码解析结果，
-// 以及最后手段的纯文本启发式解析。
+// collectToolCalls 合并模型返回的标准工具调用与最后手段的纯文本启发式解析。
+// DSML / <tool_call> 等正文内嵌调用已由 llm 层统一解析进 msg.ToolCalls。
 func (r *bookAgentRun) collectToolCalls(msg *llm.Message, fullContent string) []bookToolCall {
 	calls := make([]bookToolCall, 0, len(msg.ToolCalls)+1)
 	for _, tc := range msg.ToolCalls {
@@ -1141,14 +1141,6 @@ func (r *bookAgentRun) collectToolCalls(msg *llm.Message, fullContent string) []
 			_ = json.Unmarshal([]byte(tc.Function.Arguments), &args)
 		}
 		calls = append(calls, bookToolCall{Name: tc.Function.Name, Args: args, ID: tc.ID})
-	}
-
-	if strings.Contains(fullContent, "<｜｜DSML｜｜tool_calls>") {
-		for _, dc := range parseDSMLToolCalls(fullContent) {
-			if !containsBookToolCall(calls, dc) {
-				calls = append(calls, dc)
-			}
-		}
 	}
 
 	if len(calls) == 0 {

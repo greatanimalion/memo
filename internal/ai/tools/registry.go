@@ -258,7 +258,34 @@ func (r *Registry) Declarations() []llm.Tool {
 	return out
 }
 
+// ExecuteResult 执行一次工具调用并返回统一信封、原始文本与前端预览。
+//
+// 这是工具结果回填给模型的推荐入口：工具自身的失败会写入信封的 error 字段，
+// 不会返回 error；只有未知工具等调用方错误才返回 error（同时附带一个
+// TOOL_NOT_FOUND 信封，便于调用方统一处理）。
+func (r *Registry) ExecuteResult(ctx context.Context, name, arguments string) (Outcome, error) {
+	tool, ok := r.tools[name]
+	if !ok {
+		message := fmt.Sprintf("Tool %q not found.", name)
+		return Outcome{
+			Result:  Failure(CodeToolNotFound, message).WithHint("请确认工具名在可用工具列表中，或改用其它工具。"),
+			Payload: message,
+			Preview: message,
+		}, errors.New(message)
+	}
+
+	value, runErr := tool.Handle(ctx, arguments)
+	return Outcome{
+		Result:  normalizeResult(value, runErr),
+		Payload: previewPayload(value, runErr),
+		Preview: tool.Preview(previewPayload(value, runErr)),
+	}, nil
+}
+
 // ExecuteRaw 以原始 JSON 参数执行一次工具调用。
+//
+// 保留为兼容入口，返回未经信封包裹的纯文本结果；需要统一信封时使用
+// ExecuteResult。
 func (r *Registry) ExecuteRaw(ctx context.Context, name, arguments string) (string, error) {
 	tool, ok := r.tools[name]
 	if !ok {
@@ -319,7 +346,8 @@ var chatTools = New(
 	Must(findMemoryByTitleTool()),
 	Must(renameMemoryTool()),
 	Must(starMemoryTool()),
-	// 书籍章节管理：列出/读取/新建/修改章节，见 book.go。
+	// 书籍章节管理：按书名查书、列出/读取/新建/修改章节，见 book.go。
+	Must(listBooksTool()),
 	Must(listChaptersTool()),
 	Must(readChapterTool()),
 	Must(readChaptersTool()),

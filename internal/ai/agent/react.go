@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -245,25 +246,43 @@ func RunAgent(parent context.Context, req ChatRequest, sse Emitter) {
 			}
 			messages = append(messages, *msg)
 
-			outcomes := runToolCallsConcurrently(ctx, msg.ToolCalls, func(tc llm.ToolCall) (string, error) {
+			outcomes := runToolCallsConcurrently(ctx, msg.ToolCalls, func(tc llm.ToolCall) (tools.Outcome, error) {
 				return executeToolSafely(tc.Function.Name, tc.Function.Arguments)
 			})
 			for i, tc := range msg.ToolCalls {
-				result := outcomes[i].Result
+				outcome := outcomes[i].Outcome
 				if outcomes[i].Err != nil {
-					// ToolNode 将失败转换为错误工具结果并让模型重试
-					// （handleToolErrors 默认为 true）。
-					result = formatToolError(outcomes[i].Err)
+					// 工具失败：优先保留注册表给出的错误信封（带错误码与建议），
+					// 只有 panic、取消等底层错误才回退为通用错误。
+					if outcome.Result == nil || outcome.Result.Error == nil {
+						message := formatToolError(outcomes[i].Err)
+						outcome.Result = tools.Failure(tools.CodeToolError, message).WithHint("请修正参数后重试。")
+						outcome.Payload = message
+						outcome.Preview = message
+					}
 				}
-				// 原实现对所有工具结果统一截断；read_chapters 这类需要完整
-				// 正文的工具通过 KeepFullResult 跳过截断，交由模型完整读取。
-				// result = clipText(result, maxToolResultChars)
-				if !tools.ChatTools().KeepFullResult(tc.Function.Name) {
-					result = clipText(result, maxToolResultChars)
+				if outcome.Result == nil {
+					outcome.Result = tools.Success(nil)
+				}
+				// 统一信封后仍需控制体积：超长结果截断文本并在 meta 中标记，
+				// read_chapters 这类需要完整正文的工具通过 KeepFullResult 跳过截断。
+				if !tools.ChatTools().KeepFullResult(tc.Function.Name) && runeLen(outcome.Payload) > maxToolResultChars {
+					total := runeLen(outcome.Payload)
+					outcome.Result.Data = clipText(outcome.Payload, maxToolResultChars)
+					outcome.Result.Summary = ""
+					outcome.Result.Meta = &tools.Meta{Truncated: true, Total: total}
+				}
+				encoded, encodeErr := json.Marshal(outcome.Result)
+				result := string(encoded)
+				if encodeErr != nil {
+					result = formatToolError(fmt.Errorf("failed to encode tool result: %w", encodeErr))
 				}
 				// 下发给前端的只展示工具自定义的预览（如章节正文仅前 50 字），
-				// 回填给模型的仍是完整结果。
-				preview := tools.ChatTools().Preview(tc.Function.Name, result)
+				// 回填给模型的仍是完整信封。
+				preview := outcome.Preview
+				if preview == "" {
+					preview = result
+				}
 				sse.Write("tool", jsonPayload(toolResultEvent{Name: tc.Function.Name, Result: preview}))
 				messages = append(messages, llm.Message{
 					Role:       "tool",
@@ -336,7 +355,7 @@ func buildMessages(req ChatRequest, defaultSystem string) []llm.Message {
 // agentTools 由统一工具注册表生成，工具声明与 schema 见 tools/registry.go。
 var agentTools = tools.ChatTools().Declarations()
 
-// executeTool 分发一次工具调用并返回其文本结果，统一走聊天工具注册表。
-func executeTool(name, rawArgs string) (string, error) {
-	return tools.ChatTools().ExecuteRaw(context.Background(), name, rawArgs)
+// executeTool 分发一次工具调用并返回统一结果信封，统一走聊天工具注册表。
+func executeTool(name, rawArgs string) (tools.Outcome, error) {
+	return tools.ChatTools().ExecuteResult(context.Background(), name, rawArgs)
 }

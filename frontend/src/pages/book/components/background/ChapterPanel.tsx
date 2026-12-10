@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Input, Popconfirm } from "antd";
+import { Button, Input, Popconfirm, message } from "antd";
 import {
   PlusOutlined,
   FolderOpenOutlined,
@@ -8,6 +8,7 @@ import {
   FileTextOutlined,
 } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
+import { validateSafeName } from "@renderer/utils";
 
 const ChapterPanel: React.FC = () => {
   const [editingVolumeId, setEditingVolumeId] = useState<string | null>(null);
@@ -40,8 +41,14 @@ const ChapterPanel: React.FC = () => {
   };
 
   const saveVolumeTitle = () => {
-    if (editingVolumeId && editingVolumeTitle.trim()) {
-      updateVolumeTitle(editingVolumeId, editingVolumeTitle.trim());
+    if (editingVolumeId) {
+      const title = editingVolumeTitle.trim();
+      const titleError = validateSafeName(title, "卷名");
+      if (titleError) {
+        message.error(titleError);
+        return;
+      }
+      updateVolumeTitle(editingVolumeId, title);
     }
     setEditingVolumeId(null);
     setEditingVolumeTitle("");

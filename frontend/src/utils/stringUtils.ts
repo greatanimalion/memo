@@ -2,6 +2,32 @@
  * 字符串工具函数
  */
 
+/** 书籍/卷/章节名会用作文件夹或文件名，禁止这些特殊字符。 */
+const INVALID_NAME_CHARS = /[\\/:*?"<>|\u0000-\u001f]/;
+
+/** 判断名称中是否包含不能用于文件名的特殊字符。 */
+export const hasInvalidNameChars = (name: string): boolean => INVALID_NAME_CHARS.test(name);
+
+/** 移除名称中不能用于文件名的特殊字符（与后端 safeFileName 的替换规则保持一致）。 */
+export const sanitizeSafeName = (name: string): string =>
+  name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/[. ]+$/g, "");
+
+/**
+ * 校验书名、卷名、章节名等会落成文件名的标题。
+ * @param name 待校验名称
+ * @param label 名称类型（用于提示，如“书名”）
+ * @returns 校验通过返回 null，否则返回错误提示
+ */
+export const validateSafeName = (name: string, label = "名称"): string | null => {
+  const trimmed = name.trim();
+  if (!trimmed) return `${label}不能为空`;
+  if (hasInvalidNameChars(trimmed)) {
+    return `${label}不能包含特殊字符：\\ / : * ? " < > |`;
+  }
+  if (/[. ]$/.test(trimmed)) return `${label}不能以空格或句点结尾`;
+  return null;
+};
+
 /**
  * 遮罩 API Key（显示前4位和后4位，中间用 * 替代）
  * @param key API Key

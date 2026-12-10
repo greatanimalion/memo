@@ -13,7 +13,7 @@ import { getBooks, getBookDetail, createBook, deleteBook, updateBook } from '@re
 import { uploadImage, deleteFile } from '@renderer/services/memeoy';
 import { Book, BookDetail } from '@type/book';
 import { generateUUID } from '@renderer/utils/helper';
-import { getLocalUrl } from '@renderer/utils';
+import { getLocalUrl, validateSafeName } from '@renderer/utils';
 import { formatRelativeTime as relativeTime } from '@renderer/utils/dateUtils'
 
 
@@ -59,8 +59,9 @@ const Bookshelf: React.FC = () => {
 
   const handleConfirmCreate = async () => {
     const title = bookTitle.trim();
-    if (!title) {
-      message.error('请输入作品名称');
+    const titleError = validateSafeName(title, '作品名称');
+    if (titleError) {
+      message.error(titleError);
       return;
     }
 
@@ -150,8 +151,9 @@ const Bookshelf: React.FC = () => {
   const handleSaveEdit = async () => {
     if (!editBook) return;
     const title = editTitle.trim();
-    if (!title) {
-      message.error('书名不能为空');
+    const titleError = validateSafeName(title, '书名');
+    if (titleError) {
+      message.error(titleError);
       return;
     }
     setEditSaving(true);

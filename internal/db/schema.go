@@ -265,7 +265,7 @@ var schemaStatements = []string{
 
 // migrations 对应此前 DatabaseHelper.runMigrations() 中尽力执行的 ALTER 语句：
 // 执行失败意味着该列已存在。
-var migrations = []string{ 
+var migrations = []string{
 	"ALTER TABLE books DROP COLUMN author",
 	"ALTER TABLE books ADD COLUMN volumes TEXT NOT NULL DEFAULT '[]'",
 	"ALTER TABLE books ADD COLUMN settings TEXT NOT NULL DEFAULT '{}'",
@@ -293,4 +293,9 @@ var migrations = []string{
 	"ALTER TABLE storyCharacters ADD COLUMN relations TEXT NOT NULL DEFAULT '[]'",
 	// characterStages.goal：阶段不再需要目标字段，移除该列。
 	"ALTER TABLE characterStages DROP COLUMN goal",
+	// 正文/资料改为保存 txt 文件路径：books 记录书籍目录，
+	// 角色与背景记录各自的 txt 文件。
+	"ALTER TABLE books ADD COLUMN filePath TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE storyCharacters ADD COLUMN filePath TEXT NOT NULL DEFAULT ''",
+	"ALTER TABLE bookBackgrounds ADD COLUMN filePath TEXT NOT NULL DEFAULT ''",
 }

@@ -235,13 +235,13 @@ func TestRunAgentToolLoop(t *testing.T) {
 	}
 
 	first := decodeSent(t, bodies[0])
-	if len(first.Tools) != 13 {
-		t.Fatalf("first round sent %d tools, want 13", len(first.Tools))
+	if len(first.Tools) != 14 {
+		t.Fatalf("first round sent %d tools, want 14", len(first.Tools))
 	}
 	wantTools := []string{
 		"get_time", "write_diary", "get_memory",
 		"write_memory", "read_memory", "find_memory_by_title", "rename_memory", "star_memory",
-		"list_chapters", "read_chapter", "read_chapters", "create_chapter", "update_chapter",
+		"list_books", "list_chapters", "read_chapter", "read_chapters", "create_chapter", "update_chapter",
 	}
 	for i, name := range wantTools {
 		if first.Tools[i].Function.Name != name {
@@ -270,8 +270,19 @@ func TestRunAgentToolLoop(t *testing.T) {
 	if toolMsg.Content == "" {
 		t.Errorf("tool result content is empty")
 	}
-	if !regexp.MustCompile(`^\d{4}/\d{1,2}/\d{1,2} \d{2}:\d{2}:\d{2}$`).MatchString(toolMsg.Content) {
-		t.Errorf("tool result = %q", toolMsg.Content)
+	// 工具结果以统一信封回填给模型：{"ok":true,"data":"..."}。
+	var envelope struct {
+		OK   bool   `json:"ok"`
+		Data string `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(toolMsg.Content), &envelope); err != nil {
+		t.Fatalf("tool result is not an envelope: %v (%q)", err, toolMsg.Content)
+	}
+	if !envelope.OK || envelope.Data == "" {
+		t.Fatalf("tool envelope = %+v", envelope)
+	}
+	if !regexp.MustCompile(`^\d{4}/\d{1,2}/\d{1,2} \d{2}:\d{2}:\d{2}$`).MatchString(envelope.Data) {
+		t.Errorf("tool result = %q", envelope.Data)
 	}
 }
 
@@ -347,7 +358,8 @@ func TestRunAgentToolErrorIsFedBackToModel(t *testing.T) {
 		Prompt: "记一下", Model: "qwen-plus", BaseURL: "https://test.local/v1", APIKey: "key",
 	}, rec)
 
-	wantTool := "event: tool\ndata: {\"name\":\"write_diary\",\"result\":\"Error: date: required\\n Please fix your mistakes.\"}\n\n"
+	// 前端预览仍展示工具错误原文；模型拿到的是带错误码的信封。
+	wantTool := "event: tool\ndata: {\"name\":\"write_diary\",\"result\":\"date: required\"}\n\n"
 	if rec.events[1] != wantTool {
 		t.Fatalf("tool event = %q, want %q", rec.events[1], wantTool)
 	}

@@ -26,18 +26,19 @@ type BookBackground struct {
 	Synopsis  string          `json:"synopsis"`
 	Rules     json.RawMessage `json:"rules"`
 	Keywords  json.RawMessage `json:"keywords"`
+	FilePath  string          `json:"filePath"`
 	CreatedAt int64           `json:"createdAt"`
 	UpdatedAt int64           `json:"updatedAt"`
 }
 
-const bookBackgroundColumns = "bookId, genre, theme, era, worldview, setting, tone, synopsis, rules, keywords, createdAt, updatedAt"
+const bookBackgroundColumns = "bookId, genre, theme, era, worldview, setting, tone, synopsis, rules, keywords, filePath, createdAt, updatedAt"
 
 func scanBookBackground(row rowScanner) (*BookBackground, error) {
 	bg := &BookBackground{}
-	var genre, theme, era, worldview, setting, tone, synopsis, rules, keywords sql.NullString
+	var genre, theme, era, worldview, setting, tone, synopsis, rules, keywords, filePath sql.NullString
 	var created, updated sql.NullInt64
 	if err := row.Scan(&bg.BookID, &genre, &theme, &era, &worldview, &setting, &tone, &synopsis,
-		&rules, &keywords, &created, &updated); err != nil {
+		&rules, &keywords, &filePath, &created, &updated); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
 		}
@@ -52,17 +53,24 @@ func scanBookBackground(row rowScanner) (*BookBackground, error) {
 	bg.Synopsis = synopsis.String
 	bg.Rules = normalizeJSON(rules.String, "[]")
 	bg.Keywords = normalizeJSON(keywords.String, "[]")
+	bg.FilePath = filePath.String
 	bg.CreatedAt = created.Int64
 	bg.UpdatedAt = updated.Int64
 	return bg, nil
 }
 
 func GetBookBackground(bookID string) (*BookBackground, error) {
-	return scanBookBackground(DB().QueryRow(
+	bg, err := scanBookBackground(DB().QueryRow(
 		"SELECT "+bookBackgroundColumns+" FROM bookBackgrounds WHERE bookId = ?", bookID))
+	if err != nil {
+		return nil, err
+	}
+	hydrateBackgroundFile(bg)
+	return bg, nil
 }
 
 // SaveBookBackground 保存一本书的背景设定，存在则整体覆盖。
+// 文本字段写入 背景/背景.txt，数据库只保存文件路径。
 func SaveBookBackground(bg *BookBackground) (*BookBackground, error) {
 	if bg == nil || bg.BookID == "" {
 		return nil, nil
@@ -74,14 +82,20 @@ func SaveBookBackground(bg *BookBackground) (*BookBackground, error) {
 	if len(bg.Keywords) == 0 {
 		bg.Keywords = json.RawMessage("[]")
 	}
+	if path := backgroundFilePath(bg.BookID); path != "" {
+		if err := writeBookFile(path, renderBackgroundFile(bg)); err != nil {
+			return nil, err
+		}
+		bg.FilePath = path
+	}
 	if _, err := DB().Exec(
-		"INSERT INTO bookBackgrounds ("+bookBackgroundColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "+
+		"INSERT INTO bookBackgrounds ("+bookBackgroundColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "+
 			"ON CONFLICT(bookId) DO UPDATE SET genre = excluded.genre, theme = excluded.theme, era = excluded.era, "+
 			"worldview = excluded.worldview, setting = excluded.setting, tone = excluded.tone, "+
 			"synopsis = excluded.synopsis, rules = excluded.rules, keywords = excluded.keywords, "+
-			"updatedAt = excluded.updatedAt",
-		bg.BookID, bg.Genre, bg.Theme, bg.Era, bg.Worldview, bg.Setting, bg.Tone, bg.Synopsis,
-		string(bg.Rules), string(bg.Keywords), now, now,
+			"filePath = excluded.filePath, updatedAt = excluded.updatedAt",
+		bg.BookID, "", "", "", "", "", "", "",
+		string(bg.Rules), string(bg.Keywords), bg.FilePath, now, now,
 	); err != nil {
 		return nil, err
 	}
@@ -139,6 +153,19 @@ func scanOutline(row rowScanner) (*Outline, error) {
 	return o, nil
 }
 
+func hydrateOutline(o *Outline) {
+	if o == nil || !isBookFilePath(o.Content) {
+		return
+	}
+	if text, err := readBookFile(o.Content); err == nil {
+		o.Content = text
+	}
+}
+
+func getOutlineRaw(id string) (*Outline, error) {
+	return scanOutline(DB().QueryRow("SELECT "+outlineColumns+" FROM outlines WHERE id = ?", id))
+}
+
 func ListOutlines(bookID string) ([]Outline, error) {
 	rows, err := DB().Query(
 		"SELECT "+outlineColumns+" FROM outlines WHERE bookId = ? ORDER BY sortOrder ASC, createdAt ASC", bookID)
@@ -153,6 +180,7 @@ func ListOutlines(bookID string) ([]Outline, error) {
 			return nil, err
 		}
 		if o != nil {
+			hydrateOutline(o)
 			out = append(out, *o)
 		}
 	}
@@ -160,7 +188,12 @@ func ListOutlines(bookID string) ([]Outline, error) {
 }
 
 func GetOutline(id string) (*Outline, error) {
-	return scanOutline(DB().QueryRow("SELECT "+outlineColumns+" FROM outlines WHERE id = ?", id))
+	o, err := getOutlineRaw(id)
+	if err != nil {
+		return nil, err
+	}
+	hydrateOutline(o)
+	return o, nil
 }
 
 func CreateOutline(o *Outline) (*Outline, error) {
@@ -181,6 +214,13 @@ func CreateOutline(o *Outline) (*Outline, error) {
 		o.CreatedAt = now
 	}
 	o.UpdatedAt = now
+	// 大纲正文写入 txt，数据库只保存路径。
+	if path := outlineFilePath(o); path != "" {
+		if err := writeBookFile(path, o.Content); err != nil {
+			return nil, err
+		}
+		o.Content = path
+	}
 	if _, err := DB().Exec(
 		"INSERT INTO outlines ("+outlineColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 		o.ID, o.BookID, o.ParentID, o.VolumeID, o.ChapterID, o.Level, o.Title, o.Content,
@@ -192,6 +232,50 @@ func CreateOutline(o *Outline) (*Outline, error) {
 }
 
 func UpdateOutline(id string, updates map[string]any) (*Outline, error) {
+	before, err := getOutlineRaw(id)
+	if err != nil {
+		return nil, err
+	}
+	if before == nil {
+		return nil, nil
+	}
+	title := before.Title
+	if value, has := updates["title"]; has {
+		if text, ok := value.(string); ok {
+			title = text
+		}
+	}
+	sortOrder := before.SortOrder
+	if value, has := updates["sortOrder"]; has {
+		if n, ok := anyToInt64(value); ok {
+			sortOrder = n
+		}
+	}
+	candidate := *before
+	candidate.Title = title
+	candidate.SortOrder = sortOrder
+
+	if value, has := updates["content"]; has {
+		text, _ := value.(string)
+		path := outlineFilePath(&candidate)
+		if path != "" {
+			if err := writeBookFile(path, text); err != nil {
+				return nil, err
+			}
+			updates["content"] = path
+			if before.Content != "" && before.Content != path {
+				removeBookFile(before.Content)
+			}
+		}
+	} else if isBookFilePath(before.Content) {
+		if path := outlineFilePath(&candidate); path != "" && path != before.Content {
+			if err := moveBookFile(before.Content, path); err != nil {
+				return nil, err
+			}
+			updates["content"] = path
+		}
+	}
+
 	updates["updatedAt"] = time.Now().UnixMilli()
 	fields, args := buildUpdate(updates, "id")
 	if len(fields) == 0 {
@@ -205,11 +289,18 @@ func UpdateOutline(id string, updates map[string]any) (*Outline, error) {
 }
 
 func DeleteOutline(id string) (bool, error) {
+	before, err := getOutlineRaw(id)
+	if err != nil {
+		return false, err
+	}
 	res, err := DB().Exec("DELETE FROM outlines WHERE id = ?", id)
 	if err != nil {
 		return false, err
 	}
 	n, _ := res.RowsAffected()
+	if n > 0 && before != nil {
+		removeBookFile(before.Content)
+	}
 	return n > 0, nil
 }
 

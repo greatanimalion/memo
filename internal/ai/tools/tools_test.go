@@ -3,6 +3,8 @@ package tools
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -26,9 +28,108 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// runTool 通过聊天工具注册表执行一次工具调用。
+// runTool 通过聊天工具注册表执行一次工具调用，并解包统一结果信封，
+// 返回工具原始文本结果（与引入信封前的断言保持一致）。
 func runTool(name, rawArgs string) (string, error) {
-	return chatTools.ExecuteRaw(context.Background(), name, rawArgs)
+	outcome, err := chatTools.ExecuteResult(context.Background(), name, rawArgs)
+	if err != nil {
+		return "", err
+	}
+	result := outcome.Result
+	if result == nil {
+		return "", errors.New("工具未返回结果")
+	}
+	if !result.OK {
+		if result.Error != nil {
+			return "", errors.New(result.Error.Message)
+		}
+		return "", errors.New("工具执行失败")
+	}
+	return outcome.Payload, nil
+}
+
+// TestListBooksByTitle 校验按书名模糊查找会返回 id、章节数与字数，
+// 这样模型无需猜 bookId 即可回答“某书有多少章”。
+func TestListBooksByTitle(t *testing.T) {
+	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "修仙传"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 1; i <= 2; i++ {
+		if _, err := db.CreateChapter(&db.Chapter{
+			ID:        db.NewID(),
+			BookID:    book.ID,
+			Title:     fmt.Sprintf("第%d章", i),
+			AIRes:     "正文",
+			IsAI:      1,
+			WordCount: 2,
+			Order:     int64(i),
+			Metadata:  json.RawMessage("{}"),
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	out, err := runTool("list_books", `{"query":"修仙"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "修仙传") || !strings.Contains(out, book.ID) {
+		t.Fatalf("result = %q", out)
+	}
+	if !strings.Contains(out, "2 章") || !strings.Contains(out, "4 字") {
+		t.Fatalf("chapter stats missing: %q", out)
+	}
+
+	missing, err := runTool("list_books", `{"query":"不存在的书名"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(missing, "未找到") {
+		t.Fatalf("missing result = %q", missing)
+	}
+}
+func TestExecuteResultEnvelope(t *testing.T) {
+	outcome, err := chatTools.ExecuteResult(context.Background(), "get_time", "{}")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if outcome.Result == nil || !outcome.Result.OK || outcome.Result.Error != nil {
+		t.Fatalf("envelope = %+v", outcome.Result)
+	}
+	if _, ok := outcome.Result.Data.(string); !ok {
+		t.Fatalf("data = %#v, want string", outcome.Result.Data)
+	}
+	encoded, marshalErr := json.Marshal(outcome.Result)
+	if marshalErr != nil {
+		t.Fatal(marshalErr)
+	}
+	if !strings.Contains(string(encoded), `"ok":true`) {
+		t.Fatalf("encoded = %s", encoded)
+	}
+}
+
+// TestNormalizeResultToolError 校验工具自定义错误码与建议会进入信封。
+func TestNormalizeResultToolError(t *testing.T) {
+	toolErr := &ToolError{Code: "NOT_FOUND", Message: "没有找到章节", Hint: "先调用 list_chapters"}
+	result := normalizeResult(nil, toolErr)
+	if result.OK || result.Error == nil {
+		t.Fatalf("result = %+v", result)
+	}
+	if result.Error.Code != "NOT_FOUND" || result.Error.Hint != "先调用 list_chapters" {
+		t.Fatalf("error = %+v", result.Error)
+	}
+}
+
+// TestExecuteResultUnknownTool 校验未知工具返回 TOOL_NOT_FOUND 信封与错误。
+func TestExecuteResultUnknownTool(t *testing.T) {
+	outcome, err := chatTools.ExecuteResult(context.Background(), "no_such_tool", "{}")
+	if err == nil {
+		t.Fatal("unknown tool should return an error")
+	}
+	if outcome.Result == nil || outcome.Result.Error == nil || outcome.Result.Error.Code != CodeToolNotFound {
+		t.Fatalf("outcome = %+v", outcome.Result)
+	}
 }
 
 func TestGetTimeToolFormat(t *testing.T) {

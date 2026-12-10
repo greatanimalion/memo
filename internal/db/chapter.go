@@ -3,10 +3,73 @@ package db
 import (
 	"database/sql"
 	"encoding/json"
+	"strings"
 
 	// "strings" // isAi 分流后不再使用字符串判空
 	"time"
 )
+
+// hydrateChapter 把数据库中的 txt 路径还原成正文。
+// 兼容旧数据：非 books/ 开头的值视为已经内联的正文，原样返回。
+func hydrateChapter(c *Chapter) {
+	if c == nil {
+		return
+	}
+	if isBookFilePath(c.Content) {
+		if text, err := readBookFile(c.Content); err == nil {
+			c.Content = text
+		}
+	}
+	if isBookFilePath(c.AIRes) {
+		if text, err := readBookFile(c.AIRes); err == nil {
+			c.AIRes = text
+		}
+	}
+}
+
+// getChapterRaw 读取未还原正文的章节记录（content/aiRes 可能是 txt 路径）。
+func getChapterRaw(id string) (*Chapter, error) {
+	return scanChapter(DB().QueryRow("SELECT "+chapterColumns+" FROM chapters WHERE id = ?", id))
+}
+
+// saveChapterText 把正文写入 txt 文件并返回相对路径。
+// text 为空时删除旧文件并返回空路径。
+func saveChapterText(stem, text string, ai bool, oldRel string) (string, error) {
+	rel := ""
+	if strings.TrimSpace(text) != "" {
+		if stem == "" {
+			return "", nil
+		}
+		rel = stem + ".txt"
+		if ai {
+			rel = stem + ".ai.txt"
+		}
+		if err := writeBookFile(rel, text); err != nil {
+			return "", err
+		}
+	}
+	if oldRel != "" && oldRel != rel {
+		removeBookFile(oldRel)
+	}
+	return rel, nil
+}
+
+func anyToInt64(value any) (int64, bool) {
+	switch n := value.(type) {
+	case int64:
+		return n, true
+	case int:
+		return int64(n), true
+	case int32:
+		return int64(n), true
+	case float64:
+		return int64(n), true
+	case json.Number:
+		v, err := n.Int64()
+		return v, err == nil
+	}
+	return 0, false
+}
 
 // Chapter 对应 `chapters` 表，包含完整正文内容。
 type Chapter struct {
@@ -113,6 +176,7 @@ func GetChaptersByBookID(bookID string) ([]Chapter, error) {
 		if err != nil {
 			return nil, err
 		}
+		hydrateChapter(c)
 		out = append(out, *c)
 	}
 	return out, rows.Err()
@@ -136,19 +200,34 @@ func GetChapterMetaByBookID(bookID string) ([]ChapterMeta, error) {
 }
 
 func GetChapter(id string) (*Chapter, error) {
-	return scanChapter(DB().QueryRow("SELECT "+chapterColumns+" FROM chapters WHERE id = ?", id))
+	c, err := getChapterRaw(id)
+	if err != nil {
+		return nil, err
+	}
+	hydrateChapter(c)
+	return c, nil
 }
 
 // GetChapterByOrder 按书籍与序号读取单章，避免为取上一章而载入全部正文。
 func GetChapterByOrder(bookID string, order int64) (*Chapter, error) {
-	return scanChapter(DB().QueryRow(
+	c, err := scanChapter(DB().QueryRow(
 		"SELECT "+chapterColumns+" FROM chapters WHERE bookId = ? AND `order` = ? LIMIT 1", bookID, order))
+	if err != nil {
+		return nil, err
+	}
+	hydrateChapter(c)
+	return c, nil
 }
 
 // GetLastChapterByBookID 读取某本书序号最大的章节（通常是最近写入的一章）。
 func GetLastChapterByBookID(bookID string) (*Chapter, error) {
-	return scanChapter(DB().QueryRow(
+	c, err := scanChapter(DB().QueryRow(
 		"SELECT "+chapterColumns+" FROM chapters WHERE bookId = ? ORDER BY `order` DESC LIMIT 1", bookID))
+	if err != nil {
+		return nil, err
+	}
+	hydrateChapter(c)
+	return c, nil
 }
 
 func CreateChapter(c *Chapter) (*Chapter, error) {
@@ -174,6 +253,18 @@ func CreateChapter(c *Chapter) (*Chapter, error) {
 		}
 		c.Order = max + 1
 	}
+	// 正文与 AI 回答分别落到 txt 文件，数据库只保存相对路径。
+	stem := chapterFileStem(c.BookID, c.VolumeID, c.Order, c.Title)
+	contentPath, err := saveChapterText(stem, c.Content, false, "")
+	if err != nil {
+		return nil, err
+	}
+	aiPath, err := saveChapterText(stem, c.AIRes, true, "")
+	if err != nil {
+		return nil, err
+	}
+	c.Content = contentPath
+	c.AIRes = aiPath
 	if _, err := DB().Exec(
 		"INSERT INTO chapters (id, bookId, title, content, aiRes, isAi, wordCount, volumeId, `order`, createdAt, updatedAt, metadata) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 		c.ID, c.BookID, c.Title, c.Content, c.AIRes, c.IsAI, c.WordCount, c.VolumeID, c.Order, created, updated, string(meta),
@@ -183,14 +274,87 @@ func CreateChapter(c *Chapter) (*Chapter, error) {
 	c.Metadata = meta
 	c.CreatedAt = now
 	c.UpdatedAt = now
-	return c, nil
+	return GetChapter(c.ID)
 }
 
 func UpdateChapter(id string, updates map[string]any) (*Chapter, error) {
+	before, err := getChapterRaw(id)
+	if err != nil {
+		return nil, err
+	}
+	if before == nil {
+		return nil, nil
+	}
+
+	// 先计算更新后的标题/序号/所属卷，确定文件的最新路径。
+	title := before.Title
+	if value, has := updates["title"]; has {
+		if text, ok := value.(string); ok {
+			title = text
+		}
+	}
+	order := before.Order
+	if value, has := updates["order"]; has {
+		if n, ok := anyToInt64(value); ok {
+			order = n
+		}
+	}
+	volumeID := before.VolumeID
+	if value, has := updates["volumeId"]; has {
+		switch v := value.(type) {
+		case *string:
+			volumeID = v
+		case string:
+			text := v
+			if strings.TrimSpace(text) == "" {
+				volumeID = nil
+			} else {
+				volumeID = &text
+			}
+		case nil:
+			volumeID = nil
+		}
+	}
+	stem := chapterFileStem(before.BookID, volumeID, order, title)
+
+	if value, has := updates["content"]; has {
+		text, _ := value.(string)
+		rel, err := saveChapterText(stem, text, false, before.Content)
+		if err != nil {
+			return nil, err
+		}
+		updates["content"] = rel
+	} else if stem != "" && isBookFilePath(before.Content) {
+		rel := stem + ".txt"
+		if rel != before.Content {
+			if err := moveBookFile(before.Content, rel); err != nil {
+				return nil, err
+			}
+			updates["content"] = rel
+		}
+	}
+
+	if value, has := updates["aiRes"]; has {
+		text, _ := value.(string)
+		rel, err := saveChapterText(stem, text, true, before.AIRes)
+		if err != nil {
+			return nil, err
+		}
+		updates["aiRes"] = rel
+	} else if stem != "" && isBookFilePath(before.AIRes) {
+		rel := stem + ".ai.txt"
+		if rel != before.AIRes {
+			if err := moveBookFile(before.AIRes, rel); err != nil {
+				return nil, err
+			}
+			updates["aiRes"] = rel
+		}
+	}
+
 	updates["updatedAt"] = time.Now().UnixMilli()
 	setClause, args := buildQuotedUpdate(updates, "id")
 	if setClause == "" {
-		return nil, nil
+		return GetChapter(id)
 	}
 	args = append(args, id)
 	if _, err := DB().Exec("UPDATE chapters SET "+setClause+" WHERE id = ?", args...); err != nil {
@@ -200,11 +364,19 @@ func UpdateChapter(id string, updates map[string]any) (*Chapter, error) {
 }
 
 func DeleteChapter(id string) (bool, error) {
+	before, err := getChapterRaw(id)
+	if err != nil {
+		return false, err
+	}
 	res, err := DB().Exec("DELETE FROM chapters WHERE id = ?", id)
 	if err != nil {
 		return false, err
 	}
 	n, _ := res.RowsAffected()
+	if n > 0 && before != nil {
+		removeBookFile(before.Content)
+		removeBookFile(before.AIRes)
+	}
 	return n > 0, nil
 }
 

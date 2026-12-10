@@ -70,15 +70,29 @@ func CreateVolume(v *Volume) (*Volume, error) {
 }
 
 func UpdateVolume(id string, updates map[string]any) (*Volume, error) {
+	before, err := GetVolume(id)
+	if err != nil {
+		return nil, err
+	}
 	setClause, args := buildQuotedUpdate(updates, "id")
 	if setClause == "" {
-		return nil, nil
+		return before, nil
 	}
 	args = append(args, id)
 	if _, err := DB().Exec("UPDATE volumes SET "+setClause+" WHERE id = ?", args...); err != nil {
 		return nil, err
 	}
-	return GetVolume(id)
+	after, err := GetVolume(id)
+	if err != nil {
+		return nil, err
+	}
+	// 卷名变化时同步重命名章节目录。
+	if before != nil && after != nil && before.Title != after.Title {
+		if err := renameVolumeFolder(after.BookID, before.Title, after.Title); err != nil {
+			return nil, err
+		}
+	}
+	return after, nil
 }
 
 func DeleteVolume(id string) (bool, error) {

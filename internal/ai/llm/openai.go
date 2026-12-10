@@ -78,7 +78,8 @@ type streamChunk struct {
 		Delta struct {
 			Content   string `json:"content"`
 			ToolCalls []struct {
-				Index    int    `json:"index"`
+				// Index 可能缺失（部分兼容服务端不返回），用指针区分“0”与“未提供”。
+				Index    *int   `json:"index"`
 				ID       string `json:"id"`
 				Type     string `json:"type"`
 				Function struct {
@@ -231,7 +232,7 @@ func (c *Client) chat(ctx context.Context, messages []Message, tools []Tool, max
 	if err != nil {
 		return nil, err
 	}
-	return parseBuffered(string(raw), nil)
+	return parseBuffered(string(raw), nil, len(tools) > 0)
 }
 
 // Stream 执行流式补全。onDelta 对每个文本片段调用。
@@ -255,7 +256,7 @@ func (c *Client) stream(ctx context.Context, messages []Message, tools []Tool, m
 	}
 	defer resp.Body.Close()
 
-	return readStream(ctx, resp.Body, onDelta)
+	return readStream(ctx, resp.Body, onDelta, len(tools) > 0)
 }
 
 // resolveCall 解析并校验单次调用选项。本后端只支持工具列表与输出长度上限，
@@ -342,15 +343,30 @@ func (c *Client) ExecuteStream(ctx context.Context, messages []Message, opts ...
 }
 
 // readStream 解析 SSE 流；若响应体并非 SSE，则回退为一次性 JSON 解析。
-func readStream(ctx context.Context, r io.Reader, onDelta func(string)) (*Message, error) {
+// allowContentCalls 为 true 时，会在标准 tool_calls 缺失的情况下尝试从正文
+// 中提取工具调用（DSML / <tool_call> / 整段 JSON）。
+func readStream(ctx context.Context, r io.Reader, onDelta func(string), allowContentCalls bool) (*Message, error) {
 	reader := bufio.NewReaderSize(r, 64<<10)
 	toolCalls := map[int]*ToolCall{}
+	idIndex := map[string]int{}
 	var toolOrder []int
+	lastIndex := -1
 	var content strings.Builder
 	var buffered strings.Builder
 	sawData := false
 	sawSSE := false
 	finishReason := ""
+
+	// nextFreeIndex 返回下一个未被占用的调用下标，用于缺少 index 的增量。
+	nextFreeIndex := func() int {
+		index := len(toolCalls)
+		for {
+			if _, exists := toolCalls[index]; !exists {
+				return index
+			}
+			index++
+		}
+	}
 
 	handleData := func(data string) error {
 		data = strings.TrimSpace(data)
@@ -375,15 +391,33 @@ func readStream(ctx context.Context, r io.Reader, onDelta func(string)) (*Messag
 				}
 			}
 			for _, tc := range choice.Delta.ToolCalls {
-				idx := tc.Index
-				existing, ok := toolCalls[idx]
+				// 部分兼容服务端不返回 index：优先按 ID 归并，缺 ID 时并入上一个调用，
+				// 避免多个调用全部落到下标 0 而互相覆盖参数。
+				index := -1
+				switch {
+				case tc.Index != nil:
+					index = *tc.Index
+				case tc.ID != "":
+					if existing, ok := idIndex[tc.ID]; ok {
+						index = existing
+					} else {
+						index = nextFreeIndex()
+					}
+				case lastIndex >= 0:
+					index = lastIndex
+				default:
+					index = 0
+				}
+
+				existing, ok := toolCalls[index]
 				if !ok {
 					existing = &ToolCall{ID: tc.ID, Type: tc.Type, Function: ToolCallFunction{Name: tc.Function.Name}}
-					toolCalls[idx] = existing
-					toolOrder = append(toolOrder, idx)
+					toolCalls[index] = existing
+					toolOrder = append(toolOrder, index)
 				}
 				if tc.ID != "" {
 					existing.ID = tc.ID
+					idIndex[tc.ID] = index
 				}
 				if tc.Type != "" {
 					existing.Type = tc.Type
@@ -392,6 +426,7 @@ func readStream(ctx context.Context, r io.Reader, onDelta func(string)) (*Messag
 					existing.Function.Name = tc.Function.Name
 				}
 				existing.Function.Arguments += tc.Function.Arguments
+				lastIndex = index
 			}
 		}
 		return nil
@@ -438,7 +473,7 @@ func readStream(ctx context.Context, r io.Reader, onDelta func(string)) (*Messag
 	}
 
 	if !sawData && !sawSSE && strings.TrimSpace(buffered.String()) != "" {
-		return parseBuffered(buffered.String(), onDelta)
+		return parseBuffered(buffered.String(), onDelta, allowContentCalls)
 	}
 
 	msg := &Message{Role: "assistant", Content: content.String(), FinishReason: FinishReason(finishReason)}
@@ -450,12 +485,29 @@ func readStream(ctx context.Context, r io.Reader, onDelta func(string)) (*Messag
 			msg.ToolCalls = append(msg.ToolCalls, *tc)
 		}
 	}
+	applyContentToolCalls(msg, allowContentCalls)
 	return msg, nil
+}
+
+// applyContentToolCalls 在标准 tool_calls 为空时从正文补出调用，并移除标记。
+func applyContentToolCalls(msg *Message, allow bool) {
+	if !allow || msg == nil || len(msg.ToolCalls) > 0 {
+		return
+	}
+	calls, cleaned := ParseContentToolCalls(msg.Content)
+	if len(calls) == 0 {
+		return
+	}
+	msg.ToolCalls = calls
+	msg.Content = cleaned
+	if msg.FinishReason == "" || msg.FinishReason == FinishStop {
+		msg.FinishReason = FinishToolCalls
+	}
 }
 
 // parseBuffered 解析完整的 chat/completions JSON 响应，并在需要时把文本作为
 // 单个增量回调给调用方（保证流式消费者对缓冲服务端也有输出）。
-func parseBuffered(raw string, onDelta func(string)) (*Message, error) {
+func parseBuffered(raw string, onDelta func(string), allowContentCalls bool) (*Message, error) {
 	var parsed chatResponse
 	if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
 		return nil, fmt.Errorf("invalid response: %s", truncate(raw, 300))
@@ -471,5 +523,6 @@ func parseBuffered(raw string, onDelta func(string)) (*Message, error) {
 	if msg.Content != "" && onDelta != nil {
 		onDelta(msg.Content)
 	}
+	applyContentToolCalls(&msg, allowContentCalls)
 	return &msg, nil
 }

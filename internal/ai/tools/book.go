@@ -36,6 +36,10 @@ var listChapterIDRe = regexp.MustCompile(`（id: [^，）]+，(\d+) 字）`)
 // chapterOpIDRe 匹配新建/更新成功结果末尾的 " (id: xxx)"，前端预览时移除。
 var chapterOpIDRe = regexp.MustCompile(` \(id: [^)]+\)`)
 
+type listBooksArgs struct {
+	Query string `json:"query,omitempty" jsonschema:"description=书名关键词（模糊匹配）；省略时列出全部书籍"`
+}
+
 type listChaptersArgs struct {
 	BookID string `json:"bookId" jsonschema:"description=书籍 ID"`
 }
@@ -65,6 +69,21 @@ type updateChapterContentArgs struct {
 	// 指针字段用于区分“未提供”与“提供空字符串”，只更新显式给出的字段。
 	Title   *string `json:"title,omitempty" jsonschema:"description=新的章节标题；省略则不修改"`
 	Content *string `json:"content,omitempty" jsonschema:"description=新的章节正文（Markdown）；省略则不修改"`
+}
+
+// bookListIDRe 匹配书籍列表条目里的内部 id，前端预览时移除。
+var bookListIDRe = regexp.MustCompile(`（id: [^，）]+，`)
+
+func listBooksTool() (*Tool, error) {
+	tool, err := NewTool[listBooksArgs]("list_books",
+		"按书名查找或列出全部书籍，返回书籍 ID、标题、章节数与总字数；用户用书名（如“修仙”）提问时，先用它确认 bookId 再调用章节工具",
+		func(_ context.Context, args listBooksArgs) (string, error) {
+			return listBooks(args)
+		})
+	if err != nil {
+		return nil, err
+	}
+	return tool.SetPreview(previewBookList), nil
 }
 
 func listChaptersTool() (*Tool, error) {
@@ -125,6 +144,32 @@ func updateChapterTool() (*Tool, error) {
 		return nil, err
 	}
 	return tool.SetPreview(previewChapterOp), nil
+}
+
+// listBooks 按书名查找（query 为空时列出全部），并附带章节数与总字数。
+func listBooks(args listBooksArgs) (string, error) {
+	books, err := db.ListBookSummaries(args.Query)
+	if err != nil {
+		return "", err
+	}
+	query := strings.TrimSpace(args.Query)
+	if len(books) == 0 {
+		if query != "" {
+			return fmt.Sprintf("未找到标题包含“%s”的书籍", query), nil
+		}
+		return "暂无书籍", nil
+	}
+
+	var sb strings.Builder
+	if query != "" {
+		fmt.Fprintf(&sb, "找到 %d 本标题包含“%s”的书籍：", len(books), query)
+	} else {
+		fmt.Fprintf(&sb, "共 %d 本书：", len(books))
+	}
+	for _, book := range books {
+		fmt.Fprintf(&sb, "\n- 《%s》（id: %s，%d 章，%d 字）", book.Title, book.ID, book.ChapterCount, book.WordCount)
+	}
+	return sb.String(), nil
 }
 
 // listChapters 列出书籍的全部章节元数据（不含正文）。
@@ -404,6 +449,11 @@ func previewChapterBlocks(result string, withTotal bool) string {
 			title, chapterTextLen(body), previewFirstRunes(oneLine, previewChapterChars))
 	}
 	return out.String()
+}
+
+// previewBookList 移除书籍列表里的内部 id，只保留标题、章节数与字数。
+func previewBookList(result string) string {
+	return bookListIDRe.ReplaceAllString(result, "（")
 }
 
 // previewChapterList 移除章节列表里的内部 id，只保留序号、标题与字数。

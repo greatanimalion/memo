@@ -44,6 +44,7 @@ type StoryCharacter struct {
 	Background   string          `json:"background"`
 	Goal         string          `json:"goal"`
 	Relations    json.RawMessage `json:"relations"`
+	FilePath     string          `json:"filePath"`
 	CreatedAt    int64           `json:"createdAt"`
 	UpdatedAt    int64           `json:"updatedAt"`
 }
@@ -138,16 +139,16 @@ type LocationProjection struct {
 // ──────────────────── 角色 ────────────────────
 
 const storyCharacterColumns = "id, bookId, name, importance, profile, status, firstChapter, lastChapter, " +
-	"avatar, aliases, role, gender, age, appearance, personality, background, goal, relations, createdAt, updatedAt"
+	"avatar, aliases, role, gender, age, appearance, personality, background, goal, relations, filePath, createdAt, updatedAt"
 
 func scanStoryCharacter(row rowScanner) (*StoryCharacter, error) {
 	c := &StoryCharacter{}
 	var importance, profile, status, avatar, aliases, role, gender, age sql.NullString
-	var appearance, personality, background, goal, relations sql.NullString
+	var appearance, personality, background, goal, relations, filePath sql.NullString
 	var first, last, created, updated sql.NullInt64
 	if err := row.Scan(&c.ID, &c.BookID, &c.Name, &importance, &profile, &status, &first, &last,
 		&avatar, &aliases, &role, &gender, &age, &appearance, &personality, &background, &goal,
-		&relations, &created, &updated); err != nil {
+		&relations, &filePath, &created, &updated); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
 		}
@@ -174,19 +175,82 @@ func scanStoryCharacter(row rowScanner) (*StoryCharacter, error) {
 	c.Background = background.String
 	c.Goal = goal.String
 	c.Relations = normalizeJSON(relations.String, "[]")
+	c.FilePath = filePath.String
 	c.CreatedAt = created.Int64
 	c.UpdatedAt = updated.Int64
 	return c, nil
 }
 
+// characterContentKeys 是改由 txt 文件承载的人物长文本字段。
+var characterContentKeys = []string{"profile", "appearance", "personality", "background", "goal"}
+
+func setCharacterContentField(c *StoryCharacter, key, value string) {
+	switch key {
+	case "profile":
+		c.Profile = value
+	case "appearance":
+		c.Appearance = value
+	case "personality":
+		c.Personality = value
+	case "background":
+		c.Background = value
+	case "goal":
+		c.Goal = value
+	}
+}
+
+// absorbCharacterContent 把 updates 中的长文本字段落到人物 txt 文件，
+// 并把更新映射改为「filePath + 清空原内容列」。
+func absorbCharacterContent(c *StoryCharacter, updates map[string]any) error {
+	if c == nil {
+		return nil
+	}
+	candidate := *c
+	changed := false
+	for _, key := range characterContentKeys {
+		value, has := updates[key]
+		if !has {
+			continue
+		}
+		text, _ := value.(string)
+		setCharacterContentField(&candidate, key, text)
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
+	path := characterFilePath(&candidate)
+	if path == "" {
+		return nil
+	}
+	if err := writeBookFile(path, renderCharacterFile(&candidate)); err != nil {
+		return err
+	}
+	for _, key := range characterContentKeys {
+		updates[key] = ""
+	}
+	updates["filePath"] = path
+	return nil
+}
+
 func GetStoryCharacterByID(id string) (*StoryCharacter, error) {
-	return scanStoryCharacter(DB().QueryRow(
+	c, err := scanStoryCharacter(DB().QueryRow(
 		"SELECT "+storyCharacterColumns+" FROM storyCharacters WHERE id = ?", id))
+	if err != nil {
+		return nil, err
+	}
+	hydrateCharacterFile(c)
+	return c, nil
 }
 
 func GetStoryCharacterByName(bookID, name string) (*StoryCharacter, error) {
-	return scanStoryCharacter(DB().QueryRow(
+	c, err := scanStoryCharacter(DB().QueryRow(
 		"SELECT "+storyCharacterColumns+" FROM storyCharacters WHERE bookId = ? AND name = ?", bookID, name))
+	if err != nil {
+		return nil, err
+	}
+	hydrateCharacterFile(c)
+	return c, nil
 }
 
 func ListStoryCharacters(bookID string) ([]StoryCharacter, error) {
@@ -203,6 +267,7 @@ func ListStoryCharacters(bookID string) ([]StoryCharacter, error) {
 			return nil, err
 		}
 		if c != nil {
+			hydrateCharacterFile(c)
 			out = append(out, *c)
 		}
 	}
@@ -263,6 +328,9 @@ func UpsertStoryCharacter(c *StoryCharacter) (*StoryCharacter, error) {
 		if len(c.Relations) > 0 {
 			updates["relations"] = string(c.Relations)
 		}
+		if err := absorbCharacterContent(existing, updates); err != nil {
+			return nil, err
+		}
 		fields, args := buildUpdate(updates)
 		args = append(args, existing.ID)
 		if _, err := DB().Exec("UPDATE storyCharacters SET "+joinFields(fields)+" WHERE id = ?", args...); err != nil {
@@ -297,11 +365,18 @@ func UpsertStoryCharacter(c *StoryCharacter) (*StoryCharacter, error) {
 		c.CreatedAt = now
 	}
 	c.UpdatedAt = now
+	// 人物档案长文本写入 txt，数据库只保存文件路径。
+	if path := characterFilePath(c); path != "" {
+		if err := writeBookFile(path, renderCharacterFile(c)); err != nil {
+			return nil, err
+		}
+		c.FilePath = path
+	}
 	if _, err := DB().Exec(
-		"INSERT INTO storyCharacters ("+storyCharacterColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-		c.ID, c.BookID, c.Name, c.Importance, c.Profile, c.Status,
+		"INSERT INTO storyCharacters ("+storyCharacterColumns+") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		c.ID, c.BookID, c.Name, c.Importance, "", c.Status,
 		c.FirstChapter, c.LastChapter, c.Avatar, string(c.Aliases), c.Role, c.Gender, c.Age,
-		c.Appearance, c.Personality, c.Background, c.Goal, string(c.Relations), c.CreatedAt, c.UpdatedAt,
+		"", "", "", "", string(c.Relations), c.FilePath, c.CreatedAt, c.UpdatedAt,
 	); err != nil {
 		return nil, err
 	}
@@ -318,6 +393,12 @@ func UpsertStoryCharacter(c *StoryCharacter) (*StoryCharacter, error) {
 func UpdateStoryCharacter(id string, updates map[string]any) (*StoryCharacter, error) {
 	before, err := GetStoryCharacterByID(id)
 	if err != nil {
+		return nil, err
+	}
+	if before == nil {
+		return nil, nil
+	}
+	if err := absorbCharacterContent(before, updates); err != nil {
 		return nil, err
 	}
 	updates["updatedAt"] = time.Now().UnixMilli()
@@ -536,6 +617,10 @@ func DeleteCharacterStage(id string) (bool, error) {
 
 // DeleteStoryCharacter 删除人物档案，并清理其事件流、章节快照与阶段图片。
 func DeleteStoryCharacter(id string) (bool, error) {
+	before, err := GetStoryCharacterByID(id)
+	if err != nil {
+		return false, err
+	}
 	_, _ = DB().Exec("DELETE FROM characterEvents WHERE characterId = ?", id)
 	_, _ = DB().Exec("DELETE FROM characterSnapshots WHERE characterId = ?", id)
 	_, _ = DB().Exec("DELETE FROM characterImages WHERE characterId = ?", id)
@@ -545,6 +630,9 @@ func DeleteStoryCharacter(id string) (bool, error) {
 		return false, err
 	}
 	n, _ := res.RowsAffected()
+	if n > 0 && before != nil {
+		removeBookFile(before.FilePath)
+	}
 	return n > 0, nil
 }
 

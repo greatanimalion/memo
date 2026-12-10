@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"memo/internal/ai/llm"
+	"memo/internal/ai/tools"
 )
 
 // Agent 循环的通用能力：上下文预算、工具执行隔离与结果裁剪。
@@ -99,16 +100,16 @@ func tailText(s string, limit int) string {
 
 // toolOutcome 是一次工具调用的结果。
 type toolOutcome struct {
-	Result string
-	Err    error
+	Outcome tools.Outcome
+	Err     error
 }
 
 // executeToolSafely 执行一次工具调用，并把 panic 转换为错误，使单个工具的
 // 缺陷不会导致整个进程崩溃。
-func executeToolSafely(name, arguments string) (result string, err error) {
+func executeToolSafely(name, arguments string) (outcome tools.Outcome, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			result, err = "", fmt.Errorf("tool %s panicked: %v", name, r)
+			outcome, err = tools.Outcome{}, fmt.Errorf("tool %s panicked: %v", name, r)
 		}
 	}()
 	return executeTool(name, arguments)
@@ -116,7 +117,7 @@ func executeToolSafely(name, arguments string) (result string, err error) {
 
 // runToolCallsConcurrently 并发执行同一轮的多个工具调用，结果保持调用顺序。
 // ctx 取消时，未开始的调用直接返回取消错误；已有的本地工具不受影响。
-func runToolCallsConcurrently(ctx context.Context, calls []llm.ToolCall, exec func(llm.ToolCall) (string, error)) []toolOutcome {
+func runToolCallsConcurrently(ctx context.Context, calls []llm.ToolCall, exec func(llm.ToolCall) (tools.Outcome, error)) []toolOutcome {
 	outcomes := make([]toolOutcome, len(calls))
 	var wg sync.WaitGroup
 	for i := range calls {
@@ -127,8 +128,8 @@ func runToolCallsConcurrently(ctx context.Context, calls []llm.ToolCall, exec fu
 				outcomes[i] = toolOutcome{Err: err}
 				return
 			}
-			result, err := exec(calls[i])
-			outcomes[i] = toolOutcome{Result: result, Err: err}
+			outcome, err := exec(calls[i])
+			outcomes[i] = toolOutcome{Outcome: outcome, Err: err}
 		}(i)
 	}
 	wg.Wait()

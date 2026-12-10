@@ -67,6 +67,8 @@ func RegisterBookAgentRoutes(api chi.Router) {
 	api.Get("/book-agent/active", bookAgentActiveTaskHandler)
 	// AI 大纲编写：生成全书大纲并创建主线/支线
 	api.Post("/books/{bookId}/outline/generate", outlineGenerateHandler)
+	// AI 背景生成：根据书籍信息生成背景设定
+	api.Post("/books/{bookId}/background/generate", backgroundGenerateHandler)
 }
 
 // chatStreamHandler 校验请求体后，以纯 SSE 流作出响应。

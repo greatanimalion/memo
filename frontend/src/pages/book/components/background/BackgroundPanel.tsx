@@ -1,8 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Button, Input, Spin, message } from "antd";
-import { SaveOutlined } from "@ant-design/icons";
+import { RobotOutlined, SaveOutlined } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
-import { getBookBackground, saveBookBackground } from "@renderer/services/book";
+import {
+  generateBookBackground,
+  getBookBackground,
+  saveBookBackground,
+} from "@renderer/services/book";
+import type { AIKey } from "@renderer/types/common";
+import { resolveModelConfig } from "@renderer/utils/helper";
+import { getLocalStore } from "@renderer/utils/localStore";
 import type { BookBackground } from "@type/book";
 
 interface BackgroundField {
@@ -29,6 +36,7 @@ const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
   const [form, setForm] = useState<Partial<BookBackground>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   const load = useCallback(async () => {
     if (!bookId) return;
@@ -60,6 +68,48 @@ const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
       message.error("保存失败");
     } finally {
       setSaving(false);
+    }
+  };
+
+  /** 读取「APIKey管理」中选中的模型配置。 */
+  const resolveAgentConfig = () => {
+    const aiKeys = (getLocalStore<AIKey[]>("model")?.value || []) as AIKey[];
+    const selected = getLocalStore<string>("selectedAI")?.value || "";
+    const chosen = aiKeys.find((item) => item.model === selected) || aiKeys[0];
+    if (!chosen?.model || !chosen.key) {
+      message.warning("请先在「APIKey管理」中配置模型密钥");
+      return null;
+    }
+    const config = resolveModelConfig(chosen.model);
+    return { model: config.model, baseUrl: config.url, apiKey: chosen.key };
+  };
+
+  /** 根据书籍标题、简介、大纲、角色与现有设定生成背景内容。 */
+  const handleGenerate = async () => {
+    if (!bookId || generating) return;
+    const config = resolveAgentConfig();
+    if (!config) return;
+
+    setGenerating(true);
+    try {
+      const current = FIELDS.map((field) => {
+        const value = ((form[field.key] as string) || "").trim();
+        return value ? `- ${field.label}：${value}` : "";
+      })
+        .filter(Boolean)
+        .join("\n");
+      const generated = await generateBookBackground(bookId, {
+        ...config,
+        prompt: current
+          ? `以下是当前表单已有内容，请在此基础上补全与细化：\n${current}`
+          : undefined,
+      });
+      setForm((prev) => ({ ...prev, ...generated }));
+      message.success("AI 背景已生成，请确认后保存");
+    } catch (error: any) {
+      message.error(error?.message || "生成失败，请稍后重试");
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -97,17 +147,29 @@ const BackgroundPanel: React.FC<{ readOnly?: boolean }> = ({
         </div>
       ))}
 
-      <Button
-        type="primary"
-        size="small"
-        icon={<SaveOutlined />}
-        loading={saving}
-        disabled={readOnly}
-        onClick={handleSave}
-        className="w-full rounded-lg"
-      >
-        保存背景
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          size="small"
+          icon={<RobotOutlined />}
+          loading={generating}
+          disabled={readOnly || generating}
+          onClick={() => void handleGenerate()}
+          className="flex-1 rounded-lg"
+        >
+          AI生成
+        </Button>
+        <Button
+          type="primary"
+          size="small"
+          icon={<SaveOutlined />}
+          loading={saving}
+          disabled={readOnly || generating}
+          onClick={handleSave}
+          className="flex-1 rounded-lg"
+        >
+          保存背景
+        </Button>
+      </div>
     </div>
   );
 };

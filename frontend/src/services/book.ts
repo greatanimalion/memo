@@ -122,6 +122,22 @@ export async function saveBookBackground(
   return res.data.data;
 }
 
+/** AI 背景生成：根据书籍信息生成背景设定（仅返回生成结果，需用户确认后保存）。 */
+export interface BackgroundGeneratePayload {
+  prompt?: string;
+  model: string;
+  baseUrl: string;
+  apiKey: string;
+}
+
+export async function generateBookBackground(
+  bookId: string,
+  data: BackgroundGeneratePayload,
+): Promise<Partial<BookBackground>> {
+  const res = await api.post(`/api/books/${bookId}/background/generate`, data);
+  return res.data.data;
+}
+
 // ========== 大纲 ==========
 
 export async function getOutlines(bookId: string): Promise<Outline[]> {

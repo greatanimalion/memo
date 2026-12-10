@@ -5,13 +5,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bubble, Sender, Think, ThoughtChain } from "@ant-design/x";
 import { XMarkdown } from "@ant-design/x-markdown";
-import { Button, Flex, Input, Modal, message as antdMessage } from "antd";
+import { Button, Flex, Modal, message as antdMessage } from "antd";
 import {
   CloseOutlined,
   CodeOutlined,
   DeleteOutlined,
   EditOutlined,
-  FileTextOutlined,
   LeftOutlined,
   RightOutlined,
   SearchOutlined,
@@ -21,7 +20,6 @@ import {
   deleteBookAgent,
   getBookAgentsByBookId,
 } from "@renderer/services/bookAgent";
-import { generateBookOutline } from "@renderer/services/book";
 // 原 parseSSEBuffer 仅用于同步 SSE 消费，已改为后台任务轮询
 // import { dispatchSSE, parseSSEBuffer } from "@renderer/utils/sse";
 import { dispatchSSE, parseSSEPayload } from "@renderer/utils/sse";
@@ -240,10 +238,6 @@ export function BookAgentPanel({
   const [prompt, setPrompt] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [requestId, setRequestId] = useState<string | null>(null);
-  // 大纲编写：根据作品设定生成全书大纲并创建主线/支线
-  const [outlineOpen, setOutlineOpen] = useState(false);
-  const [outlinePrompt, setOutlinePrompt] = useState("");
-  const [outlineGenerating, setOutlineGenerating] = useState(false);
 
   const messagesRef = useRef<ChatMessage[]>([]);
   const activeKeyRef = useRef<string | null>(null);
@@ -682,47 +676,6 @@ export function BookAgentPanel({
     };
   }, [historyLoadedBookId, loadHistory, runTask]);
 
-  /** 读取「APIKey管理」中选中的模型配置，供大纲编写复用。 */
-  const resolveAgentConfig = useCallback(() => {
-    const aiKeys = (getLocalStore<AIKey[]>("model")?.value || []) as AIKey[];
-    const selected = getLocalStore<string>("selectedAI")?.value || "";
-    const chosen = aiKeys.find((item) => item.model === selected) || aiKeys[0];
-    if (!chosen?.model || !chosen.key) {
-      antdMessage.warning("请先在「APIKey管理」中配置模型密钥");
-      return null;
-    }
-    const config = resolveModelConfig(chosen.model);
-    return { model: config.model, baseUrl: config.url, apiKey: chosen.key };
-  }, []);
-
-  /** 生成全书大纲并创建主线/支线，完成后通知左侧大纲列表刷新。 */
-  const handleGenerateOutline = useCallback(async () => {
-    if (outlineGenerating) return;
-    const bookId = useWriterStore.getState().book?.id;
-    if (!bookId) {
-      antdMessage.warning("请先打开一本书");
-      return;
-    }
-    const config = resolveAgentConfig();
-    if (!config) return;
-
-    setOutlineGenerating(true);
-    try {
-      await generateBookOutline(bookId, {
-        prompt: outlinePrompt.trim(),
-        ...config,
-      });
-      antdMessage.success("大纲与主线已生成");
-      setOutlineOpen(false);
-      setOutlinePrompt("");
-      window.dispatchEvent(new CustomEvent("book-outline-updated"));
-    } catch (error: any) {
-      antdMessage.error(error?.message || "生成失败，请稍后重试");
-    } finally {
-      setOutlineGenerating(false);
-    }
-  }, [outlineGenerating, outlinePrompt, resolveAgentConfig]);
-
   const handleSend = useCallback(
     async (input?: string) => {
       const text = (input ?? prompt).trim();
@@ -964,30 +917,6 @@ export function BookAgentPanel({
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       {modalContextHolder}
-      <Modal
-        title="AI 大纲编写"
-        open={outlineOpen}
-        onOk={() => void handleGenerateOutline()}
-        onCancel={() => setOutlineOpen(false)}
-        okText="生成大纲"
-        cancelText="取消"
-        confirmLoading={outlineGenerating}
-        width={520}
-        destroyOnHidden
-      >
-        <div className="flex flex-col gap-2">
-          <div className="text-xs text-theme-muted">
-            将根据作品背景与已有角色生成全书大纲，并创建主线/支线。重复生成会更新总纲、跳过同名主线。
-          </div>
-          <Input.TextArea
-            value={outlinePrompt}
-            onChange={(e) => setOutlinePrompt(e.target.value)}
-            placeholder="补充写作要求（可选），例如：三幕式结构，主线围绕主角复仇展开"
-            rows={4}
-            className="resize-none"
-          />
-        </div>
-      </Modal>
       <div className="flex items-center gap-2 border-b border-theme-light px-4 py-2.5 shrink-0">
         <Button
           type="text"
@@ -998,16 +927,6 @@ export function BookAgentPanel({
           onClick={onToggleLeft}
         />
         <span className="text-sm font-semibold text-theme-primary">AI写书</span>
-        <Button
-          type="text"
-          size="small"
-          icon={<FileTextOutlined />}
-          disabled={streaming || outlineGenerating}
-          onClick={() => setOutlineOpen(true)}
-          title="根据作品设定生成全书大纲并创建主线"
-        >
-          大纲编写
-        </Button>
         <div className="flex-1" />
         {onClose && (
           <Button

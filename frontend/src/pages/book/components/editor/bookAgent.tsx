@@ -86,13 +86,22 @@ interface ChatMessage {
 
 type ChatBlock =
   | { kind: "user"; key: string; content: string; runKey: string }
-  | { kind: "thought"; key: string; runKey: string; steps: ChatMessage[] };
+  | {
+      kind: "thought";
+      key: string;
+      runKey: string;
+      userKey?: string;
+      steps: ChatMessage[];
+    };
 
 /** 把消息按「用户提问 + 一次运行内的多 Agent 步骤」切分成渲染块。 */
 function groupMessages(messages: ChatMessage[]): ChatBlock[] {
   const blocks: ChatBlock[] = [];
+  // 记录最近一条用户消息，删除思考链时连同它上面的提问一起移除
+  let lastUserKey: string | undefined;
   for (const msg of messages) {
     if (msg.role === "user") {
+      lastUserKey = msg.key;
       blocks.push({
         kind: "user",
         key: msg.key,
@@ -107,7 +116,13 @@ function groupMessages(messages: ChatMessage[]): ChatBlock[] {
     if (last && last.kind === "thought" && last.runKey === runKey) {
       last.steps.push(msg);
     } else {
-      blocks.push({ kind: "thought", key: `t-${msg.key}`, runKey, steps: [msg] });
+      blocks.push({
+        kind: "thought",
+        key: `t-${msg.key}`,
+        runKey,
+        userKey: lastUserKey,
+        steps: [msg],
+      });
     }
   }
   return blocks;
@@ -759,6 +774,14 @@ export function BookAgentPanel({
           requestId: newRequestId,
         });
         const taskId = started?.taskId || newRequestId;
+        // 服务端若返回了不同的任务 id，把乐观插入的用户消息同步到该 runKey，
+        // 保证用户提问与 AI 步骤始终归在同一段对话下。
+        if (taskId !== newRequestId) {
+          messagesRef.current = messagesRef.current.map((m) =>
+            m.runKey === newRequestId ? { ...m, runKey: taskId } : m,
+          );
+          syncMessages();
+        }
         // runTask 内部完成轮询、终态收尾与章节列表刷新
         await runTask(taskId, bookId);
       } catch (error: any) {
@@ -846,6 +869,7 @@ export function BookAgentPanel({
       ensureActive,
       finishActive,
       runTask,
+      syncMessages,
     ],
   );
 
@@ -866,8 +890,10 @@ export function BookAgentPanel({
 
   /** 删除一段对话：用户提问 + 同一次运行的全部 Agent 步骤，含后端记录。 */
   const deleteRun = useCallback(
-    (runKey: string) => {
-      const runMessages = messagesRef.current.filter((m) => m.runKey === runKey);
+    (runKey: string, userKey?: string) => {
+      const runMessages = messagesRef.current.filter(
+        (m) => m.runKey === runKey || (!!userKey && m.key === userKey),
+      );
       if (runMessages.length === 0) return;
       const preview = (runMessages.find((m) => m.role === "user")?.content || "")
         .replace(/\s+/g, " ")
@@ -899,7 +925,7 @@ export function BookAgentPanel({
           }
           const removedKeys = new Set(runMessages.map((m) => m.key));
           messagesRef.current = messagesRef.current.filter(
-            (m) => m.runKey !== runKey,
+            (m) => m.runKey !== runKey && m.key !== userKey,
           );
           // 同步清理这些消息在思考链中的展开/收起状态
           setCollapsedKeys((prev) => {
@@ -1094,7 +1120,7 @@ export function BookAgentPanel({
                       icon={<DeleteOutlined />}
                       title="删除这段对话"
                       aria-label="删除这段对话"
-                      onClick={() => deleteRun(block.runKey)}
+                      onClick={() => deleteRun(block.runKey, block.userKey)}
                     >
                       删除这段对话
                     </Button>

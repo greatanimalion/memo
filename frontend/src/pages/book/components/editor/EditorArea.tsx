@@ -7,6 +7,7 @@ import {
   SaveOutlined,
   CloudOutlined,
   CloudDownloadOutlined,
+  FormatPainterOutlined,
 } from "@ant-design/icons";
 import useAppStore from "@renderer/store/app";
 
@@ -24,6 +25,7 @@ import {
   $getSelection,
   $isRangeSelection,
   $isTextNode,
+  $isParagraphNode,
   EditorState,
   KEY_TAB_COMMAND,
   KEY_ENTER_COMMAND,
@@ -49,7 +51,8 @@ const LexicalEditorContent: React.FC<{
   setColumn: (col: number) => void;
   editorStyle: React.CSSProperties;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
-}> = ({ currentChapter, updateChapterContent, setLineCount, setColumn, editorStyle, scrollContainerRef }) => {
+  autoFormatRef: React.MutableRefObject<(() => void) | null>;
+}> = ({ currentChapter, updateChapterContent, setLineCount, setColumn, editorStyle, scrollContainerRef, autoFormatRef }) => {
   const [editor] = useLexicalComposerContext();
   useEffect(() => {
     if (!editor || !currentChapter) return;
@@ -141,6 +144,39 @@ const LexicalEditorContent: React.FC<{
     );
   }, [editor, scrollContainerRef]);
 
+  // 一键排版：点击时逐段去掉首尾空白（含全角空格、制表符），再统一缩进四个空格
+  useEffect(() => {
+    if (!editor) return;
+    autoFormatRef.current = () => {
+      let formatted = "";
+      editor.update(() => {
+        const lines: string[] = [];
+        for (const node of $getRoot().getChildren()) {
+          if (!$isParagraphNode(node)) continue;
+          const text = node
+            .getTextContent()
+            .replace(/^[\s\u3000]+/, "")
+            .replace(/[\s\u3000]+$/, "");
+          const line = text ? `    ${text}` : "";
+          node.clear();
+          node.append($createTextNode(line));
+          lines.push(line);
+        }
+        formatted = lines.join("\n");
+      });
+      // 立即落库：切换章节会重新从后端拉取正文，不能只等 OnChange 的防抖保存
+      if (currentChapter?.id) {
+        updateChapterContent(currentChapter.id, formatted);
+        if (!useWriterStore.getState().autoSave) {
+          void useWriterStore.getState().saveCurrentChapter();
+        }
+      }
+    };
+    return () => {
+      autoFormatRef.current = null;
+    };
+  }, [editor, autoFormatRef, currentChapter, updateChapterContent]);
+
   const handleLexicalChange = useCallback(
     debounce((editorState: EditorState) => {
       editorState.read(() => {
@@ -185,6 +221,7 @@ const EditorArea: React.FC = () => {
   const [titleValue, setTitleValue] = useState("");
   const titleInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const autoFormatRef = useRef<(() => void) | null>(null);
   const editorSettings = useWriterStore((s) => s.editorSettings);
   const editorBg = useWriterStore((s) => s.editorBg);
   const autoSave = useWriterStore((s) => s.autoSave);
@@ -209,6 +246,9 @@ const EditorArea: React.FC = () => {
     backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
     backgroundSize: `100% ${LINE_HEIGHT_PX}px`,
     backgroundRepeat: "repeat-y",
+    // 保留段首空格/制表符，否则自动排版的缩进会被 HTML 折叠掉
+    whiteSpace: "pre-wrap",
+    tabSize: 4,
   };
 
 
@@ -283,8 +323,15 @@ const EditorArea: React.FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-3 text-[12px] mr-2 text-theme-muted">
-            
-            
+            <Button
+              size="small"
+              type="text"
+              icon={<FormatPainterOutlined className="text-sm" />}
+              onClick={() => autoFormatRef.current?.()}
+              title="一键排版：清除每段首尾空格，并在段首缩进四格"
+            >
+              一键排版
+            </Button>
           </div>
           <Button
             size="small"
@@ -293,20 +340,18 @@ const EditorArea: React.FC = () => {
               autoSave ? (
                 <CloudOutlined className="text-sm text-accent" />
               ) : (
-                <CloudDownloadOutlined className="text-sm text-theme-muted" />
+                <CloudDownloadOutlined className="text-sm" />
               )
             }
             onClick={() => setAutoSave(!autoSave)}
-            className="rounded-lg transition-all hover:bg-theme-hover hover:text-accent"
             title={autoSave ? "自动保存中" : "手动保存模式"}
           />
           {!autoSave && (
             <Button
               size="small"
               type="text"
-              icon={<SaveOutlined className="text-sm text-theme-muted" />}
+              icon={<SaveOutlined className="text-sm" />}
               onClick={() => useWriterStore.getState().saveCurrentChapter()}
-              className="rounded-lg transition-all hover:bg-theme-hover hover:text-accent"
               title="保存当前章节"
             />
           )}
@@ -315,9 +360,9 @@ const EditorArea: React.FC = () => {
             type="text"
             icon={
               appStore.isBookScreen ? (
-                <CompressOutlined className="text-sm text-theme-muted" />
+                <CompressOutlined className="text-sm" />
               ) : (
-                <ExpandOutlined className="text-sm text-theme-muted" />
+                <ExpandOutlined className="text-sm"/>
               )
             }
             onClick={
@@ -325,7 +370,6 @@ const EditorArea: React.FC = () => {
                 ? appStore.intoBookScreen
                 : appStore.exitBookScreen
             }
-            className="rounded-lg transition-all hover:bg-theme-hover hover:text-accent"
             title={appStore.isBookScreen ? "退出全屏" : "全屏编辑 "}
           />
         </div>
@@ -348,6 +392,7 @@ const EditorArea: React.FC = () => {
                 setColumn={setColumn}
                 editorStyle={editorStyle}
                 scrollContainerRef={scrollContainerRef}
+                autoFormatRef={autoFormatRef}
               />
             </div>
           </LexicalComposer>

@@ -361,9 +361,9 @@ export const useWriterStore = create<WriterState>((set, get) => ({
             }
             : c
         ),
-      }, currentChapter: {
-        ...state.currentChapter!, wordCount: wordCount
-      }
+      }, currentChapter: state.currentChapter && state.currentChapter.id === id
+        ? { ...state.currentChapter, content, wordCount }
+        : state.currentChapter
     }))
   },
 

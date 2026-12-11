@@ -1,5 +1,6 @@
 package bookagent
 
+//持久化层：创建本次对话记录、保存消息、自动保存 Writer 正文、去重复章节标题、判断有效正文、发 chapter_saved 事件、更新任务完成状态。
 import (
 	"encoding/json"
 	"fmt"
@@ -7,15 +8,16 @@ import (
 	"strings"
 	"time"
 
-	"memo/internal/db"
+	"memo/internal/ai/bookagent/domain"
+	"memo/internal/ai/bookagent/store"
 )
 
 // initConversation 为本次用户输入创建新记录。用户输入存于 Title，
 // Agent 回答累积在 Messages，Status 记录结果（done/error/cancelled）。
 func (r *bookAgentRun) initConversation() {
-	r.recordID = db.NewID()
+	r.recordID = store.NewID()
 	r.conversation = nil
-	_, _ = db.CreateBookAgent(&db.BookAgent{
+	_, _ = store.CreateBookAgent(&store.BookAgent{
 		ID:       r.recordID,
 		BookID:   r.bookID,
 		Title:    r.prompt,
@@ -40,7 +42,7 @@ func (r *bookAgentRun) saveMessages() {
 	if err != nil {
 		raw = []byte("[]")
 	}
-	if _, err := db.UpdateBookAgent(r.recordID, map[string]any{"messages": string(raw)}); err != nil {
+	if _, err := store.UpdateBookAgent(r.recordID, map[string]any{"messages": string(raw)}); err != nil {
 		log.Printf("BookAgent 保存对话失败: %v", err)
 	}
 }
@@ -52,7 +54,7 @@ func stripChapterHeading(content string) string {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
-		if bookAgentChapterHeadingRe.MatchString(line) {
+		if domain.ChapterHeadingRe.MatchString(line) {
 			return strings.TrimSpace(strings.Join(lines[i+1:], "\n"))
 		}
 		break
@@ -88,7 +90,7 @@ func (r *bookAgentRun) autoSaveWriter(content string) {
 
 	if r.chapterID != "" {
 		// 返工或续写：更新同一条章节。AI 正文写入 aiRes。
-		updated, err := db.UpdateChapter(r.chapterID, map[string]any{
+		updated, err := store.UpdateChapter(r.chapterID, map[string]any{
 			"title": title, "aiRes": pureContent, "wordCount": int64(jsLen(pureContent)),
 			"isAi": int64(1),
 		})
@@ -104,8 +106,8 @@ func (r *bookAgentRun) autoSaveWriter(content string) {
 		return
 	}
 
-	created, err := db.CreateChapter(&db.Chapter{
-		ID:     db.NewID(),
+	created, err := store.CreateChapter(&store.Chapter{
+		ID:     store.NewID(),
 		BookID: r.bookID,
 		Title:  title,
 		// AI 生成的正文只写 aiRes，content 留给人工写作。
@@ -129,7 +131,7 @@ func (r *bookAgentRun) autoSaveWriter(content string) {
 
 // emitChapterSaved 在章节写库成功后推送 chapter_saved 事件，
 // 前端据此立即刷新章节列表，无需等整轮流程结束。
-func (r *bookAgentRun) emitChapterSaved(chapter *db.Chapter, created bool) {
+func (r *bookAgentRun) emitChapterSaved(chapter *store.Chapter, created bool) {
 	// 单测等无 SSE 输出通道的场景直接跳过
 	if chapter == nil || r.sse == nil {
 		return
@@ -147,7 +149,7 @@ func (r *bookAgentRun) emitChapterSaved(chapter *db.Chapter, created bool) {
 
 func (r *bookAgentRun) finish(status string) {
 	r.saveMessages()
-	if _, err := db.UpdateBookAgent(r.recordID, map[string]any{"status": status}); err != nil {
+	if _, err := store.UpdateBookAgent(r.recordID, map[string]any{"status": status}); err != nil {
 		log.Printf("BookAgent 更新记录失败: %v", err)
 	}
 }

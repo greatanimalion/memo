@@ -288,10 +288,10 @@ const Editor = ({ selectedFile }) => {
     <div className="flex flex-col h-full w-full">
       {contextHolder}
       {/* 工具栏 */}
-      <div className="flex items-center justify-between p-3  border-b shadow-sm relative z-10">
+      <div className="flex items-center justify-between p-1  border-b shadow-sm relative z-10">
         <div className="flex items-center  gap-2">
-          <Button>
-            <ImportOutlined />
+          <Button size="small">
+            <ImportOutlined size={12} />
             导入文件
             <input
               type="file"
@@ -312,10 +312,9 @@ const Editor = ({ selectedFile }) => {
               }}
             />
           </Button>
-          <Dropdown menu={{ items }} placement="bottomLeft">
-            <Button>
-              {" "}
-              <ExportOutlined />
+          <Dropdown menu={{ items }} placement="bottomLeft" >
+            <Button size="small">
+              <ExportOutlined size={12} />
               导出文件
             </Button>
           </Dropdown>
@@ -323,25 +322,24 @@ const Editor = ({ selectedFile }) => {
         <div style={{ width: "30%" }}>
           <Typography.Text
             style={{
-              fontSize: "1.25rem",
               fontWeight: 500,
-              color: "#4B5563",
               marginRight: "1.25rem",
             }}
             ellipsis={{ tooltip: selectedFile.title }}
           >
-            {selectedFile.title}
+            《{selectedFile.title}》
           </Typography.Text>
         </div>
         <div className="flex items-center gap-2">
-          <Button color="primary" variant="outlined" onClick={handleSave}>
+          <Button color="primary"   onClick={handleSave} size="small">
             <div className="flex gap-1 items-center">
-              <Save size={16} /> 保存
+              <Save size={12} /> 保存
             </div>
           </Button>
           <Button
             variant="outlined"
             color="danger"
+            size="small"
             onClick={() => {
               changeURL.addMap.forEach((url) => {
                 deleteFile(url);
@@ -351,7 +349,7 @@ const Editor = ({ selectedFile }) => {
           >
             <div className="flex gap-1 items-center">
               {" "}
-              <X size={16} />
+              <X size={12} />
               退出{" "}
             </div>
           </Button>

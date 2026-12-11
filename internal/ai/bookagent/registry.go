@@ -1,5 +1,6 @@
 package bookagent
 
+//写书工具参数 schema、工具注册与执行绑定、工具类型标记（find/write/control）、预览文本和标题提取。
 import (
 	"context"
 	"encoding/json"
@@ -14,7 +15,7 @@ import (
 // 解析参数后交给 bookAgentRun 上带运行态的方法。
 type (
 	routeArgs struct {
-		Target string `json:"target" jsonschema:"description=目标 Agent 或 end,enum=orchestrator,enum=planner,enum=architect,enum=character,enum=writer,enum=guard,enum=end"`
+		Target string `json:"target" jsonschema:"description=目标 Agent 或 end,enum=orchestrator,enum=planner,enum=architect,enum=writer,enum=guard,enum=end"`
 	}
 	getBookInfoArgs struct {
 		BookID string `json:"bookId,omitempty" jsonschema:"description=书籍 ID，省略时使用当前书籍"`
@@ -133,35 +134,3 @@ func previewBookChapter(result string) string {
 func previewChapterOpResult(result string) string {
 	return previewChapterOpIDRe.ReplaceAllString(result, "")
 }
-
-// ──────────────────── 旧实现（保留备查，不再使用） ────────────────────
-//
-// 旧实现用 tools.DefineMap 接收 map[string]any 参数，执行时再在
-// bookAgentRun 的方法里做类型断言；现改为 tools.NewTool 直接解析到
-// 下面的 Input 结构体，原写法保留如下：
-//
-// func newBookToolRegistry(r *bookAgentRun) *tools.Registry {
-// 	return tools.New(
-// 		tools.DefineMap[routeArgs]("route", "切换流程到下一个 Agent。一次只调用一个 route。", tools.Meta{},
-// 			func(_ context.Context, args map[string]any) (string, error) {
-// 				return r.toolRoute(args)
-// 			}),
-// 		tools.DefineMap[getBookInfoArgs]("get_book_info", "获取书籍信息与已保存章节列表（不含正文）", tools.Meta{},
-// 			func(_ context.Context, args map[string]any) (string, error) {
-// 				return r.toolGetBookInfo(args)
-// 			}),
-// 		tools.DefineMap[getChapterArgs]("get_chapter", "读取指定章节的完整正文；省略 chapterId 时返回当前书籍最后一章", tools.Meta{},
-// 			func(_ context.Context, args map[string]any) (string, error) {
-// 				return r.toolGetChapter(args)
-// 			}),
-// 		// 写章节的工具会读写 r.chapterID / lastDraft，必须串行执行。
-// 		tools.DefineMap[saveChapterArgs]("save_chapter", "新建章节并保存正文", tools.Meta{Exclusive: true},
-// 			func(_ context.Context, args map[string]any) (string, error) {
-// 				return r.toolSaveChapter(args)
-// 			}),
-// 		tools.DefineMap[updateChapterArgs]("update_chapter", "更新已有章节的标题或正文", tools.Meta{Exclusive: true},
-// 			func(_ context.Context, args map[string]any) (string, error) {
-// 				return r.toolUpdateChapter(args)
-// 			}),
-// 	)
-// }

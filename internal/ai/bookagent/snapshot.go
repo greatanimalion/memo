@@ -1,5 +1,6 @@
 package bookagent
 
+//跨轮上下文快照：写入 uploads/tmp/{bookId}.json，进程内缓存，安全文件名，切换书籍预热，任务结束时保存并恢复公共上下文/角色动作记忆。
 import (
 	"encoding/json"
 	"os"
@@ -8,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"memo/internal/ai/bookagent/prompts"
 	appconfig "memo/internal/config"
 )
 
@@ -158,15 +160,15 @@ func (r *bookAgentRun) restoreBookContextSnapshot() {
 		return
 	}
 	r.sharedContext = append(r.sharedContext, s.Shared...)
-	if len(r.sharedContext) > bookAgentMaxSharedContext {
-		r.sharedContext = r.sharedContext[len(r.sharedContext)-bookAgentMaxSharedContext:]
+	if len(r.sharedContext) > prompts.MaxSharedContext {
+		r.sharedContext = r.sharedContext[len(r.sharedContext)-prompts.MaxSharedContext:]
 	}
 	for key, lines := range s.AgentActions {
 		if len(lines) == 0 {
 			continue
 		}
-		if len(lines) > bookAgentMaxAgentActions {
-			lines = lines[len(lines)-bookAgentMaxAgentActions:]
+		if len(lines) > prompts.MaxAgentActions {
+			lines = lines[len(lines)-prompts.MaxAgentActions:]
 		}
 		r.agentActions[key] = append(r.agentActions[key], lines...)
 	}

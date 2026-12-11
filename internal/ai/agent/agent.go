@@ -1,5 +1,7 @@
 package agent
 
+//数据流大致是：用户输入进入 RunBookAgent → save.go 建记录并发 user_message → context.go 组装上下文 → run.go 驱动角色与工具 → tools.go 读写数据库并返回结果 → ledger.go 定稿台账 → save.go 保存章节/对话 → snapshot.go 保存跨轮记忆。
+///通用 Agent 底层能力：token 估算与上下文裁剪、超长文本截断、工具 panic 隔离、并发执行工具、工具错误格式化。不含写书业务。
 import (
 	"context"
 	"fmt"
@@ -88,14 +90,6 @@ func clipText(s string, limit int) string {
 	half := limit / 2
 	cut := len(runes) - 2*half
 	return string(runes[:half]) + fmt.Sprintf("\n[... %d 字符已截断 ...]\n", cut) + string(runes[len(runes)-half:])
-}
-
-// tailText 返回文本末尾最多 limit 个字符。
-func tailText(s string, limit int) string {
-	if limit <= 0 || len(s) <= limit {
-		return s
-	}
-	return s[len(s)-limit:]
 }
 
 // toolOutcome 是一次工具调用的结果。

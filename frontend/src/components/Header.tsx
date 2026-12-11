@@ -7,7 +7,8 @@ import {
 } from "@ant-design/icons";
 import { useRef } from "react";
 import { handleWindowOp } from "@renderer/utils/windowControls";
-
+import logo from '@renderer/assets/img/appicon.png';
+import {appName} from '@renderer/constant/config';
 const Header: React.FC = () => {
   const handleClick = (op: string) => {
     handleWindowOp(op);
@@ -23,11 +24,11 @@ const Header: React.FC = () => {
     >
       {/* 左侧：应用名称和面包屑 */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ backgroundColor: 'var(--text-primary)' }}>
-            <span className="font-bold text-sm" style={{ color: 'var(--bg-primary)' }}>本</span>
+        <div className="flex items-center gap-2 cursor-default" >
+          <div className="w-6 h-6 rounded-md flex items-center justify-center"  >
+            <img src={logo} alt="Logo" />
           </div>
-          <h1 className="font-semibold" style={{ color: 'var(--text-primary)' }}>多功能记事本</h1>
+          <h1 className="font-semibold" style={{ color: 'var(--text-primary)' }}>{appName}</h1>
         </div>
       </div>
       {/* 右侧：工具图标 */}

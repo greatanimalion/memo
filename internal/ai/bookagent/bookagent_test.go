@@ -11,6 +11,9 @@ import (
 	"strings"
 	"testing"
 
+	"memo/internal/ai/bookagent/domain"
+	"memo/internal/ai/bookagent/node"
+	"memo/internal/ai/bookagent/prompts"
 	"memo/internal/ai/llm"
 	"memo/internal/ai/tools"
 	"memo/internal/db"
@@ -302,28 +305,28 @@ func TestParseTextToolCalls(t *testing.T) {
 }
 
 func TestBookAgentToolWhitelist(t *testing.T) {
-	if !bookAgentToolAllowed("orchestrator", "route") {
+	if !node.ToolAllowed("orchestrator", "route") {
 		t.Fatal("orchestrator should be allowed route")
 	}
-	if bookAgentToolAllowed("orchestrator", "save_chapter") {
+	if node.ToolAllowed("orchestrator", "save_chapter") {
 		t.Fatal("orchestrator must not be allowed save_chapter")
 	}
-	if bookAgentToolAllowed("architect", "save_chapter") {
+	if node.ToolAllowed("architect", "save_chapter") {
 		t.Fatal("architect must not be allowed save_chapter")
 	}
-	if bookAgentToolAllowed("character", "get_chapter") {
+	if node.ToolAllowed("character", "get_chapter") {
 		t.Fatal("character agent 已移除，不应再授权任何工具")
 	}
-	if !bookAgentToolAllowed("writer", "save_chapter") {
+	if !node.ToolAllowed("writer", "save_chapter") {
 		t.Fatal("writer should be allowed save_chapter")
 	}
-	if !bookAgentToolAllowed("writer", "update_character") {
+	if !node.ToolAllowed("writer", "update_character") {
 		t.Fatal("writer should be allowed update_character")
 	}
-	if bookAgentToolAllowed("guard", "update_chapter") {
+	if node.ToolAllowed("guard", "update_chapter") {
 		t.Fatal("guard must not be allowed update_chapter")
 	}
-	if bookAgentToolAllowed("unknown", "route") {
+	if node.ToolAllowed("unknown", "route") {
 		t.Fatal("unknown role must not be allowed anything")
 	}
 }
@@ -363,7 +366,7 @@ func TestParseOutlineChapters(t *testing.T) {
 	outline := "# 书名\n\n## 章节目录\n\n" +
 		"### 第一章: 开端\n- 概要: 主角登场\n- 预计字数: 1000\n\n" +
 		"### 第二章：冲突\n- 概要: 矛盾升级\n"
-	chapters := parseOutlineChapters(outline)
+	chapters := domain.ParseOutlineChapters(outline)
 	if len(chapters) != 2 {
 		t.Fatalf("expected 2 chapters, got %d (%+v)", len(chapters), chapters)
 	}
@@ -379,7 +382,7 @@ func TestParseOutlineChaptersPlainFormats(t *testing.T) {
 	outline := "第1章 开端\n概要：主角登场\n\n" +
 		"**第2章、冲突**\n- 简介: 矛盾升级\n\n" +
 		"### 第三章：结局\n- 内容：收束"
-	chapters := parseOutlineChapters(outline)
+	chapters := domain.ParseOutlineChapters(outline)
 	if len(chapters) != 3 {
 		t.Fatalf("expected 3 chapters, got %d (%+v)", len(chapters), chapters)
 	}
@@ -405,7 +408,7 @@ func TestRoutePhaseGuardVerdicts(t *testing.T) {
 			Progress: json.RawMessage("[]"),
 			Issues:   json.RawMessage("[]"),
 		}
-		r.outlineChapters = []outlineChapter{{Title: "第一章"}, {Title: "第二章"}}
+		r.outlineChapters = []domain.OutlineChapter{{Title: "第一章"}, {Title: "第二章"}}
 		r.lastDraft = strings.Repeat("定稿正文内容。", 20)
 		r.lastDraftCursor = 0
 		return r
@@ -498,10 +501,10 @@ func TestRoutePhaseStopsWriterWithoutDraft(t *testing.T) {
 		currentPhase:  "writer",
 		pendingRoute:  "guard",
 		writerRetries: 1,
-		writerMisses:  bookAgentMaxWriterMisses,
+		writerMisses:  prompts.MaxWriterMisses,
 	}
-	if got := r.routePhase(); got != bookAgentEnd {
-		t.Fatalf("writer without draft routed to %q, want %q", got, bookAgentEnd)
+	if got := r.routePhase(); got != prompts.End {
+		t.Fatalf("writer without draft routed to %q, want %q", got, prompts.End)
 	}
 	if !r.aborted {
 		t.Fatal("run not marked aborted after writer gave up")
@@ -510,7 +513,7 @@ func TestRoutePhaseStopsWriterWithoutDraft(t *testing.T) {
 
 func TestEnterNodeBudget(t *testing.T) {
 	r := &bookAgentRun{}
-	for i := 0; i < bookAgentMaxNodeCallsPerChapter; i++ {
+	for i := 0; i < prompts.MaxNodeCallsPerChapter; i++ {
 		if !r.enterNode("writer") {
 			t.Fatalf("enterNode stopped too early at %d", i)
 		}
@@ -525,7 +528,7 @@ func TestTrackStallDetectsNoProgress(t *testing.T) {
 	if !r.trackStall() {
 		t.Fatal("first checkpoint should count as progress")
 	}
-	for i := 0; i < bookAgentMaxStalledCalls-1; i++ {
+	for i := 0; i < prompts.MaxStalledCalls-1; i++ {
 		if !r.trackStall() {
 			t.Fatalf("stall detected too early at %d", i)
 		}
@@ -547,7 +550,7 @@ func TestBookAgentCreatesMultipleChapters(t *testing.T) {
 		Progress: json.RawMessage("[]"),
 		Issues:   json.RawMessage("[]"),
 	}
-	run.outlineChapters = []outlineChapter{{Title: "第一章: 开端"}, {Title: "第二章: 结局"}}
+	run.outlineChapters = []domain.OutlineChapter{{Title: "第一章: 开端"}, {Title: "第二章: 结局"}}
 	if len(run.outlineChapters) != 2 {
 		t.Fatalf("outline parse = %+v", run.outlineChapters)
 	}

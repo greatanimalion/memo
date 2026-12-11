@@ -1,5 +1,6 @@
 package agent
 
+///通用对话执行器：RunChatStream 负责普通聊天 SSE；RunAgent 负责 ReAct 工具循环、最多 10 轮、FinishLength 自动续写；构建消息与请求头日志。
 import (
 	"context"
 	"encoding/json"

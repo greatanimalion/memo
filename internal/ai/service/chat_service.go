@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"memo/internal/ai/agent"
-	"memo/internal/ai/agent/bookagent"
+	"memo/internal/ai/bookagent"
 	"memo/internal/ai/memory"
 )
 

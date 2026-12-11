@@ -1,5 +1,6 @@
 package bookagent
 
+//子包版通用工具：token/裁剪/截断、UTF-16 长度、无 HTML 转义 JSON、随机数，以及不支持原生 function calling 时的纯文本工具调用解析。
 import (
 	"bytes"
 	crand "crypto/rand"

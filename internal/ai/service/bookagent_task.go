@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"memo/internal/ai/agent/bookagent"
+	"memo/internal/ai/bookagent"
 )
 
 // 后台写书任务：任务生命周期与 HTTP 连接解耦，前端凭 taskId 轮询事件，

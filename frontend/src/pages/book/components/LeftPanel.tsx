@@ -3,7 +3,6 @@ import { useWriterStore } from "@renderer/store/useWriterStore";
 import { useBookUiStore } from "@renderer/store/bookUi";
 import { useNavigate } from "react-router-dom";
 import { Button, Select } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
 import { Bot, Undo2 } from "lucide-react";
 import ChapterPanel from "./background/ChapterPanel";
 import OutlinePanel from "./background/OutlinePanel";
@@ -45,7 +44,6 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
   const book = useWriterStore((s) => s.book);
   const setCurrentChapter = useWriterStore((s) => s.setCurrentChapter);
   const setSelectedVolumeId = useWriterStore((s) => s.setSelectedVolumeId);
-  const addChapter = useWriterStore((s) => s.addChapter);
 
   const backHome = () => {
     // 显式返回书架：清除记忆中的书，下次进入 /book 不再自动恢复
@@ -86,13 +84,6 @@ const LeftPanel: React.FC<LeftPanelProps> = ({
                 : "text-theme-muted hover:text-accent hover:bg-accent-light"
             }`}
             title={agentMode ? "退出 AI 写书模式" : "AI 写书助手"}
-          />
-          <Button
-            size="small"
-            type="text"
-            icon={<PlusOutlined className="text-xs" />}
-            onClick={() => addChapter()}
-            className="text-theme-muted hover:text-accent hover:bg-accent-light rounded-lg transition-all"
           />
         </div>
       </div>

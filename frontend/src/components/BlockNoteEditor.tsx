@@ -131,7 +131,7 @@ const Editor = ({ selectedFile }) => {
   });
   editor.onChange((_editor, { getChanges }) => {
     const changes = getChanges()[0];
-    if(!changes)return 
+    if (!changes) return
     // 加载文件时的 replaceBlocks 属于程序操作，不计入码字时长
     if (!skipChangeRef.current && changes.source?.type !== "local") {
       markTyping();
@@ -288,9 +288,9 @@ const Editor = ({ selectedFile }) => {
     <div className="flex flex-col h-full w-full">
       {contextHolder}
       {/* 工具栏 */}
-      <div className="flex items-center justify-between p-1  border-b shadow-sm relative z-10">
+      <div className="flex items-center justify-between p-1  border-b shadow-sm relative z-10" style={{ backgroundColor: 'var(--bg-color)' }}>
         <div className="flex items-center  gap-2">
-          <Button size="small">
+          <Button size="small" type="text">
             <ImportOutlined size={12} />
             导入文件
             <input
@@ -313,7 +313,7 @@ const Editor = ({ selectedFile }) => {
             />
           </Button>
           <Dropdown menu={{ items }} placement="bottomLeft" >
-            <Button size="small">
+            <Button type="text" size="small">
               <ExportOutlined size={12} />
               导出文件
             </Button>
@@ -331,32 +331,29 @@ const Editor = ({ selectedFile }) => {
           </Typography.Text>
         </div>
         <div className="flex items-center gap-2">
-          <Button color="primary"   onClick={handleSave} size="small">
-            <div className="flex gap-1 items-center">
-              <Save size={12} /> 保存
-            </div>
+          <Button type="text"
+            size="small"
+            icon={<Save size={19} />}
+            onClick={handleSave}  className="text-theme-muted hover:text-accent">
+
           </Button>
           <Button
-            variant="outlined"
-            color="danger"
+            type="text"
             size="small"
+            icon={<X size={20} />}
             onClick={() => {
               changeURL.addMap.forEach((url) => {
                 deleteFile(url);
               });
               clearSelectedFile();
             }}
-          >
-            <div className="flex gap-1 items-center">
-              {" "}
-              <X size={12} />
-              退出{" "}
-            </div>
-          </Button>
+            className="text-theme-muted hover:text-accent"
+          />
+
         </div>
       </div>
       {/* 编辑器 */}
-      <div className="overflow-y-auto  h-full" style={{backgroundColor:'var(--bg-color)'}}>
+      <div className="overflow-y-auto  h-full" style={{ backgroundColor: 'var(--bg-color)' }}>
         <BlockNoteView
           editor={editor}
           theme={themeMode}

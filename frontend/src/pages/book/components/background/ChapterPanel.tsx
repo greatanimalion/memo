@@ -60,9 +60,28 @@ const ChapterPanel: React.FC = () => {
 
   return (
     <>
+      {/* 新建章节 / 新建分卷 */}
+      <div className="px-2 mb-3 flex items-center gap-2">
+        <Button
+          size="small"
+          type="text"
+          icon={<PlusOutlined className="text-xs" />}
+          onClick={() => addChapter()}
+        >
+          新建章节
+        </Button>
+        <Button
+          size="small"
+          type="text"
+          icon={<PlusOutlined className="text-xs" />}
+          onClick={addVolume}
+        >
+          新建分卷
+        </Button>
+      </div>
       {/* 未分组章节 */}
       {ungroupedChapters.length > 0 && (
-        <div className="mb-3">
+        <div>
           <div className="text-[11px] font-medium text-theme-muted uppercase tracking-wider mb-1.5 px-2">
             未分组
           </div>
@@ -239,17 +258,6 @@ const ChapterPanel: React.FC = () => {
           })}
         </div>
       )}
-      {/* 添加新分卷按钮 */}
-      <div className="px-2 mt-3">
-        <Button
-          size="small"
-          icon={<PlusOutlined className="text-xs" />}
-          onClick={addVolume}
-          className="w-full border-dashed border-theme-light hover:border-accent hover:bg-accent-light/50 hover:text-accent text-theme-muted rounded-lg transition-all"
-        >
-          新建分卷
-        </Button>
-      </div>
     </>
   );
 };

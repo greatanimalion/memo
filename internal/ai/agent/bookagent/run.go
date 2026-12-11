@@ -81,8 +81,7 @@ type BookAgentRequest struct {
 	RequestID string `json:"requestId"`
 }
 
-// RunBookAgent 对应 BookAgentRunner.run：由显式 route 工具驱动的多 Agent
-// 写作工作流，并向客户端流式推送 SSE 事件。
+// 由显式 route 工具驱动的多 Agent， 写作工作流，并向客户端流式推送 SSE 事件。
 func RunBookAgent(parent context.Context, req BookAgentRequest, sse agent.Emitter) {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()

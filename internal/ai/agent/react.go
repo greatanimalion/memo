@@ -47,13 +47,6 @@ type aiClient interface {
 }
 
 // streamWithHeaderLog 在每次 AI 调用前打印请求头，再执行流式请求。
-// 原实现直接调用 Client.Stream，现改为 phero 风格的 ExecuteStream +
-// WithTools 调用选项：
-//
-//	func streamWithHeaderLog(ctx context.Context, client *llm.Client, messages []llm.Message, toolList []llm.Tool, onDelta func(string)) (*llm.Message, error) {
-//		logAIRequestHeaders(client)
-//		return client.Stream(ctx, messages, toolList, onDelta)
-//	}
 func streamWithHeaderLog(ctx context.Context, client aiClient, messages []llm.Message, toolList []llm.Tool, onDelta func(string)) (*llm.Message, error) {
 	logAIRequestHeaders(client)
 

@@ -194,14 +194,6 @@ func WithMaxOutputTokens(n int) CallOption {
 // FinishReason 是模型停止生成的原因（对应 phero 的 llm.FinishReason）。
 type FinishReason string
 
-// 原实现使用无类型字符串常量，保留备查：
-// const (
-//
-//	FinishStop      = "stop"
-//	FinishLength    = "length"
-//	FinishToolCalls = "tool_calls"
-//
-// )
 const (
 	FinishStop          FinishReason = "stop"
 	FinishLength        FinishReason = "length"

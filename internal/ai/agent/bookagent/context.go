@@ -176,25 +176,6 @@ func (r *bookAgentRun) briefWriterContext() string {
 	return strings.TrimSpace(sb.String())
 }
 
-// ──────────────────── 章节循环（方案 A）────────────────────
-
-// loadOutline 解析 Markdown 章节目录（Architect 结构化解析失败时的回退路径），
-// 并初始化章节游标。
-func (r *bookAgentRun) loadOutline(outline string) {
-	parsed := parseOutlineChapters(outline)
-	switch {
-	case len(parsed) > 0:
-		r.outlineChapters = parsed
-		r.completedChapters = 0
-	case len(r.outlineChapters) == 0:
-		// 解析失败且没有既有大纲时退化为单章，保证流程不中断。
-		r.outlineChapters = []outlineChapter{{Title: "第1章"}}
-		r.completedChapters = 0
-	}
-	// 若已有大纲且本次解析为空，保留原大纲与进度，避免重跑规划清零。
-	r.resetChapterState()
-}
-
 // chapterNumber 返回当前章节在整本书中的序号（含运行前已有章节）。
 func (r *bookAgentRun) chapterNumber() int {
 	return r.chapterOffset + r.completedChapters + 1
@@ -402,11 +383,15 @@ func (r *bookAgentRun) buildWriterInput() string {
 
 	var sb strings.Builder
 	if brief := r.briefWriterContext(); brief != "" {
-		sb.WriteString("## 写作任务书\n\n" + brief + "\n\n")
+		sb.WriteString("## 写作任务书\n\n")
+		sb.WriteString(brief)
+		sb.WriteString("\n\n")
 	}
 	// 用户手写的大纲优先于 Architect 自动生成的章节规划。
 	if outline := r.userOutlineContext(false); outline != "" {
-		sb.WriteString("## 用户既定大纲（必须遵守，优先级高于自动规划）\n\n" + outline + "\n\n")
+		sb.WriteString("## 用户既定大纲（必须遵守，优先级高于自动规划）\n\n")
+		sb.WriteString(outline)
+		sb.WriteString("\n\n")
 	}
 	if r.board != nil && r.board.Plan != "" {
 		plan := r.board.Plan
@@ -446,16 +431,22 @@ func (r *bookAgentRun) buildWriterInput() string {
 	// 角色 Agent 已移除：直接把本章出场角色档案注入 Writer，
 	// 由 Writer 在写作中维护角色状态（必要时调用 update_character）。
 	if cast := r.writerCastContext(); cast != "" {
-		sb.WriteString("\n## 本章出场角色档案\n\n" + cast + "\n")
+		sb.WriteString("\n## 本章出场角色档案\n\n")
+		sb.WriteString(cast)
+		sb.WriteString("\n")
 	} else {
 		sb.WriteString("\n## 本章出场角色档案\n\n本章没有配置出场角色，请严格依据台账状态与章纲渲染。\n")
 	}
 
 	if summary := r.ledgerSummary(); summary != "" {
-		sb.WriteString("\n## 结构台账\n\n" + summary + "\n")
+		sb.WriteString("\n## 结构台账\n\n")
+		sb.WriteString(summary)
+		sb.WriteString("\n")
 	}
 	if previous := r.previousChapterContext(); previous != "" {
-		sb.WriteString("\n" + previous + "\n")
+		sb.WriteString("\n")
+		sb.WriteString(previous)
+		sb.WriteString("\n")
 	}
 	sb.WriteString("\n只输出本章正文（Markdown），不要输出其它章节，也不要输出调度/说明文字。")
 	if r.constraints.WordsPerChapter > 0 {
@@ -488,7 +479,9 @@ func (r *bookAgentRun) buildGuardInput() string {
 		fmt.Fprintf(&sb, "- 地点：%s\n", ch.Location)
 	}
 	if summary := r.ledgerSummary(); summary != "" {
-		sb.WriteString("\n## 结构台账\n\n" + summary + "\n")
+		sb.WriteString("\n## 结构台账\n\n")
+		sb.WriteString(summary)
+		sb.WriteString("\n")
 	}
 	if r.brief != nil && len(r.brief.Constraints) > 0 {
 		// 字数类约束与 Guard 无关，过滤掉，避免它按篇幅判定不通过。
@@ -512,7 +505,9 @@ func (r *bookAgentRun) buildGuardInput() string {
 			}
 		}
 	}
-	sb.WriteString("\n## 连续性与伏笔预警\n\n" + r.guardWarnings() + "\n")
+	sb.WriteString("\n## 连续性与伏笔预警\n\n")
+	sb.WriteString(r.guardWarnings())
+	sb.WriteString("\n")
 	sb.WriteString("\n请检查正文与台账是否一致，输出报告和结论标记。完成后调用 route 切换到 orchestrator。")
 	return sb.String()
 }

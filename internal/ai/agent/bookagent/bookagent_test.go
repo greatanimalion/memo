@@ -547,7 +547,7 @@ func TestBookAgentCreatesMultipleChapters(t *testing.T) {
 		Progress: json.RawMessage("[]"),
 		Issues:   json.RawMessage("[]"),
 	}
-	run.loadOutline("### 第一章: 开端\n- 概要: 开始\n### 第二章: 结局\n- 概要: 结束")
+	run.outlineChapters = []outlineChapter{{Title: "第一章: 开端"}, {Title: "第二章: 结局"}}
 	if len(run.outlineChapters) != 2 {
 		t.Fatalf("outline parse = %+v", run.outlineChapters)
 	}

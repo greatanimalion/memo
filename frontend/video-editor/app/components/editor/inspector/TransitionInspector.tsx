@@ -864,7 +864,7 @@ export const TransitionInspector: React.FC<TransitionInspectorProps> = ({
     ...(["linear", "radial", "diagonal", "checker", "noise", "spiral"].map((value) => (
                   ({ value: value, label: (value[0]!.toUpperCase() + value.slice(1)) })
                 ))),
-    ...(hasImage && ({ value: "custom", label: t("Custom image") }))
+    ...(hasImage ? [{ value: "custom", label: t("Custom image") }] : [])
   ]}
 />
             <label className="workspace-transition-toggle">

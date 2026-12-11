@@ -283,22 +283,8 @@ const EditorArea: React.FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-3 text-[12px] mr-2 text-theme-muted">
-            <span>{new Date().toLocaleDateString("zh-CN")}</span>
-            <span className="text-theme-light">·</span>
-            <span>
-              {new Date().toLocaleTimeString("zh-CN", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-            <span
-              className={`px-2.5 py-0.5 rounded-full font-medium ${isDarkBg
-                ? "bg-theme-tertiary text-accent-light"
-                : "bg-accent-light text-accent"
-                }`}
-            >
-              {currentChapter?.wordCount} 字
-            </span>
+            
+            
           </div>
           <Button
             size="small"

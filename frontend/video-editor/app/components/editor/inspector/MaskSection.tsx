@@ -51,7 +51,7 @@ function MatteFields({ mask, edit }: { mask: Mask; edit: EditMask }) {
   className="h-8 min-w-0 bg-bg-1 px-2 text-[11px]"
   options={[
     ({ value: "unassigned", disabled: true, label: t("Pick a clip…") }),
-    ...(missing && ({ value: mask.sourceClipId!, disabled: true, label: t("Missing clip") })),
+    ...(missing ? [{ value: mask.sourceClipId!, disabled: true, label: t("Missing clip") }] : []),
     ...(options.map(option => ({ value: option.id, label: t(option.label) })))
   ]}
 />

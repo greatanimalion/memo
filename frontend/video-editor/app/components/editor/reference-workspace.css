@@ -1400,9 +1400,8 @@
   border: none;
 }
 .workspace-timeline-advanced-zoom { width: 150px; height: 20px; }
-.workspace-timeline-advanced-zoom > span:first-child { height: 4px; background: var(--bg-2); }
-.workspace-timeline-advanced-zoom > span:first-child > span { background: var(--accent); }
-.workspace-timeline-advanced-zoom [role="slider"] { width: 12px; height: 12px; background: var(--accent); }
+.workspace-timeline-advanced-zoom > span:first-child { height: 4px;  }
+.workspace-timeline-advanced-zoom [role="slider"] { width: 12px; height: 12px;  }
 .workspace-timeline-advanced {
   max-width: 90vw;
   max-height: 400px;
@@ -2238,7 +2237,6 @@ button.workspace-track-badge:hover {
 .workspace-property-row [role="slider"] {
   width: 12px;
   height: 12px;
-  background: var(--fg);
 }
 .workspace-property-row .workspace-keyframe {
   width: 16px;
@@ -3860,21 +3858,56 @@ button.workspace-track-badge:hover {
 .workspace-inspector-tab-stack .workspace-inspector-tab-stack {
   padding: 0;
 }
-.workspace-property-row [data-slot="slider-track"] {
-  background: var(--bg-3);
-  height: 4px;
+/* antd 6 的 Slider 结构与 Radix 不同：轨道是 .ant-slider-rail / .ant-slider-track，
+   手柄外观由 .ant-slider-handle::after 绘制。这里把检查器里的滑块改回紧凑样式，
+   并补回弹性宽度——antd 滑块内部全部绝对定位，作为 flex 子项时宽度会塌缩成一个点。 */
+.workspace-inspector-content .ant-slider-horizontal {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 12px;
+  margin: 0;
+  padding: 0;
 }
-.workspace-property-row [data-slot="slider-range"] {
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-rail,
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-track {
+  inset-block-start: 50%;
+  height: 4px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-rail,
+.workspace-inspector-content .ant-slider-horizontal:hover .ant-slider-rail {
+  background: var(--bg-3);
+}
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-track,
+.workspace-inspector-content .ant-slider-horizontal:hover .ant-slider-track {
   background: #c4c6cc;
 }
-.workspace-property-row .workspace-centered-color-slider [data-slot="slider-track"] {
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-handle {
+  width: 12px;
+  height: 12px;
+  inset-block-start: 50%;
+  margin-block-start: -6px;
+}
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-handle::after,
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-handle:hover::after,
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-handle:active::after,
+.workspace-inspector-content .ant-slider-horizontal .ant-slider-handle:focus::after {
+  inset: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--fg);
+  box-shadow: none;
+  outline: none;
+}
+.workspace-property-row .workspace-centered-color-slider .ant-slider-rail {
   overflow: visible;
   background: linear-gradient(to right,
     var(--bg-3) 0 var(--color-range-start),
     #2bd49a var(--color-range-start) var(--color-range-end),
     var(--bg-3) var(--color-range-end) 100%);
 }
-.workspace-centered-color-slider [data-slot="slider-track"]::before {
+.workspace-property-row .workspace-centered-color-slider .ant-slider-rail::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -3883,16 +3916,14 @@ button.workspace-track-badge:hover {
   height: 10px;
   background: #3a3d44;
 }
-.workspace-property-row .workspace-centered-color-slider [data-slot="slider-range"] {
+.workspace-property-row .workspace-centered-color-slider .ant-slider-track,
+.workspace-property-row .workspace-centered-color-slider:hover .ant-slider-track {
   background: transparent;
 }
-.workspace-property-row .workspace-centered-color-slider [data-slot="slider-thumb"] {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 50%);
-}
-.workspace-opacity-slider [data-slot="slider-thumb"] {
+.workspace-opacity-slider .ant-slider-handle::after {
   opacity: 0;
 }
-.workspace-opacity-slider:is(:hover, :focus-within) [data-slot="slider-thumb"] {
+.workspace-opacity-slider:is(:hover, :focus-within) .ant-slider-handle::after {
   opacity: 1;
 }
 
@@ -4093,21 +4124,18 @@ button.workspace-track-badge:hover {
   font-size: 11.5px;
   color: var(--fg-3);
 }
-.workspace-text-property > [data-orientation="horizontal"] { flex: 1; min-width: 0; }
+.workspace-text-property > .ant-slider { flex: 1; min-width: 0; }
 .workspace-text-property > .workspace-inspector-value {
   flex: 0 0 56px;
 }
 .workspace-text-property .workspace-inspector-value > span { margin-left: 0; }
-.workspace-text-property [data-slot="slider-track"] {
+.workspace-text-property .ant-slider .ant-slider-rail {
   height: 4px;
   background: var(--bg-3);
 }
-.workspace-text-property [data-slot="slider-range"] {
+.workspace-text-property .ant-slider .ant-slider-track,
+.workspace-text-property .ant-slider:hover .ant-slider-track {
   background: var(--accent);
-}
-.workspace-text-property [data-slot="slider-thumb"] {
-  width: 12px;
-  height: 12px;
 }
 .workspace-primary-text > section {
   display: flex;
@@ -4191,10 +4219,11 @@ button.workspace-track-badge:hover {
   min-height: 30px;
 }
 .workspace-audio-property > span:first-child { font-size: 11.5px; color: var(--fg-3); }
-.workspace-audio-property > [data-slot="slider"] { min-width: 0; }
-.workspace-audio-property [data-slot="slider-track"] { height: 4px; background: var(--bg-3); }
-.workspace-audio-property [data-slot="slider-range"] { background: #e8be62; }
-.workspace-audio-property [data-slot="slider-thumb"] { width: 12px; height: 12px; background: var(--fg); box-shadow: none; }
+.workspace-audio-property > .ant-slider { min-width: 0; }
+.workspace-audio-property .ant-slider .ant-slider-rail { height: 4px; background: var(--bg-3); }
+.workspace-audio-property .ant-slider .ant-slider-track,
+.workspace-audio-property .ant-slider:hover .ant-slider-track { background: #e8be62; }
+.workspace-audio-property .ant-slider .ant-slider-handle::after { background: var(--fg); box-shadow: none; }
 .workspace-audio-property > .workspace-inspector-value { border-color: var(--bg-3); padding: 0 8px; }
 .workspace-audio-property .workspace-keyframe { width: 22px; height: 22px; padding: 0; border-radius: 5px; color: #6f737c; }
 .workspace-audio-property .workspace-keyframe:disabled { opacity: 1; }

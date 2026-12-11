@@ -172,7 +172,7 @@ export function SubtitleInspector({ subtitle }: { subtitle: Subtitle }) {
   aria-label={t("Font family")}
   className="h-7 w-40 min-w-0 rounded-[5px] bg-bg-2 px-2 py-1 text-xs"
   options={[
-    ...(!knownFamily && ({ value: style.fontFamily, label: style.fontFamily })),
+    ...(!knownFamily ? [{ value: style.fontFamily, label: style.fontFamily }] : []),
     ...(fontGroups.filter(group => group.families.length > 0).map(group => ({ label: group.name, options: [...(group.families.map(family => ({ value: family, label: family })))] })))
   ]}
 /></Field>
@@ -195,7 +195,7 @@ export function SubtitleInspector({ subtitle }: { subtitle: Subtitle }) {
   aria-label={t("Background opacity")}
   className="h-7 w-20 rounded-[5px] bg-bg-2 px-2 py-1 text-xs"
   options={[
-    ...(!knownOpacity && ({ value: background.alpha, label: <>{Math.round(Number(background.alpha) * 100)}%</> })),
+    ...(!knownOpacity ? [{ value: background.alpha, label: <>{Math.round(Number(background.alpha) * 100)}%</> }] : []),
     ...(OPACITY_OPTIONS.map(option => ({ value: option.value, label: t(option.label) })))
   ]}
 />

@@ -430,7 +430,9 @@ export function PrimaryAudioProperties({ clipId }: { clipId: string }) {
   icon={<span aria-hidden="true">▾</span>}
   options={[
     ({ value: "flat", label: t("Flat") }),
-    ...(eq?.enabled === false && ({ value: "bypassed", disabled: true, label: t("Bypassed") })),
+    ...(eq?.enabled === false
+      ? [{ value: "bypassed", disabled: true, label: t("Bypassed") }]
+      : []),
     ({ value: "music", label: t("Music bed · duck mids") }),
     ({ value: "voice", label: t("Voice clarity") }),
     ({ value: "custom", disabled: true, label: t("Custom") })

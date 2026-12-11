@@ -15,8 +15,6 @@ func (rt nodeRuntime) RunAgent(ctx context.Context, name string) (*llm.Message, 
 	return rt.run.runAgent(ctx, name)
 }
 
-func (rt nodeRuntime) MarkPlannerTried() { rt.run.plannerTried = true }
-
 func (rt nodeRuntime) ApplyBookBrief(content string) { rt.run.applyBookBrief(content) }
 
 func (rt nodeRuntime) BriefContext() string { return rt.run.briefContext() }

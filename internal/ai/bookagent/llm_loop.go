@@ -16,7 +16,6 @@ import (
 // （system 提示词 + 历史摘要 + 黑板 + 本节点输入），而非共享完整对话记录
 // （Trae 风格隔离）。
 func (r *bookAgentRun) runAgent(ctx context.Context, node string) (*llm.Message, error) {
-	r.activeAgentKey = node
 	// 执行前检查记忆占用，接近窗口上限时先压缩旧条目。
 	r.compactMemoryForWindow()
 	msgs := r.buildAgentMessages(node)

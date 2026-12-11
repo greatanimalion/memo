@@ -65,10 +65,15 @@ type createChapterArgs struct {
 }
 
 type updateChapterContentArgs struct {
-	ChapterID string `json:"chapterId" jsonschema:"description=要修改的章节 ID"`
+	ChapterID string `json:"chapterId" jsonschema:"description=要修改的章节 ID；用户用章节名指定时，先用 find_chapters 搜索标题确定 ID"`
 	// 指针字段用于区分“未提供”与“提供空字符串”，只更新显式给出的字段。
 	Title   *string `json:"title,omitempty" jsonschema:"description=新的章节标题；省略则不修改"`
 	Content *string `json:"content,omitempty" jsonschema:"description=新的章节正文（Markdown）；省略则不修改"`
+}
+
+type findChaptersArgs struct {
+	Title  string `json:"title" jsonschema:"description=章节标题关键词（模糊匹配）"`
+	BookID string `json:"bookId,omitempty" jsonschema:"description=书籍 ID；省略时在全部书籍中搜索"`
 }
 
 // bookListIDRe 匹配书籍列表条目里的内部 id，前端预览时移除。
@@ -136,7 +141,7 @@ func createChapterTool() (*Tool, error) {
 }
 
 func updateChapterTool() (*Tool, error) {
-	tool, err := NewTool[updateChapterContentArgs]("update_chapter", "修改指定章节的标题或正文",
+	tool, err := NewTool[updateChapterContentArgs]("update_chapter", "修改指定章节的标题或正文（用 chapterId 定位；不确定 ID 时先用 find_chapters 按标题搜索）",
 		func(_ context.Context, args updateChapterContentArgs) (string, error) {
 			return updateChapter(args)
 		})
@@ -144,6 +149,20 @@ func updateChapterTool() (*Tool, error) {
 		return nil, err
 	}
 	return tool.SetPreview(previewChapterOp), nil
+}
+
+// findChaptersTool 按标题在数据库里搜索章节，返回章节 ID 列表，
+// 供模型在“用户用章节名指定要改哪章”时先确定 chapterId。
+func findChaptersTool() (*Tool, error) {
+	tool, err := NewTool[findChaptersArgs]("find_chapters",
+		"按章节标题模糊搜索章节，返回章节 ID、标题与序号；用户用章节名指代某一章时，先用它确定 chapterId 再调用其它章节工具",
+		func(_ context.Context, args findChaptersArgs) (string, error) {
+			return findChapters(args)
+		})
+	if err != nil {
+		return nil, err
+	}
+	return tool.SetPreview(previewChapterList), nil
 }
 
 // listBooks 按书名查找（query 为空时列出全部），并附带章节数与总字数。
@@ -301,6 +320,7 @@ func createChapter(args createChapterArgs) (string, error) {
 }
 
 // updateChapter 修改指定章节的标题或正文，只更新显式提供的字段。
+// 章节一律用 chapterId 定位；用户用章节名指代时先用 find_chapters 解析出 ID。
 func updateChapter(args updateChapterContentArgs) (string, error) {
 	chapterID := strings.TrimSpace(args.ChapterID)
 	if chapterID == "" {
@@ -337,6 +357,27 @@ func updateChapter(args updateChapterContentArgs) (string, error) {
 		return fmt.Sprintf("未找到 id 为 %s 的章节，未做任何修改", chapterID), nil
 	}
 	return fmt.Sprintf("章节更新成功: %s (id: %s)", chapter.Title, chapter.ID), nil
+}
+
+// findChapters 按标题模糊搜索章节，把候选章节（含 ID）交给模型选择。
+func findChapters(args findChaptersArgs) (string, error) {
+	keyword := strings.TrimSpace(args.Title)
+	if keyword == "" {
+		return "", errors.New("title: required")
+	}
+	matches, err := db.FindChaptersByTitle(strings.TrimSpace(args.BookID), keyword)
+	if err != nil {
+		return "", err
+	}
+	if len(matches) == 0 {
+		return fmt.Sprintf("未找到标题包含“%s”的章节", keyword), nil
+	}
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "标题包含“%s”的章节共 %d 个：", keyword, len(matches))
+	for _, m := range matches {
+		fmt.Fprintf(&sb, "\n- [%d] %s（id: %s，%d 字）", m.Order, m.Title, m.ID, m.WordCount)
+	}
+	return sb.String(), nil
 }
 
 // readChapters 批量读取章节完整正文：可用 chapterIds，或 bookId + orders。

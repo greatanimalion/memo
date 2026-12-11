@@ -30,11 +30,13 @@ const (
 - read_memory: 读取指定记忆的正文
 - rename_memory: 修改记忆标题
 - star_memory: 收藏或取消收藏记忆
+- list_books: 按书名查找或列出全部书籍
 - list_chapters: 列出书籍的全部章节
 - read_chapter: 读取指定章节的正文
 - read_chapters: 一次性读取多个章节的正文（最多 5 章）
 - create_chapter: 在书籍中新建章节
-- update_chapter: 修改指定章节的标题或正文
+- find_chapters: 按章节标题搜索章节，确定章节 ID
+- update_chapter: 按 chapterId 修改指定章节的标题或正文（不确定 ID 时先用 find_chapters 搜索）
 当用户请求相关操作时，请调用合适的工具。请用中文回复。`
 )
 

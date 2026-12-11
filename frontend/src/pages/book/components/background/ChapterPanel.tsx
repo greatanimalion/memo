@@ -102,7 +102,7 @@ const ChapterPanel: React.FC = () => {
                     : "text-theme-muted"
                 }`}
               />
-              <span className="text-[13px] truncate flex-1">第{1 + i}章</span>
+              <span className="text-[13px] truncate flex-1">{chapter.title}</span>
               <span className="text-[10px] text-theme-muted shrink-0">
                 {chapter.wordCount || 0}字
               </span>
@@ -206,7 +206,7 @@ const ChapterPanel: React.FC = () => {
                 {/* 分卷下的章节 */}
                 {isExpanded && volumeChapters.length > 0 && (
                   <div className="ml-3 pl-2 border-l border-accent-light mt-0.5">
-                    {volumeChapters.map((chapter, i) => (
+                    {volumeChapters.map((chapter) => (
                       <div
                         key={chapter.id}
                         onClick={() => setCurrentChapter(chapter.id)}
@@ -224,7 +224,7 @@ const ChapterPanel: React.FC = () => {
                           }`}
                         />
                         <span className="text-[13px] truncate flex-1">
-                          第{i + 1}章
+                          {chapter.title}
                         </span>
                         <span className="text-[10px] text-theme-muted shrink-0">
                           {chapter.wordCount || 0}字

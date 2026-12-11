@@ -96,7 +96,7 @@ func (r *bookAgentRun) buildWriterInput() string {
 func (r *bookAgentRun) buildGuardInput() string {
 	draft := r.currentDraft()
 	if draft == "" {
-		draft = r.handoff.Output
+		draft = r.lastAgentOutput
 	}
 	ch := r.currentChapter()
 
@@ -142,6 +142,6 @@ func (r *bookAgentRun) buildGuardInput() string {
 	sb.WriteString("\n## 连续性与伏笔预警\n\n")
 	sb.WriteString(r.guardWarnings())
 	sb.WriteString("\n")
-	sb.WriteString("\n请检查正文与台账是否一致，输出报告和结论标记。完成后调用 route 切换到 orchestrator。")
+	sb.WriteString("\n请检查正文与台账是否一致，输出报告和结论标记。完成后调用 route 切换到 planner。")
 	return sb.String()
 }

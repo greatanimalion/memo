@@ -313,9 +313,6 @@ func TestAIValidation(t *testing.T) {
 	if status, _ := do(t, srv, http.MethodPost, "/api/chat-agent", map[string]any{"prompt": "p"}); status != 400 {
 		t.Fatalf("chat-agent invalid body status=%d", status)
 	}
-	if status, _ := do(t, srv, http.MethodPost, "/api/book-agent", map[string]any{"prompt": "p"}); status != 400 {
-		t.Fatalf("book-agent invalid body status=%d", status)
-	}
 }
 
 func TestUsageStats(t *testing.T) {

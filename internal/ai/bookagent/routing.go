@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"hash/crc32"
 	"log"
+	"strings"
 
 	"memo/internal/ai/bookagent/prompts"
 )
@@ -48,6 +49,37 @@ func (r *bookAgentRun) enterNode(node string) bool {
 	return true
 }
 
+// totalChapters 返回本次任务要求的总章节数（0 表示未指定）。
+func (r *bookAgentRun) totalChapters() int {
+	if r.brief != nil && r.brief.Chapters > 0 {
+		return r.brief.Chapters
+	}
+	return r.constraints.Chapters
+}
+
+// isMultiChapter 报告本次任务是否要写多章（长篇小说）。
+// 其余任务（短文、文章、剧本、润色、修改）写完一篇即结束。
+func (r *bookAgentRun) isMultiChapter() bool {
+	return strings.EqualFold(strings.TrimSpace(r.workType), "novel")
+}
+
+// planFinished 报告本次任务是否已经写完：唯一合法的小说结束条件是
+// 「任务书要求的章节数全部完成」，而不是某一轮章纲用完。
+func (r *bookAgentRun) planFinished() bool {
+	// 单篇任务（修改 / 润色 / 短文 / 文章 / 剧本）：校验完成即结束。
+	if r.completedChapters > 0 && (r.isEditTask() || !r.isMultiChapter()) {
+		return true
+	}
+	if total := r.totalChapters(); total > 0 {
+		return r.completedChapters >= total
+	}
+	// 未指定章节数时按已规划章纲兜底，避免死循环。
+	return len(r.outlineChapters) > 0 && !r.hasMoreChapters()
+}
+
+// routePhase 计算下一个节点。节点之间的固定边由这里强制：
+// architect → planner、writer → guard、guard → planner；
+// 只有 planner 进入 architect / writer / end 的分支交给 Planner 判断。
 func (r *bookAgentRun) routePhase() string {
 	// Guard 结论处理：通过才定稿写回台账并推进章节；不通过退回 Writer 一次。
 	if r.currentPhase == "guard" {
@@ -55,7 +87,7 @@ func (r *bookAgentRun) routePhase() string {
 		case "通过":
 			r.finalizeCurrentChapter()
 			r.markChapterComplete()
-			return "orchestrator"
+			return "planner"
 		case "不通过":
 			if !r.reworkPending {
 				// 退回 writer 重写当前章，保留章节 id 以便更新同一行。
@@ -67,7 +99,7 @@ func (r *bookAgentRun) routePhase() string {
 			r.recordIssueText("返工后 Guard 仍判定不通过，已保留当前版本")
 			r.finalizeCurrentChapter()
 			r.markChapterComplete()
-			return "orchestrator"
+			return "planner"
 		default:
 			// 没有结论标记：重检一次；仍无结论则按通过处理并记录问题。
 			if r.guardRetries < 1 {
@@ -78,63 +110,19 @@ func (r *bookAgentRun) routePhase() string {
 			r.recordIssueText("Guard 未输出结论标记，已按通过处理")
 			r.finalizeCurrentChapter()
 			r.markChapterComplete()
-			return "orchestrator"
+			return "planner"
 		}
 	}
 
-	r.pendingMu.Lock()
-	target := r.pendingRoute
-	r.pendingRoute = ""
-	r.pendingMu.Unlock()
+	target := r.takePendingRoute()
 
-	// 拒绝非法跳转，交由下方按阶段兜底，避免节点间互相跳转形成死循环。
-	if target != "" && !prompts.RouteAllowed(r.currentPhase, target) {
-		log.Printf("BookAgent 非法路由 %s -> %s，已忽略", r.currentPhase, target)
-		target = ""
-	}
-	// Planner 只负责拆解需求：完成后统一交给 Orchestrator 分发，
-	// 不直接跳转到 Architect/Writer 等执行节点。
-	if r.currentPhase == "planner" {
-		return "orchestrator"
-	}
-	// 只有调度层可以结束流程，防止 Writer/Guard 绕过校验直接收尾。
-	if target == "end" && r.currentPhase != "orchestrator" {
-		target = ""
-	}
-
-	// writer 未成功落库章节却请求离开（或没有 route）：重试一次，避免
-	// 空章节进入校验流程造成“幽灵完成”。
-	if r.currentPhase == "writer" && r.chapterID == "" && r.writerRetries < 1 &&
-		(target == "" || target == "guard") {
-		r.writerRetries++
-		return "writer"
-	}
-
-	// 首轮调度必须先拆解用户需求：orchestrator 的任何跳转都先进入 planner。
-	if r.currentPhase == "orchestrator" && !r.plannerTried {
-		return "planner"
-	}
-
-	if target == "end" {
-		return prompts.End
-	}
-	if len(r.outlineChapters) > 0 && !r.hasMoreChapters() {
-		return prompts.End
-	}
-
-	switch target {
+	switch r.currentPhase {
 	case "architect":
-		return "architect"
+		// 固定边：Architect 规划完章纲一定回到 Planner 核对进度。
+		return "planner"
 	case "writer":
-		if len(r.outlineChapters) == 0 {
-			return "architect"
-		}
-		if !r.castPrepared {
-			return "cast"
-		}
-		return "writer"
-	case "guard":
-		if r.currentDraft() == "" {
+		// 固定边：Writer 完成后一定进入 Guard 校验。
+		if r.chapterID == "" && r.currentDraft() == "" {
 			// Writer 已连续多轮没有产出正文：不再退回 Writer 形成死循环，
 			// 直接终止本轮运行并给出可理解的原因。
 			if r.writerMisses >= prompts.MaxWriterMisses {
@@ -142,34 +130,72 @@ func (r *bookAgentRun) routePhase() string {
 					r.writerMisses, r.chapterNumber()))
 				return prompts.End
 			}
-			return "writer"
+			// 未落库章节却请求离开：重试一次，避免空章节进入校验流程。
+			if r.writerRetries < 1 {
+				r.writerRetries++
+				return "writer"
+			}
 		}
 		return "guard"
+	case "planner":
+		if target != "" && !prompts.RouteAllowed("planner", target) {
+			log.Printf("BookAgent 非法路由 planner -> %s，已忽略", target)
+			target = ""
+		}
+		return r.routeFromPlanner(target)
 	}
+	// 未知阶段一律交回中枢，由 Planner 按状态纠偏。
+	return "planner"
+}
 
-	// 模型没有调用 route：按阶段兜底。
-	switch r.currentPhase {
-	case "orchestrator":
-		if len(r.outlineChapters) == 0 {
+// routeFromPlanner 实现 Planner 的分支判断：只有全书写完才结束，
+// 没有当前章章纲时先规划，章纲就绪后进入写作。
+func (r *bookAgentRun) routeFromPlanner(target string) string {
+	if r.planFinished() {
+		return prompts.End
+	}
+	// 只做架构规划、不含写作步骤的任务：章纲规划完即收尾。
+	if len(r.pipeline) > 0 && !r.pipelineHas("writer") {
+		if !r.skipArchitect() && !r.hasMoreChapters() {
 			return "architect"
 		}
-		if !r.castPrepared {
-			return "cast"
-		}
-		if r.currentDraft() != "" {
-			return "guard"
-		}
-		return "writer"
-	case "architect":
-		if len(r.outlineChapters) == 0 {
-			return "orchestrator"
-		}
-		return "cast"
-	case "writer":
-		return "guard"
-	default:
-		return "orchestrator"
+		return prompts.End
 	}
+	// 当前章没有可用章纲：让 Architect 只规划当前这一章。
+	if !r.hasMoreChapters() {
+		if !r.skipArchitect() {
+			return "architect"
+		}
+		return r.routeToWriter()
+	}
+	// 当前章还没有正文：进入写作（先按章纲激活角色）。
+	if r.currentDraft() == "" {
+		// Planner 明确要求重新规划时允许回到 Architect，但同一章只接受一次，
+		// 避免 architect ↔ planner 反复空转。
+		if target == "architect" && r.architectPlanOrder != r.chapterNumber() {
+			return "architect"
+		}
+		return r.routeToWriter()
+	}
+	// 正文已落库但尚未校验：补一次 Guard。
+	return "guard"
+}
+
+// routeToWriter 在进入写作前先准备本章角色（cast 是确定性节点，不调用模型）。
+func (r *bookAgentRun) routeToWriter() string {
+	if !r.castPrepared {
+		return "cast"
+	}
+	return "writer"
+}
+
+// takePendingRoute 读取并清空待处理的 route 目标。
+func (r *bookAgentRun) takePendingRoute() string {
+	r.pendingMu.Lock()
+	defer r.pendingMu.Unlock()
+	target := r.pendingRoute
+	r.pendingRoute = ""
+	return target
 }
 
 func (r *bookAgentRun) clearPendingRoute() {

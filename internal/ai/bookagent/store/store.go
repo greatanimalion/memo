@@ -50,7 +50,20 @@ func GetBookBackground(bookID string) (*BookBackground, error) {
 	return db.GetBookBackground(bookID)
 }
 
+// SaveBookBackground 保存（整体覆盖）一本书的背景设定。
+func SaveBookBackground(bg *BookBackground) (*BookBackground, error) {
+	return db.SaveBookBackground(bg)
+}
+
 func ListOutlines(bookID string) ([]Outline, error) { return db.ListOutlines(bookID) }
+
+// CreateOutline 新建大纲节点（总纲 / 卷纲 / 章纲）。
+func CreateOutline(o *Outline) (*Outline, error) { return db.CreateOutline(o) }
+
+// UpdateOutline 更新大纲节点的标题或正文。
+func UpdateOutline(id string, updates map[string]any) (*Outline, error) {
+	return db.UpdateOutline(id, updates)
+}
 
 func GetChapter(id string) (*Chapter, error) { return db.GetChapter(id) }
 
@@ -67,6 +80,11 @@ func GetChapterMetaByBookID(bookID string) ([]ChapterMeta, error) {
 }
 
 func GetMaxChapterOrder(bookID string) (int64, error) { return db.GetMaxChapterOrder(bookID) }
+
+// FindChaptersByTitle 按标题模糊查找章节，供按章节名定位的工具使用。
+func FindChaptersByTitle(bookID, title string) ([]ChapterMeta, error) {
+	return db.FindChaptersByTitle(bookID, title)
+}
 
 func CreateChapter(c *Chapter) (*Chapter, error) { return db.CreateChapter(c) }
 

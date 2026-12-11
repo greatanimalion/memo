@@ -30,6 +30,8 @@ export interface StartBookAgentTaskBody {
   baseUrl: string;
   apiKey: string;
   requestId: string;
+  /** 前端编辑过的各 Agent 系统提示词覆盖（key 为节点名），留空的 key 使用内置提示词 */
+  prompts?: Record<string, string>;
 }
 
 async function requestJSON<T>(path: string, init?: RequestInit): Promise<T> {
@@ -82,6 +84,14 @@ export async function getActiveBookAgentTask(bookId: string): Promise<string> {
     `/api/book-agent/active?${query}`,
   );
   return data.taskId || "";
+}
+
+/** 拉取各 Agent 的内置系统提示词，用于前端提示词编辑的预填。 */
+export async function fetchBookAgentPrompts(): Promise<Record<string, string>> {
+  const data = await requestJSON<{ prompts?: Record<string, string> }>(
+    "/api/book-agent/prompts",
+  );
+  return data.prompts || {};
 }
 
 // ───────── 本地记录进行中的 taskId（切页/刷新后据此恢复） ─────────

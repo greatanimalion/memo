@@ -51,6 +51,21 @@ type ChapterSaved struct {
 	Created   bool   `json:"created"`
 }
 
+// AskOption 是「向用户提问」的一个候选项：Label 为按钮主文案，
+// Description 为补充说明（如时间、字数），Value 是用户选择后回填给 AI 的文本。
+type AskOption struct {
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+	Value       string `json:"value"`
+}
+
+// AskUser 表示 Agent 遇到不确定的信息，需要用户从候选项中自行选择。
+type AskUser struct {
+	Agent    string      `json:"agent,omitempty"`
+	Question string      `json:"question"`
+	Options  []AskOption `json:"options"`
+}
+
 // Agent 表示当前正在执行的 Agent 节点。
 type Agent struct {
 	Name string `json:"name"`

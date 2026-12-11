@@ -24,27 +24,31 @@ func (r *bookAgentRun) prepareChapterCast(ctx context.Context) {
 	chapter := r.chapterNumber()
 
 	for _, name := range domain.TrimList(ch.Characters) {
+		// 角色档案统一由 Architect 的 save_character 负责写入：这里只复用
+		// 已有档案，缺失时按章纲补建一次，避免两个节点互相覆盖设定。
+		existing, _ := store.GetStoryCharacterByName(r.bookID, name)
+		if existing != nil {
+			importance := existing.Importance
+			if importance == "" || importance == store.CharacterImportanceMain {
+				if len(r.castQueue) < bookAgentMaxCastPerChapter {
+					r.castQueue = append(r.castQueue, domain.CastMember{
+						Name: existing.Name, CharacterID: existing.ID, Importance: importance,
+					})
+				}
+			}
+			continue
+		}
 		meta := r.characterProfiles[name]
 		importance := meta.Importance
 		if importance == "" {
-			// 章纲明确点名的出场角色默认按主要角色处理。
+			// 章纲明确点名但档案缺失的出场角色，按主要角色补建。
 			importance = store.CharacterImportanceMain
-		}
-		// 用户已创建的人物优先：不用 Architect 的规划覆盖用户填写的档案与定位。
-		profile := meta.Profile
-		if existing, _ := store.GetStoryCharacterByName(r.bookID, name); existing != nil {
-			if strings.TrimSpace(existing.Profile) != "" {
-				profile = existing.Profile
-			}
-			if existing.Importance != "" {
-				importance = existing.Importance
-			}
 		}
 		c, err := store.UpsertStoryCharacter(&store.StoryCharacter{
 			BookID:       r.bookID,
 			Name:         name,
 			Importance:   importance,
-			Profile:      profile,
+			Profile:      meta.Profile,
 			FirstChapter: chapter,
 		})
 		if err != nil {
@@ -59,8 +63,10 @@ func (r *bookAgentRun) prepareChapterCast(ctx context.Context) {
 		}
 	}
 
+	// 功能槽位：先一次性读取本书角色，避免每个槽位都全量查询一次数据库。
+	chars, _ := store.ListStoryCharacters(r.bookID)
 	for _, slot := range domain.TrimList(ch.Slots) {
-		if existing := r.findSlotCharacter(slot); existing != nil {
+		if existing := findSlotCharacter(chars, slot); existing != nil {
 			r.chapterBitPlayers = append(r.chapterBitPlayers, existing.ID)
 			continue
 		}
@@ -84,11 +90,8 @@ func (r *bookAgentRun) prepareChapterCast(ctx context.Context) {
 	}
 }
 
-func (r *bookAgentRun) findSlotCharacter(slot string) *store.StoryCharacter {
-	chars, err := store.ListStoryCharacters(r.bookID)
-	if err != nil {
-		return nil
-	}
+// findSlotCharacter 在已加载的角色里查找某个功能槽位生成的临时配角。
+func findSlotCharacter(chars []store.StoryCharacter, slot string) *store.StoryCharacter {
 	marker := "[槽位] " + slot
 	for i := range chars {
 		if strings.Contains(chars[i].Profile, marker) {
@@ -116,8 +119,6 @@ func (r *bookAgentRun) generateBitPlayer(ctx context.Context, chapter int, slot 
 					`{"name":"2-4字姓名","personality":"性格","fatalMistake":"即将犯的错","death":"死亡方式","appearance":"外貌"}`,
 				slot, chapter)},
 		}
-		// 原实现：if msg, err := r.client.Chat(ctx, msgs, nil); err == nil {
-		// 	if p, ok := domain.ParseBitPlayer(msg.Content); ok {
 		if result, err := r.client.Execute(ctx, msgs); err == nil && result.Message != nil {
 			if p, ok := domain.ParseBitPlayer(result.Message.Content); ok {
 				profile = p

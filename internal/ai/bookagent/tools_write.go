@@ -1,7 +1,6 @@
 package bookagent
 
 import (
-	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -31,52 +30,31 @@ func (r *bookAgentRun) toolSaveChapter(args saveChapterArgs) (string, error) {
 	}
 
 	// 当前章节已存在（返工/续写）时更新同一行，避免重复建章。
-	if r.chapterID != "" {
-		// AI 写的正文写入 aiRes，content 只由人工编辑写入。
-		chapter, err := store.UpdateChapter(r.chapterID, map[string]any{
-			"title": title, "aiRes": content, "wordCount": int64(jsLen(content)),
-			"isAi": int64(1),
-		})
-		if err != nil {
-			return "", err
-		}
-		if chapter == nil {
-			return "章节更新失败", nil
-		}
-		r.setLastDraft(content)
-		// 章节已写库，立即通知前端刷新章节列表
-		r.emitChapterSaved(chapter, false)
-		return fmt.Sprintf("章节更新成功: %s (id: %s)", chapter.Title, chapter.ID), nil
-	}
-
-	c := &store.Chapter{
-		ID:     store.NewID(),
-		BookID: bookID,
-		Title:  title,
-		// AI 生成的正文只写 aiRes，content 留给人工写作。
-		AIRes:     content,
-		IsAI:      1,
-		WordCount: int64(jsLen(content)),
-		Order:     order,
-		Metadata:  json.RawMessage("{}"),
-	}
-	if _, err := store.CreateChapter(c); err != nil {
+	chapter, created, err := r.persistChapter(bookID, title, content, order)
+	if err != nil {
 		return "", err
 	}
-	r.chapterID = c.ID
-	r.setLastDraft(content)
-	// 新章节已创建，立即通知前端刷新章节列表
-	r.emitChapterSaved(c, true)
-	return fmt.Sprintf("章节保存成功: %s (id: %s)", c.Title, c.ID), nil
+	if chapter == nil {
+		return "章节保存失败", nil
+	}
+	if created {
+		return fmt.Sprintf("章节保存成功: %s (id: %s)", chapter.Title, chapter.ID), nil
+	}
+	return fmt.Sprintf("章节更新成功: %s (id: %s)", chapter.Title, chapter.ID), nil
 }
 
+// toolUpdateChapter 用 chapterId 更新已有章节。id 的优先级：
+// 显式 chapterId → 本次运行正在写的章节 → Planner 按标题解析出的目标章节。
 func (r *bookAgentRun) toolUpdateChapter(args updateChapterArgs) (string, error) {
-	chapterID := args.ChapterID
+	chapterID := strings.TrimSpace(args.ChapterID)
 	if chapterID == "" {
 		chapterID = r.chapterID
 	}
 	if chapterID == "" {
-		return "章节更新失败：缺少 chapterId，且当前没有正在处理的章节", nil
+		chapterID = r.targetChapterID
+	}
+	if chapterID == "" {
+		return "章节更新失败：缺少 chapterId，且当前没有正在处理的章节；请先用 find_chapters 按标题确定章节 ID", nil
 	}
 	updates := map[string]any{}
 	if args.Content != nil {
@@ -96,10 +74,13 @@ func (r *bookAgentRun) toolUpdateChapter(args updateChapterArgs) (string, error)
 	if chapter == nil {
 		return "章节更新失败", nil
 	}
-	if chapterID == r.chapterID {
-		if content, ok := updates["aiRes"].(string); ok {
-			r.setLastDraft(content)
-		}
+	// 本次更新的章节就是本章的正文载体：无论是当前章还是按标题定位到的目标章，
+	// 都要把游标绑回该章节并登记正文。否则调度层会认为 Writer 没产出正文，
+	// 反复把控制权交回 Writer，形成对同一章重复 update 的死循环。
+	if content, ok := updates["aiRes"].(string); ok && strings.TrimSpace(content) != "" {
+		r.chapterID = chapter.ID
+		r.targetChapterID = chapter.ID
+		r.setLastDraft(content)
 	}
 	// 章节已写库，立即通知前端刷新章节列表
 	r.emitChapterSaved(chapter, false)

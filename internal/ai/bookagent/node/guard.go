@@ -32,7 +32,7 @@ var Guard = Spec{
 2. 矛盾必须具体到人物/地点/事件。
 3. 不校验字数与篇幅是否达标；那是 Writer 的职责，不要因此判定不通过。
 4. 书籍信息、章节列表与人物档案已在上下文的「作品资料」里，不要调用 get_book_info；需要核对某章原文时才用 get_chapter。
-5. 输出报告后调用 route({ "target": "orchestrator" })。`,
+5. 输出报告后调用 route({ "target": "planner" })，由流程中枢决定下一步。`,
 	Tools: []string{"route", "get_chapter", "get_characters"},
 	Run:   runGuard,
 }

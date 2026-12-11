@@ -73,6 +73,42 @@ func isRealChapterContent(content string) bool {
 		!strings.Contains(trimmed, "<｜｜DSML｜｜")
 }
 
+// persistChapter 把正文写入当前章节：已有章节（返工/续写）更新同一行，
+// 否则新建一章。返回章节记录与是否新建。
+func (r *bookAgentRun) persistChapter(bookID, title, content string, order int64) (*store.Chapter, bool, error) {
+	if r.chapterID != "" {
+		chapter, err := store.UpdateChapter(r.chapterID, map[string]any{
+			"title": title, "aiRes": content, "wordCount": int64(jsLen(content)),
+			"isAi": int64(1),
+		})
+		if err != nil || chapter == nil {
+			return chapter, false, err
+		}
+		r.setLastDraft(content)
+		r.emitChapterSaved(chapter, false)
+		return chapter, false, nil
+	}
+
+	created := &store.Chapter{
+		ID:     store.NewID(),
+		BookID: bookID,
+		Title:  title,
+		// AI 生成的正文只写 aiRes，content 留给人工写作。
+		AIRes:     content,
+		IsAI:      1,
+		WordCount: int64(jsLen(content)),
+		Order:     order,
+		Metadata:  json.RawMessage("{}"),
+	}
+	if _, err := store.CreateChapter(created); err != nil {
+		return nil, false, err
+	}
+	r.chapterID = created.ID
+	r.setLastDraft(content)
+	r.emitChapterSaved(created, true)
+	return created, true, nil
+}
+
 // autoSaveWriter 保存 writer 产出：新章创建，返工/续写则更新当前章节。
 func (r *bookAgentRun) autoSaveWriter(content string) {
 	if !isRealChapterContent(content) {
@@ -88,45 +124,16 @@ func (r *bookAgentRun) autoSaveWriter(content string) {
 		return
 	}
 
-	if r.chapterID != "" {
-		// 返工或续写：更新同一条章节。AI 正文写入 aiRes。
-		updated, err := store.UpdateChapter(r.chapterID, map[string]any{
-			"title": title, "aiRes": pureContent, "wordCount": int64(jsLen(pureContent)),
-			"isAi": int64(1),
-		})
-		if err != nil {
-			log.Printf("[auto-save] 章节更新失败: %v", err)
-			return
-		}
-		r.setLastDraft(pureContent)
-		r.recordSharedContext(fmt.Sprintf("第%d章《%s》已写完（%d 字）", r.chapterNumber(), title, jsLen(pureContent)))
-		r.refreshCommonContext()
-		// 章节已写库，立即通知前端刷新章节列表
-		r.emitChapterSaved(updated, false)
-		return
-	}
-
-	created, err := store.CreateChapter(&store.Chapter{
-		ID:     store.NewID(),
-		BookID: r.bookID,
-		Title:  title,
-		// AI 生成的正文只写 aiRes，content 留给人工写作。
-		AIRes:     pureContent,
-		IsAI:      1,
-		WordCount: int64(jsLen(pureContent)),
-		Order:     int64(r.chapterNumber()),
-		Metadata:  json.RawMessage("{}"),
-	})
+	chapter, _, err := r.persistChapter(r.bookID, title, pureContent, int64(r.chapterNumber()))
 	if err != nil {
-		log.Printf("[auto-save] 章节创建失败: %v", err)
+		log.Printf("[auto-save] 章节保存失败: %v", err)
 		return
 	}
-	r.chapterID = created.ID
-	r.setLastDraft(pureContent)
+	if chapter == nil {
+		return
+	}
 	r.recordSharedContext(fmt.Sprintf("第%d章《%s》已写完（%d 字）", r.chapterNumber(), title, jsLen(pureContent)))
 	r.refreshCommonContext()
-	// 新章节已创建，立即通知前端刷新章节列表
-	r.emitChapterSaved(created, true)
 }
 
 // emitChapterSaved 在章节写库成功后推送 chapter_saved 事件，

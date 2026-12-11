@@ -134,7 +134,7 @@ func (r *bookAgentRun) invokeTool(name string, args map[string]any) (string, err
 func (r *bookAgentRun) toolRoute(args routeArgs) (string, error) {
 	target := strings.TrimSpace(args.Target)
 	switch target {
-	case "orchestrator", "planner", "architect", "writer", "guard", "end":
+	case "planner", "architect", "writer", "guard", "end":
 	default:
 		return "", fmt.Errorf("未知的 route 目标 %q", target)
 	}

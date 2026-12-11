@@ -405,6 +405,7 @@ var chatTools = New(
 	Must(readChapterTool()),
 	Must(readChaptersTool()),
 	Must(createChapterTool()),
+	Must(findChaptersTool()),
 	Must(updateChapterTool()),
 )
 

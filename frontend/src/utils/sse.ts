@@ -54,6 +54,8 @@ export interface SSEHandlers {
   tool?: (data: string) => void;
   /** 章节写库成功，JSON：{ agent?, chapterId, title, order, created } */
   chapter_saved?: (data: string) => void;
+  /** Agent 需要用户确认，JSON：{ agent?, question, options: [{ label, description?, value }] } */
+  ask_user?: (data: string) => void;
   /** 第三方大模型的流式文本（纯文本） */
   message?: (data: string) => void;
   /** 推理模型的思考增量（纯文本），与正文分开 */
@@ -87,6 +89,9 @@ export function dispatchSSE(evt: SSEEvent, handlers: SSEHandlers): void {
       break;
     case "chapter_saved":
       handlers.chapter_saved?.(evt.data);
+      break;
+    case "ask_user":
+      handlers.ask_user?.(evt.data);
       break;
     case "message":
       handlers.message?.(evt.data);

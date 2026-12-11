@@ -94,7 +94,7 @@ func SaveBookBackground(bg *BookBackground) (*BookBackground, error) {
 			"worldview = excluded.worldview, setting = excluded.setting, tone = excluded.tone, "+
 			"synopsis = excluded.synopsis, rules = excluded.rules, keywords = excluded.keywords, "+
 			"filePath = excluded.filePath, updatedAt = excluded.updatedAt",
-		bg.BookID, "", "", "", "", "", "", "",
+		bg.BookID, bg.Genre, bg.Theme, bg.Era, bg.Worldview, bg.Setting, bg.Tone, bg.Synopsis,
 		string(bg.Rules), string(bg.Keywords), bg.FilePath, now, now,
 	); err != nil {
 		return nil, err

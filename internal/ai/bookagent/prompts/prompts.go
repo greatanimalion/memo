@@ -25,12 +25,14 @@ const (
 
 // bookAgentRouteTransitions 限定显式 route 的合法跳转，防止模型在节点之间
 // 互相跳转形成死循环；end 永远允许。
+// 主链路上的固定边（architect→planner、writer→guard、guard→planner）由调度层
+// 强制，不依赖模型输出；只有 Planner 的分支（architect / writer / end）
+// 需要模型判断。
 var bookAgentRouteTransitions = map[string]map[string]bool{
-	"orchestrator": {"planner": true, "architect": true, "writer": true, "guard": true},
-	"planner":      {"architect": true, "orchestrator": true},
-	"architect":    {"orchestrator": true, "writer": true},
-	"writer":       {"guard": true},
-	"guard":        {"orchestrator": true, "writer": true},
+	"planner":   {"architect": true, "writer": true},
+	"architect": {"planner": true},
+	"writer":    {"guard": true},
+	"guard":     {"planner": true, "writer": true},
 }
 
 func bookAgentRouteAllowed(from, to string) bool {

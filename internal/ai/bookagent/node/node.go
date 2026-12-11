@@ -13,7 +13,6 @@ type Func func(ctx context.Context, rt Runtime) (*llm.Message, error)
 type Runtime interface {
 	RunAgent(ctx context.Context, name string) (*llm.Message, error)
 
-	MarkPlannerTried()
 	ApplyBookBrief(content string)
 	BriefContext() string
 	RecordSharedContext(text string)
@@ -56,11 +55,10 @@ func (s Spec) Allows(tool string) bool {
 }
 
 var registry = map[string]Spec{
-	Planner.Name:      Planner,
-	Orchestrator.Name: Orchestrator,
-	Architect.Name:    Architect,
-	Writer.Name:       Writer,
-	Guard.Name:        Guard,
+	Planner.Name:   Planner,
+	Architect.Name: Architect,
+	Writer.Name:    Writer,
+	Guard.Name:     Guard,
 }
 
 // Get 返回指定节点配置。
@@ -82,5 +80,5 @@ func ToolAllowed(role, tool string) bool {
 
 // Names 返回所有已注册节点名。
 func Names() []string {
-	return []string{Planner.Name, Orchestrator.Name, Architect.Name, Writer.Name, Guard.Name}
+	return []string{Planner.Name, Architect.Name, Writer.Name, Guard.Name}
 }

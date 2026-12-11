@@ -72,8 +72,7 @@ func (r *bookAgentRun) previousChapterContext() string {
 	return fmt.Sprintf("## 上一章《%s》结尾（承接用）\n\n%s", previous.Title, tailText(text, 1200))
 }
 
-// characterProfilesText 把人物档案渲染成精简文本，供工具与公共上下文复用。
-// skipSlotBit 为 true 时跳过 Agent 为功能槽位生成的临时配角。
+// loadUserBackground 读取用户在前端填写的作品设定，整轮运行保持不变。
 func (r *bookAgentRun) loadUserBackground() {
 	bg, err := store.GetBookBackground(r.bookID)
 	if err != nil {

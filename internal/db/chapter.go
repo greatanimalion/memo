@@ -199,6 +199,39 @@ func GetChapterMetaByBookID(bookID string) ([]ChapterMeta, error) {
 	return out, rows.Err()
 }
 
+// FindChaptersByTitle 按章节标题做模糊匹配（SQL LIKE，忽略大小写）。
+// 标题完全匹配的排在前面，其余按更新时间倒序（越近改过的越靠前，便于用户按时间判断）；
+// bookID 为空时在全部书籍中搜索。title 为空时返回空结果，避免把整本书的章节都当成命中。
+func FindChaptersByTitle(bookID, title string) ([]ChapterMeta, error) {
+	keyword := strings.TrimSpace(title)
+	if keyword == "" {
+		return nil, nil
+	}
+	sqlText := "SELECT " + chapterMetaColumns + " FROM chapters WHERE title LIKE ? ESCAPE '\\'"
+	args := []any{"%" + escapeLike(keyword) + "%"}
+	if id := strings.TrimSpace(bookID); id != "" {
+		sqlText += " AND bookId = ?"
+		args = append(args, id)
+	}
+	sqlText += " ORDER BY CASE WHEN title = ? THEN 0 ELSE 1 END, updatedAt DESC LIMIT 20"
+	args = append(args, keyword)
+
+	rows, err := DB().Query(sqlText, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []ChapterMeta{}
+	for rows.Next() {
+		c, err := scanChapterMeta(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, *c)
+	}
+	return out, rows.Err()
+}
+
 func GetChapter(id string) (*Chapter, error) {
 	c, err := getChapterRaw(id)
 	if err != nil {

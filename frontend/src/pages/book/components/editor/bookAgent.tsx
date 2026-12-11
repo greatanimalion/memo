@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bubble, Sender, Think, ThoughtChain } from "@ant-design/x";
 import { XMarkdown } from "@ant-design/x-markdown";
-import { Button, Flex, Modal, message as antdMessage } from "antd";
+import { Button, Flex, Input, Modal, Tabs, message as antdMessage } from "antd";
 import {
   CloseOutlined,
   CodeOutlined,
@@ -14,6 +14,7 @@ import {
   LeftOutlined,
   RightOutlined,
   SearchOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
 import { useBookUiStore } from "@renderer/store/bookUi";
@@ -21,23 +22,18 @@ import {
   deleteBookAgent,
   getBookAgentsByBookId,
 } from "@renderer/services/bookAgent";
-// 原 parseSSEBuffer 仅用于同步 SSE 消费，已改为后台任务轮询
-// import { dispatchSSE, parseSSEBuffer } from "@renderer/utils/sse";
 import { dispatchSSE, parseSSEPayload } from "@renderer/utils/sse";
 import type { SSEEvent } from "@renderer/utils/sse";
 import {
   cancelBookAgentTask,
   clearActiveBookAgentTask,
+  fetchBookAgentPrompts,
   fetchBookAgentTask,
   getActiveBookAgentTask,
   getSavedBookAgentTask,
   saveActiveBookAgentTask,
   startBookAgentTask,
 } from "@renderer/services/bookAgentTask";
-// 原实现：同步 SSE 消费（已由后台任务 + 轮询替代）
-// import { consumeSSEStream } from "@renderer/utils/sse";
-// import { getApiUrl } from "@renderer/utils";
-// import { getAuthHeaders } from "@renderer/utils/apiBase";
 import type { AIKey } from "@renderer/types/common";
 import type { BookAgent } from "@type/book";
 import { getLocalStore } from "@renderer/utils/localStore";
@@ -59,6 +55,15 @@ interface BookAgentPanelProps {
 type ChatRole = "user" | "ai";
 type ChatStatus = "local" | "loading" | "updating" | "success" | "error" | "abort";
 
+/** Agent 提问的一个候选项（由后端 ask_user 事件下发）。 */
+interface AskOption {
+  label: string;
+  /** 补充说明，如字数、更新时间 */
+  description?: string;
+  /** 用户点选后回填给 AI 的文本 */
+  value: string;
+}
+
 /** 单个 Agent 步骤里的一次工具调用（渲染为嵌套的 ThoughtChain.Item）。 */
 interface ChatToolStep {
   key: string;
@@ -70,6 +75,8 @@ interface ChatToolStep {
   status: "loading" | "success" | "error";
   /** 工具返回结果的文本 */
   result?: string;
+  /** Agent 需要用户确认时的提问与候选项，由前端渲染成按钮让用户点选 */
+  ask?: { question: string; options: AskOption[] };
 }
 
 interface ChatMessage {
@@ -131,12 +138,49 @@ function groupMessages(messages: ChatMessage[]): ChatBlock[] {
 
 /** 写书 Agent 的中文名称，对应后端 SSE 的 agent 事件。 */
 const AGENT_LABELS: Record<string, string> = {
-  orchestrator: "总调度",
   planner: "需求拆解",
   architect: "章纲规划",
   writer: "正文写作",
   guard: "一致性校验",
 };
+
+/** 提示词编辑里可编辑的 Agent 列表（顺序即标签页顺序）。 */
+const PROMPT_AGENT_TABS = [
+  "planner",
+  "architect",
+  "writer",
+  "guard",
+] as const;
+
+/** 提示词覆盖按书籍存放，留空的 key 表示使用内置提示词。 */
+const PROMPT_STORAGE_PREFIX = "book-agent-prompts:";
+
+function loadPromptOverrides(bookId: string): Record<string, string> {
+  if (!bookId) return {};
+  try {
+    const raw = localStorage.getItem(`${PROMPT_STORAGE_PREFIX}${bookId}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, string>;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function savePromptOverrides(
+  bookId: string,
+  prompts: Record<string, string>,
+): void {
+  if (!bookId) return;
+  try {
+    localStorage.setItem(
+      `${PROMPT_STORAGE_PREFIX}${bookId}`,
+      JSON.stringify(prompts),
+    );
+  } catch {
+    // localStorage 不可用时忽略，仅影响提示词的本地保存
+  }
+}
 
 function agentLabel(name?: string): string {
   if (!name) return "AI";
@@ -187,7 +231,7 @@ function buildHistory(
     // 同一 Agent 的输出聚合为一条消息：正文进 content，工具调用进 tools
     const grouped = new Map<string, ChatMessage>();
     for (const msg of record.messages || []) {
-      const agent = msg.agent || "orchestrator";
+      const agent = msg.agent || "planner";
       let entry = grouped.get(agent);
       if (!entry) {
         entry = {
@@ -244,13 +288,19 @@ export function BookAgentPanel({
   const [streaming, setStreaming] = useState(false);
   const [requestId, setRequestId] = useState<string | null>(null);
 
+  // 提示词编辑：drafts 为本次编辑的草稿，defaults 为后端返回的内置提示词
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [promptTab, setPromptTab] = useState<string>(PROMPT_AGENT_TABS[0]);
+  const [promptDrafts, setPromptDrafts] = useState<Record<string, string>>({});
+  const [promptDefaults, setPromptDefaults] = useState<Record<string, string>>(
+    {},
+  );
+
   const messagesRef = useRef<ChatMessage[]>([]);
   const activeKeyRef = useRef<string | null>(null);
   // 当前运行标识：同一次请求内的 Agent 输出串成一条思考链
   const activeRunKeyRef = useRef("");
   const seqRef = useRef(0);
-  // 原实现：AbortController 直接中断 SSE；任务模式改由后台任务 + 轮询接管
-  // const abortRef = useRef<AbortController | null>(null);
   // 当前进行中的后台任务 id（同时写入 localStorage，切页/刷新后据此恢复）
   const taskIdRef = useRef<string | null>(null);
   // 前端轮询令牌：递增表示旧轮询作废（组件卸载或已开始新任务）
@@ -377,7 +427,6 @@ export function BookAgentPanel({
     return () => {
       aliveRef.current = false;
       pollTokenRef.current += 1;
-      // 原实现：abortRef.current?.abort();  ← 切页即中断 SSE
     };
   }, []);
 
@@ -413,7 +462,7 @@ export function BookAgentPanel({
 
   const ensureActive = useCallback(() => {
     if (activeKeyRef.current) return activeKeyRef.current;
-    startAgentMessage("orchestrator");
+    startAgentMessage("planner");
     return activeKeyRef.current as string;
   }, [startAgentMessage]);
 
@@ -566,6 +615,29 @@ export function BookAgentPanel({
                       },
                     ];
               return { ...m, tools: next };
+            });
+          },
+          // Agent 需要用户确认：把提问与候选项挂到最近一次工具步骤上，
+          // 由用户在下方自行点选（后端已暂停本轮，选定后作为新消息发回）。
+          ask_user: (data) => {
+            const payload = parseSSEPayload<{
+              question?: string;
+              options?: AskOption[];
+            }>(data);
+            const options = payload?.options || [];
+            if (!payload?.question || options.length === 0) return;
+            const ask = { question: payload.question, options };
+            const key = ensureActive();
+            mutateMessage(key, (m) => {
+              const tools = m.tools || [];
+              if (tools.length === 0) return m;
+              const last = tools.length - 1;
+              return {
+                ...m,
+                tools: tools.map((tool, index) =>
+                  index === last ? { ...tool, ask } : tool,
+                ),
+              };
             });
           },
           // 章节已写库（AI 保存成功），立即刷新章节列表，并清空流式草稿
@@ -758,6 +830,8 @@ export function BookAgentPanel({
       saveActiveBookAgentTask(bookId, newRequestId);
 
       try {
+        // 带上本书编辑过的各 Agent 提示词覆盖，留空的 key 后端使用内置版本
+        const promptOverrides = loadPromptOverrides(bookId);
         const started = await startBookAgentTask({
           prompt: text,
           bookId,
@@ -765,6 +839,9 @@ export function BookAgentPanel({
           baseUrl: config.url,
           apiKey: chosen.key,
           requestId: newRequestId,
+          ...(Object.keys(promptOverrides).length > 0
+            ? { prompts: promptOverrides }
+            : {}),
         });
         const taskId = started?.taskId || newRequestId;
         // 服务端若返回了不同的任务 id，把乐观插入的用户消息同步到该 runKey，
@@ -790,69 +867,6 @@ export function BookAgentPanel({
         activeKeyRef.current = null;
         clearActiveBookAgentTask(bookId);
       }
-
-      /* ===== 原实现（同步 SSE，已由后台任务 + 轮询替代，保留备查） =====
-      const abortController = new AbortController();
-      abortRef.current = abortController;
-      try {
-        // 端口由后端动态分配，统一通过 getApiUrl 拼接
-        const response = await fetch(getApiUrl("/api/book-agent"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-          body: JSON.stringify({
-            prompt: text,
-            bookId,
-            model: config.model,
-            baseUrl: config.url,
-            apiKey: chosen.key,
-            requestId: newRequestId,
-          }),
-          signal: abortController.signal,
-        });
-        if (!response.body) throw new Error("响应体为空");
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let sseBuffer = "";
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          sseBuffer += decoder.decode(value, { stream: true });
-          const { events, remaining } = parseSSEBuffer(sseBuffer);
-          sseBuffer = remaining;
-          if (events.length > 0) handleEvents(events);
-        }
-        finishActive("success");
-      } catch (error: any) {
-        if (error?.name === "AbortError") {
-          appendToMessage(ensureActive(), "\n\n[任务已取消]");
-          finishActive("abort");
-        } else {
-          console.error("AI 写书请求失败:", error);
-          appendToMessage(
-            ensureActive(),
-            `\n\n[错误] ${error?.message || String(error)}`,
-          );
-          finishActive("error");
-        }
-      } finally {
-        setStreaming(false);
-        setRequestId(null);
-        abortRef.current = null;
-        activeKeyRef.current = null;
-        // 刷新章节列表，让 AI 新写的章节（isAi=1）立即可见
-        await loadBookById(bookId);
-        const state = useWriterStore.getState();
-        const chapterId = state.currentChapter?.id;
-        if (
-          chapterId &&
-          state.book.chapters.some((chapter) => chapter.id === chapterId)
-        ) {
-          await state.setCurrentChapter(chapterId);
-        }
-      }
-      ===== 原实现结束 ===== */
     },
     [
       prompt,
@@ -866,19 +880,58 @@ export function BookAgentPanel({
     ],
   );
 
+  /**
+   * 用户在提问候选项里选定一项：收起候选项，并把该项的 value
+   * 作为新的用户指令发出去（后端据此开启新一轮任务）。
+   */
+  const chooseOption = useCallback(
+    (messageKey: string, toolKey: string, option: AskOption) => {
+      mutateMessage(messageKey, (m) => ({
+        ...m,
+        tools: (m.tools || []).map((tool) =>
+          tool.key === toolKey ? { ...tool, ask: undefined } : tool,
+        ),
+      }));
+      void handleSend(option.value);
+    },
+    [handleSend, mutateMessage],
+  );
+
+  /**
+   * 打开提示词编辑：用本书已保存的覆盖值初始化草稿，
+   * 首次打开时向后端拉取内置提示词作为预填内容。
+   */
+  const openPromptEditor = useCallback(() => {
+    const bookId = useWriterStore.getState().book?.id || "";
+    setPromptDrafts(loadPromptOverrides(bookId));
+    setPromptOpen(true);
+    if (Object.keys(promptDefaults).length > 0) return;
+    fetchBookAgentPrompts()
+      .then((prompts) => setPromptDefaults(prompts))
+      .catch((error) => {
+        console.error("加载内置提示词失败:", error);
+      });
+  }, [promptDefaults]);
+
+  /** 保存提示词草稿：留空的 Agent 视为使用内置提示词。 */
+  const applyPromptDrafts = useCallback(() => {
+    const bookId = useWriterStore.getState().book?.id || "";
+    const cleaned: Record<string, string> = {};
+    for (const [agent, value] of Object.entries(promptDrafts)) {
+      if (value.trim()) cleaned[agent] = value;
+    }
+    savePromptOverrides(bookId, cleaned);
+    setPromptDrafts(cleaned);
+    setPromptOpen(false);
+    antdMessage.success("提示词已保存，下次写书任务生效");
+  }, [promptDrafts]);
+
   const handleCancel = useCallback(() => {
     // 取消后台任务：服务端会推送 cancel 事件，前端轮询随之收尾
     const taskId = taskIdRef.current || requestId;
     if (taskId) {
       cancelBookAgentTask(taskId).catch(() => undefined);
     }
-    // 原实现：直接中止 SSE 连接
-    // if (requestId) {
-    //   fetch(getApiUrl(`/api/chat-cancel?requestId=${requestId}`), {
-    //     headers: getAuthHeaders(),
-    //   }).catch(() => undefined);
-    // }
-    // abortRef.current?.abort();
   }, [requestId]);
 
   /** 删除一段对话：用户提问 + 同一次运行的全部 Agent 步骤，含后端记录。 */
@@ -957,6 +1010,55 @@ export function BookAgentPanel({
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       {modalContextHolder}
+      <Modal
+        open={promptOpen}
+        title="提示词编辑"
+        width={760}
+        okText="保存"
+        cancelText="取消"
+        onOk={applyPromptDrafts}
+        onCancel={() => setPromptOpen(false)}
+      >
+        <Tabs
+          activeKey={promptTab}
+          onChange={setPromptTab}
+          items={PROMPT_AGENT_TABS.map((agent) => ({
+            key: agent,
+            label: agentLabel(agent),
+            children: (
+              <div className="flex flex-col gap-2">
+                <Input.TextArea
+                  value={promptDrafts[agent] ?? promptDefaults[agent] ?? ""}
+                  onChange={(event) =>
+                    setPromptDrafts((prev) => ({
+                      ...prev,
+                      [agent]: event.target.value,
+                    }))
+                  }
+                  autoSize={{ minRows: 12, maxRows: 20 }}
+                  placeholder="加载内置提示词中…"
+                />
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="small"
+                    onClick={() =>
+                      setPromptDrafts((prev) => ({
+                        ...prev,
+                        [agent]: promptDefaults[agent] ?? "",
+                      }))
+                    }
+                  >
+                    恢复默认
+                  </Button>
+                  <span className="text-xs text-theme-muted">
+                    仅对本书生效；留空表示使用内置提示词，保存后下次写书任务生效
+                  </span>
+                </div>
+              </div>
+            ),
+          }))}
+        />
+      </Modal>
       <div className="flex items-center gap-2 border-b border-theme-light px-4 py-2.5 shrink-0">
         <Button
           type="text"
@@ -968,6 +1070,15 @@ export function BookAgentPanel({
         />
         <span className="text-sm font-semibold text-theme-primary">AI写书</span>
         <div className="flex-1" />
+        <Button
+          type="text"
+          size="small"
+          icon={<SettingOutlined />}
+          title="编辑各 Agent 的系统提示词"
+          onClick={openPromptEditor}
+        >
+          提示词
+        </Button>
         {onClose && (
           <Button
             type="text"
@@ -1051,17 +1162,49 @@ export function BookAgentPanel({
                               title={`工具：${tool.name}`}
                               // 结果已由后端加工为多行可读文本，用 pre-wrap 保留换行并隐藏内部 id
                               description={
-                                tool.title ? (
-                                  <div className="whitespace-pre-wrap text-xs">
-                                    {tool.title}
-                                  </div>
-                                ) : tool.result ? (
-                                  <div className="whitespace-pre-wrap text-xs">
-                                    {clipToolResult(tool.result, 1000)}
-                                  </div>
-                                ) : (
-                                  "执行中…"
-                                )
+                                <div className="flex flex-col gap-1">
+                                  {tool.title ? (
+                                    <div className="whitespace-pre-wrap text-xs">
+                                      {tool.title}
+                                    </div>
+                                  ) : tool.result ? (
+                                    <div className="whitespace-pre-wrap text-xs">
+                                      {clipToolResult(tool.result, 1000)}
+                                    </div>
+                                  ) : (
+                                    <div className="text-xs">执行中…</div>
+                                  )}
+                                  {tool.ask && (
+                                    <div className="flex flex-col gap-1 rounded-md border border-theme-light p-2">
+                                      <span className="text-xs text-theme-muted">
+                                        {tool.ask.question}
+                                      </span>
+                                      {tool.ask.options.map((option, index) => (
+                                        <Button
+                                          key={`${option.value}-${index}`}
+                                          size="small"
+                                          className="w-full justify-start!"
+                                          onClick={() =>
+                                            chooseOption(
+                                              step.key,
+                                              tool.key,
+                                              option,
+                                            )
+                                          }
+                                        >
+                                          <span className="min-w-0 truncate">
+                                            {option.label}
+                                          </span>
+                                          {option.description && (
+                                            <span className="ml-2 shrink-0 text-xs text-theme-muted">
+                                              {option.description}
+                                            </span>
+                                          )}
+                                        </Button>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
                               }
                             />
                           ))}
@@ -1095,7 +1238,7 @@ export function BookAgentPanel({
         </div>
       )}
 
-      <div className="border-t border-theme-light px-4 py-3 shrink-0">
+      <div className="p-1 pb-2">
         <Sender
           value={prompt}
           onChange={setPrompt}

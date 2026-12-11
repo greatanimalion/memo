@@ -7,6 +7,8 @@ const doneEventText = event.DoneText
 type agentEvent = event.Agent
 type userMessageEvent = event.UserMessage
 type chapterSavedEvent = event.ChapterSaved
+type askUserEvent = event.AskUser
+type askOption = event.AskOption
 type toolResultEvent = event.ToolResult
 type bookAgentToolCallEvent = event.ToolCall
 

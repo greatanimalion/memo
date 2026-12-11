@@ -15,7 +15,7 @@ import (
 // 解析参数后交给 bookAgentRun 上带运行态的方法。
 type (
 	routeArgs struct {
-		Target string `json:"target" jsonschema:"description=目标 Agent 或 end,enum=orchestrator,enum=planner,enum=architect,enum=writer,enum=guard,enum=end"`
+		Target string `json:"target" jsonschema:"description=目标 Agent 或 end,enum=planner,enum=architect,enum=writer,enum=guard,enum=end"`
 	}
 	getBookInfoArgs struct {
 		BookID string `json:"bookId,omitempty" jsonschema:"description=书籍 ID，省略时使用当前书籍"`
@@ -31,10 +31,49 @@ type (
 		Order   int64  `json:"order,omitempty" jsonschema:"description=章节序号"`
 	}
 	updateChapterArgs struct {
-		ChapterID string `json:"chapterId" jsonschema:"description=章节 ID"`
+		ChapterID string `json:"chapterId" jsonschema:"description=章节 ID；用户用章节名指定时，先调用 find_chapters 搜索标题确定 ID"`
 		// 指针字段用于区分“未提供”与“提供空字符串”，保持原有的更新语义。
 		Title   *string `json:"title,omitempty" jsonschema:"description=新标题"`
 		Content *string `json:"content,omitempty" jsonschema:"description=新正文（Markdown）"`
+	}
+	findChaptersArgs struct {
+		Title  string `json:"title" jsonschema:"description=章节标题关键词（模糊匹配）"`
+		BookID string `json:"bookId,omitempty" jsonschema:"description=书籍 ID，省略时使用当前书籍"`
+	}
+	askUserArgs struct {
+		Question string   `json:"question" jsonschema:"description=要向用户确认的问题"`
+		Options  []string `json:"options" jsonschema:"description=候选项（2-4 个），由用户从中选择"`
+	}
+	saveBackgroundArgs struct {
+		BookID    string `json:"bookId,omitempty" jsonschema:"description=书籍 ID，省略时使用当前书籍"`
+		Genre     string `json:"genre,omitempty" jsonschema:"description=题材，例如：仙侠、科幻、悬疑"`
+		Theme     string `json:"theme,omitempty" jsonschema:"description=主题，本书想表达的核心"`
+		Era       string `json:"era,omitempty" jsonschema:"description=时代背景"`
+		Worldview string `json:"worldview,omitempty" jsonschema:"description=世界观设定（力量体系、社会规则等）"`
+		Setting   string `json:"setting,omitempty" jsonschema:"description=故事发生的主要地域与设定"`
+		Tone      string `json:"tone,omitempty" jsonschema:"description=整体基调，例如：冷峻、热血、诙谐"`
+		Synopsis  string `json:"synopsis,omitempty" jsonschema:"description=全书梗概"`
+	}
+	saveCharacterArgs struct {
+		BookID      string `json:"bookId,omitempty" jsonschema:"description=书籍 ID，省略时使用当前书籍"`
+		Name        string `json:"name" jsonschema:"description=角色姓名，同名视为同一角色"`
+		Importance  string `json:"importance,omitempty" jsonschema:"description=重要度：main/support/bit"`
+		Role        string `json:"role,omitempty" jsonschema:"description=角色定位，例如：主角、师父、反派"`
+		Gender      string `json:"gender,omitempty" jsonschema:"description=性别"`
+		Age         string `json:"age,omitempty" jsonschema:"description=年龄"`
+		Appearance  string `json:"appearance,omitempty" jsonschema:"description=外貌"`
+		Personality string `json:"personality,omitempty" jsonschema:"description=性格"`
+		Background  string `json:"background,omitempty" jsonschema:"description=背景经历"`
+		Goal        string `json:"goal,omitempty" jsonschema:"description=目标与动机"`
+		Profile     string `json:"profile,omitempty" jsonschema:"description=人物简介"`
+		Overwrite   bool   `json:"overwrite,omitempty" jsonschema:"description=是否覆盖已存在的字段；默认只补空字段"`
+	}
+	saveOutlineArgs struct {
+		BookID    string `json:"bookId,omitempty" jsonschema:"description=书籍 ID，省略时使用当前书籍"`
+		Level     string `json:"level,omitempty" jsonschema:"description=大纲层级：book（总纲）/volume（卷纲）/chapter（章纲）"`
+		Title     string `json:"title" jsonschema:"description=大纲节点标题，同层级同标题视为同一条"`
+		Content   string `json:"content,omitempty" jsonschema:"description=大纲正文（Markdown）"`
+		SortOrder int64  `json:"sortOrder,omitempty" jsonschema:"description=排序序号，越小越靠前"`
 	}
 	getCharactersArgs struct {
 		Importance string `json:"importance,omitempty" jsonschema:"description=可选，按重要度过滤：main/support/bit"`
@@ -65,7 +104,7 @@ func newBookToolRegistry(r *bookAgentRun) *tools.Registry {
 			func(_ context.Context, args getBookInfoArgs) (string, error) {
 				return r.toolGetBookInfo(args)
 			})).SetType(tools.ToolTypeFind).SetPreview(previewBookInfo).SetPreviewTitle(bookInfoTitle),
-		tools.Must(tools.NewTool[getChapterArgs]("get_chapter", "读取指定章节的完整正文；省略 chapterId 时返回当前书籍最后一章",
+		tools.Must(tools.NewTool[getChapterArgs]("get_chapter", "读取指定章节的完整正文；指定 chapterId，省略时读取当前处理/已定位的章节，否则返回最后一章",
 			func(_ context.Context, args getChapterArgs) (string, error) {
 				return r.toolGetChapter(args)
 			})).SetType(tools.ToolTypeFind).SetPreview(previewBookChapter).SetPreviewTitle(bookChapterTitle),
@@ -74,10 +113,31 @@ func newBookToolRegistry(r *bookAgentRun) *tools.Registry {
 			func(_ context.Context, args saveChapterArgs) (string, error) {
 				return r.toolSaveChapter(args)
 			})).SetType(tools.ToolTypeWrite).SetExclusive(true).SetPreview(previewChapterOpResult),
-		tools.Must(tools.NewTool[updateChapterArgs]("update_chapter", "更新已有章节的标题或正文",
+		tools.Must(tools.NewTool[updateChapterArgs]("update_chapter", "更新已有章节的标题或正文；可用 chapterId，或用 chapterTitle 按章节名定位",
 			func(_ context.Context, args updateChapterArgs) (string, error) {
 				return r.toolUpdateChapter(args)
 			})).SetType(tools.ToolTypeWrite).SetExclusive(true).SetPreview(previewChapterOpResult),
+		tools.Must(tools.NewTool[findChaptersArgs]("find_chapters", "按章节标题在数据库里搜索章节，返回章节 ID、标题与序号；用户用章节名指代某一章时，先用它确定 chapterId",
+			func(_ context.Context, args findChaptersArgs) (string, error) {
+				return r.toolFindChapters(args)
+			})).SetType(tools.ToolTypeFind).SetExclusive(true),
+		tools.Must(tools.NewTool[askUserArgs]("ask_user", "信息不确定时向用户提问并给出候选项，由用户自行选择；调用后本轮暂停等待回答",
+			func(_ context.Context, args askUserArgs) (string, error) {
+				return r.toolAskUser(args)
+			})).SetType(tools.ToolTypeControl).SetExclusive(true),
+		// 设定类工具：Architect 用它们把背景 / 人物 / 大纲真正落库。
+		tools.Must(tools.NewTool[saveBackgroundArgs]("save_book_background", "保存故事背景设定（题材、主题、时代、世界观、地域设定、基调、梗概），只覆盖显式给出的字段",
+			func(_ context.Context, args saveBackgroundArgs) (string, error) {
+				return r.toolSaveBookBackground(args)
+			})).SetType(tools.ToolTypeWrite).SetExclusive(true),
+		tools.Must(tools.NewTool[saveCharacterArgs]("save_character", "按姓名保存人物设定；已存在的角色默认只补空字段，overwrite=true 时整体覆盖",
+			func(_ context.Context, args saveCharacterArgs) (string, error) {
+				return r.toolSaveCharacter(args)
+			})).SetType(tools.ToolTypeWrite).SetExclusive(true),
+		tools.Must(tools.NewTool[saveOutlineArgs]("save_outline", "保存大纲节点（book 总纲 / volume 卷纲 / chapter 章纲）；同层级同标题视为同一条，存在则更新正文",
+			func(_ context.Context, args saveOutlineArgs) (string, error) {
+				return r.toolSaveOutline(args)
+			})).SetType(tools.ToolTypeWrite).SetExclusive(true),
 		tools.Must(tools.NewTool[getCharactersArgs]("get_characters", "获取本书全部人物信息（已省略头像、图片、内部 ID 等无用字段）",
 			func(_ context.Context, args getCharactersArgs) (string, error) {
 				return r.toolGetCharacters(args)

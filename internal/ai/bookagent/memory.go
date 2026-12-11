@@ -12,27 +12,18 @@ import (
 	"memo/internal/ai/config"
 )
 
-// captureHandoff 记录节点的结构化结果。orchestrator 仅接收 Summary；
-// 下游工作节点接收完整的 Output。
+// captureHandoff 记录节点输出，供 Guard 在正文未落库时兜底使用。
 func (r *bookAgentRun) captureHandoff(node, content string) {
 	content = strings.TrimSpace(content)
 	if content == "" {
 		return
-	}
-	kind := node
-	if node == "orchestrator" {
-		kind = "dispatch"
-	}
-	summary := content
-	if len([]rune(summary)) > 400 {
-		summary = string([]rune(summary)[:400]) + "..."
 	}
 	// 各角色的结构化产物写进黑板，供后续节点/轮次共享。
 	if node == "architect" {
 		r.board.Plan = content
 		r.persistBoard()
 	}
-	r.handoff = agentHandoff{From: node, Kind: kind, Summary: summary, Output: content}
+	r.lastAgentOutput = content
 }
 
 func (r *bookAgentRun) appendProgress(item string) {
@@ -112,7 +103,7 @@ func (r *bookAgentRun) persistBoard() {
 // recordAgentAction 记录本 Agent 刚执行完的工具结果，供上下文重建后回忆。
 // 例如 Writer 保存过某章后，下一轮仍能看到“save_chapter：第1章已保存”。
 func (r *bookAgentRun) recordAgentAction(name, preview string) {
-	if name == "route" || r.activeAgentKey == "" {
+	if name == "route" || r.currentAgent == "" {
 		return
 	}
 	if r.agentActions == nil {
@@ -123,7 +114,7 @@ func (r *bookAgentRun) recordAgentAction(name, preview string) {
 		return
 	}
 	line := fmt.Sprintf("- %s：%s", name, text)
-	actions := r.agentActions[r.activeAgentKey]
+	actions := r.agentActions[r.currentAgent]
 	for _, old := range actions {
 		if old == line {
 			return
@@ -133,7 +124,7 @@ func (r *bookAgentRun) recordAgentAction(name, preview string) {
 	if len(actions) > prompts.MaxAgentActions {
 		actions = actions[len(actions)-prompts.MaxAgentActions:]
 	}
-	r.agentActions[r.activeAgentKey] = actions
+	r.agentActions[r.currentAgent] = actions
 }
 
 // recordSharedContext 记录关键产出摘要，供所有 Agent 共享（公共上下文）。
@@ -161,16 +152,16 @@ func (r *bookAgentRun) compactMemoryForWindow() {
 	if window <= 0 {
 		return
 	}
-	used := memoryLinesTokens(r.agentActions[r.activeAgentKey]) + memoryLinesTokens(r.sharedContext)
+	used := memoryLinesTokens(r.agentActions[r.currentAgent]) + memoryLinesTokens(r.sharedContext)
 	if used <= window {
 		return
 	}
 	// 先压缩当前 Agent 自己的记忆，保留最近 12 条。
-	if compacted, ok := compactMemoryLines(r.agentActions[r.activeAgentKey], 12); ok {
-		r.agentActions[r.activeAgentKey] = compacted
-		log.Printf("BookAgent 压缩 %s 私有记忆：约 %d tokens（上限 %d）", r.activeAgentKey, used, window)
+	if compacted, ok := compactMemoryLines(r.agentActions[r.currentAgent], 12); ok {
+		r.agentActions[r.currentAgent] = compacted
+		log.Printf("BookAgent 压缩 %s 私有记忆：约 %d tokens（上限 %d）", r.currentAgent, used, window)
 	}
-	used = memoryLinesTokens(r.agentActions[r.activeAgentKey]) + memoryLinesTokens(r.sharedContext)
+	used = memoryLinesTokens(r.agentActions[r.currentAgent]) + memoryLinesTokens(r.sharedContext)
 	// 仍超限时压缩公共记忆，保留最近 24 条。
 	if used > window {
 		if compacted, ok := compactMemoryLines(r.sharedContext, 24); ok {

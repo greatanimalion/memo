@@ -235,13 +235,13 @@ func TestRunAgentToolLoop(t *testing.T) {
 	}
 
 	first := decodeSent(t, bodies[0])
-	if len(first.Tools) != 14 {
-		t.Fatalf("first round sent %d tools, want 14", len(first.Tools))
+	if len(first.Tools) != 15 {
+		t.Fatalf("first round sent %d tools, want 15", len(first.Tools))
 	}
 	wantTools := []string{
 		"get_time", "write_diary", "get_memory",
 		"write_memory", "read_memory", "find_memory_by_title", "rename_memory", "star_memory",
-		"list_books", "list_chapters", "read_chapter", "read_chapters", "create_chapter", "update_chapter",
+		"list_books", "list_chapters", "read_chapter", "read_chapters", "create_chapter", "find_chapters", "update_chapter",
 	}
 	for i, name := range wantTools {
 		if first.Tools[i].Function.Name != name {

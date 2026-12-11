@@ -24,6 +24,9 @@ type BookAgentRequest struct {
 	BaseURL   string `json:"baseUrl"`
 	APIKey    string `json:"apiKey"`
 	RequestID string `json:"requestId"`
+	// Prompts 是前端编辑过的各 Agent 系统提示词覆盖（key 为节点名：
+	// planner/architect/writer/guard），留空的 key 使用内置提示词。
+	Prompts map[string]string `json:"prompts,omitempty"`
 }
 
 // 由显式 route 工具驱动的多 Agent， 写作工作流，并向客户端流式推送 SSE 事件。
@@ -36,10 +39,11 @@ func RunBookAgent(parent context.Context, req BookAgentRequest, sse agent.Emitte
 	}
 
 	run := &bookAgentRun{
-		client: llm.NewClient(config.ResolveRequest(req.Model, req.BaseURL), req.APIKey, "", 0.7),
-		sse:    sse,
-		prompt: req.Prompt,
-		bookID: req.BookID,
+		client:          llm.NewClient(config.ResolveRequest(req.Model, req.BaseURL), req.APIKey, "", 0.7),
+		sse:             sse,
+		prompt:          req.Prompt,
+		bookID:          req.BookID,
+		promptOverrides: req.Prompts,
 	}
 	run.run(ctx)
 }
@@ -63,15 +67,17 @@ func (r *bookAgentRun) run(ctx context.Context) {
 	r.refreshCommonContext()
 	r.initConversation()
 	r.historySummary = r.buildHistoryContext()
-	if maxOrder, err := store.GetMaxChapterOrder(r.bookID); err == nil && maxOrder > 0 {
+	if maxOrder, err := store.GetMaxChapterOrder(r.bookID); err == nil {
 		r.chapterOffset = int(maxOrder)
+	} else if metas, listErr := store.GetChapterMetaByBookID(r.bookID); listErr == nil {
+		// 兜底：序号查询失败时用章节数近似，避免续写又从第 1 章开始覆盖旧章。
+		r.chapterOffset = len(metas)
 	}
-	// 流程从 Planner 开始：先拆解用户需求，再把控制权交给 Orchestrator
-	// 统一分发。Orchestrator 仍保留兜底纠偏职责。
+	// 流程由 Planner 中枢驱动：首轮拆解需求，之后每轮核对进度并选择分支；
+	// architect → planner、writer → guard、guard → planner 都是调度层强制的固定边。
 	r.currentPhase = "planner"
 	r.currentAgent = "planner"
 	r.stepCount = 0
-	r.handoff = agentHandoff{From: "user", Kind: "task", Summary: r.prompt, Output: r.prompt}
 
 	node := "planner"
 	status := "done"
@@ -140,6 +146,12 @@ func (r *bookAgentRun) run(ctx context.Context) {
 				})
 			}
 			r.saveMessages()
+			// 本轮已向用户提问（候选项已推送前端）：到此收尾，
+			// 等用户选定后再发起新一轮任务，避免模型自行猜测。
+			if r.awaitingInput {
+				exhausted = false
+				break
+			}
 			// 工具轮也计入无进展检测：避免模型反复调用工具却不推进章节。
 			if !r.trackStall() {
 				status = "error"
@@ -199,6 +211,13 @@ func (r *bookAgentRun) run(ctx context.Context) {
 			r.refreshCommonContext()
 			node = "writer"
 			continue
+		}
+
+		// Planner 的编排计划里没有章纲规划步骤时跳过 architect
+		// （修改 / 润色已有章节、直接写短文或剧本）。
+		if node == "architect" && r.skipArchitect() {
+			r.sse.Write("message", "\n[调度] 本轮编排无章纲规划步骤，跳过 architect\n")
+			node = "writer"
 		}
 
 		r.currentAgent = node

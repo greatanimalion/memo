@@ -9,7 +9,10 @@ import (
 )
 
 // OutlineChapter 是从 Architect 章纲解析出的单个章节。
+// Order 是本章在全书中的绝对序号（1 起），续写时由 Architect 从「已有章节数 + 1」
+// 开始编号，保证章节号与章纲一一对齐。
 type OutlineChapter struct {
+	Order             int64
 	Title             string
 	Summary           string
 	Characters        []string
@@ -67,15 +70,26 @@ func (c WritingConstraints) Text() string {
 }
 
 // BookBrief 是 Planner 拆解用户需求后的结构化任务书。
+// Intent 区分任务类型：write 表示新建/续写章节，edit 表示修改已有章节。
 type BookBrief struct {
+	Intent string `json:"intent"`
+	// WorkType 是作品/任务类型：novel（长篇）、short（短篇）、article（文章）、
+	// script（剧本）、polish（润色）、edit（修改）、outline（只要架构大纲）。
+	WorkType string `json:"workType"`
+	// Pipeline 是 Planner 编排的节点执行顺序，取值只能是
+	// architect / writer / guard 的子集，有写作步骤时以 guard 结尾。
+	Pipeline []string `json:"pipeline"`
+	// 修改类任务（intent=edit）的目标章节与修改要求。
+	TargetChapterID    string `json:"targetChapterId"`
+	TargetChapterTitle string `json:"targetChapterTitle"`
+	EditInstruction    string `json:"editInstruction"`
+
 	Genre           string   `json:"genre"`
+	// Style 只记录用户明确要求的文风；整体结构、视角等创作设定
+	// 由 Architect 决定，不在任务书里。
+	Style           string   `json:"style"`
 	Chapters        int      `json:"chapters"`
 	WordsPerChapter int      `json:"wordsPerChapter"`
-	Structure       string   `json:"structure"`
-	Style           string   `json:"style"`
-	POV             string   `json:"pov"`
-	CoreConflict    string   `json:"coreConflict"`
-	Themes          []string `json:"themes"`
 	Constraints     []string `json:"constraints"`
 	Tasks           []string `json:"tasks"`
 }
@@ -131,6 +145,7 @@ type ArchitectCharacter struct {
 
 // ArchitectChapter 是 Architect 输出的章纲（含功能槽位）。
 type ArchitectChapter struct {
+	Order             int64    `json:"order"`
 	Title             string   `json:"title"`
 	Summary           string   `json:"summary"`
 	Characters        []string `json:"characters"`
@@ -142,11 +157,18 @@ type ArchitectChapter struct {
 }
 
 // ArchitectPlan 是 Architect 的结构化规划结果。
+// 其中 Structure / Style / POV / CoreConflict / Themes 是创作设定，
+// 由 Architect 决定（Planner 不越权决定），并写入本次任务的公共记忆。
 type ArchitectPlan struct {
-	Core       string               `json:"core"`
-	Synopsis   string               `json:"synopsis"`
-	Characters []ArchitectCharacter `json:"characters"`
-	Chapters   []ArchitectChapter   `json:"chapters"`
+	Core         string               `json:"core"`
+	Synopsis     string               `json:"synopsis"`
+	Structure    string               `json:"structure"`
+	Style        string               `json:"style"`
+	POV          string               `json:"pov"`
+	CoreConflict string               `json:"coreConflict"`
+	Themes       []string             `json:"themes"`
+	Characters   []ArchitectCharacter `json:"characters"`
+	Chapters     []ArchitectChapter   `json:"chapters"`
 }
 
 // CastMember 是本章被激活的角色 Agent。
@@ -218,6 +240,7 @@ func ParseArchitectPlan(content string) (ArchitectPlan, []OutlineChapter) {
 			continue
 		}
 		chapters = append(chapters, OutlineChapter{
+			Order:             c.Order,
 			Title:             title,
 			Summary:           strings.TrimSpace(c.Summary),
 			Characters:        TrimList(c.Characters),

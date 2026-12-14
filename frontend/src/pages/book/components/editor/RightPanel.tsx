@@ -33,6 +33,7 @@ const RightPanel: React.FC<RightPanelProps> = ({ isBookScreen }) => {
   const book = useWriterStore((s) => s.book);
   const currentChapter = useWriterStore((s) => s.currentChapter);
   const setCurrentChapter = useWriterStore((s) => s.setCurrentChapter);
+  const requestSearchJump = useWriterStore((s) => s.requestSearchJump);
   const setSelectedVolumeId = useWriterStore((s) => s.setSelectedVolumeId);
   const editorSettings = useWriterStore((s) => s.editorSettings);
   const setEditorFont = useWriterStore((s) => s.setEditorFont);
@@ -314,6 +315,12 @@ const RightPanel: React.FC<RightPanelProps> = ({ isBookScreen }) => {
                           if (item.volumeId) {
                             setSelectedVolumeId(item.volumeId);
                           }
+                          // 先登记定位请求，切换到目标章节后由编辑器完成跳转与高亮
+                          requestSearchJump({
+                            chapterId: item.chapterId,
+                            keyword: item.keyword,
+                            position: item.position,
+                          });
                           setCurrentChapter(item.chapterId);
                           setSearchModalOpen(false);
                         }}

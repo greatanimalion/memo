@@ -387,3 +387,50 @@ body::-webkit-scrollbar {
   --bn-shadow-medium: 0 4px 12px var(--border-light);
   --bn-shadow-light: 0 2px 6px var(--border-light);
 }
+
+/* ============================================================
+   章节编辑器（精简 BlockNote）
+   去掉 BlockNote 自带的块间距/内边距，让正文继承稿纸排版
+   （字体、字号、行高由 EditorArea 的 editorStyle 注入）
+   ============================================================ */
+
+.plain-bn .bn-container,
+.plain-bn .bn-editor {
+  background: transparent;
+  padding: 0;
+  min-height: 100%;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.plain-bn .bn-block-outer,
+.plain-bn .bn-block,
+.plain-bn .bn-block-group,
+.plain-bn .bn-block-inner {
+  margin: 0 !important;
+  padding: 0 !important;
+  /* BlockNote 默认给块写了 line-height:1.5，会让行高与稿纸横线错位 */
+  line-height: inherit !important;
+}
+
+.plain-bn .bn-block-content,
+.plain-bn .bn-block-content[data-content-type="paragraph"] {
+  padding: 0 !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+}
+
+/* 保留段首空格/制表符，否则缩进会被 HTML 折叠掉 */
+.plain-bn .bn-inline-content {
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+
+.plain-bn .bn-editor .ProseMirror {
+  padding: 0;
+}

@@ -87,6 +87,10 @@ interface WriterState {
   aiPanelOpen: boolean
   // 章节内容被整体替换（如版本恢复）时自增，EditorArea 据此重新灌入正文
   contentReloadKey: number
+  // 全文检索跨章节跳转请求：EditorArea 在目标章节加载后定位到匹配位置
+  searchJump: { id: number; chapterId: string; keyword: string; position: number } | null
+
+  requestSearchJump: (payload: { chapterId: string; keyword: string; position: number }) => void
 
   loadBookById: (id: string) => Promise<boolean>
   saveBook: () => Promise<void>
@@ -135,6 +139,7 @@ export const useWriterStore = create<WriterState>((set, get) => ({
   editorBg: loadEditorSettings()?.editorBg ?? null,
   aiPanelOpen: false,
   contentReloadKey: 0,
+  searchJump: null,
 
   loadBookById: async (id: string) => {
     try {
@@ -410,6 +415,9 @@ export const useWriterStore = create<WriterState>((set, get) => ({
         : state.currentChapter
     }))
   },
+
+  requestSearchJump: ({ chapterId, keyword, position }) =>
+    set({ searchJump: { id: Date.now(), chapterId, keyword, position } }),
 
   setEditorFont: (fontFamily) =>
     set((state) => {

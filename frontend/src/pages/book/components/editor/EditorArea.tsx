@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+﻿import React, { useCallback, useRef, useState } from "react";
 import { useWriterStore } from "@renderer/store/useWriterStore";
-import { Button, message } from "antd";
+import { Button, Input, Popover, message } from "antd";
 import {
   ExpandOutlined,
   CompressOutlined,
@@ -8,33 +8,17 @@ import {
   CloudOutlined,
   CloudDownloadOutlined,
   FormatPainterOutlined,
+  SearchOutlined,
+  UpOutlined,
+  DownOutlined,
 } from "@ant-design/icons";
 import useAppStore from "@renderer/store/app";
-
-import { LexicalComposer } from "@lexical/react/LexicalComposer";
-import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
-import { ContentEditable } from "@lexical/react/LexicalContentEditable";
-import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
-import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
-import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import {
-  $getRoot,
-  $createParagraphNode,
-  $createTextNode,
-  $getSelection,
-  $isRangeSelection,
-  $isTextNode,
-  $isParagraphNode,
-  EditorState,
-  KEY_TAB_COMMAND,
-  KEY_ENTER_COMMAND,
-  COMMAND_PRIORITY_LOW,
-} from "lexical";
 import { debounce, validateSafeName } from "@renderer/utils";
-import { Chapter } from "@type";
 import { FontFamily } from "@renderer/types/common";
-import TypingDetectorPlugin from "@renderer/components/TypingDetectorPlugin";
+import { markTyping } from "@renderer/store/useUsageStore";
+import PlainBlockNoteEditor, {
+  type PlainBlockNoteHandle,
+} from "@renderer/components/PlainBlockNoteEditor";
 
 const fontFamilyMap: Record<FontFamily, string> = {
   sans: "sans-serif",
@@ -43,186 +27,18 @@ const fontFamilyMap: Record<FontFamily, string> = {
   kaiti: '"KaiTi", "STKaiti", serif',
   songti: '"SimSun", "STSong", serif',
 };
-// ========== 内层组件：所有依赖 LexicalComposer Context 的逻辑 ==========
-const LexicalEditorContent: React.FC<{
-  currentChapter: Chapter | null;
-  updateChapterContent: (id: string, content: string) => void;
-  setLineCount: (count: number) => void;
-  setColumn: (col: number) => void;
-  editorStyle: React.CSSProperties;
-  scrollContainerRef: React.RefObject<HTMLDivElement | null>;
-  autoFormatRef: React.MutableRefObject<(() => void) | null>;
-}> = ({ currentChapter, updateChapterContent, setLineCount, setColumn, editorStyle, scrollContainerRef, autoFormatRef }) => {
-  const [editor] = useLexicalComposerContext();
-  const contentReloadKey = useWriterStore((s) => s.contentReloadKey);
-  useEffect(() => {
-    if (!editor || !currentChapter) return;
-    // 打上 programmatic 标签，TypingDetectorPlugin 会据此跳过本次整体灌入
-    editor.update(() => {
-      const root = $getRoot();
-      root.clear(); // 清空当前内容
-      // 按 \n 拆分建多个 ParagraphNode，保留段落结构
-      // （content 来自 getTextContent()，多段落以 \n 分隔）
-      // 先 trim 末尾 \n：Lexical 每段 getTextContent() 末尾都加 \n，
-      // 不 trim 会导致每次切换章节累积 1 个空行
-      const text = currentChapter.content.replace(/\n+$/, "");
-      const lines = text.split("\n");
-      for (const line of lines) {
-        const p = $createParagraphNode();
-        p.append($createTextNode(line));
-        root.append(p);
-      }
-    }, { tag: "programmatic" });
-  }, [editor, currentChapter?.id, contentReloadKey]);
-
-  // Tab 键插入制表符
-  useEffect(() => {
-    if (!editor) return;
-    return editor.registerCommand(
-      KEY_TAB_COMMAND,
-      (event: KeyboardEvent) => {
-        event.preventDefault();
-        editor.update(() => {
-          const selection = $getSelection();
-          if ($isRangeSelection(selection)) {
-            selection.insertText("\t");
-          }
-        });
-        return true;
-      },
-      COMMAND_PRIORITY_LOW,
-    );
-  }, [editor]);
-
-  // Enter 换行时自动插入 tab 缩进，并保持滚动位置不跳
-  useEffect(() => {
-    if (!editor) return;
-    return editor.registerCommand(
-      KEY_ENTER_COMMAND,
-      (event: KeyboardEvent | null) => {
-
-        let ok = false;
-        editor.getEditorState().read(() => {
-          const selection = $getSelection();
-          if ($isRangeSelection(selection)) {
-            const anchor = selection.anchor.getNode();
-            if ($isTextNode(anchor)) ok = true;
-          }
-        });
-        if (!ok) return false;
-
-        event?.preventDefault();
-
-        editor.update(() => {
-          const selection = $getSelection();
-          if (!$isRangeSelection(selection)) return;
-
-          const anchorNode = selection.anchor.getNode();
-          if (!$isTextNode(anchorNode)) return;
-          const offset = selection.anchor.offset;
-
-          const textContent = anchorNode.getTextContent();
-          const textBefore = textContent.slice(0, offset);
-          const textAfter = textContent.slice(offset);
-
-          anchorNode.setTextContent(textBefore);
-
-          const parent = anchorNode.getParent();
-          if (parent) {
-            const newParagraph = $createParagraphNode();
-            const tabText = $createTextNode("\t");
-            const remainText = $createTextNode(textAfter);
-            newParagraph.append(tabText, remainText);
-            parent.insertAfter(newParagraph);
-            remainText.select(0, 0);
-          }
-        });
-
-
-        return true;
-      },
-      COMMAND_PRIORITY_LOW,
-    );
-  }, [editor, scrollContainerRef]);
-
-  // 一键排版：点击时逐段去掉首尾空白（含全角空格、制表符），再统一缩进四个空格
-  useEffect(() => {
-    if (!editor) return;
-    autoFormatRef.current = () => {
-      let formatted = "";
-      editor.update(() => {
-        const lines: string[] = [];
-        for (const node of $getRoot().getChildren()) {
-          if (!$isParagraphNode(node)) continue;
-          const text = node
-            .getTextContent()
-            .replace(/^[\s\u3000]+/, "")
-            .replace(/[\s\u3000]+$/, "");
-          const line = text ? `    ${text}` : "";
-          node.clear();
-          node.append($createTextNode(line));
-          lines.push(line);
-        }
-        formatted = lines.join("\n");
-      });
-      // 立即落库：切换章节会重新从后端拉取正文，不能只等 OnChange 的防抖保存
-      if (currentChapter?.id) {
-        updateChapterContent(currentChapter.id, formatted);
-        if (!useWriterStore.getState().autoSave) {
-          void useWriterStore.getState().saveCurrentChapter();
-        }
-      }
-    };
-    return () => {
-      autoFormatRef.current = null;
-    };
-  }, [editor, autoFormatRef, currentChapter, updateChapterContent]);
-
-  const handleLexicalChange = useCallback(
-    debounce((editorState: EditorState) => {
-      editorState.read(() => {
-        const root = $getRoot();
-        // 关键：不能用 root.getTextContent()！
-        // Lexical 的 ElementNode.getTextContent() 在非末尾块级子节点后
-        // 加 DOUBLE_LINE_BREAK（\n\n），会导致段落翻倍累积。
-        // 改为手动遍历 ParagraphNode，用单 \n join，保证段落间单换行。
-        const paragraphs = root.getChildren();
-        const text = paragraphs.map((p) => p.getTextContent()).join("\n");
-        if (currentChapter?.id) {
-          updateChapterContent(currentChapter.id, text);
-        }
-        // 更新行列信息（供底部状态栏使用）
-        const lines = text.split("\n");
-        setLineCount(lines.length || 1);
-        setColumn(lines[lines.length - 1]?.length + 1 || 1);
-      });
-    }, 500),
-    [currentChapter, updateChapterContent, setLineCount, setColumn],
-  );
-
-  return (
-    <>
-      <RichTextPlugin
-        contentEditable={
-          <ContentEditable className="w-full min-h-full outline-none resize-none" style={editorStyle} />
-        }
-        ErrorBoundary={LexicalErrorBoundary}
-      />
-      <HistoryPlugin />
-      <OnChangePlugin onChange={handleLexicalChange} />
-      <TypingDetectorPlugin />
-    </>
-  );
-};
 
 const EditorArea: React.FC = () => {
   const [lineCount, setLineCount] = useState(1);
   const [column, setColumn] = useState(1);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleValue, setTitleValue] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [findText, setFindText] = useState("");
+  const [replaceText, setReplaceText] = useState("");
+  const [matchIndex, setMatchIndex] = useState(-1);
   const titleInputRef = useRef<HTMLInputElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const autoFormatRef = useRef<(() => void) | null>(null);
+  const plainEditorRef = useRef<PlainBlockNoteHandle | null>(null);
   const editorSettings = useWriterStore((s) => s.editorSettings);
   const editorBg = useWriterStore((s) => s.editorBg);
   const autoSave = useWriterStore((s) => s.autoSave);
@@ -230,8 +46,10 @@ const EditorArea: React.FC = () => {
   const updateChapterContent = useWriterStore((s) => s.updateChapterContent);
   const updateChapterTitle = useWriterStore((s) => s.updateChapterTitle);
   const currentChapter = useWriterStore((s) => s.currentChapter);
+  const contentReloadKey = useWriterStore((s) => s.contentReloadKey);
+  const searchJump = useWriterStore((s) => s.searchJump);
   const appStore = useAppStore();
-  
+
   const LINE_HEIGHT_PX = Math.round(editorSettings.fontSize * editorSettings.lineHeight);
   const LINE_COLOR = "#343434"; // 或从主题读取
 
@@ -251,7 +69,6 @@ const EditorArea: React.FC = () => {
     whiteSpace: "pre-wrap",
     tabSize: 4,
   };
-
 
   const isDarkBg =
     editorBg?.type === "color" && ["#1e1e2e"].includes(editorBg.value);
@@ -276,18 +93,71 @@ const EditorArea: React.FC = () => {
     setEditingTitle(false);
   };
 
-  const initialConfig = {
-    namespace: "BookEditor",
-    theme: {
-      paragraph: "editor-paragraph",
-      text: {
-        bold: "editor-text-bold",
-        italic: "editor-text-italic",
-        underline: "editor-text-underline",
-        strikethrough: "editor-text-strikethrough",
-      },
-    },
-    onError: (error: Error) => console.error(error),
+  const updateCounters = (text: string) => {
+    const lines = text.split("\n");
+    setLineCount(lines.length || 1);
+    setColumn(lines[lines.length - 1]?.length + 1 || 1);
+  };
+
+  // 编辑正文：防抖落库 + 更新底部行列信息
+  const handleTextChange = useCallback(
+    debounce((text: string) => {
+      if (currentChapter?.id) {
+        updateChapterContent(currentChapter.id, text);
+      }
+      updateCounters(text);
+    }, 500),
+    [currentChapter?.id, updateChapterContent],
+  );
+
+  // 一键排版：立即落库，不等防抖（切换章节会重新从后端拉取正文）
+  const handleAutoFormat = () => {
+    const text = plainEditorRef.current?.autoFormat();
+    if (!text || !currentChapter?.id) return;
+    updateChapterContent(currentChapter.id, text);
+    updateCounters(text);
+    if (!useWriterStore.getState().autoSave) {
+      void useWriterStore.getState().saveCurrentChapter();
+    }
+  };
+
+  // 当前正文：优先取编辑器内的最新内容，避免防抖落库的延迟
+  const readCurrentText = () =>
+    plainEditorRef.current?.getText() ?? currentChapter?.content ?? "";
+
+  const matchCount = (() => {
+    if (!searchOpen || !findText) return 0;
+    return plainEditorRef.current?.countMatches(findText) ?? 0;
+  })();
+
+  // 跳到第 index 个匹配（循环），并选中/滚动到可视区域
+  const jumpToMatch = (index: number) => {
+    if (!findText || !matchCount) return;
+    const next = ((index % matchCount) + matchCount) % matchCount;
+    setMatchIndex(next);
+    plainEditorRef.current?.jumpToMatch(findText, next);
+  };
+
+  // 全文替换：替换后立即落库，手动保存模式下顺带保存
+  const handleReplaceAll = () => {
+    if (!findText) return;
+    const text = readCurrentText();
+    const count = text.split(findText).length - 1;
+    if (!count) {
+      message.info("没有找到匹配的内容");
+      return;
+    }
+    const next = text.split(findText).join(replaceText);
+    plainEditorRef.current?.setText(next);
+    setMatchIndex(-1);
+    if (currentChapter?.id) {
+      updateChapterContent(currentChapter.id, next);
+      updateCounters(next);
+      if (!useWriterStore.getState().autoSave) {
+        void useWriterStore.getState().saveCurrentChapter();
+      }
+    }
+    message.success(`已替换 ${count} 处`);
   };
 
   return (
@@ -328,11 +198,85 @@ const EditorArea: React.FC = () => {
               size="small"
               type="text"
               icon={<FormatPainterOutlined className="text-sm" />}
-              onClick={() => autoFormatRef.current?.()}
+              onClick={handleAutoFormat}
               title="一键排版：清除每段首尾空格，并在段首缩进四格"
             >
               一键排版
             </Button>
+            <Popover
+              trigger="click"
+              placement="bottomRight"
+              open={searchOpen}
+              onOpenChange={setSearchOpen}
+              content={
+                <div className="w-64 flex flex-col gap-2">
+                  <Input
+                    size="small"
+                    allowClear
+                    placeholder="查找内容"
+                    value={findText}
+                    onChange={(e) => {
+                      setFindText(e.target.value);
+                      // 输入时只统计，不自动跳转（跳转会聚焦编辑器、抢走输入框焦点）
+                      setMatchIndex(-1);
+                    }}
+                    onPressEnter={() => jumpToMatch(matchIndex + 1)}
+                  />
+                  <Input
+                    size="small"
+                    allowClear
+                    placeholder="替换为（留空即删除）"
+                    value={replaceText}
+                    onChange={(e) => setReplaceText(e.target.value)}
+                    onPressEnter={handleReplaceAll}
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-theme-muted">
+                      {findText
+                        ? matchIndex < 0
+                          ? `共 ${matchCount} 处`
+                          : `第 ${matchIndex + 1} / ${matchCount} 处`
+                        : "输入要查找的内容"}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="small"
+                        type="text"
+                        icon={<UpOutlined className="text-xs" />}
+                        disabled={!matchCount}
+                        onClick={() => jumpToMatch(matchIndex - 1)}
+                        title="上一个"
+                      />
+                      <Button
+                        size="small"
+                        type="text"
+                        icon={<DownOutlined className="text-xs" />}
+                        disabled={!matchCount}
+                        onClick={() => jumpToMatch(matchIndex + 1)}
+                        title="下一个"
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    size="small"
+                    type="primary"
+                    block
+                    disabled={!findText || matchCount === 0}
+                    onClick={handleReplaceAll}
+                  >
+                    全部替换
+                  </Button>
+                </div>
+              }
+            >
+              <Button
+                size="small"
+                type="text"
+                icon={<SearchOutlined className="text-sm" />}
+              >
+                查找替换
+              </Button>
+            </Popover>
           </div>
           <Button
             size="small"
@@ -378,25 +322,29 @@ const EditorArea: React.FC = () => {
 
       {/* 编辑区主体 */}
       <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 overflow-y-auto relative transition-colors duration-200" ref={scrollContainerRef}>
+        <div className="flex-1 overflow-y-auto relative transition-colors duration-200">
           {editorBg?.type === "image" && (
             <div className="absolute inset-0 bg-theme-primary/70 backdrop-blur-[1px]" />
           )}
-          <LexicalComposer initialConfig={initialConfig}>
-            <div
-              className={`w-full min-h-full relative z-10 m-auto! px-5 py-6 ${appStore.isBookScreen? "max-w-4xl mx-auto": ""}`}
-            >
-              <LexicalEditorContent
-                currentChapter={currentChapter}
-                updateChapterContent={updateChapterContent}
-                setLineCount={setLineCount}
-                setColumn={setColumn}
-                editorStyle={editorStyle}
-                scrollContainerRef={scrollContainerRef}
-                autoFormatRef={autoFormatRef}
-              />
-            </div>
-          </LexicalComposer>
+          <div
+            className={`w-full min-h-full relative z-10 m-auto! px-5 py-6 ${appStore.isBookScreen? "max-w-4xl mx-auto": ""}`}
+          >
+            <PlainBlockNoteEditor
+              content={currentChapter?.content ?? ""}
+              onChange={handleTextChange}
+              onTyping={markTyping}
+              reloadKey={contentReloadKey}
+              // 全文检索点到其它章节时，等目标章节加载完再定位
+              jumpRequest={
+                searchJump && searchJump.chapterId === currentChapter?.id
+                  ? searchJump
+                  : undefined
+              }
+              theme={isDarkBg ? "dark" : "light"}
+              style={editorStyle}
+              handleRef={plainEditorRef}
+            />
+          </div>
         </div>
       </div>
 

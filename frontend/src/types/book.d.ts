@@ -42,6 +42,27 @@ export interface Chapter {
   createdAt?: number;
   updatedAt?: number;
   metadata?: ChapterMetadata;
+  /** 当前生效的章节版本 id，对应 chapterVersions 表 */
+  currentVersionId?: string;
+}
+
+/** 章节版本快照：记录正文存放位置、修改时间与创建者 */
+export interface ChapterVersion {
+  id: string;
+  chapterId: string;
+  bookId: string;
+  /** 人工正文文件在 uploads 下的相对路径 */
+  contentFile: string;
+  /** AI 正文文件在 uploads 下的相对路径 */
+  aiResFile: string;
+  wordCount: number;
+  /** 1 表示该版本生效时读 aiRes 正文 */
+  isAi: number;
+  /** user=用户创建，ai=AI 创建 */
+  createdBy: "user" | "ai" | string;
+  createdAt: number;
+  /** 1 表示当前生效版本 */
+  isCurrent: number;
 }
 
 // 书籍接口

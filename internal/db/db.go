@@ -58,6 +58,10 @@ func migrate(h *sql.DB) error {
 	for _, stmt := range migrations {
 		_, _ = h.Exec(stmt)
 	}
+	// 为历史章节补一条初始版本记录，使旧数据也能参与版本回溯。
+	if err := migrateChapterVersions(h); err != nil {
+		return fmt.Errorf("migrate chapter versions: %w", err)
+	}
 	return nil
 }
 

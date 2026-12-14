@@ -1,18 +1,104 @@
 import React, { useState } from "react";
-import { Button, Input, Popconfirm, message } from "antd";
+import { Button, Input, Modal, Popconfirm, Popover, message } from "antd";
 import {
   PlusOutlined,
   FolderOpenOutlined,
   FolderOutlined,
   DeleteOutlined,
+  FileAddOutlined,
   FileTextOutlined,
+  HistoryOutlined,
+  MoreOutlined,
 } from "@ant-design/icons";
 import { useWriterStore } from "@renderer/store/useWriterStore";
 import { validateSafeName } from "@renderer/utils";
+import ChapterVersionModal from "./ChapterVersionModal";
+
+interface ChapterMoreMenuProps {
+  chapterId: string;
+  chapterTitle: string;
+  onDelete: (chapterId: string, chapterTitle: string) => void;
+  onCreateVersion: (chapterId: string) => void;
+  onShowVersions: (chapter: { id: string; title: string }) => void;
+}
+
+const ChapterMoreMenu: React.FC<ChapterMoreMenuProps> = ({
+  chapterId,
+  chapterTitle,
+  onDelete,
+  onCreateVersion,
+  onShowVersions,
+}) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      trigger="click"
+      placement="bottomRight"
+      content={
+        <div
+          className="flex flex-col gap-0.5"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Button
+            type="text"
+            size="small"
+            icon={<FileAddOutlined />}
+            onClick={() => {
+              setOpen(false);
+              onCreateVersion(chapterId);
+            }}
+            className="justify-start!"
+          >
+            新建版本
+          </Button>
+          <Button
+            type="text"
+            size="small"
+            icon={<HistoryOutlined />}
+            onClick={() => {
+              setOpen(false);
+              onShowVersions({ id: chapterId, title: chapterTitle });
+            }}
+            className="justify-start!"
+          >
+            版本切换
+          </Button>
+          <Button
+            type="text"
+            size="small"
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => {
+              setOpen(false);
+              onDelete(chapterId, chapterTitle);
+            }}
+            className="justify-start!"
+          >
+            删除
+          </Button>
+        </div>
+      }
+    >
+      <Button
+        size="small"
+        type="text"
+        icon={<MoreOutlined className="text-[12px]" />}
+        onClick={(e) => e.stopPropagation()}
+        className="text-theme-muted hover:text-accent hover:bg-accent-light rounded-md w-6 h-6 min-w-0 shrink-0"
+      />
+    </Popover>
+  );
+};
 
 const ChapterPanel: React.FC = () => {
   const [editingVolumeId, setEditingVolumeId] = useState<string | null>(null);
   const [editingVolumeTitle, setEditingVolumeTitle] = useState("");
+  const [versionChapter, setVersionChapter] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   const book = useWriterStore((s) => s.book);
   const currentChapter = useWriterStore((s) => s.currentChapter);
@@ -23,6 +109,8 @@ const ChapterPanel: React.FC = () => {
   const addVolume = useWriterStore((s) => s.addVolume);
   const deleteVolume = useWriterStore((s) => s.deleteVolume);
   const deleteChapter = useWriterStore((s) => s.deleteChapter);
+  const createChapterVersion = useWriterStore((s) => s.createChapterVersion);
+  const saveCurrentChapter = useWriterStore((s) => s.saveCurrentChapter);
   const updateVolumeTitle = useWriterStore((s) => s.updateVolumeTitle);
 
   const ungroupedChapters = book.chapters.filter((c) => !c.volumeId);
@@ -56,6 +144,29 @@ const ChapterPanel: React.FC = () => {
 
   const handleAddChapter = (volumeId?: string) => {
     addChapter(volumeId);
+  };
+
+  const handleCreateVersion = async (chapterId: string) => {
+    try {
+      if (currentChapter?.id === chapterId) {
+        await saveCurrentChapter();
+      }
+      await createChapterVersion(chapterId);
+      message.success("已创建新版本");
+    } catch {
+      message.error("创建新版本失败");
+    }
+  };
+
+  const confirmDeleteChapter = (chapterId: string, chapterTitle: string) => {
+    Modal.confirm({
+      title: "确认删除章节",
+      content: `删除《${chapterTitle}》后无法恢复，是否继续？`,
+      okText: "删除",
+      cancelText: "取消",
+      okButtonProps: { danger: true },
+      onOk: () => deleteChapter(chapterId),
+    });
   };
 
   return (
@@ -106,26 +217,13 @@ const ChapterPanel: React.FC = () => {
               <span className="text-[10px] text-theme-muted shrink-0">
                 {chapter.wordCount || 0}字
               </span>
-              <Popconfirm
-                title="确认删除"
-                description="删除后无法恢复，是否继续？"
-                onConfirm={(e) => {
-                  e?.stopPropagation();
-                  deleteChapter(chapter.id);
-                }}
-                onCancel={(e) => e?.stopPropagation()}
-                okText="删除"
-                cancelText="取消"
-                okButtonProps={{ danger: true }}
-              >
-                <Button
-                  size="small"
-                  type="text"
-                  icon={<DeleteOutlined className="text-[10px]" />}
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-theme-muted hover:text-error hover:bg-error/10 rounded-md w-6 h-6 min-w-0 shrink-0"
-                />
-              </Popconfirm>
+              <ChapterMoreMenu
+                chapterId={chapter.id}
+                chapterTitle={chapter.title}
+                onDelete={confirmDeleteChapter}
+                onCreateVersion={handleCreateVersion}
+                onShowVersions={setVersionChapter}
+              />
             </div>
           ))}
         </div>
@@ -229,26 +327,13 @@ const ChapterPanel: React.FC = () => {
                         <span className="text-[10px] text-theme-muted shrink-0">
                           {chapter.wordCount || 0}字
                         </span>
-                        <Popconfirm
-                          title="确认删除"
-                          description="删除后无法恢复，是否继续？"
-                          onConfirm={(e) => {
-                            e?.stopPropagation();
-                            deleteChapter(chapter.id);
-                          }}
-                          onCancel={(e) => e?.stopPropagation()}
-                          okText="删除"
-                          cancelText="取消"
-                          okButtonProps={{ danger: true }}
-                        >
-                          <Button
-                            size="small"
-                            type="text"
-                            icon={<DeleteOutlined className="text-[10px]" />}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-theme-muted hover:text-error hover:bg-error/10 rounded-md w-6 h-6 min-w-0 shrink-0"
-                          />
-                        </Popconfirm>
+                        <ChapterMoreMenu
+                          chapterId={chapter.id}
+                          chapterTitle={chapter.title}
+                          onDelete={confirmDeleteChapter}
+                          onCreateVersion={handleCreateVersion}
+                          onShowVersions={setVersionChapter}
+                        />
                       </div>
                     ))}
                   </div>
@@ -258,6 +343,13 @@ const ChapterPanel: React.FC = () => {
           })}
         </div>
       )}
+
+      <ChapterVersionModal
+        open={!!versionChapter}
+        chapterId={versionChapter?.id ?? null}
+        chapterTitle={versionChapter?.title}
+        onClose={() => setVersionChapter(null)}
+      />
     </>
   );
 };

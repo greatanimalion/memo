@@ -226,6 +226,7 @@ func replacePathPrefix(bookID, oldPrefix, newPrefix string) error {
 		args  []any
 	}{
 		{"UPDATE chapters SET content = REPLACE(content, ?, ?), aiRes = REPLACE(aiRes, ?, ?) WHERE bookId = ?", []any{oldPrefix, newPrefix, oldPrefix, newPrefix, bookID}},
+		{"UPDATE chapterVersions SET contentFile = REPLACE(contentFile, ?, ?), aiResFile = REPLACE(aiResFile, ?, ?) WHERE bookId = ?", []any{oldPrefix, newPrefix, oldPrefix, newPrefix, bookID}},
 		{"UPDATE outlines SET content = REPLACE(content, ?, ?) WHERE bookId = ?", []any{oldPrefix, newPrefix, bookID}},
 		{"UPDATE storyCharacters SET filePath = REPLACE(filePath, ?, ?) WHERE bookId = ?", []any{oldPrefix, newPrefix, bookID}},
 		{"UPDATE bookBackgrounds SET filePath = REPLACE(filePath, ?, ?) WHERE bookId = ?", []any{oldPrefix, newPrefix, bookID}},

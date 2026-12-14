@@ -45,7 +45,22 @@ var schemaStatements = []string{
 		"createdAt INTEGER NOT NULL DEFAULT 0," +
 		"updatedAt INTEGER NOT NULL DEFAULT 0," +
 		"metadata TEXT DEFAULT '{}'," +
+		"currentVersionId TEXT NOT NULL DEFAULT ''," +
 		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	// 章节版本：每次正文变更落一份独立文件，chapters.currentVersionId 指向当前版本。
+	// createdBy 记录这次变更由用户（user）还是 AI（ai）产生。
+	"CREATE TABLE IF NOT EXISTS chapterVersions (" +
+		"id TEXT PRIMARY KEY," +
+		"chapterId TEXT NOT NULL," +
+		"bookId TEXT NOT NULL," +
+		"contentFile TEXT NOT NULL DEFAULT ''," +
+		"aiResFile TEXT NOT NULL DEFAULT ''," +
+		"wordCount INTEGER NOT NULL DEFAULT 0," +
+		"isAi INTEGER NOT NULL DEFAULT 0," +
+		"createdBy TEXT NOT NULL DEFAULT 'user'," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"FOREIGN KEY (chapterId) REFERENCES chapters(id) ON DELETE CASCADE)",
+	"CREATE INDEX IF NOT EXISTS idx_chapterVersions_chapter ON chapterVersions(chapterId, createdAt)",
 	"CREATE TABLE IF NOT EXISTS volumes (" +
 		"id TEXT PRIMARY KEY," +
 		"bookId TEXT NOT NULL," +
@@ -277,6 +292,10 @@ var migrations = []string{
 	"ALTER TABLE chapters ADD COLUMN aiRes TEXT NOT NULL DEFAULT ''",
 	// chapters.isAi：1 表示 AI 写的章节（读 aiRes），0 表示人工写的章节（读 content）。
 	"ALTER TABLE chapters ADD COLUMN isAi INTEGER NOT NULL DEFAULT 0",
+	// chapters.currentVersionId：指向 chapterVersions 中当前生效的版本。
+	"ALTER TABLE chapters ADD COLUMN currentVersionId TEXT NOT NULL DEFAULT ''",
+	// chapterVersions.isAi：该版本生效时是否为 AI 正文（决定恢复后读哪份文件）。
+	"ALTER TABLE chapterVersions ADD COLUMN isAi INTEGER NOT NULL DEFAULT 0",
 	// 兼容历史数据：已有 aiRes 但 content 为空的行视为 AI 写的章节。
 	"UPDATE chapters SET isAi = 1 WHERE aiRes <> '' AND content = ''",
 	// storyCharacters：长篇人物档案扩展字段。会变化的状态仍写 characterEvents，

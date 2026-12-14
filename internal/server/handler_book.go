@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 	"strings"
@@ -30,6 +31,11 @@ func registerBookRoutes(api chi.Router) {
 	api.Put("/chapters/{id}", chapterUpdate)
 	api.Post("/chapters/{id}/merge-ai", chapterMergeAI)
 	api.Delete("/chapters/{id}", chapterDelete)
+
+	api.Get("/chapters/{id}/versions", chapterListVersions)
+	api.Post("/chapters/{id}/versions", chapterCreateVersion)
+	api.Post("/chapters/{id}/versions/{versionId}/restore", chapterRestoreVersion)
+	api.Delete("/chapters/{id}/versions/{versionId}", chapterDeleteVersion)
 
 	api.Get("/books/{bookId}/volumes", volumeGetByBookID)
 	api.Get("/volumes/{id}", volumeGetByID)
@@ -383,6 +389,58 @@ func chapterDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response.Success(w, nil, "章节删除成功")
+}
+
+func chapterListVersions(w http.ResponseWriter, r *http.Request) {
+	versions, err := db.ListChapterVersions(entPath(r, "id"))
+	if err != nil {
+		response.Fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.Success(w, versions, "")
+}
+
+func chapterCreateVersion(w http.ResponseWriter, r *http.Request) {
+	c, err := db.SnapshotChapterVersion(entPath(r, "id"))
+	if err != nil {
+		response.Fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if c == nil {
+		response.Fail(w, http.StatusNotFound, "未找到指定的章节")
+		return
+	}
+	response.Success(w, c, "已创建新版本")
+}
+
+func chapterRestoreVersion(w http.ResponseWriter, r *http.Request) {
+	c, err := db.RestoreChapterVersion(entPath(r, "id"), entPath(r, "versionId"))
+	if err != nil {
+		response.Fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if c == nil {
+		response.Fail(w, http.StatusNotFound, "未找到指定的章节版本")
+		return
+	}
+	response.Success(w, c, "已切换到所选版本")
+}
+
+func chapterDeleteVersion(w http.ResponseWriter, r *http.Request) {
+	deleted, err := db.DeleteChapterVersion(entPath(r, "id"), entPath(r, "versionId"))
+	if errors.Is(err, db.ErrChapterVersionCurrent) {
+		response.Fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err != nil {
+		response.Fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if !deleted {
+		response.Fail(w, http.StatusNotFound, "未找到指定的章节版本")
+		return
+	}
+	response.Success(w, nil, "版本已删除")
 }
 
 type volumeInput struct {

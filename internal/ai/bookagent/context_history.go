@@ -81,5 +81,3 @@ func (r *bookAgentRun) loadUserBackground() {
 	}
 	r.userBackground = bg
 }
-
-// userBackgroundContext 把背景七项渲染为紧凑文本，空项跳过。

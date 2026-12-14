@@ -7,6 +7,7 @@ import type {
   Book,
   BookDetail,
   Chapter,
+  ChapterVersion,
   Volume,
   BookBackground,
   Outline,
@@ -93,6 +94,43 @@ export async function getChapters(bookId: string): Promise<Chapter[]> {
 /** 把 AI 正文（aiRes）覆盖到 content，并将章节标记为人工内容（isAi=0）。 */
 export async function mergeChapterAI(id: string): Promise<Chapter> {
   const res = await api.post(`/api/chapters/${id}/merge-ai`);
+  return res.data.data;
+}
+
+// ========== 章节版本 ==========
+
+/** 列出章节的所有历史版本（新版本在前，isCurrent 标记当前版本）。 */
+export async function getChapterVersions(
+  chapterId: string,
+): Promise<ChapterVersion[]> {
+  const res = await api.get(`/api/chapters/${chapterId}/versions`);
+  return res.data.data || [];
+}
+
+/** 以章节当前正文新建一个用户版本，返回更新后的章节。 */
+export async function createChapterVersion(
+  chapterId: string,
+): Promise<Chapter> {
+  const res = await api.post(`/api/chapters/${chapterId}/versions`);
+  return res.data.data;
+}
+
+/** 删除指定历史版本，当前版本不可删除；会一并移除该版本的本地文件。 */
+export async function deleteChapterVersion(
+  chapterId: string,
+  versionId: string,
+): Promise<void> {
+  await api.delete(`/api/chapters/${chapterId}/versions/${versionId}`);
+}
+
+/** 把章节切换到指定历史版本，返回更新后的章节。 */
+export async function restoreChapterVersion(
+  chapterId: string,
+  versionId: string,
+): Promise<Chapter> {
+  const res = await api.post(
+    `/api/chapters/${chapterId}/versions/${versionId}/restore`,
+  );
   return res.data.data;
 }
 

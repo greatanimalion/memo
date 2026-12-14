@@ -54,6 +54,7 @@ const LexicalEditorContent: React.FC<{
   autoFormatRef: React.MutableRefObject<(() => void) | null>;
 }> = ({ currentChapter, updateChapterContent, setLineCount, setColumn, editorStyle, scrollContainerRef, autoFormatRef }) => {
   const [editor] = useLexicalComposerContext();
+  const contentReloadKey = useWriterStore((s) => s.contentReloadKey);
   useEffect(() => {
     if (!editor || !currentChapter) return;
     // 打上 programmatic 标签，TypingDetectorPlugin 会据此跳过本次整体灌入
@@ -72,7 +73,7 @@ const LexicalEditorContent: React.FC<{
         root.append(p);
       }
     }, { tag: "programmatic" });
-  }, [editor, currentChapter?.id]);
+  }, [editor, currentChapter?.id, contentReloadKey]);
 
   // Tab 键插入制表符
   useEffect(() => {

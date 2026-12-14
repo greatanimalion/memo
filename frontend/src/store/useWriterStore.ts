@@ -12,6 +12,8 @@ import {
   createVolume as apiCreateVolume,
   updateVolume as apiUpdateVolume,
   deleteVolume as apiDeleteVolume,
+  restoreChapterVersion as apiRestoreChapterVersion,
+  createChapterVersion as apiCreateChapterVersion,
 } from '@renderer/services/book'
 // 字数统计统一由工具函数提供
 import { countWords } from '@renderer/utils/wordCount'
@@ -83,6 +85,8 @@ interface WriterState {
   editorSettings: { fontFamily: FontFamily; fontSize: number; lineHeight: number; fontWeight: number }
   editorBg: { type: 'color'; value: string } | { type: 'image'; value: string } | null
   aiPanelOpen: boolean
+  // 章节内容被整体替换（如版本恢复）时自增，EditorArea 据此重新灌入正文
+  contentReloadKey: number
 
   loadBookById: (id: string) => Promise<boolean>
   saveBook: () => Promise<void>
@@ -92,6 +96,8 @@ interface WriterState {
   setAutoSave: (auto: boolean) => void
   setBookTitle: (title: string) => void
   setCurrentChapter: (id: string|null) => Promise<void>
+  restoreChapterVersion: (chapterId: string, versionId: string) => Promise<Chapter>
+  createChapterVersion: (chapterId: string) => Promise<Chapter>
   setSelectedVolumeId: (id: string | null) => void
   addChapter: (volumeId?: string) => Promise<void>
   deleteChapter: (id: string) => Promise<void>
@@ -128,6 +134,7 @@ export const useWriterStore = create<WriterState>((set, get) => ({
   },
   editorBg: loadEditorSettings()?.editorBg ?? null,
   aiPanelOpen: false,
+  contentReloadKey: 0,
 
   loadBookById: async (id: string) => {
     try {
@@ -207,6 +214,43 @@ export const useWriterStore = create<WriterState>((set, get) => ({
     } catch {
       console.error('加载章节内容失败')
     }
+  },
+
+  restoreChapterVersion: async (chapterId, versionId) => {
+    const chapter = await apiRestoreChapterVersion(chapterId, versionId)
+    set((state) => {
+      const isOpen = state.currentChapter?.id === chapterId
+      return {
+        book: {
+          ...state.book,
+          chapters: state.book.chapters.map((c) =>
+            c.id === chapterId ? { ...c, ...chapter } : c
+          ),
+        },
+        currentChapter: isOpen
+          ? { ...state.currentChapter, ...chapter }
+          : state.currentChapter,
+        contentReloadKey: isOpen ? state.contentReloadKey + 1 : state.contentReloadKey,
+      }
+    })
+    return chapter
+  },
+
+  createChapterVersion: async (chapterId) => {
+    const chapter = await apiCreateChapterVersion(chapterId)
+    set((state) => ({
+      book: {
+        ...state.book,
+        chapters: state.book.chapters.map((c) =>
+          c.id === chapterId ? { ...c, ...chapter } : c
+        ),
+      },
+      currentChapter:
+        state.currentChapter?.id === chapterId
+          ? { ...state.currentChapter, ...chapter }
+          : state.currentChapter,
+    }))
+    return chapter
   },
 
   addChapter: async (volumeId?: string) => {

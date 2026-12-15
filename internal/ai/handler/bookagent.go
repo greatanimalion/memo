@@ -9,7 +9,6 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"memo/internal/ai/bookagent"
-	"memo/internal/ai/bookagent/node"
 	"memo/internal/ai/service"
 	"memo/internal/response"
 )
@@ -100,10 +99,10 @@ func bookAgentActiveTaskHandler(w http.ResponseWriter, r *http.Request) {
 
 // bookAgentPromptsHandler 返回各 Agent 的内置系统提示词，供前端编辑提示词时预填。
 func bookAgentPromptsHandler(w http.ResponseWriter, r *http.Request) {
-	names := node.Names()
+	names := bookagent.PromptNames()
 	prompts := make(map[string]string, len(names))
 	for _, name := range names {
-		prompts[name] = node.Prompt(name)
+		prompts[name] = bookagent.Prompt(name)
 	}
 	writeChatJSON(w, http.StatusOK, map[string]any{"prompts": prompts})
 }

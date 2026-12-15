@@ -3,19 +3,20 @@ package store
 import "memo/internal/db"
 
 type (
-	BookAgent      = db.BookAgent
-	BookAgentState = db.BookAgentState
-	BookBackground = db.BookBackground
-	Chapter        = db.Chapter
-	ChapterMeta    = db.ChapterMeta
-	Outline        = db.Outline
-	StoryCharacter = db.StoryCharacter
-	StoryLocation  = db.StoryLocation
-	StoryEvent     = db.StoryEvent
-	CharacterEvent = db.CharacterEvent
-	LocationEvent  = db.LocationEvent
-	Foreshadow     = db.Foreshadow
-	Volume         = db.Volume
+	BookAgent        = db.BookAgent
+	BookAgentState   = db.BookAgentState
+	BookAgentMessage = db.BookAgentMessage
+	BookBackground   = db.BookBackground
+	Chapter          = db.Chapter
+	ChapterMeta      = db.ChapterMeta
+	Outline          = db.Outline
+	StoryCharacter   = db.StoryCharacter
+	StoryLocation    = db.StoryLocation
+	StoryEvent       = db.StoryEvent
+	CharacterEvent   = db.CharacterEvent
+	LocationEvent    = db.LocationEvent
+	Foreshadow       = db.Foreshadow
+	Volume           = db.Volume
 )
 
 const (
@@ -34,6 +35,18 @@ func CreateBookAgent(a *BookAgent) (*BookAgent, error) { return db.CreateBookAge
 
 func UpdateBookAgent(id string, updates map[string]any) (*BookAgent, error) {
 	return db.UpdateBookAgent(id, updates)
+}
+
+func AppendBookAgentMessage(m *BookAgentMessage) error {
+	return db.AppendBookAgentMessage(m)
+}
+
+func ListBookAgentMessages(bookID, agent string, limit int) ([]BookAgentMessage, error) {
+	return db.ListBookAgentMessages(bookID, agent, limit)
+}
+
+func ClearBookAgentMessages(bookID, agent string) error {
+	return db.ClearBookAgentMessages(bookID, agent)
 }
 
 func GetBookAgentState(bookID string) (*BookAgentState, error) {

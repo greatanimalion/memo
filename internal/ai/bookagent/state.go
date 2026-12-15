@@ -7,6 +7,7 @@ import (
 
 	"memo/internal/ai/agent"
 	"memo/internal/ai/bookagent/domain"
+	"memo/internal/ai/bookagent/node"
 	"memo/internal/ai/bookagent/store"
 	"memo/internal/ai/llm"
 	"memo/internal/ai/tools"
@@ -69,8 +70,13 @@ type bookAgentRun struct {
 	// 置位后立即收尾本轮，等用户选择后再发起新任务，避免模型自行猜测。
 	awaitingInput bool
 	reworkPending bool   // 当前章节是否已返工过
-	writerRetries int    // 当前章节 writer 未产出正文时的重试次数
 	lastVerdict   string // 最近一次 Guard 的结论标记
+	// planMissing 表示 Architect 本轮没有产出可用章纲：不再伪造章节，
+	// 由 Planner 询问用户是否要生成大纲。
+	planMissing bool
+	// planIssue 记录 Architect 本轮发现的资料缺失/冲突（人物缺档案、
+	// 章纲缺核心事件、序号冲突等），由 Planner 询问用户如何修正。
+	planIssue string
 
 	// 结构化台账与按需激活
 	characterProfiles map[string]domain.ArchitectCharacter // Architect 给出的角色基础档案
@@ -109,11 +115,9 @@ type bookAgentRun struct {
 	userBackground *store.BookBackground
 	// toolsReg 是本运行实例的工具注册表（工具声明 + 绑定运行态的执行函数）。
 	toolsReg *tools.Registry
-
-	// pendingToolMsg 保存待执行工具调用的 assistant 消息；pendingToolResults
-	// 回传给同一个 Agent（ReAct 风格）。
-	pendingToolMsg     *llm.Message
-	pendingToolResults []llm.Message
+	// agentSet 是四个独立的写书节点；agentTools 记录各节点自己声明的工具权限。
+	agentSet   map[string]node.Agent
+	agentTools map[string]map[string]bool
 
 	// guard 节点的重试计数。
 	guardRetries int

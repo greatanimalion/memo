@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -27,30 +26,6 @@ type OutlineChapter struct {
 type WritingConstraints struct {
 	Chapters        int
 	WordsPerChapter int
-}
-
-var (
-	// 匹配「10章」「共 10 章」等章节数描述。
-	chapterCountPattern = regexp.MustCompile(`(\d+)\s*章`)
-	// 匹配「每章 1000 字」「每张1000字」等单章字数描述。
-	chapterWordsPattern = regexp.MustCompile(`每[章张篇]\s*(\d+)\s*字`)
-)
-
-// ParseWritingConstraints 从用户需求里提取章节数与每章字数，
-// 让 Architect/Writer 不再使用固定默认值。
-func ParseWritingConstraints(prompt string) WritingConstraints {
-	var c WritingConstraints
-	for _, m := range chapterCountPattern.FindAllStringSubmatch(prompt, -1) {
-		if n, err := strconv.Atoi(m[1]); err == nil && n > 0 && n <= 200 && n > c.Chapters {
-			c.Chapters = n
-		}
-	}
-	if m := chapterWordsPattern.FindStringSubmatch(prompt); len(m) == 2 {
-		if n, err := strconv.Atoi(m[1]); err == nil && n > 0 && n <= 20000 {
-			c.WordsPerChapter = n
-		}
-	}
-	return c
 }
 
 func (c WritingConstraints) Empty() bool {
@@ -84,7 +59,7 @@ type BookBrief struct {
 	TargetChapterTitle string `json:"targetChapterTitle"`
 	EditInstruction    string `json:"editInstruction"`
 
-	Genre           string   `json:"genre"`
+	Genre string `json:"genre"`
 	// Style 只记录用户明确要求的文风；整体结构、视角等创作设定
 	// 由 Architect 决定，不在任务书里。
 	Style           string   `json:"style"`
@@ -156,6 +131,12 @@ type ArchitectChapter struct {
 	ResolveForeshadow string   `json:"resolveForeshadow"`
 }
 
+// ArchitectVolume 是 Architect 输出的卷纲（总纲之下、章纲之上的一层）。
+type ArchitectVolume struct {
+	Title   string `json:"title"`
+	Content string `json:"content"`
+}
+
 // ArchitectPlan 是 Architect 的结构化规划结果。
 // 其中 Structure / Style / POV / CoreConflict / Themes 是创作设定，
 // 由 Architect 决定（Planner 不越权决定），并写入本次任务的公共记忆。
@@ -167,6 +148,7 @@ type ArchitectPlan struct {
 	POV          string               `json:"pov"`
 	CoreConflict string               `json:"coreConflict"`
 	Themes       []string             `json:"themes"`
+	Volumes      []ArchitectVolume    `json:"volumes"`
 	Characters   []ArchitectCharacter `json:"characters"`
 	Chapters     []ArchitectChapter   `json:"chapters"`
 }

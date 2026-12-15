@@ -10,70 +10,7 @@ import (
 	"regexp"
 	"strings"
 	"unicode/utf16"
-
-	"memo/internal/ai/llm"
 )
-
-const (
-	// charsPerToken 与 phero 的粗略估算一致：约 4 个字符 = 1 token。
-	charsPerToken = 4
-	// messageOverheadTokens 是每条消息的固定开销。
-	messageOverheadTokens = 4
-	// maxAgentInputTokens 是 Agent 单次请求的粗略 token 预算。超出时优先
-	// 丢弃最旧的对话，只保留系统提示与最近消息。
-	maxAgentInputTokens = 24_000
-	// maxToolResultChars 限制回填给模型的单个工具结果大小。
-	maxToolResultChars = 8_000
-)
-
-// estimateMessageTokens 粗略估算一条消息的 token 数。
-func estimateMessageTokens(m llm.Message) int {
-	chars := len(m.Content)
-	for _, tc := range m.ToolCalls {
-		chars += len(tc.Function.Name) + len(tc.Function.Arguments)
-	}
-	return chars/charsPerToken + messageOverheadTokens
-}
-
-// estimateMessagesTokens 粗略估算整组消息的 token 数。
-func estimateMessagesTokens(messages []llm.Message) int {
-	total := 0
-	for _, m := range messages {
-		total += estimateMessageTokens(m)
-	}
-	return total
-}
-
-// trimMessages 在超出 token 预算时丢弃最旧的历史消息。它始终保留首条
-// system 消息，并且不会让截断后的序列以 role=tool 开头（否则会破坏
-// OpenAI 协议中 tool 消息必须紧跟 tool_calls 的要求）。
-func trimMessages(messages []llm.Message, maxTokens int) []llm.Message {
-	if maxTokens <= 0 || len(messages) == 0 || estimateMessagesTokens(messages) <= maxTokens {
-		return messages
-	}
-
-	system := messages[0]
-	rest := messages[1:]
-
-	used := estimateMessageTokens(system)
-	start := len(rest)
-	for i := len(rest) - 1; i >= 0; i-- {
-		tokens := estimateMessageTokens(rest[i])
-		if used+tokens > maxTokens && start < len(rest) {
-			break
-		}
-		used += tokens
-		start = i
-	}
-	for start < len(rest) && rest[start].Role == "tool" {
-		start++
-	}
-
-	out := make([]llm.Message, 0, 1+len(rest)-start)
-	out = append(out, system)
-	out = append(out, rest[start:]...)
-	return out
-}
 
 // clipText 把过长文本压缩为“开头 + 结尾”，保留足够上下文又不无限膨胀。
 func clipText(s string, limit int) string {

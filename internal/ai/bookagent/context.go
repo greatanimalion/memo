@@ -8,9 +8,7 @@ import (
 	"strings"
 
 	"memo/internal/ai/bookagent/domain"
-	agentnode "memo/internal/ai/bookagent/node"
 	"memo/internal/ai/bookagent/store"
-	"memo/internal/ai/llm"
 )
 
 // sharedTaskContext 汇总本轮任务的公共记忆：用户原话 + Planner 任务书。
@@ -30,7 +28,8 @@ func (r *bookAgentRun) sharedTaskContext() string {
 func (r *bookAgentRun) applyBookBrief(content string) {
 	brief, ok := domain.ParseBookBrief(content)
 	if !ok {
-		log.Printf("BookAgent 任务书解析失败，沿用用户需求中的篇幅约束")
+		// 篇幅要求只以任务书为准：解析失败时保留原有约束，不做正则猜测。
+		log.Printf("BookAgent 任务书解析失败，沿用已有篇幅约束")
 		return
 	}
 	r.brief = brief
@@ -305,138 +304,7 @@ func (r *bookAgentRun) boardSummary() string {
 	return strings.TrimSpace(sb.String())
 }
 
-// buildAgentMessages 为单个 Agent 节点构建全新隔离的上下文：
-// system 提示词 + 跨轮历史摘要 + 黑板 + 本节点输入。
-func (r *bookAgentRun) buildAgentMessages(node string) []llm.Message {
-	spec, _ := agentnode.Get(node)
-	prompt := spec.Prompt
-	// 前端可针对本书覆盖各 Agent 的提示词，留空时沿用内置版本。
-	if custom := strings.TrimSpace(r.promptOverrides[node]); custom != "" {
-		prompt = custom
-	}
-	// 用户填写的背景设定是硬约束，拼进第一条 system：既让所有节点共享，
-	// 也避免上下文裁剪时被丢弃（trimMessages 只保证保留首条 system）。
-	if background := r.userBackgroundContext(); background != "" {
-		prompt += "\n\n## 作品设定（用户提供，必须遵守）\n\n" + background
-	}
-	// 篇幅要求同样放进首条 system，Architect 与 Writer 都必须遵守。
-	// Guard 只校验故事逻辑，不注入篇幅要求，避免它按字数判定不通过。
-	if node != "guard" && !r.constraints.Empty() {
-		prompt += "\n\n## 用户篇幅要求（必须遵守）\n\n" + r.constraints.Text()
-	}
-	// 本轮任务（用户原话 + Planner 任务书）属于公共记忆：拼进首条 system，
-	// 所有 Agent 共享同一份，上下文裁剪时也不会被丢弃。
-	if shared := r.sharedTaskContext(); shared != "" {
-		prompt += "\n\n## 本轮任务（公共记忆，所有 Agent 共享）\n\n" + shared
-	}
-
-	msgs := make([]llm.Message, 0, 6)
-	msgs = append(msgs, llm.Message{Role: "system", Content: prompt})
-
-	if r.historySummary != "" {
-		msgs = append(msgs, llm.Message{
-			Role:    "system",
-			Content: "## 历史对话摘要\n" + r.historySummary,
-		})
-	}
-	if summary := r.boardSummary(); summary != "" {
-		msgs = append(msgs, llm.Message{
-			Role:    "system",
-			Content: "## 项目共享状态\n" + summary,
-		})
-	}
-	// 只注入当前 Agent 自己的工具动作，既保留“我做过什么”，又不破坏上下文隔离。
-	if actions := r.agentActions[r.currentAgent]; len(actions) > 0 {
-		msgs = append(msgs, llm.Message{
-			Role:    "system",
-			Content: "## 你最近的动作记录（本 Agent 已执行过的工具结果）\n" + strings.Join(actions, "\n"),
-		})
-	}
-	// 作品资料（书籍、章节、人物档案）对所有 Agent 可见。
-	if r.commonContext != "" {
-		msgs = append(msgs, llm.Message{
-			Role:    "system",
-			Content: "## 作品资料（所有 Agent 共享，无需重复调用 get_book_info / get_characters）\n" + r.commonContext,
-		})
-	}
-	// 公共上下文对所有 Agent 可见，用于共享关键进展（任务书、章纲、校验结论等）。
-	if len(r.sharedContext) > 0 {
-		msgs = append(msgs, llm.Message{
-			Role:    "system",
-			Content: "## 公共上下文（所有 Agent 共享的关键进展）\n" + strings.Join(r.sharedContext, "\n"),
-		})
-	}
-
-	msgs = append(msgs, llm.Message{Role: "user", Content: r.buildNodeInput(node)})
-	// 工具结果只回传给发起工具的同一个 agent（隔离，不外泄）。
-	// OpenAI 协议要求 role=tool 的消息必须紧跟在带 tool_calls 的 assistant
-	// 消息之后，因此这里先回放该 assistant 消息再追加工具结果。
-	if r.pendingToolMsg != nil {
-		msgs = append(msgs, *r.pendingToolMsg)
-	}
-	msgs = append(msgs, r.pendingToolResults...)
-	// Writer 上一轮没有产出正文时，追加一条明确的纠正指令，避免它继续只调工具。
-	if node == "writer" && r.writerNudge {
-		msgs = append(msgs, llm.Message{
-			Role:    "user",
-			Content: "注意：上一轮没有产出可保存的本章正文。请直接输出本章正文（Markdown，至少 800 字），不要只调用 get_book_info 等查询工具；写完后调用 save_chapter 或 update_chapter，再调用 route 转 guard。",
-		})
-	}
-	return trimMessages(msgs, maxAgentInputTokens)
-}
-
-// buildNodeInput 渲染节点的任务/上下文。调度层负责组装台账上下文，
-// 角色节点只看到自己的分层记忆，Writer 只看到决策包与台账。
-func (r *bookAgentRun) buildNodeInput(node string) string {
-	header := fmt.Sprintf("## 项目任务\n\n书籍ID: %s\n\n%s\n\n用户需求: %s",
-		r.bookID, r.buildBookInfo(), r.prompt)
-
-	switch node {
-	case "planner":
-		// Planner 是流程中枢：除首轮拆解需求外，每轮都要带上当前进度与
-		// 下一步建议，据此刻核完成度并选择 architect / writer / end。
-		input := header + "\n\n" + r.plannerState()
-		if outline := r.userOutlineContext(true); outline != "" {
-			input += "\n\n## 用户既定大纲\n\n" + outline
-		}
-		return input
-	case "architect":
-		input := header + "\n\n## 用户需求\n\n" + r.prompt
-		if brief := r.briefContext(); brief != "" {
-			input += "\n\n" + brief
-		}
-		if r.constraints.Chapters > 0 {
-			input += fmt.Sprintf("\n\n## 硬性要求\n全书必须正好 %d 章，章节数不得多也不得少。\n", r.constraints.Chapters)
-		}
-		// 写作类任务：总纲/卷纲一次规划完整，章纲只生成本次要写的那一章，
-		// 后续章节由 Planner 每写完一章再安排规划。
-		if r.pipelineHas("writer") {
-			next := r.nextChapterOrder()
-			if written := r.chapterOffset + r.completedChapters; written > 0 {
-				input += fmt.Sprintf("\n\n## 本次规划范围\n本书已完成 %d 章（见作品资料中的章节列表）。本次只规划第 %d 章的章纲，"+
-					"chapters 数组只放这一章，order 必须是 %d；总纲与全部卷纲按全书规划完整。\n",
-					written, next, next)
-			} else {
-				input += fmt.Sprintf("\n\n## 本次规划范围\n本次只规划第 %d 章的章纲，chapters 数组只放这一章，order 必须是 %d；"+
-					"总纲与全部卷纲按全书规划完整，后续章节由 Planner 在写完本章后再安排你规划。\n", next, next)
-			}
-		}
-		if outline := r.userOutlineContext(true); outline != "" {
-			input += "\n\n## 用户既定大纲（必须遵循，不得另起一套）\n\n" + outline
-		}
-		return input
-	case "writer":
-		return header + "\n\n" + r.buildWriterInput()
-	case "guard":
-		input := header + "\n\n" + r.buildGuardInput()
-		if outline := r.userOutlineContext(false); outline != "" {
-			input += "\n\n## 用户既定大纲（校验依据）\n\n" + outline
-		}
-		return input
-	}
-	return header
-}
-
+// issuesText 返回黑板里待处理的一致性问题的文本形式。
 func (r *bookAgentRun) issuesText() string {
 	if r.board == nil {
 		return ""

@@ -13,6 +13,7 @@ import (
 
 	"memo/internal/ai/bookagent/domain"
 	"memo/internal/ai/bookagent/node"
+	"memo/internal/ai/bookagent/node/writer"
 	"memo/internal/ai/bookagent/prompts"
 	"memo/internal/ai/llm"
 	"memo/internal/ai/tools"
@@ -245,46 +246,57 @@ func TestRunBookAgentStreamsAndFinishes(t *testing.T) {
 	}
 }
 
-func TestBookAgentToolReplayPrecedesToolResult(t *testing.T) {
-	// 工具结果回放时，带 tool_calls 的 assistant 消息必须排在 role=tool 之前，
-	// 否则 OpenAI 兼容接口会报 “tool must be a response to a preceding tool_calls”。
-	run := &bookAgentRun{prompt: "写一本书", bookID: "book-1"}
-	run.board = &db.BookAgentState{
-		BookID:   "book-1",
-		Plan:     "大纲",
-		Progress: json.RawMessage("[]"),
-		Issues:   json.RawMessage("[]"),
+// 节点上下文隔离：每个 Agent 的私有历史单独写入数据库，互不串联。
+func TestAgentHistoryIsolatedPerAgent(t *testing.T) {
+	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "历史隔离测试"})
+	if err != nil {
+		t.Fatalf("create book: %v", err)
 	}
-	run.pendingToolMsg = &llm.Message{
-		Role: "assistant",
-		ToolCalls: []llm.ToolCall{{
-			ID:       "call_1",
-			Type:     "function",
-			Function: llm.ToolCallFunction{Name: "get_book_info", Arguments: "{}"},
-		}},
+	run := &bookAgentRun{bookID: book.ID}
+	if err := run.appendAgentHistory(context.Background(), "planner",
+		llm.Message{Role: "assistant", Content: "planner 的第一条输出"},
+		llm.Message{Role: "tool", Content: "route ok", ToolCallID: "c1", Name: "route"},
+	); err != nil {
+		t.Fatalf("append planner history: %v", err)
 	}
-	run.pendingToolResults = []llm.Message{{
-		Role:       "tool",
-		Content:    `{"title":"书"}`,
-		ToolCallID: "call_1",
-		Name:       "get_book_info",
-	}}
+	if err := run.appendAgentHistory(context.Background(), "writer",
+		llm.Message{Role: "assistant", Content: "writer 的第一条输出"},
+	); err != nil {
+		t.Fatalf("append writer history: %v", err)
+	}
 
-	msgs := run.buildAgentMessages("writer")
-	assistantIdx, toolIdx := -1, -1
-	for i, m := range msgs {
-		if m.Role == "assistant" && len(m.ToolCalls) > 0 && assistantIdx < 0 {
-			assistantIdx = i
-		}
-		if m.Role == "tool" && toolIdx < 0 {
-			toolIdx = i
+	plannerHistory, err := run.loadAgentHistory(context.Background(), "planner")
+	if err != nil {
+		t.Fatalf("load planner history: %v", err)
+	}
+	writerHistory, err := run.loadAgentHistory(context.Background(), "writer")
+	if err != nil {
+		t.Fatalf("load writer history: %v", err)
+	}
+	if len(plannerHistory) != 1 || !strings.Contains(plannerHistory[0].Content, "planner") {
+		t.Fatalf("planner history = %+v", plannerHistory)
+	}
+	if len(writerHistory) != 1 || !strings.Contains(writerHistory[0].Content, "writer") {
+		t.Fatalf("writer history = %+v", writerHistory)
+	}
+	// 工具消息不回放进上下文，避免出现“有 tool 无 tool_calls”的非法序列。
+	for _, m := range plannerHistory {
+		if m.Role == "tool" {
+			t.Fatalf("tool message should not be replayed: %+v", plannerHistory)
 		}
 	}
-	if assistantIdx < 0 || toolIdx < 0 {
-		t.Fatalf("messages missing assistant tool_calls or tool result: %+v", msgs)
+}
+
+// 下一个节点通过 Input.Previous 接收上一个节点的消息。
+func TestPreviousSectionRendersReply(t *testing.T) {
+	if got := node.PreviousSection(nil); got != "" {
+		t.Fatalf("nil previous = %q", got)
 	}
-	if assistantIdx > toolIdx {
-		t.Fatalf("tool_calls must precede tool result: assistant=%d tool=%d", assistantIdx, toolIdx)
+	got := node.PreviousSection(&node.Reply{From: "planner", Content: "任务书 JSON", Route: "architect"})
+	for _, want := range []string{"上一节点（planner）", "任务书 JSON"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("previous section missing %q: %s", want, got)
+		}
 	}
 }
 
@@ -331,28 +343,30 @@ func TestParseTextToolCalls(t *testing.T) {
 }
 
 func TestBookAgentToolWhitelist(t *testing.T) {
-	if !node.ToolAllowed("planner", "route") {
+	run := &bookAgentRun{}
+	run.initAgents()
+	if !run.toolAllowed("planner", "route") {
 		t.Fatal("planner should be allowed route")
 	}
-	if node.ToolAllowed("planner", "save_chapter") {
+	if run.toolAllowed("planner", "save_chapter") {
 		t.Fatal("planner must not be allowed save_chapter")
 	}
-	if node.ToolAllowed("architect", "save_chapter") {
+	if run.toolAllowed("architect", "save_chapter") {
 		t.Fatal("architect must not be allowed save_chapter")
 	}
-	if node.ToolAllowed("character", "get_chapter") {
+	if run.toolAllowed("character", "get_chapter") {
 		t.Fatal("character agent 已移除，不应再授权任何工具")
 	}
-	if !node.ToolAllowed("writer", "save_chapter") {
+	if !run.toolAllowed("writer", "save_chapter") {
 		t.Fatal("writer should be allowed save_chapter")
 	}
-	if !node.ToolAllowed("writer", "update_character") {
+	if !run.toolAllowed("writer", "update_character") {
 		t.Fatal("writer should be allowed update_character")
 	}
-	if node.ToolAllowed("guard", "update_chapter") {
+	if run.toolAllowed("guard", "update_chapter") {
 		t.Fatal("guard must not be allowed update_chapter")
 	}
-	if node.ToolAllowed("unknown", "route") {
+	if run.toolAllowed("unknown", "route") {
 		t.Fatal("unknown role must not be allowed anything")
 	}
 }
@@ -422,7 +436,7 @@ func TestParseOutlineChaptersPlainFormats(t *testing.T) {
 	}
 }
 
-func TestRoutePhaseGuardVerdicts(t *testing.T) {
+func TestAfterGuardVerdicts(t *testing.T) {
 	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "路由判定"})
 	if err != nil {
 		t.Fatalf("create book: %v", err)
@@ -443,7 +457,7 @@ func TestRoutePhaseGuardVerdicts(t *testing.T) {
 	// 通过：定稿写回台账并推进章节游标后回到 planner 核对进度。
 	r := newRun()
 	r.lastVerdict = "通过"
-	if got := r.routePhase(); got != "planner" {
+	if got := r.afterGuard(); got != "planner" {
 		t.Fatalf("通过 routed to %q, want planner", got)
 	}
 	if r.completedChapters != 1 {
@@ -453,7 +467,7 @@ func TestRoutePhaseGuardVerdicts(t *testing.T) {
 	// 不通过：退回 writer 返工，且不推进游标。
 	r = newRun()
 	r.lastVerdict = "不通过"
-	if got := r.routePhase(); got != "writer" {
+	if got := r.afterGuard(); got != "writer" {
 		t.Fatalf("不通过 routed to %q, want writer", got)
 	}
 	if !r.reworkPending || r.completedChapters != 0 {
@@ -463,7 +477,7 @@ func TestRoutePhaseGuardVerdicts(t *testing.T) {
 	// 无结论标记：先重检一次。
 	r = newRun()
 	r.lastVerdict = ""
-	if got := r.routePhase(); got != "guard" {
+	if got := r.afterGuard(); got != "guard" {
 		t.Fatalf("missing verdict routed to %q, want guard", got)
 	}
 }
@@ -504,37 +518,6 @@ func TestToolSaveChapterUpdatesCurrentInsteadOfDuplicating(t *testing.T) {
 	}
 	if metas[0].WordCount == 0 {
 		t.Fatal("wordCount not updated")
-	}
-}
-
-func TestRoutePhaseIgnoresIllegalTransition(t *testing.T) {
-	// writer 只能去 guard；writer -> architect 属于非法跳转，应被忽略并走兜底。
-	r := &bookAgentRun{currentPhase: "writer", pendingRoute: "architect", chapterID: "ch-1"}
-	if got := r.routePhase(); got != "guard" {
-		t.Fatalf("illegal transition routed to %q, want guard", got)
-	}
-
-	// architect 完成后固定回到 planner；architect -> architect 属于非法跳转，
-	// 应被忽略并按固定边处理。
-	r = &bookAgentRun{currentPhase: "architect", pendingRoute: "architect"}
-	if got := r.routePhase(); got != "planner" {
-		t.Fatalf("illegal transition routed to %q, want planner", got)
-	}
-}
-
-func TestRoutePhaseStopsWriterWithoutDraft(t *testing.T) {
-	// Writer 连续未产出正文时，不能在 writer ↔ guard 之间反复兜底跳转。
-	r := &bookAgentRun{
-		currentPhase:  "writer",
-		pendingRoute:  "guard",
-		writerRetries: 1,
-		writerMisses:  prompts.MaxWriterMisses,
-	}
-	if got := r.routePhase(); got != prompts.End {
-		t.Fatalf("writer without draft routed to %q, want %q", got, prompts.End)
-	}
-	if !r.aborted {
-		t.Fatal("run not marked aborted after writer gave up")
 	}
 }
 
@@ -649,6 +632,54 @@ func TestApplyArchitectPlanFillsMissingOrder(t *testing.T) {
 	}
 	if got := run.outlineChapters[1].Order; got != 5 {
 		t.Fatalf("second order = %d, want 5", got)
+	}
+}
+
+// Architect 没有给出可用章纲时不再伪造章节：标记缺失并交由 Planner 收尾，
+// 由 Planner 在工具轮里询问用户是否要生成大纲。
+func TestApplyArchitectPlanMissingChapters(t *testing.T) {
+	run := &bookAgentRun{
+		workType: "novel",
+		pipeline: []string{"architect", "writer", "guard"},
+		brief:    &domain.BookBrief{Intent: "write", WorkType: "novel", Chapters: 3},
+	}
+	if run.applyArchitectPlan("这次没能给出章纲") {
+		t.Fatal("没有章纲时不应返回成功")
+	}
+	if len(run.outlineChapters) != 0 {
+		t.Fatalf("不应伪造章纲，实际 %d 章", len(run.outlineChapters))
+	}
+	run.markPlanMissing()
+	if got := run.routeFromPlanner("architect"); got != prompts.End {
+		t.Fatalf("规划缺失且未提问时应收尾，实际 %q", got)
+	}
+}
+
+// Architect 规划里缺核心事件、或章纲角色在数据库/规划里都不存在时，
+// 记录待确认原因，交给 Planner 询问用户。
+func TestApplyArchitectPlanRecordsIssues(t *testing.T) {
+	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "规划校验测试"})
+	if err != nil {
+		t.Fatalf("create book: %v", err)
+	}
+
+	run := &bookAgentRun{bookID: book.ID}
+	run.applyArchitectPlan(`{"chapters":[{"order":1,"title":"开端","characters":["未登记角色"]}]}`)
+	if run.planIssue == "" {
+		t.Fatal("缺少核心事件/角色档案时应记录待确认原因")
+	}
+	for _, want := range []string{"缺少核心事件", "未登记角色"} {
+		if !strings.Contains(run.planIssue, want) {
+			t.Fatalf("planIssue 缺少 %q：%s", want, run.planIssue)
+		}
+	}
+
+	// 规划自带人物档案时，不再判定为缺档案。
+	okRun := &bookAgentRun{bookID: book.ID}
+	okRun.applyArchitectPlan(`{"characters":[{"name":"林一","importance":"main","profile":"主角"}],
+		"chapters":[{"order":1,"title":"开端","summary":"少年出场","characters":["林一"]}]}`)
+	if okRun.planIssue != "" {
+		t.Fatalf("完整规划不应有待确认原因：%s", okRun.planIssue)
 	}
 }
 
@@ -891,30 +922,19 @@ func TestArchitectCreativeSettingsRecorded(t *testing.T) {
 	}
 }
 
-// 用户原话与 Planner 任务书属于公共记忆：所有 Agent 的首条 system 都能看到。
-func TestSharedTaskContextVisibleToAllAgents(t *testing.T) {
-	run := &bookAgentRun{
-		prompt:       "写一本修仙小说，10 章，每章 1000 字",
-		agentActions: map[string][]string{},
+// 四个节点的内置提示词都可以被前端读取与覆盖。
+func TestPromptRegistryCoversAllAgents(t *testing.T) {
+	names := PromptNames()
+	if len(names) != 4 {
+		t.Fatalf("PromptNames = %v, want 4 agents", names)
 	}
-	run.applyBookBrief(`{"intent":"write","workType":"novel",
-		"pipeline":["architect","writer","guard"],"chapters":10,"wordsPerChapter":1000}`)
-
-	for _, agent := range []string{"planner", "architect", "writer", "guard"} {
-		msgs := run.buildAgentMessages(agent)
-		if len(msgs) == 0 {
-			t.Fatalf("%s 未构建消息", agent)
+	for _, name := range names {
+		if strings.TrimSpace(Prompt(name)) == "" {
+			t.Fatalf("node %q has no builtin prompt", name)
 		}
-		first := msgs[0].Content
-		for _, want := range []string{
-			"写一本修仙小说，10 章，每章 1000 字",
-			"任务书（Planner 生成）",
-			"architect → writer → guard",
-		} {
-			if !strings.Contains(first, want) {
-				t.Fatalf("%s 的公共记忆缺少 %q", agent, want)
-			}
-		}
+	}
+	if Prompt("unknown") != "" {
+		t.Fatal("unknown node should have empty prompt")
 	}
 }
 
@@ -925,46 +945,75 @@ func TestBookAgentSendsNativeTools(t *testing.T) {
 	}
 
 	var bodies []sentRequest
-	calls := 0
-	stubTransport(t, func(req *http.Request) (*http.Response, error) {
-		raw, _ := io.ReadAll(req.Body)
-		bodies = append(bodies, decodeSent(t, raw))
-		calls++
-		if calls == 1 {
-			content := dsmlInvoke("route", map[string]any{"target": "end"})
+	stubTransportWithPlanner(t,
+		`{"intent":"write","workType":"novel","pipeline":["architect","writer","guard"],"chapters":1}`+
+			dsmlInvoke("route", map[string]any{"target": "architect"}),
+		func(req *http.Request) (*http.Response, error) {
+			raw, _ := io.ReadAll(req.Body)
+			sent := decodeSent(t, raw)
+			bodies = append(bodies, sent)
+			var content string
+			switch bookAgentRole(sent) {
+			case "architect":
+				// Architect 只输出 JSON，不再需要调用 route。
+				content = `{"chapters":[{"title":"第一章","summary":"开端"}]}`
+			case "writer":
+				content = dsmlInvoke("save_chapter", map[string]any{
+					"title":   "第一章",
+					"content": strings.Repeat("本章正文内容。", 80),
+				})
+			default:
+				content = "检查完毕，无矛盾。\n结论：通过"
+			}
 			return sseResponse(sseDelta(content) + "data: [DONE]\n\n"), nil
-		}
-		return sseResponse(sseDelta("完成") + "data: [DONE]\n\n"), nil
-	})
+		})
 
 	em := &recordingEmitter{}
 	RunBookAgent(context.Background(), BookAgentRequest{
-		Prompt: "写一本书", BookID: book.ID, Model: "deepseek-chat",
+		Prompt: "写一本1章的小说", BookID: book.ID, Model: "deepseek-chat",
 		BaseURL: "https://test.local/v1", APIKey: "test-key",
 	}, em)
 
 	if len(bodies) == 0 {
 		t.Fatal("no request captured")
 	}
-	// 首个请求来自 Planner 中枢：必须带 route 工具（以及定位章节用的工具）。
-	first := bodies[0]
-	hasRoute := false
-	for _, tool := range first.Tools {
-		if tool.Function.Name == "route" {
-			hasRoute = true
+	// 需要工具的节点（writer）必须在请求里带上原生工具声明。
+	writerHasTools := false
+	architectTools := map[string]bool{}
+	for _, sent := range bodies {
+		switch bookAgentRole(sent) {
+		case "writer":
+			for _, tool := range sent.Tools {
+				if tool.Function.Name == "save_chapter" {
+					writerHasTools = true
+				}
+			}
+		case "architect":
+			for _, tool := range sent.Tools {
+				architectTools[tool.Function.Name] = true
+			}
 		}
 	}
-	if !hasRoute {
-		t.Fatalf("planner tools = %+v, want route", first.Tools)
+	if !writerHasTools {
+		t.Fatalf("writer 请求缺少原生工具声明: %+v", bodies)
+	}
+	// Architect 需要设定类工具来补齐/修正数据库资料，但不持有 route。
+	for _, want := range []string{"save_book_background", "save_character", "save_outline"} {
+		if !architectTools[want] {
+			t.Fatalf("architect 请求缺少工具 %q: %+v", want, architectTools)
+		}
+	}
+	if architectTools["route"] {
+		t.Fatalf("architect 不应持有 route: %+v", architectTools)
 	}
 }
 
 func TestBookAgentWriterToolSet(t *testing.T) {
 	names := map[string]bool{}
-	for _, tool := range bookAgentToolsForRole("writer") {
-		names[tool.Function.Name] = true
+	for _, name := range writer.Agent.Tools() {
+		names[name] = true
 	}
-	for _, want := range []string{"route", "get_chapter", "save_chapter", "update_chapter"} {
+	for _, want := range []string{"get_chapter", "save_chapter", "update_chapter"} {
 		if !names[want] {
 			t.Errorf("writer tool set missing %q: %v", want, names)
 		}
@@ -973,8 +1022,9 @@ func TestBookAgentWriterToolSet(t *testing.T) {
 	if names["get_book_info"] {
 		t.Errorf("writer should not include get_book_info: %v", names)
 	}
-	if !names["route"] {
-		t.Fatal("writer must be able to route")
+	// 下一步固定是 guard，writer 不需要 route。
+	if names["route"] {
+		t.Fatal("writer 不应持有 route：下一步固定为 guard")
 	}
 }
 
@@ -1051,8 +1101,8 @@ func TestBookAgentNovelLoopsChapterByChapter(t *testing.T) {
 			case "architect":
 				architectCalls++
 				// 每次只给当前这一章的章纲，序号由系统按已写章节绝对定位。
-				content = fmt.Sprintf(`{"chapters":[{"title":"第%d次规划","summary":"推进主线"}]}`, architectCalls) +
-					"\n" + dsmlInvoke("route", map[string]any{"target": "writer"})
+				// Architect 不需要 route：调度层固定把控制权交回 planner。
+				content = fmt.Sprintf(`{"chapters":[{"title":"第%d次规划","summary":"推进主线"}]}`, architectCalls)
 			case "writer":
 				writerCalls++
 				content = dsmlInvoke("save_chapter", map[string]any{

@@ -13,8 +13,6 @@ const (
 	// Writer 连续未产出正文的最大轮次：超过后直接结束本轮运行，
 	// 避免 writer ↔ guard 互相兜底跳转直到节点调用上限。
 	bookAgentMaxWriterMisses = 2
-	// Writer 单章内连续只查询资料、不回正文的最大轮次。含写操作的轮次会重置计数。
-	bookAgentMaxWriterToolRounds = 5
 	// bookAgentMaxToolResultChars 限制单个工具结果进入上下文的长度。
 	bookAgentMaxToolResultChars = 12_000
 	// bookAgentMaxAgentActions 限制单个 Agent 记住的工具动作条数。
@@ -22,25 +20,6 @@ const (
 	// bookAgentMaxSharedContext 限制公共上下文的条数。
 	bookAgentMaxSharedContext = 12
 )
-
-// bookAgentRouteTransitions 限定显式 route 的合法跳转，防止模型在节点之间
-// 互相跳转形成死循环；end 永远允许。
-// 主链路上的固定边（architect→planner、writer→guard、guard→planner）由调度层
-// 强制，不依赖模型输出；只有 Planner 的分支（architect / writer / end）
-// 需要模型判断。
-var bookAgentRouteTransitions = map[string]map[string]bool{
-	"planner":   {"architect": true, "writer": true},
-	"architect": {"planner": true},
-	"writer":    {"guard": true},
-	"guard":     {"planner": true, "writer": true},
-}
-
-func bookAgentRouteAllowed(from, to string) bool {
-	if to == "end" {
-		return true
-	}
-	return bookAgentRouteTransitions[from][to]
-}
 
 const (
 	CancelText             = bookAgentCancelText
@@ -50,13 +29,7 @@ const (
 	MaxNodeCallsPerChapter = bookAgentMaxNodeCallsPerChapter
 	MaxStalledCalls        = bookAgentMaxStalledCalls
 	MaxWriterMisses        = bookAgentMaxWriterMisses
-	MaxWriterToolRounds    = bookAgentMaxWriterToolRounds
 	MaxToolResultChars     = bookAgentMaxToolResultChars
 	MaxAgentActions        = bookAgentMaxAgentActions
 	MaxSharedContext       = bookAgentMaxSharedContext
 )
-
-// RouteAllowed 报告显式 route 是否允许从 from 跳到 to。
-func RouteAllowed(from, to string) bool {
-	return bookAgentRouteAllowed(from, to)
-}

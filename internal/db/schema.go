@@ -85,6 +85,21 @@ var schemaStatements = []string{
 		"createdAt INTEGER NOT NULL," +
 		"updatedAt INTEGER NOT NULL," +
 		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	// 各 Agent 节点的私有消息历史：每个节点单独读写自己的记录，
+	// 工具调用与结果只回填到该节点的上下文，不与其他节点共享。
+	"CREATE TABLE IF NOT EXISTS bookAgentMessages (" +
+		"id TEXT PRIMARY KEY," +
+		"bookId TEXT NOT NULL," +
+		"agent TEXT NOT NULL," +
+		"seq INTEGER NOT NULL DEFAULT 0," +
+		"role TEXT NOT NULL," +
+		"content TEXT NOT NULL DEFAULT ''," +
+		"toolCalls TEXT NOT NULL DEFAULT '[]'," +
+		"toolCallId TEXT NOT NULL DEFAULT ''," +
+		"name TEXT NOT NULL DEFAULT ''," +
+		"createdAt INTEGER NOT NULL DEFAULT 0," +
+		"FOREIGN KEY (bookId) REFERENCES books(id) ON DELETE CASCADE)",
+	"CREATE INDEX IF NOT EXISTS idx_bookAgentMessages_agent ON bookAgentMessages(bookId, agent, seq)",
 	"CREATE TABLE IF NOT EXISTS bookAgentState (" +
 		"bookId TEXT PRIMARY KEY," +
 		"plan TEXT NOT NULL DEFAULT ''," +

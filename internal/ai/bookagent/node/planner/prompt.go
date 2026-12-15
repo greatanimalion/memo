@@ -1,14 +1,7 @@
-package node
+package planner
 
-import (
-	"context"
-
-	"memo/internal/ai/llm"
-)
-
-var Planner = Spec{
-	Name: "planner",
-	Prompt: `你是需求拆解与流程编排 Agent（Planner）。
+// systemPrompt 是 Planner 的内置系统提示词，前端可在提示词编辑里覆盖。
+const systemPrompt = `你是需求拆解与流程编排 Agent（Planner）。
 
 ## 职责
 你是整个写书流程的中枢：先把用户输入拆解成结构化任务书，再在每轮交接时核对完成度、决定下一步进入哪个节点。你不写正文，也不规划具体章纲。
@@ -82,18 +75,6 @@ var Planner = Spec{
 10. 信息不确定、且猜错会改错内容时（例如用户要修改章节但没说清是哪一章且无法唯一定位、或没说清写长篇还是单篇），调用 ask_user({ "question": "…", "options": ["选项A", "选项B"] }) 向用户提问并给出 2-4 个候选项；系统会把候选项交给用户自行选择并暂停本轮，你不要替用户猜测，也不要在同一次回复里继续推进后续步骤。
 11. 首次调用：输出任务书后，pipeline 含 architect 时调用 route({ "target": "architect" })，否则调用 route({ "target": "writer" })。
 12. 再次调用：只按「下一步建议」决策，不要重复输出任务书 JSON——全部章节写完时 route({ "target": "end" })，当前章没有章纲时 route({ "target": "architect" })，章纲就绪但正文未写时 route({ "target": "writer" })。
-13. 全书写完之前不得 route end：只有「已完成章节数」达到任务书章节数才算完成。`,
-	Tools: []string{"route", "find_chapters", "ask_user"},
-	Run:   runPlanner,
-}
-
-func runPlanner(ctx context.Context, rt Runtime) (*llm.Message, error) {
-	msg, err := rt.RunAgent(ctx, "planner")
-	if err != nil {
-		return nil, err
-	}
-	// 任务书会随「本轮任务（公共记忆）」注入所有 Agent 的首条 system，
-	// 因此这里不再重复写入共享上下文，避免同一份任务书出现两遍。
-	rt.ApplyBookBrief(msg.Content)
-	return msg, nil
-}
+13. 当前状态提示「Architect 未产出可用的大纲/章纲」时，不要自行编造章纲：调用 ask_user({ "question": "Architect 没能给出可用大纲，需要我根据现有设定重新生成吗？", "options": ["生成大纲", "我来提供大纲", "先不写"] }) 询问用户，由用户决定下一步。
+14. 全书写完之前不得 route end：只有「已完成章节数」达到任务书章节数才算完成。
+15. 当前状态提示「规划待确认」时，说明 Architect 发现人物缺档案或章纲有误：调用 ask_user 询问用户如何处理（选项：自动补全 / 我来提供 / 先按现有资料继续），不要自行编造，也不要直接推进写作。`

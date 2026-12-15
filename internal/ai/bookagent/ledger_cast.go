@@ -153,7 +153,6 @@ func (r *bookAgentRun) generateBitPlayer(ctx context.Context, chapter int, slot 
 func (r *bookAgentRun) resetChapterState() {
 	r.chapterID = ""
 	r.reworkPending = false
-	r.writerRetries = 0
 	r.guardRetries = 0
 	r.lastVerdict = ""
 	r.nodeCalls = map[string]int{}

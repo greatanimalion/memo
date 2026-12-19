@@ -304,17 +304,5 @@ func (r *bookAgentRun) boardSummary() string {
 	return strings.TrimSpace(sb.String())
 }
 
-// issuesText 返回黑板里待处理的一致性问题的文本形式。
-func (r *bookAgentRun) issuesText() string {
-	if r.board == nil {
-		return ""
-	}
-	var issues []string
-	if err := json.Unmarshal(r.board.Issues, &issues); err != nil {
-		return ""
-	}
-	return strings.Join(issues, "\n")
-}
-
 // buildHistoryContext 将该书籍更早的记录（此前的用户输入 + Agent 回答）
 // 扁平化为单个紧凑的摘要字符串。

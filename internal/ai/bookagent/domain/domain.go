@@ -113,44 +113,44 @@ func ParseOutlineChapters(outline string) []OutlineChapter {
 
 // ArchitectCharacter 是 Architect 输出的角色基础档案。
 type ArchitectCharacter struct {
-	Name       string `json:"name"`
-	Importance string `json:"importance"`
-	Profile    string `json:"profile"`
+	Name       string `json:"name" jsonschema:"description=角色姓名；同名视为同一角色，不得与已有角色重名"`
+	Importance string `json:"importance" jsonschema:"description=重要度：main 主要 / support 次要 / bit 龙套"`
+	Profile    string `json:"profile" jsonschema:"description=性格、外貌、背景、目标"`
 }
 
 // ArchitectChapter 是 Architect 输出的章纲（含功能槽位）。
 type ArchitectChapter struct {
-	Order             int64    `json:"order"`
-	Title             string   `json:"title"`
-	Summary           string   `json:"summary"`
-	Characters        []string `json:"characters"`
-	Slots             []string `json:"slots"`
-	Location          string   `json:"location"`
-	NarrativeTime     string   `json:"narrativeTime"`
-	Foreshadow        string   `json:"foreshadow"`
-	ResolveForeshadow string   `json:"resolveForeshadow"`
+	Order             int64    `json:"order" jsonschema:"description=全书绝对章节序号，必须等于系统「本次规划范围」给出的序号"`
+	Title             string   `json:"title" jsonschema:"description=章节标题"`
+	Summary           string   `json:"summary" jsonschema:"description=本章核心事件，2-3 句"`
+	Characters        []string `json:"characters" jsonschema:"description=本章出场主要角色的姓名，必须存在于人物档案或已有角色中"`
+	Slots             []string `json:"slots" jsonschema:"description=功能槽位，例如「需要一个犯错被杀的配角」；临时配角不要直接起名"`
+	Location          string   `json:"location" jsonschema:"description=主要地点"`
+	NarrativeTime     string   `json:"narrativeTime" jsonschema:"description=本章叙事时间点，例如「第三天黄昏」"`
+	Foreshadow        string   `json:"foreshadow" jsonschema:"description=本章埋下的伏笔，没有则留空"`
+	ResolveForeshadow string   `json:"resolveForeshadow" jsonschema:"description=本章回收的伏笔，没有则留空"`
 }
 
 // ArchitectVolume 是 Architect 输出的卷纲（总纲之下、章纲之上的一层）。
 type ArchitectVolume struct {
-	Title   string `json:"title"`
-	Content string `json:"content"`
+	Title   string `json:"title" jsonschema:"description=卷名，例如「第一卷 风起」"`
+	Content string `json:"content" jsonschema:"description=本卷主线、关键转折与收束点"`
 }
 
 // ArchitectPlan 是 Architect 的结构化规划结果。
 // 其中 Structure / Style / POV / CoreConflict / Themes 是创作设定，
 // 由 Architect 决定（Planner 不越权决定），并写入本次任务的公共记忆。
 type ArchitectPlan struct {
-	Core         string               `json:"core"`
-	Synopsis     string               `json:"synopsis"`
-	Structure    string               `json:"structure"`
-	Style        string               `json:"style"`
-	POV          string               `json:"pov"`
-	CoreConflict string               `json:"coreConflict"`
-	Themes       []string             `json:"themes"`
-	Volumes      []ArchitectVolume    `json:"volumes"`
-	Characters   []ArchitectCharacter `json:"characters"`
-	Chapters     []ArchitectChapter   `json:"chapters"`
+	Core         string               `json:"core" jsonschema:"description=一句话核心"`
+	Synopsis     string               `json:"synopsis" jsonschema:"description=200-300 字全书梗概"`
+	Structure    string               `json:"structure" jsonschema:"description=整体结构，如三幕式/起承转合"`
+	Style        string               `json:"style" jsonschema:"description=文风要求；剧本需注明剧本格式"`
+	POV          string               `json:"pov" jsonschema:"description=叙事视角"`
+	CoreConflict string               `json:"coreConflict" jsonschema:"description=核心冲突"`
+	Themes       []string             `json:"themes" jsonschema:"description=主题列表"`
+	Volumes      []ArchitectVolume    `json:"volumes" jsonschema:"description=总纲之下的全部卷纲，一次给全"`
+	Characters   []ArchitectCharacter `json:"characters" jsonschema:"description=人物档案；主要角色必须给出 name 与 profile"`
+	Chapters     []ArchitectChapter   `json:"chapters" jsonschema:"description=本轮只放当前要写的那一章"`
 }
 
 // CastMember 是本章被激活的角色 Agent。

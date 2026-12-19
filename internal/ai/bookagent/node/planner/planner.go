@@ -24,7 +24,9 @@ func (agent) Name() string { return Name }
 
 func (agent) Prompt() string { return systemPrompt }
 
-func (agent) Tools() []string { return []string{"route", "find_chapters", "ask_user"} }
+func (agent) Tools() []string {
+	return []string{"route", "find_chapters", "get_chapter", "ask_user"}
+}
 
 // Run 执行 Planner：组装自己的上下文、回放自己的工具调用，最后返回
 // 本节点的消息与下一个路由。只有 Planner 的 Route 会被调度层直接采用。
@@ -35,13 +37,14 @@ func (a agent) Run(ctx context.Context, in node.Input, env node.Env) (node.Resul
 	var last *llm.Message
 	var texts []string
 	route := ""
-	for round := 0; round < maxRounds; round++ {
+	for range maxRounds {
 		msg, err := env.Chat(ctx, Name, msgs, tools)
 		if err != nil {
 			return node.Result{}, err
 		}
 		last = msg
 		msgs = append(msgs, *msg)
+		//追加本次模型的返回消息到本节点上下文种
 		if err := env.AppendHistory(ctx, Name, *msg); err != nil {
 			return node.Result{}, err
 		}
@@ -100,8 +103,30 @@ func buildMessages(ctx context.Context, in node.Input, env node.Env) []llm.Messa
 	if common := env.CommonContext(); common != "" {
 		msgs = append(msgs, llm.Message{Role: "system", Content: "## 作品资料（无需重复调用 get_book_info）\n" + common})
 	}
-	if shared := env.SharedContext(); len(shared) > 0 {
-		msgs = append(msgs, llm.Message{Role: "system", Content: "## 公共上下文（所有 Agent 共享的关键进展）\n" + strings.Join(shared, "\n")})
+	if state := env.SharedState(); !state.Empty() {
+		var sb strings.Builder
+		if state.CompletedChapters > 0 {
+			fmt.Fprintf(&sb, "- 已完成章节：%d 章\n", state.CompletedChapters)
+		}
+		if state.PendingRework() {
+			sb.WriteString("- 待返工正文（Writer 上一版产出）：\n")
+			sb.WriteString(node.Clip(state.CurrentChapter, 4000) + "\n")
+			sb.WriteString("- 不通过理由与修改建议：\n")
+			sb.WriteString(state.GuardFeedback + "\n")
+		} else if state.CurrentChapter != "" {
+			sb.WriteString("- 待校验正文（Writer 产出）：\n")
+			sb.WriteString(node.Clip(state.CurrentChapter, 4000) + "\n")
+		}
+		if state.GuardVerdict != "" {
+			fmt.Fprintf(&sb, "- 最近校验结论：%s\n", state.GuardVerdict)
+		}
+		if state.GuardExhausted {
+			sb.WriteString("- 本章已连续 3 次校验不通过：请分析原因后决定——按修改建议重写用 route writer，需要用户确认用 ask_user，放弃本章用 route end。\n")
+		}
+		for _, line := range state.Progress {
+			sb.WriteString("- " + line + "\n")
+		}
+		msgs = append(msgs, llm.Message{Role: "system", Content: "## 公共上下文\n" + sb.String()})
 	}
 	if history, err := env.LoadHistory(ctx, Name); err == nil && len(history) > 0 {
 		msgs = append(msgs, history...)

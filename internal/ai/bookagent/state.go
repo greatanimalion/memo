@@ -69,8 +69,14 @@ type bookAgentRun struct {
 	// awaitingInput 表示本轮已向用户提问（候选项已推送到前端）：
 	// 置位后立即收尾本轮，等用户选择后再发起新任务，避免模型自行猜测。
 	awaitingInput bool
-	reworkPending bool   // 当前章节是否已返工过
-	lastVerdict   string // 最近一次 Guard 的结论标记
+	reworkPending bool   // 当前章节是否已进入返工
+	lastVerdict   string // 最近一次 Guard 的校验结论（由确定性规则得出）
+	// guardFeedback 保存最近一次校验不通过的理由与修改建议，供 Writer 返工使用。
+	guardFeedback string
+	// guardAttempts 记录当前章节的 Guard 校验次数，连续 3 次不通过即交给 Planner。
+	guardAttempts int
+	// guardExhausted 表示本章校验次数已达上限，等待 Planner 分析处理。
+	guardExhausted bool
 	// planMissing 表示 Architect 本轮没有产出可用章纲：不再伪造章节，
 	// 由 Planner 询问用户是否要生成大纲。
 	planMissing bool
@@ -97,12 +103,13 @@ type bookAgentRun struct {
 	// historySummary 是扁平化的跨轮上下文（此前的用户输入 + Agent 回答），
 	// 以单条 system 消息注入，而非共享完整对话记录。
 	historySummary string
-	// 最近一次 Agent 节点输出：仅供 Guard 在正文未落库时兜底使用。
-	lastAgentOutput string
 	// lastDraft 保留最近一次成功写入数据库的章节正文，供返工/编辑/检查使用；
 	// lastDraftCursor 记录它属于哪个章节（等于当时的 completedChapters）。
 	lastDraft       string
 	lastDraftCursor int
+	// pendingDraft 是 Writer 刚产出、尚未通过 Guard 校验的正文；
+	// Guard 通过后由 isPass 统一写库，不通过则留待 Writer 修订。
+	pendingDraft string
 	// board 是按书籍持久化的共享黑板。
 	board *store.BookAgentState
 	// promptOverrides 是前端编辑的各 Agent 系统提示词覆盖（key 为节点名），
@@ -120,7 +127,6 @@ type bookAgentRun struct {
 	agentTools map[string]map[string]bool
 
 	// guard 节点的重试计数。
-	guardRetries int
 
 	// outputTruncated 表示本轮模型输出因长度上限被截断，此时不应保存
 	// 残缺章节，也不应执行参数可能被截断的工具调用。

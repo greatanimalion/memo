@@ -13,9 +13,6 @@ import (
 // Name 是本节点在调度器里的标识。
 const Name = "writer"
 
-// 单次节点执行内最多回放的模型轮次。
-const maxRounds = 6
-
 type agent struct{}
 
 // Agent 是写作节点：把章纲、角色档案与台账渲染成正文。
@@ -25,66 +22,30 @@ func (agent) Name() string { return Name }
 
 func (agent) Prompt() string { return systemPrompt }
 
-func (agent) Tools() []string {
-	return []string{"get_chapter", "find_chapters", "get_characters",
-		"save_chapter", "update_chapter", "update_character"}
-}
+// Tools 不声明任何工具：Writer 只负责产出正文，所需资料都在上下文里。
+func (agent) Tools() []string { return nil }
 
-// Run 执行 Writer：组装自己的写作上下文，回放自己的工具调用（读资料、
-// 保存正文、更新角色），最后把本节点消息与路由交给调度层。
+// Run 执行 Writer：一次模型调用产出本章正文，交给固定边 guard 校验。
 func (a agent) Run(ctx context.Context, in node.Input, env node.Env) (node.Result, error) {
 	msgs := buildMessages(ctx, in, env)
-	tools := a.Tools()
-
-	var last *llm.Message
-	for round := 0; round < maxRounds; round++ {
-		msg, err := env.Chat(ctx, Name, msgs, tools)
-		if err != nil {
-			return node.Result{}, err
-		}
-		last = msg
-		msgs = append(msgs, *msg)
-		if err := env.AppendHistory(ctx, Name, *msg); err != nil {
-			return node.Result{}, err
-		}
-		if len(msg.ToolCalls) == 0 {
-			break
-		}
-		for _, tc := range msg.ToolCalls {
-			result, err := env.ExecuteTool(ctx, Name, tc.Function.Name, node.ToolArgs(tc))
-			if err != nil {
-				result = "工具执行错误: " + err.Error()
-			}
-			toolMsg := llm.Message{Role: "tool", Content: result, ToolCallID: tc.ID, Name: tc.Function.Name}
-			msgs = append(msgs, toolMsg)
-			if err := env.AppendHistory(ctx, Name, toolMsg); err != nil {
-				return node.Result{}, err
-			}
-		}
-		// 正文已落库：本轮写作完成，下一步是确定的 guard，无需模型路由。
-		if env.CurrentDraft() != "" {
-			break
-		}
+	msg, err := env.Chat(ctx, Name, msgs, nil)
+	if err != nil {
+		return node.Result{}, err
 	}
-
-	if last != nil {
-		// 结果处理：工具已落库的交给工具；输出被截断时不保存残缺章节；
-		// 其余情况由运行态把正文自动保存为本章正文。
-		switch {
-		case env.HasToolCall(last, "save_chapter", "update_chapter"):
-		case env.OutputTruncated():
-			env.NoteTruncatedOutput(Name)
-		default:
-			env.AutoSaveWriter(last.Content)
-		}
+	if err := env.AppendHistory(ctx, Name, *msg); err != nil {
+		return node.Result{}, err
 	}
-	if env.CurrentDraft() == "" {
+	if env.OutputTruncated() {
+		env.NoteTruncatedOutput(Name)
+	} else {
+		env.SetPendingDraft(msg.Content)
+	}
+	if strings.TrimSpace(env.PendingDraft()) == "" {
 		env.MarkWriterMiss()
 	} else {
 		env.MarkWriterSuccess()
 	}
-	// writer 的下一步只能是 guard 校验。
-	return node.Result{Message: last, Route: guard.Name}, nil
+	return node.Result{Message: msg, Route: guard.Name}, nil
 }
 
 // buildMessages 组装 Writer 自己的上下文：系统提示词 + 公共记忆 +
@@ -109,10 +70,7 @@ func buildMessages(ctx context.Context, in node.Input, env node.Env) []llm.Messa
 		msgs = append(msgs, llm.Message{Role: "system", Content: "## 项目共享状态\n" + board})
 	}
 	if common := env.CommonContext(); common != "" {
-		msgs = append(msgs, llm.Message{Role: "system", Content: "## 作品资料（无需重复调用 get_book_info）\n" + common})
-	}
-	if shared := env.SharedContext(); len(shared) > 0 {
-		msgs = append(msgs, llm.Message{Role: "system", Content: "## 公共上下文（所有 Agent 共享的关键进展）\n" + strings.Join(shared, "\n")})
+		msgs = append(msgs, llm.Message{Role: "system", Content: "## 作品资料\n" + common})
 	}
 	if history, err := env.LoadHistory(ctx, Name); err == nil && len(history) > 0 {
 		msgs = append(msgs, history...)
@@ -129,7 +87,7 @@ func buildMessages(ctx context.Context, in node.Input, env node.Env) []llm.Messa
 	if env.WriterNudge() {
 		msgs = append(msgs, llm.Message{
 			Role:    "user",
-			Content: "注意：上一轮没有产出可保存的本章正文。请直接输出本章正文（Markdown，至少 800 字），不要只调用 get_book_info 等查询工具；写完后调用 save_chapter 或 update_chapter 保存，系统会自动进入 Guard 校验。",
+			Content: "注意：上一轮没有产出可保存的本章正文。请直接输出本章正文（Markdown，至少 800 字）；系统会在 Guard 校验通过后自动保存。",
 		})
 	}
 	return node.TrimMessages(msgs, node.MaxInputTokens)
@@ -141,7 +99,7 @@ func renderInput(d node.WriterData) string {
 	if d.Reworking && strings.TrimSpace(d.Draft) != "" {
 		return "## 待修订正文\n\n" + d.Draft +
 			"\n\n## 需要修正的一致性问题\n\n" + d.Issues +
-			"\n\n请根据以上问题修订本章正文，修订后保存即可，系统会自动进入 Guard 校验。"
+			"\n\n请根据以上问题修订本章正文，直接输出修订后的完整正文，系统会在 Guard 校验通过后保存。"
 	}
 
 	var sb strings.Builder
@@ -199,9 +157,9 @@ func renderInput(d node.WriterData) string {
 	if d.WordsPerChapter > 0 {
 		fmt.Fprintf(&sb, "本章严格控制在约 %d 字（±15%%）以内，不要扩写。", d.WordsPerChapter)
 	}
-	sb.WriteString("写完后直接结束输出即可，系统会自动进入 Guard 校验，不要调用 route。")
+	sb.WriteString("写完后直接结束输出即可，系统会交给 Guard 校验并在通过后保存。")
 	if strings.TrimSpace(d.Draft) != "" {
-		sb.WriteString("\n\n【状态】本章正文已保存到数据库，切勿再次调用 get_chapter/get_book_info 读取本章或重复写作，请直接结束输出。")
+		sb.WriteString("\n\n【状态】上一版正文尚未通过校验，请直接输出修订后的完整正文。")
 	}
 	return sb.String()
 }

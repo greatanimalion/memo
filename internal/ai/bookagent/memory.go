@@ -12,18 +12,16 @@ import (
 	"memo/internal/ai/config"
 )
 
-// captureHandoff 记录节点输出，供 Guard 在正文未落库时兜底使用。
+// captureHandoff 记录节点输出：Architect 的结构化产物写进黑板，供后续节点共享。
 func (r *bookAgentRun) captureHandoff(node, content string) {
 	content = strings.TrimSpace(content)
 	if content == "" {
 		return
 	}
-	// 各角色的结构化产物写进黑板，供后续节点/轮次共享。
 	if node == "architect" {
 		r.board.Plan = content
 		r.persistBoard()
 	}
-	r.lastAgentOutput = content
 }
 
 func (r *bookAgentRun) appendProgress(item string) {
@@ -58,37 +56,12 @@ func (r *bookAgentRun) recordIssueText(text string) {
 	r.persistBoard()
 }
 
-func (r *bookAgentRun) recordIssues(content string) {
-	// 依据结构化结论标记判断是否通过，避免报告模板里的"未通过项"字样误触发。
-	if r.guardVerdict(content) != "不通过" {
-		return
-	}
-	summary := content
-	if len([]rune(summary)) > 300 {
-		summary = string([]rune(summary)[:300]) + "..."
-	}
-	r.recordIssueText(summary)
-}
-
 // noteTruncatedOutput 记录并提示某节点的输出被长度上限截断，避免把残缺
 // 章节静默写入数据库。
 func (r *bookAgentRun) noteTruncatedOutput(node string) {
 	msg := fmt.Sprintf("%s 的输出达到长度上限而被截断，本轮未保存章节。建议缩短单章篇幅后重试。", node)
 	r.sse.Write("message", "\n\n["+msg+"]\n")
 	r.recordIssueText(msg)
-}
-
-// guardVerdict 提取“结论: 通过 / 不通过 / 待检”标记。
-func (r *bookAgentRun) guardVerdict(content string) string {
-	switch {
-	case strings.Contains(content, "结论: 不通过"), strings.Contains(content, "结论：不通过"):
-		return "不通过"
-	case strings.Contains(content, "结论: 待检"), strings.Contains(content, "结论：待检"):
-		return "待检"
-	case strings.Contains(content, "结论: 通过"), strings.Contains(content, "结论：通过"):
-		return "通过"
-	}
-	return ""
 }
 
 func (r *bookAgentRun) persistBoard() {

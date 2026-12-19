@@ -5,6 +5,7 @@ import (
 	"hash/crc32"
 	"strings"
 
+	"memo/internal/ai/bookagent/node/writer"
 	"memo/internal/ai/bookagent/prompts"
 )
 
@@ -66,37 +67,25 @@ func (r *bookAgentRun) planFinished() bool {
 	return len(r.outlineChapters) > 0 && !r.hasMoreChapters()
 }
 
-// afterGuard 处理 Guard 结论：通过才定稿写回并推进章节；不通过退回 Writer
-// 一次；没有结论时重检一次，仍无结论按通过处理并记录问题。
-func (r *bookAgentRun) afterGuard() string {
-	switch r.lastVerdict {
-	case "通过":
-		r.finalizeCurrentChapter()
-		r.markChapterComplete()
-		return "planner"
-	case "不通过":
-		if !r.reworkPending {
-			// 退回 writer 重写当前章，保留章节 id 以便更新同一行。
-			r.reworkPending = true
-			r.clearPendingRoute()
-			return "writer"
-		}
-		// 返工后仍不通过：保留当前版本并记录问题，避免死循环。
-		r.recordIssueText("返工后 Guard 仍判定不通过，已保留当前版本")
-		r.finalizeCurrentChapter()
-		r.markChapterComplete()
-		return "planner"
-	default:
-		if r.guardRetries < 1 {
-			r.guardRetries++
-			r.clearPendingRoute()
-			return "guard"
-		}
-		r.recordIssueText("Guard 未输出结论标记，已按通过处理")
+// afterGuard 处理 Guard 的确定性判定结果：route 为 writer 表示不通过，
+// 退回 Writer 返工；达到 MaxGuardAttempts 次仍不通过时，保留待返工章节与
+// 修改意见，交给 Planner 分析原因后自行处理。
+func (r *bookAgentRun) afterGuard(route string) string {
+	if route != writer.Name {
 		r.finalizeCurrentChapter()
 		r.markChapterComplete()
 		return "planner"
 	}
+	r.guardAttempts++
+	if r.guardAttempts >= prompts.MaxGuardAttempts {
+		r.guardExhausted = true
+		r.recordIssueText(fmt.Sprintf("第 %d 章连续 %d 次校验不通过，交由 Planner 分析处理",
+			r.chapterNumber(), r.guardAttempts))
+		return "planner"
+	}
+	r.reworkPending = true
+	r.clearPendingRoute()
+	return "writer"
 }
 
 // routeFromPlanner 实现 Planner 的分支判断：只有全书写完才结束，
@@ -115,6 +104,16 @@ func (r *bookAgentRun) routeFromPlanner(target string) string {
 	}
 	// Architect 发现资料缺失/冲突且没有向用户提问：不带着问题继续写作。
 	if r.planIssue != "" {
+		return prompts.End
+	}
+	// 本章连续校验不通过：由 Planner 决定处理方式（按建议重写 / 询问用户 / 放弃）。
+	if r.guardExhausted && r.currentDraft() != "" {
+		if target == writer.Name {
+			r.guardAttempts = 0
+			r.guardExhausted = false
+			r.reworkPending = true
+			return r.routeToWriter()
+		}
 		return prompts.End
 	}
 	// 只做架构规划、不含写作步骤的任务：章纲规划完即收尾。

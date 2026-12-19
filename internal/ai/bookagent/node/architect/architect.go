@@ -10,7 +10,6 @@ import (
 	"memo/internal/ai/llm"
 )
 
-// Name 是本节点在调度器里的标识。
 const Name = "architect"
 
 // 单次节点执行内最多回放的模型轮次。
@@ -26,20 +25,20 @@ func (agent) Name() string { return Name }
 
 func (agent) Prompt() string { return systemPrompt }
 
-// Tools 只声明设定类工具：Architect 需要补齐数据库里缺失的人物或大纲，
-// 但它不写正文、不切换路由。
+// Tools 只声明 submit_plan：Architect 通过工具参数提交结构化规划，
+// 不写正文、不切换路由。
 func (agent) Tools() []string {
-	return []string{"save_book_background", "save_character", "save_outline"}
+	return []string{"submit_plan"}
 }
 
-// Run 执行 Architect：先按数据库现状组装上下文，再让模型输出规划并可用
-// 设定类工具修正资料，最后统一解析落库。architect → planner 由调度层固定。
+// Run 执行 Architect：先按数据库现状组装上下文，模型通过 submit_plan 工具
+// 提交规划并落库。architect → planner 由调度层固定。
 func (a agent) Run(ctx context.Context, in node.Input, env node.Env) (node.Result, error) {
 	msgs := buildMessages(ctx, in, env)
 	tools := a.Tools()
 
 	var last *llm.Message
-	var texts []string
+	var planArgs string
 	for round := 0; round < maxRounds; round++ {
 		msg, err := env.Chat(ctx, Name, msgs, tools)
 		if err != nil {
@@ -50,28 +49,35 @@ func (a agent) Run(ctx context.Context, in node.Input, env node.Env) (node.Resul
 		if err := env.AppendHistory(ctx, Name, *msg); err != nil {
 			return node.Result{}, err
 		}
-		if content := strings.TrimSpace(msg.Content); content != "" {
-			texts = append(texts, content)
-		}
 		if len(msg.ToolCalls) == 0 {
 			break
 		}
 		for _, tc := range msg.ToolCalls {
-			result, err := env.ExecuteTool(ctx, Name, tc.Function.Name, node.ToolArgs(tc))
-			if err != nil {
-				result = "工具执行错误: " + err.Error()
+			// submit_plan 的参数就是规划本身，不需要再执行工具：落库由节点统一完成。
+			if tc.Function.Name == "submit_plan" && strings.TrimSpace(tc.Function.Arguments) != "" {
+				planArgs = tc.Function.Arguments
+				continue
 			}
-			toolMsg := llm.Message{Role: "tool", Content: result, ToolCallID: tc.ID, Name: tc.Function.Name}
+			// 其它调用一律拒绝，便于模型在下一轮改正。
+			toolMsg := llm.Message{
+				Role:       "tool",
+				Content:    "Architect 只接受 submit_plan 工具调用",
+				ToolCallID: tc.ID,
+				Name:       tc.Function.Name,
+			}
 			msgs = append(msgs, toolMsg)
 			if err := env.AppendHistory(ctx, Name, toolMsg); err != nil {
 				return node.Result{}, err
 			}
 		}
+		// 规划已提交：本轮结束，不再消耗额外模型调用。
+		if planArgs != "" {
+			break
+		}
 	}
 
-	// 解析与落库由运行态一次性完成：背景、人物、大纲都来自这份 JSON。
-	// 若发现人物缺档案或章纲有误，运行态会记录待确认原因，由 Planner 询问用户。
-	if !env.ApplyArchitectPlan(strings.Join(texts, "\n")) {
+	// 规划只通过 submit_plan 工具产出；没有提交视为没有可用规划。
+	if !env.ApplyArchitectPlan(planArgs) {
 		env.MarkPlanMissing()
 		return node.Result{Message: last, Route: planner.Name}, nil
 	}
@@ -106,8 +112,17 @@ func buildMessages(ctx context.Context, in node.Input, env node.Env) []llm.Messa
 	if info := env.BookInfo(); info != "" {
 		msgs = append(msgs, llm.Message{Role: "system", Content: "## 数据库现有书籍与章节\n" + info})
 	}
-	if shared := env.SharedContext(); len(shared) > 0 {
-		msgs = append(msgs, llm.Message{Role: "system", Content: "## 公共上下文\n" + strings.Join(shared, "\n")})
+	if state := env.SharedState(); !state.Empty() {
+		var sb strings.Builder
+		if state.CompletedChapters > 0 {
+			fmt.Fprintf(&sb, "- 已完成章节：%d 章\n", state.CompletedChapters)
+		}
+		for _, line := range state.Progress {
+			sb.WriteString("- " + line + "\n")
+		}
+		if sb.Len() > 0 {
+			msgs = append(msgs, llm.Message{Role: "system", Content: "## 公共上下文\n" + sb.String()})
+		}
 	}
 	if history, err := env.LoadHistory(ctx, Name); err == nil && len(history) > 0 {
 		msgs = append(msgs, history...)

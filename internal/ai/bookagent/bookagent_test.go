@@ -13,6 +13,8 @@ import (
 
 	"memo/internal/ai/bookagent/domain"
 	"memo/internal/ai/bookagent/node"
+	"memo/internal/ai/bookagent/node/architect"
+	"memo/internal/ai/bookagent/node/guard"
 	"memo/internal/ai/bookagent/node/writer"
 	"memo/internal/ai/bookagent/prompts"
 	"memo/internal/ai/llm"
@@ -125,6 +127,28 @@ func sseDelta(content string) string {
 	}
 	raw, _ := json.Marshal(payload)
 	return "data: " + string(raw) + "\n\n"
+}
+
+// sseToolCall 构造一次完整的原生工具调用响应，用于模拟 submit_plan 等调用。
+func sseToolCall(name string, args any) string {
+	raw, _ := json.Marshal(args)
+	payload := map[string]any{
+		"choices": []any{map[string]any{
+			"delta": map[string]any{
+				"tool_calls": []any{map[string]any{
+					"index": 0,
+					"id":    "call_" + name,
+					"type":  "function",
+					"function": map[string]any{
+						"name":      name,
+						"arguments": string(raw),
+					},
+				}},
+			},
+		}},
+	}
+	encoded, _ := json.Marshal(payload)
+	return "data: " + string(encoded) + "\n\n" + "data: [DONE]\n\n"
 }
 
 // TestBookToolPreviews 验证写书工具下发给前端的结果已加工：可读、无内部 id。
@@ -357,11 +381,11 @@ func TestBookAgentToolWhitelist(t *testing.T) {
 	if run.toolAllowed("character", "get_chapter") {
 		t.Fatal("character agent 已移除，不应再授权任何工具")
 	}
-	if !run.toolAllowed("writer", "save_chapter") {
-		t.Fatal("writer should be allowed save_chapter")
-	}
-	if !run.toolAllowed("writer", "update_character") {
-		t.Fatal("writer should be allowed update_character")
+	// Writer 只产出正文，不需要任何工具：章节写库由 Guard 完成。
+	for _, tool := range []string{"save_chapter", "update_chapter", "get_chapter", "update_character"} {
+		if run.toolAllowed("writer", tool) {
+			t.Fatalf("writer must not be allowed %s", tool)
+		}
 	}
 	if run.toolAllowed("guard", "update_chapter") {
 		t.Fatal("guard must not be allowed update_chapter")
@@ -387,18 +411,33 @@ func TestBookAgentToolTypes(t *testing.T) {
 	}
 }
 
-func TestGuardVerdict(t *testing.T) {
-	run := &bookAgentRun{}
-	cases := map[string]string{
-		"检查完毕。\n结论: 通过":   "通过",
-		"发现问题。\n结论：不通过":   "不通过",
-		"尚未读取数据。\n结论: 待检": "待检",
-		"未通过项（如有）: 无":     "",
+// TestGuardReview 验证 Guard 的通过与否由确定性函数判定，而不是模型结论。
+func TestGuardReview(t *testing.T) {
+	base := node.GuardData{
+		Draft:    "张三走进房间，看到桌上的信。",
+		Chapter:  node.ChapterBrief{Order: 1, Title: "开端", Characters: []string{"张三"}},
+		Warnings: "暂无预警。",
 	}
-	for content, want := range cases {
-		if got := run.guardVerdict(content); got != want {
-			t.Fatalf("verdict(%q) = %q, want %q", content, got, want)
-		}
+	if ok, issues := guard.Review(base); !ok || len(issues) != 0 {
+		t.Fatalf("正常正文应通过，issues=%v", issues)
+	}
+
+	empty := base
+	empty.Draft = ""
+	if ok, _ := guard.Review(empty); ok {
+		t.Fatal("空正文不应通过")
+	}
+
+	missing := base
+	missing.Draft = "一个人走进房间，看到桌上的信。"
+	if ok, _ := guard.Review(missing); ok {
+		t.Fatal("章纲出场角色缺失不应通过")
+	}
+
+	warn := base
+	warn.Warnings = "伏笔「密信」已超期 2 章"
+	if ok, _ := guard.Review(warn); ok {
+		t.Fatal("存在连续性预警不应通过")
 	}
 }
 
@@ -436,13 +475,13 @@ func TestParseOutlineChaptersPlainFormats(t *testing.T) {
 	}
 }
 
-func TestAfterGuardVerdicts(t *testing.T) {
+func TestAfterGuardRouting(t *testing.T) {
 	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "路由判定"})
 	if err != nil {
 		t.Fatalf("create book: %v", err)
 	}
 	newRun := func() *bookAgentRun {
-		r := &bookAgentRun{bookID: book.ID, currentPhase: "guard", chapterID: "ch-1"}
+		r := &bookAgentRun{bookID: book.ID, chapterID: "ch-1"}
 		r.board = &db.BookAgentState{
 			BookID:   book.ID,
 			Progress: json.RawMessage("[]"),
@@ -451,34 +490,61 @@ func TestAfterGuardVerdicts(t *testing.T) {
 		r.outlineChapters = []domain.OutlineChapter{{Title: "第一章"}, {Title: "第二章"}}
 		r.lastDraft = strings.Repeat("定稿正文内容。", 20)
 		r.lastDraftCursor = 0
+		r.pendingDraft = "草稿正文"
+		r.castPrepared = true
 		return r
 	}
 
 	// 通过：定稿写回台账并推进章节游标后回到 planner 核对进度。
 	r := newRun()
-	r.lastVerdict = "通过"
-	if got := r.afterGuard(); got != "planner" {
+	if got := r.afterGuard("planner"); got != "planner" {
 		t.Fatalf("通过 routed to %q, want planner", got)
 	}
 	if r.completedChapters != 1 {
 		t.Fatalf("completedChapters = %d, want 1", r.completedChapters)
 	}
 
-	// 不通过：退回 writer 返工，且不推进游标。
+	// 不通过：退回 writer 返工，记录校验次数且不推进游标。
 	r = newRun()
-	r.lastVerdict = "不通过"
-	if got := r.afterGuard(); got != "writer" {
+	r.guardFeedback = "缺少场景过渡，需要补充"
+	if got := r.afterGuard("writer"); got != "writer" {
 		t.Fatalf("不通过 routed to %q, want writer", got)
 	}
-	if !r.reworkPending || r.completedChapters != 0 {
-		t.Fatalf("reworkPending=%v completedChapters=%d", r.reworkPending, r.completedChapters)
+	if !r.reworkPending || r.guardAttempts != 1 || r.completedChapters != 0 {
+		t.Fatalf("reworkPending=%v guardAttempts=%d completedChapters=%d",
+			r.reworkPending, r.guardAttempts, r.completedChapters)
+	}
+	// 待返工正文与修改意见同时存在。
+	state := nodeEnv{r}.SharedState()
+	if !state.PendingRework() || state.CurrentChapter != r.pendingDraft || state.GuardFeedback == "" {
+		t.Fatalf("待返工状态不完整: %+v", state)
 	}
 
-	// 无结论标记：先重检一次。
+	// 连续 3 次不通过：保留待返工章节与修改意见，交给 planner 分析。
 	r = newRun()
-	r.lastVerdict = ""
-	if got := r.afterGuard(); got != "guard" {
-		t.Fatalf("missing verdict routed to %q, want guard", got)
+	r.guardFeedback = "缺少场景过渡，需要补充"
+	for i := 0; i < 2; i++ {
+		if got := r.afterGuard("writer"); got != "writer" {
+			t.Fatalf("第 %d 次不通过 routed to %q, want writer", i+1, got)
+		}
+	}
+	if got := r.afterGuard("writer"); got != "planner" {
+		t.Fatalf("连续 3 次不通过 routed to %q, want planner", got)
+	}
+	if !r.guardExhausted || r.completedChapters != 0 {
+		t.Fatalf("guardExhausted=%v completedChapters=%d", r.guardExhausted, r.completedChapters)
+	}
+	state = nodeEnv{r}.SharedState()
+	if !state.PendingRework() || !state.GuardExhausted {
+		t.Fatalf("3 次不通过后应保留待返工信息: %+v", state)
+	}
+
+	// Planner 决定重写：清零校验次数，重新交给 writer。
+	if got := r.routeFromPlanner("writer"); got != "writer" {
+		t.Fatalf("planner 要求重写 routed to %q, want writer", got)
+	}
+	if r.guardAttempts != 0 || r.guardExhausted {
+		t.Fatalf("重写后应重置校验计数: attempts=%d exhausted=%v", r.guardAttempts, r.guardExhausted)
 	}
 }
 
@@ -773,68 +839,17 @@ func TestToolFindChaptersReturnsCandidatesWhenAmbiguous(t *testing.T) {
 	}
 }
 
-// Architect 的设定类工具把背景、人物、大纲落库，并保证同名/同标题幂等。
-func TestArchitectSettingToolsPersist(t *testing.T) {
-	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "设定工具测试"})
-	if err != nil {
-		t.Fatalf("create book: %v", err)
+// Architect 通过 submit_plan 工具提交结构化规划，不再持有重复的 save_* 工具。
+func TestArchitectSubmitPlanTool(t *testing.T) {
+	if tools := architect.Agent.Tools(); len(tools) != 1 || tools[0] != "submit_plan" {
+		t.Fatalf("architect 只应持有 submit_plan，实际 %v", tools)
 	}
-	run := &bookAgentRun{bookID: book.ID}
-
-	// 背景设定：只覆盖显式给出的字段。
-	if _, err := run.toolSaveBookBackground(saveBackgroundArgs{Genre: "仙侠", Tone: "冷峻"}); err != nil {
-		t.Fatalf("save background: %v", err)
+	reg := newBookToolRegistry(&bookAgentRun{})
+	if _, ok := reg.Get("submit_plan"); !ok {
+		t.Fatal("submit_plan 未注册")
 	}
-	if _, err := run.toolSaveBookBackground(saveBackgroundArgs{Synopsis: "少年问道"}); err != nil {
-		t.Fatalf("merge background: %v", err)
-	}
-	bg, err := db.GetBookBackground(book.ID)
-	if err != nil || bg == nil {
-		t.Fatalf("get background: %v", err)
-	}
-	if bg.Genre != "仙侠" || bg.Tone != "冷峻" || bg.Synopsis != "少年问道" {
-		t.Fatalf("background not merged: %+v", bg)
-	}
-
-	// 人物设定：默认只补空字段，overwrite 才覆盖。
-	if _, err := run.toolSaveCharacter(saveCharacterArgs{Name: "李慕白", Importance: "main", Profile: "剑修"}); err != nil {
-		t.Fatalf("save character: %v", err)
-	}
-	if _, err := run.toolSaveCharacter(saveCharacterArgs{Name: "李慕白", Profile: "覆盖测试", Goal: "复仇"}); err != nil {
-		t.Fatalf("update character: %v", err)
-	}
-	c, err := db.GetStoryCharacterByName(book.ID, "李慕白")
-	if err != nil || c == nil {
-		t.Fatalf("get character: %v", err)
-	}
-	if c.Profile != "剑修" {
-		t.Fatalf("profile should not be overwritten by default: %q", c.Profile)
-	}
-	if c.Goal != "复仇" {
-		t.Fatalf("empty field should be filled: %q", c.Goal)
-	}
-	// 无重名角色被新建。
-	chars, err := db.ListStoryCharacters(book.ID)
-	if err != nil || len(chars) != 1 {
-		t.Fatalf("unexpected characters: %v (%d)", err, len(chars))
-	}
-
-	// 大纲：同层级同标题更新而不重复创建。
-	if _, err := run.toolSaveOutline(saveOutlineArgs{Level: "book", Title: "总纲", Content: "第一版"}); err != nil {
-		t.Fatalf("create outline: %v", err)
-	}
-	if _, err := run.toolSaveOutline(saveOutlineArgs{Level: "book", Title: "总纲", Content: "第二版"}); err != nil {
-		t.Fatalf("update outline: %v", err)
-	}
-	outlines, err := db.ListOutlines(book.ID)
-	if err != nil {
-		t.Fatalf("list outlines: %v", err)
-	}
-	if len(outlines) != 1 {
-		t.Fatalf("expected 1 outline, got %d", len(outlines))
-	}
-	if !strings.Contains(outlines[0].Content, "第二版") {
-		t.Fatalf("outline content not updated: %q", outlines[0].Content)
+	if _, ok := reg.Get("save_book_background"); ok {
+		t.Fatal("save_* 工具应已移除")
 	}
 }
 
@@ -952,20 +967,19 @@ func TestBookAgentSendsNativeTools(t *testing.T) {
 			raw, _ := io.ReadAll(req.Body)
 			sent := decodeSent(t, raw)
 			bodies = append(bodies, sent)
-			var content string
+			var body string
 			switch bookAgentRole(sent) {
 			case "architect":
-				// Architect 只输出 JSON，不再需要调用 route。
-				content = `{"chapters":[{"title":"第一章","summary":"开端"}]}`
-			case "writer":
-				content = dsmlInvoke("save_chapter", map[string]any{
-					"title":   "第一章",
-					"content": strings.Repeat("本章正文内容。", 80),
+				// Architect 通过 submit_plan 工具提交规划。
+				body = sseToolCall("submit_plan", map[string]any{
+					"chapters": []any{map[string]any{"title": "第一章", "summary": "开端"}},
 				})
+			case "writer":
+				body = sseDelta(strings.Repeat("本章正文内容。", 80)) + "data: [DONE]\n\n"
 			default:
-				content = "检查完毕，无矛盾。\n结论：通过"
+				body = sseDelta("检查完毕，无矛盾。\n结论：通过") + "data: [DONE]\n\n"
 			}
-			return sseResponse(sseDelta(content) + "data: [DONE]\n\n"), nil
+			return sseResponse(body), nil
 		})
 
 	em := &recordingEmitter{}
@@ -977,31 +991,25 @@ func TestBookAgentSendsNativeTools(t *testing.T) {
 	if len(bodies) == 0 {
 		t.Fatal("no request captured")
 	}
-	// 需要工具的节点（writer）必须在请求里带上原生工具声明。
-	writerHasTools := false
+	// Writer 只产出正文，请求里不应声明任何原生工具。
+	writerToolCount := 0
 	architectTools := map[string]bool{}
 	for _, sent := range bodies {
 		switch bookAgentRole(sent) {
 		case "writer":
-			for _, tool := range sent.Tools {
-				if tool.Function.Name == "save_chapter" {
-					writerHasTools = true
-				}
-			}
+			writerToolCount += len(sent.Tools)
 		case "architect":
 			for _, tool := range sent.Tools {
 				architectTools[tool.Function.Name] = true
 			}
 		}
 	}
-	if !writerHasTools {
-		t.Fatalf("writer 请求缺少原生工具声明: %+v", bodies)
+	if writerToolCount != 0 {
+		t.Fatalf("writer 不应声明工具，实际 %d 个: %+v", writerToolCount, bodies)
 	}
-	// Architect 需要设定类工具来补齐/修正数据库资料，但不持有 route。
-	for _, want := range []string{"save_book_background", "save_character", "save_outline"} {
-		if !architectTools[want] {
-			t.Fatalf("architect 请求缺少工具 %q: %+v", want, architectTools)
-		}
+	// Architect 通过 submit_plan 提交规划，不持有 route 或重复的 save_* 工具。
+	if !architectTools["submit_plan"] {
+		t.Fatalf("architect 请求缺少 submit_plan: %+v", architectTools)
 	}
 	if architectTools["route"] {
 		t.Fatalf("architect 不应持有 route: %+v", architectTools)
@@ -1009,22 +1017,9 @@ func TestBookAgentSendsNativeTools(t *testing.T) {
 }
 
 func TestBookAgentWriterToolSet(t *testing.T) {
-	names := map[string]bool{}
-	for _, name := range writer.Agent.Tools() {
-		names[name] = true
-	}
-	for _, want := range []string{"get_chapter", "save_chapter", "update_chapter"} {
-		if !names[want] {
-			t.Errorf("writer tool set missing %q: %v", want, names)
-		}
-	}
-	// 书籍信息已在公共上下文（作品资料）中，writer 不应再拿 get_book_info。
-	if names["get_book_info"] {
-		t.Errorf("writer should not include get_book_info: %v", names)
-	}
-	// 下一步固定是 guard，writer 不需要 route。
-	if names["route"] {
-		t.Fatal("writer 不应持有 route：下一步固定为 guard")
+	// Writer 只关心正文产出，不持任何工具。
+	if tools := writer.Agent.Tools(); len(tools) != 0 {
+		t.Fatalf("writer 不应持有工具，实际 %v", tools)
 	}
 }
 
@@ -1096,26 +1091,29 @@ func TestBookAgentNovelLoopsChapterByChapter(t *testing.T) {
 		func(req *http.Request) (*http.Response, error) {
 			raw, _ := io.ReadAll(req.Body)
 			sent := decodeSent(t, raw)
-			var content string
+			var body string
 			switch bookAgentRole(sent) {
 			case "architect":
 				architectCalls++
 				// 每次只给当前这一章的章纲，序号由系统按已写章节绝对定位。
-				// Architect 不需要 route：调度层固定把控制权交回 planner。
-				content = fmt.Sprintf(`{"chapters":[{"title":"第%d次规划","summary":"推进主线"}]}`, architectCalls)
+				// Architect 通过 submit_plan 提交，不需要 route。
+				body = sseToolCall("submit_plan", map[string]any{
+					"chapters": []any{map[string]any{
+						"title":   fmt.Sprintf("第%d次规划", architectCalls),
+						"summary": "推进主线",
+					}},
+				})
 			case "writer":
 				writerCalls++
-				content = dsmlInvoke("save_chapter", map[string]any{
-					"title":   fmt.Sprintf("第%d章", writerCalls),
-					"content": strings.Repeat("本章正文内容。", 80),
-				})
+				// Writer 只输出正文，由 Guard 判定通过后统一写库。
+				body = sseDelta(strings.Repeat("本章正文内容。", 80)) + "data: [DONE]\n\n"
 			case "guard":
 				guardCalls++
-				content = "检查完毕，无矛盾。\n结论：通过"
+				body = sseDelta("检查完毕，无矛盾。\n结论：通过") + "data: [DONE]\n\n"
 			default:
-				content = "完成"
+				body = sseDelta("完成") + "data: [DONE]\n\n"
 			}
-			return sseResponse(sseDelta(content) + "data: [DONE]\n\n"), nil
+			return sseResponse(body), nil
 		})
 
 	em := &recordingEmitter{}
@@ -1140,10 +1138,9 @@ func TestBookAgentNovelLoopsChapterByChapter(t *testing.T) {
 	}
 }
 
-// TestWriterSavedDraftForcesGuardWithoutReread 复现「写完章节后又反复读取同一章」
-// 的循环：Writer 保存正文但未主动 route 时，调度层应直接推进到 guard，
-// 而不是把 Writer 再跑一遍（其上下文每轮重建会忘记已经写过）。
-func TestWriterSavedDraftForcesGuardWithoutReread(t *testing.T) {
+// TestWriterChapterCommittedByGuard 验证 Writer 只输出正文、不写库：
+// Guard 判定通过后统一保存章节，且 Writer 不应被重复调用。
+func TestWriterChapterCommittedByGuard(t *testing.T) {
 	book, err := db.CreateBook(&db.Book{ID: db.NewID(), Title: "防循环测试"})
 	if err != nil {
 		t.Fatalf("create book: %v", err)
@@ -1157,24 +1154,28 @@ func TestWriterSavedDraftForcesGuardWithoutReread(t *testing.T) {
 		func(req *http.Request) (*http.Response, error) {
 			raw, _ := io.ReadAll(req.Body)
 			sent := decodeSent(t, raw)
-			var content string
+			var body string
 			switch bookAgentRole(sent) {
 			case "architect":
-				plan := `{"core":"觉醒","synopsis":"","characters":[],"chapters":[{"title":"灵根觉醒","summary":"主角觉醒灵根"}]}`
-				content = plan + "\n" + dsmlInvoke("route", map[string]any{"target": "writer"})
+				body = sseToolCall("submit_plan", map[string]any{
+					"core":       "觉醒",
+					"synopsis":   "",
+					"characters": []any{},
+					"chapters": []any{map[string]any{
+						"title":   "灵根觉醒",
+						"summary": "主角觉醒灵根",
+					}},
+				})
 			case "writer":
 				writerCalls++
-				// 只保存正文、不主动 route：调度层应直接推进到 guard。
-				content = dsmlInvoke("save_chapter", map[string]any{
-					"title":   "灵根觉醒",
-					"content": strings.Repeat("灵根觉醒的正文内容。", 60),
-				})
+				// Writer 只产出正文，不调用写库工具。
+				body = sseDelta(strings.Repeat("灵根觉醒的正文内容。", 60)) + "data: [DONE]\n\n"
 			case "guard":
-				content = "检查完毕，无矛盾。\n结论：通过"
+				body = sseDelta("检查完毕，无矛盾。\n结论：通过") + "data: [DONE]\n\n"
 			default:
-				content = "完成"
+				body = sseDelta("完成") + "data: [DONE]\n\n"
 			}
-			return sseResponse(sseDelta(content) + "data: [DONE]\n\n"), nil
+			return sseResponse(body), nil
 		})
 
 	em := &recordingEmitter{}
@@ -1184,7 +1185,7 @@ func TestWriterSavedDraftForcesGuardWithoutReread(t *testing.T) {
 	}, em)
 
 	if writerCalls != 1 {
-		t.Fatalf("writer re-invoked after saving draft: writerCalls=%d\n%s", writerCalls, em.String())
+		t.Fatalf("writer re-invoked after producing draft: writerCalls=%d\n%s", writerCalls, em.String())
 	}
 
 	metas, err := db.GetChapterMetaByBookID(book.ID)

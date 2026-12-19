@@ -202,9 +202,9 @@ export function WorkspaceSettingsPanel() {
                 />
               </label>
               <label className="workspace-switch-row">
-                <span>{t("Use proxy media for 4K")}</span>
+                <span>{t("Use proxy media for 4K and HEVC")}</span>
                 <Switch
-                  aria-label={t("Use proxy media for 4K")}
+                  aria-label={t("Use proxy media for 4K and HEVC")}
                   checked={autoProxy4k}
                   onChange={useUIStore.getState().setAutoProxy4k}
                 />

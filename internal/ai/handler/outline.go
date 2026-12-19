@@ -81,12 +81,12 @@ const outlineStreamSystemPrompt = `你是一名小说大纲策划。请根据作
 3. 严格遵守用户提供的作品设定与已有角色，不得与之矛盾。`
 
 type outlineStreamEvent struct {
-	Type       string          `json:"type"`
-	Text       string          `json:"text,omitempty"`
-	Phase      string          `json:"phase,omitempty"`
-	Outline    *db.Outline     `json:"outline,omitempty"`
-	Storylines []db.Storyline  `json:"storylines,omitempty"`
-	Message    string          `json:"message,omitempty"`
+	Type       string         `json:"type"`
+	Text       string         `json:"text,omitempty"`
+	Phase      string         `json:"phase,omitempty"`
+	Outline    *db.Outline    `json:"outline,omitempty"`
+	Storylines []db.Storyline `json:"storylines,omitempty"`
+	Message    string         `json:"message,omitempty"`
 }
 
 func outlineGenerateStreamHandler(w http.ResponseWriter, r *http.Request) {

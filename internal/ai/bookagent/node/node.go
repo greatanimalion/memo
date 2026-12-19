@@ -75,6 +75,36 @@ type GuardData struct {
 	Constraints []string
 }
 
+// SharedState 是跨 Agent 共享的结构化事实。各节点按字段是否为零值决定
+// 是否把对应信息注入自己的上下文，避免无关字段占用窗口。
+type SharedState struct {
+	// CurrentChapter 是 Writer 刚产出、等待 Guard 校验的正文内容（不含章节名）。
+	// Guard 判定通过并写库后清空。
+	CurrentChapter string
+	// GuardFeedback 是最近一次不通过的理由与修改建议；仅在返工时存在。
+	GuardFeedback string
+	// GuardVerdict 是最近一次校验结论：通过 / 不通过；空表示尚未校验。
+	GuardVerdict string
+	// GuardExhausted 表示本章已连续达到校验次数上限，交由 Planner 分析处理。
+	GuardExhausted bool
+	// CompletedChapters 是本书已完成的章节数。
+	CompletedChapters int
+	// Progress 是叙述性关键进展摘要。
+	Progress []string
+}
+
+// Empty 报告结构化共享状态是否完全没有可注入的信息。
+func (s SharedState) Empty() bool {
+	return s.CurrentChapter == "" && s.GuardFeedback == "" &&
+		s.GuardVerdict == "" && !s.GuardExhausted &&
+		s.CompletedChapters == 0 && len(s.Progress) == 0
+}
+
+// PendingRework 报告是否存在待返工正文：有修改意见就一定有 Writer 产出过正文。
+func (s SharedState) PendingRework() bool {
+	return s.CurrentChapter != "" && s.GuardFeedback != ""
+}
+
 // Reply 是节点返回给调度层与下一个节点的消息。下一个节点通过
 // Input.Previous 拿到上一节点的 Content，实现显式 handoff 而不是共享上下文。
 type Reply struct {
@@ -127,7 +157,8 @@ type Runtime interface {
 	BookInfo() string
 	// ExistingCharacters 返回数据库中已有的人物档案，供 Architect 规划前核对。
 	ExistingCharacters() string
-	SharedContext() []string
+	// SharedState 返回结构化的跨 Agent 共享事实，节点按需挑选字段注入。
+	SharedState() SharedState
 	SystemPrompt(agent, override string) string
 
 	ApplyBookBrief(content string)
@@ -141,10 +172,14 @@ type Runtime interface {
 	RefreshCommonContext()
 
 	// ── Writer 结果钩子 ──
-	HasToolCall(msg *llm.Message, names ...string) bool
+	// SetPendingDraft 保存 Writer 产出的待校验正文；Writer 不直接写章节库。
+	SetPendingDraft(content string)
+	// PendingDraft 返回待校验正文。
+	PendingDraft() string
+	// CommitChapter 把通过校验的正文写入章节库，由 Guard 调用。
+	CommitChapter(content string) bool
 	OutputTruncated() bool
 	NoteTruncatedOutput(name string)
-	AutoSaveWriter(content string)
 	CurrentDraft() string
 	MarkWriterMiss()
 	MarkWriterSuccess()
@@ -152,9 +187,9 @@ type Runtime interface {
 	WriterNudge() bool
 
 	// ── Guard 结果钩子 ──
-	GuardVerdict(content string) string
+	// SetGuardFeedback 保存本章校验不通过的理由与修改建议，供 Writer 返工时读取。
+	SetGuardFeedback(text string)
 	SetLastVerdict(verdict string)
-	RecordIssues(content string)
 
 	// ── 节点专属输入数据 ──
 	PlannerData() PlannerData

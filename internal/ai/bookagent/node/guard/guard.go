@@ -13,8 +13,9 @@ import (
 // Name 是本节点在调度器里的标识。
 const Name = "guard"
 
-// 单次节点执行内最多回放的模型轮次。
-const maxRounds = 4
+// writerNode 是校验不通过时的返工节点名。用常量而非导入 writer 包，
+// 避免 guard 与 writer 互相引用形成循环依赖。
+const writerNode = "writer"
 
 type agent struct{}
 
@@ -25,53 +26,79 @@ func (agent) Name() string { return Name }
 
 func (agent) Prompt() string { return systemPrompt }
 
-func (agent) Tools() []string { return []string{"get_chapter", "get_characters"} }
+// Tools 不声明任何工具：Guard 只读取系统给出的当前章节正文（CurrentChapter）。
+func (agent) Tools() []string { return nil }
 
-// Run 执行 Guard：组装校验上下文、回放自己的核对工具，提取结论并记录问题。
-// guard → planner 的固定回边由调度层负责。
+// isPass 统一处理校验结论：通过时由 Guard 把 Writer 交来的正文写入章节库，
+// 并清空待校验正文；正文为空或写库失败时视为不通过。
+func (a agent) isPass(pass bool, draft string, env node.Env) bool {
+	if !pass || strings.TrimSpace(draft) == "" {
+		return false
+	}
+	return env.CommitChapter(draft)
+}
+
+// Run 执行 Guard：读取当前章节正文（CurrentChapter），一次模型调用产出
+// 审查报告，再由确定性函数判定通过与否。Guard 不调用工具。
 func (a agent) Run(ctx context.Context, in node.Input, env node.Env) (node.Result, error) {
 	msgs := buildMessages(ctx, in, env)
-	tools := a.Tools()
-
-	var last *llm.Message
-	for round := 0; round < maxRounds; round++ {
-		msg, err := env.Chat(ctx, Name, msgs, tools)
-		if err != nil {
-			return node.Result{}, err
-		}
-		last = msg
-		msgs = append(msgs, *msg)
-		if err := env.AppendHistory(ctx, Name, *msg); err != nil {
-			return node.Result{}, err
-		}
-		if len(msg.ToolCalls) == 0 {
-			break
-		}
-		for _, tc := range msg.ToolCalls {
-			result, err := env.ExecuteTool(ctx, Name, tc.Function.Name, node.ToolArgs(tc))
-			if err != nil {
-				result = "工具执行错误: " + err.Error()
-			}
-			toolMsg := llm.Message{Role: "tool", Content: result, ToolCallID: tc.ID, Name: tc.Function.Name}
-			msgs = append(msgs, toolMsg)
-			if err := env.AppendHistory(ctx, Name, toolMsg); err != nil {
-				return node.Result{}, err
-			}
-		}
+	msg, err := env.Chat(ctx, Name, msgs, nil)
+	if err != nil {
+		return node.Result{}, err
+	}
+	if err := env.AppendHistory(ctx, Name, *msg); err != nil {
+		return node.Result{}, err
 	}
 
-	if last != nil {
-		verdict := env.GuardVerdict(last.Content)
-		env.SetLastVerdict(verdict)
-		env.RecordIssues(last.Content)
-		env.RecordSharedContext(fmt.Sprintf("第 %d 章校验结论：%s", env.ChapterNumber(), verdict))
+	// 通过与否由确定性函数判定，不依赖模型输出：模型报告只作为返工建议。
+	// 判定通过时由 isPass 统一写库，Writer 不再直接写章节。
+	data := env.GuardData()
+	ok, reasons := Review(data)
+	route := planner.Name
+	verdict := "通过"
+	if a.isPass(ok, data.Draft, env) {
+		env.SetGuardFeedback("")
+	} else {
+		route = writerNode
+		verdict = "不通过"
+		feedback := strings.Join(reasons, "\n")
+		if report := strings.TrimSpace(msg.Content); report != "" {
+			feedback += "\n\n## Guard 审查报告\n" + report
+		}
+		env.SetGuardFeedback(feedback)
 	}
-	// guard 的下一步固定回到 planner；是否返工由调度层按结论判断。
-	return node.Result{Message: last, Route: planner.Name}, nil
+	env.SetLastVerdict(verdict)
+	env.RecordSharedContext(fmt.Sprintf("第 %d 章校验结论：%s", env.ChapterNumber(), verdict))
+	return node.Result{Message: msg, Route: route}, nil
+}
+
+// Review 用确定性规则判断本章是否通过：guard → writer / planner 的路由
+func Review(d node.GuardData) (bool, []string) {
+	var issues []string
+	draft := strings.TrimSpace(d.Draft)
+	if draft == "" {
+		issues = append(issues, "本章正文为空，没有可校验的内容")
+	}
+	if draft != "" && len(d.Chapter.Characters) > 0 {
+		found := false
+		for _, name := range d.Chapter.Characters {
+			name = strings.TrimSpace(name)
+			if name != "" && strings.Contains(draft, name) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			issues = append(issues, "章纲出场角色（"+strings.Join(d.Chapter.Characters, "、")+"）部分未在正文出现")
+		}
+	}
+	if warnings := strings.TrimSpace(d.Warnings); warnings != "" && warnings != "暂无预警。" {
+		issues = append(issues, "存在连续性问题预警：\n"+warnings)
+	}
+	return len(issues) == 0, issues
 }
 
 // buildMessages 组装 Guard 自己的上下文：待校验正文、本章章纲、台账、
-// 需求硬性约束（过滤字数类）与连续性问题；不注入篇幅要求。
 func buildMessages(ctx context.Context, in node.Input, env node.Env) []llm.Message {
 	system := env.SystemPrompt(Name, in.Prompt)
 	if background := env.UserBackground(); background != "" {
@@ -89,10 +116,10 @@ func buildMessages(ctx context.Context, in node.Input, env node.Env) []llm.Messa
 		msgs = append(msgs, llm.Message{Role: "system", Content: "## 项目共享状态\n" + board})
 	}
 	if common := env.CommonContext(); common != "" {
-		msgs = append(msgs, llm.Message{Role: "system", Content: "## 作品资料（无需重复调用 get_book_info）\n" + common})
+		msgs = append(msgs, llm.Message{Role: "system", Content: "## 作品资料\n" + common})
 	}
-	if shared := env.SharedContext(); len(shared) > 0 {
-		msgs = append(msgs, llm.Message{Role: "system", Content: "## 公共上下文（所有 Agent 共享的关键进展）\n" + strings.Join(shared, "\n")})
+	if state := env.SharedState(); len(state.Progress) > 0 {
+		msgs = append(msgs, llm.Message{Role: "system", Content: "## 公共上下文\n- " + strings.Join(state.Progress, "\n- ")})
 	}
 	if history, err := env.LoadHistory(ctx, Name); err == nil && len(history) > 0 {
 		msgs = append(msgs, history...)
@@ -141,7 +168,7 @@ func renderInput(d node.GuardData) string {
 	sb.WriteString("\n## 连续性与伏笔预警\n\n")
 	sb.WriteString(d.Warnings)
 	sb.WriteString("\n")
-	sb.WriteString("\n请检查正文与台账是否一致，输出报告和结论标记；输出后直接结束，系统会自动回到 Planner。")
+	sb.WriteString("\n请检查正文与台账是否一致，输出检查报告与修改建议；输出后直接结束，系统会自动判定并路由。")
 	return sb.String()
 }
 

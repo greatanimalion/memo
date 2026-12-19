@@ -60,7 +60,24 @@ func (e nodeEnv) ExistingCharacters() string {
 	return e.run.characterProfilesText("", 30, true)
 }
 
-func (e nodeEnv) SharedContext() []string { return e.run.sharedContext }
+func (e nodeEnv) SharedState() node.SharedState {
+	r := e.run
+	state := node.SharedState{
+		GuardVerdict:      r.lastVerdict,
+		GuardExhausted:    r.guardExhausted,
+		CompletedChapters: r.chapterOffset + r.completedChapters,
+		Progress:          append([]string(nil), r.sharedContext...),
+	}
+	// CurrentChapter 是 Writer 刚产出、尚未通过校验的正文内容：
+	// Guard 通过并写库后由 CommitChapter 清空。
+	if strings.TrimSpace(r.pendingDraft) != "" {
+		state.CurrentChapter = r.pendingDraft
+	}
+	if r.reworkPending {
+		state.GuardFeedback = r.guardFeedback
+	}
+	return state
+}
 
 func (e nodeEnv) SystemPrompt(agent, override string) string {
 	if custom := strings.TrimSpace(override); custom != "" {
@@ -88,15 +105,22 @@ func (e nodeEnv) CurrentChapterTitle() string { return e.run.currentChapter().Ti
 
 func (e nodeEnv) RefreshCommonContext() { e.run.refreshCommonContext() }
 
-func (e nodeEnv) HasToolCall(msg *llm.Message, names ...string) bool {
-	return node.HasToolCall(msg, names...)
+func (e nodeEnv) SetPendingDraft(content string) { e.run.pendingDraft = content }
+
+func (e nodeEnv) PendingDraft() string { return e.run.pendingDraft }
+
+// CommitChapter 由 Guard 在判定通过后调用：把待校验正文写入章节库。
+func (e nodeEnv) CommitChapter(content string) bool {
+	if !e.run.autoSaveWriter(content) {
+		return false
+	}
+	e.run.pendingDraft = ""
+	return true
 }
 
 func (e nodeEnv) OutputTruncated() bool { return e.run.outputTruncated }
 
 func (e nodeEnv) NoteTruncatedOutput(name string) { e.run.noteTruncatedOutput(name) }
-
-func (e nodeEnv) AutoSaveWriter(content string) { e.run.autoSaveWriter(content) }
 
 func (e nodeEnv) CurrentDraft() string { return e.run.currentDraft() }
 
@@ -112,11 +136,9 @@ func (e nodeEnv) MarkWriterSuccess() {
 
 func (e nodeEnv) WriterNudge() bool { return e.run.writerNudge }
 
-func (e nodeEnv) GuardVerdict(content string) string { return e.run.guardVerdict(content) }
+func (e nodeEnv) SetGuardFeedback(text string) { e.run.guardFeedback = text }
 
 func (e nodeEnv) SetLastVerdict(verdict string) { e.run.lastVerdict = verdict }
-
-func (e nodeEnv) RecordIssues(content string) { e.run.recordIssues(content) }
 
 func (e nodeEnv) PlannerData() node.PlannerData { return e.run.plannerData() }
 

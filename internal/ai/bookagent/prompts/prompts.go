@@ -19,6 +19,9 @@ const (
 	bookAgentMaxAgentActions = 8
 	// bookAgentMaxSharedContext 限制公共上下文的条数。
 	bookAgentMaxSharedContext = 12
+	// bookAgentMaxGuardAttempts 是单章允许的 Guard 校验次数：连续不通过达到
+	// 该次数后保留当前版本并交给 Planner，避免 writer ↔ guard 死循环。
+	bookAgentMaxGuardAttempts = 3
 )
 
 const (
@@ -32,4 +35,5 @@ const (
 	MaxToolResultChars     = bookAgentMaxToolResultChars
 	MaxAgentActions        = bookAgentMaxAgentActions
 	MaxSharedContext       = bookAgentMaxSharedContext
+	MaxGuardAttempts       = bookAgentMaxGuardAttempts
 )

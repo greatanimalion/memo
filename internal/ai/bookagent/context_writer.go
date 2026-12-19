@@ -1,6 +1,8 @@
 package bookagent
 
 import (
+	"strings"
+
 	"memo/internal/ai/bookagent/node"
 )
 
@@ -13,8 +15,8 @@ func (r *bookAgentRun) writerData() node.WriterData {
 	}
 	return node.WriterData{
 		Reworking:       r.reworkPending,
-		Draft:           r.currentDraft(),
-		Issues:          r.issuesText(),
+		Draft:           r.pendingOrCurrentDraft(),
+		Issues:          r.guardFeedback,
 		Brief:           r.briefWriterContext(),
 		UserOutline:     r.userOutlineContext(false),
 		BookPlan:        plan,
@@ -29,21 +31,26 @@ func (r *bookAgentRun) writerData() node.WriterData {
 // guardData 收集 Guard 组装校验输入所需的只读数据；约束过滤与文本渲染
 // 由 node/guard 自己完成。
 func (r *bookAgentRun) guardData() node.GuardData {
-	draft := r.currentDraft()
-	if draft == "" {
-		draft = r.lastAgentOutput
-	}
 	constraints := []string(nil)
 	if r.brief != nil {
 		constraints = r.brief.Constraints
 	}
 	return node.GuardData{
-		Draft:       draft,
+		Draft:       r.pendingOrCurrentDraft(),
 		Chapter:     r.chapterBrief(),
 		Ledger:      r.ledgerSummary(),
 		Warnings:    r.guardWarnings(),
 		Constraints: constraints,
 	}
+}
+
+// pendingOrCurrentDraft 返回待校验正文：优先 Writer 刚产出、尚未落库的正文，
+// 没有时回退到数据库中本章已保存的正文。
+func (r *bookAgentRun) pendingOrCurrentDraft() string {
+	if strings.TrimSpace(r.pendingDraft) != "" {
+		return r.pendingDraft
+	}
+	return r.currentDraft()
 }
 
 // chapterBrief 把当前章纲转换成节点可以直接渲染的数据。

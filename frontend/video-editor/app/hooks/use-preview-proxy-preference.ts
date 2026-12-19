@@ -6,13 +6,13 @@ import { useUIStore } from "../stores/ui-store";
 import { previewProxyCache } from "../stores/preview-proxy-store";
 import { useDesktopIngestStore } from "../services/desktop-ingest";
 
-const isDesktop = () => typeof window !== "undefined" && window.openreel?.platform === "desktop";
-// Codecs the browser decodes slowly or not at all; native proxies make them cheap to proxy.
+// Codecs the browser decodes slowly or not at all. Proxies are built by the app's ffmpeg
+// backend (see preview-proxy-store), so even HEVC / ProRes get a playable H.264 proxy.
 const HEAVY_CODEC = /hevc|hvc1|hev1|h\.?265|prores|apch|apcn|apcs|apco|ap4h|ap4x/i;
-const needsProxy = (item: MediaItem, desktop: boolean) =>
+const needsProxy = (item: MediaItem) =>
   item.metadata.width >= 3840 ||
   item.metadata.height >= 2160 ||
-  (desktop && HEAVY_CODEC.test(item.metadata.codec ?? ""));
+  HEAVY_CODEC.test(item.metadata.codec ?? "");
 
 /** Applies the user's proxy preference through the existing cancellable cache. */
 export function usePreviewProxyPreference() {
@@ -35,7 +35,6 @@ export function usePreviewProxyPreference() {
       }
       return;
     }
-    const desktop = isDesktop();
     for (const item of project.mediaLibrary.items) {
       if (
         item.type !== "video" ||
@@ -44,7 +43,7 @@ export function usePreviewProxyPreference() {
         item.proxy ||
         // A native proxy job (ingest preset / Create proxies on desktop) already covers this item.
         useDesktopIngestStore.getState().jobs[item.id] ||
-        !needsProxy(item, desktop)
+        !needsProxy(item)
       )
         continue;
       if (!entries[item.id]) {

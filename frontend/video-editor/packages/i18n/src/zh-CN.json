@@ -6344,7 +6344,7 @@
   "Use practice clips instead": "改用练习片段",
   "Use previews": "使用预览",
   "Use proxies in preview": "在预览中使用代理",
-  "Use proxy media for 4K": "对 4K 使用代理素材",
+  "Use proxy media for 4K and HEVC": "为 4K 和 HEVC 自动生成预览代理",
   "Use the action rail on the far left to open animation utilities, including the Keyframe Editor for precise curve control.": "使用最左侧的操作栏打开动画工具，包括用于精确曲线控制的关键帧编辑器。",
   "Use the footage setting": "使用素材设置",
   "Use the practice clips": "使用练习片段",

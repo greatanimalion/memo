@@ -245,8 +245,8 @@ export const useUIStore = create<UIState>()(
 
         theme: "dark",
         showWaveforms: true,
-        // Native proxies are cheap on desktop, so it starts on there; web keeps it off.
-        autoProxy4k: typeof window !== "undefined" && window.openreel?.platform === "desktop",
+        // Auto-proxy 4K / heavy codecs (HEVC, ProRes) by default; proxies run on the backend ffmpeg.
+        autoProxy4k: true,
         hardwareAcceleration: true,
         showThumbnails: true,
         showKeyframes: true,
@@ -642,9 +642,12 @@ export const useUIStore = create<UIState>()(
       }),
       {
         name: "openreel-ui-preferences",
-        version: 3,
+        version: 4,
         migrate: (persisted: unknown, version: number) => {
           const state = persisted as Record<string, unknown>;
+          if (version < 4) {
+            state.autoProxy4k = true;
+          }
           if (version === 0) {
             state.snapSettings = DEFAULT_SNAP_SETTINGS;
           }

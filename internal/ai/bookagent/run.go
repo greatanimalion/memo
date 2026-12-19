@@ -222,8 +222,9 @@ func (r *bookAgentRun) run(ctx context.Context) {
 			// 固定边：Writer 完成后一定进入 Guard 校验。
 			next = guard.Name
 		case guard.Name:
-			// Guard 结论处理：通过才定稿写回台账并推进章节；不通过退回 Writer 一次。
-			next = r.afterGuard()
+			// Guard 用确定性规则判定通过/不通过：通过回 Planner，不通过退回 Writer，
+			// 连续 3 次不通过后交给 Planner 处理。
+			next = r.afterGuard(res.Route)
 		case planner.Name:
 			// 只有 Planner 的 route 决定分支（architect/writer/end）。
 			next = r.routeFromPlanner(res.Route)

@@ -110,9 +110,10 @@ func (r *bookAgentRun) persistChapter(bookID, title, content string, order int64
 }
 
 // autoSaveWriter 保存 writer 产出：新章创建，返工/续写则更新当前章节。
-func (r *bookAgentRun) autoSaveWriter(content string) {
+// 返回是否成功写入数据库。
+func (r *bookAgentRun) autoSaveWriter(content string) bool {
 	if !isRealChapterContent(content) {
-		return
+		return false
 	}
 	ch := r.currentChapter()
 	title := strings.TrimSpace(ch.Title)
@@ -121,19 +122,20 @@ func (r *bookAgentRun) autoSaveWriter(content string) {
 	}
 	pureContent := stripChapterHeading(content)
 	if jsLen(pureContent) <= 50 {
-		return
+		return false
 	}
 
 	chapter, _, err := r.persistChapter(r.bookID, title, pureContent, int64(r.chapterNumber()))
 	if err != nil {
 		log.Printf("[auto-save] 章节保存失败: %v", err)
-		return
+		return false
 	}
 	if chapter == nil {
-		return
+		return false
 	}
 	r.recordSharedContext(fmt.Sprintf("第%d章《%s》已写完（%d 字）", r.chapterNumber(), title, jsLen(pureContent)))
 	r.refreshCommonContext()
+	return true
 }
 
 // emitChapterSaved 在章节写库成功后推送 chapter_saved 事件，

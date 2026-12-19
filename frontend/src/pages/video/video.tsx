@@ -21,6 +21,7 @@ const OpenReelEditor = React.lazy(async () => {
     { useProjectStore },
     { setHostNavigate },
     { ToastContainer },
+    { installFFmpegExportBackend },
   ] = await Promise.all([
     import("@video-app/components/AppProviders"),
     import("@video-app/components/editor/EditorInterface"),
@@ -29,7 +30,10 @@ const OpenReelEditor = React.lazy(async () => {
     import("@video-app/stores/project-store"),
     import("@video-app/hooks/use-router"),
     import("@video-app/components/Toast"),
+    import("@video-app/services/ffmpeg-export-install"),
   ]);
+
+  installFFmpegExportBackend();
 
   // 编辑器内部的新建项目/返回首页等跳转由本页面接管，避免改写主应用的 hash 路由
   setHostNavigate((route: string) => {

@@ -41,40 +41,73 @@ export function i420ByteLength(width: number, height: number): number {
   return width * height + 2 * (width / 2) * (height / 2);
 }
 
-/** Limited-range 8-bit codes of one pixel from R'G'B' in 0..1 (before rounding, chroma averaging and clamping). */
-function pixelCodes(r: number, g: number, b: number): { y: number; cb: number; cr: number } {
-  const y = I420_LUMA.r * r + I420_LUMA.g * g + I420_LUMA.b * b;
-  return {
-    y: 16 + 219 * y, // float reference of the fixed-point luma used for the output plane
-    cb: 128 + (224 * (b - y)) / (2 * (1 - I420_LUMA.b)),
-    cr: 128 + (224 * (r - y)) / (2 * (1 - I420_LUMA.r)),
-  };
+export interface I420Scratch {
+  width: number;
+  height: number;
+  cbRows: Float32Array;
+  crRows: Float32Array;
+}
+
+export function createI420Scratch(width: number, height: number): I420Scratch {
+  if (width % 2 !== 0 || height % 2 !== 0) throw new Error(`4:2:0 needs even frame dimensions, got ${width}x${height}.`);
+  const size = (width / 2) * height;
+  return { width, height, cbRows: new Float32Array(size), crRows: new Float32Array(size) };
 }
 
 /** `rgba` is width * height * 4 bytes; both dimensions must be even. */
-export function rgbaToI420Bt709(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number, target?: ArrayBuffer): ArrayBuffer {
+export function rgbaToI420Bt709(
+  rgba: Uint8ClampedArray | Uint8Array,
+  width: number,
+  height: number,
+  target?: ArrayBuffer,
+  scratch?: I420Scratch,
+): ArrayBuffer {
   if (width % 2 !== 0 || height % 2 !== 0) throw new Error(`4:2:0 needs even frame dimensions, got ${width}x${height}.`);
   const out = new Uint8Array(target && target.byteLength === i420ByteLength(width, height) ? target : new ArrayBuffer(i420ByteLength(width, height)));
   const chromaWidth = width / 2;
   const chromaHeight = height / 2;
   const planeSize = width * height;
   const chromaSize = chromaWidth * chromaHeight;
-  const cb = new Float32Array(planeSize);
-  const cr = new Float32Array(planeSize);
-  for (let p = 0, o = 0; p < planeSize; p++, o += 4) {
-    const codes = pixelCodes(rgba[o] / 255, rgba[o + 1] / 255, rgba[o + 2] / 255);
-    out[p] = (I420_LUMA_FIXED.r * rgba[o] + I420_LUMA_FIXED.g * rgba[o + 1] + I420_LUMA_FIXED.b * rgba[o + 2] + I420_LUMA_FIXED.offset) >> 15;
-    cb[p] = codes.cb;
-    cr[p] = codes.cr;
-  }
-  // Horizontal: the mean of each pair of pixels, kept as floats per source row.
-  const cbRows = new Float32Array(chromaWidth * height);
-  const crRows = new Float32Array(chromaWidth * height);
+  const chromaRowSize = chromaWidth * height;
+  const cbRows = scratch && scratch.width === width && scratch.height === height && scratch.cbRows.length === chromaRowSize
+    ? scratch.cbRows
+    : new Float32Array(chromaRowSize);
+  const crRows = scratch && scratch.width === width && scratch.height === height && scratch.crRows.length === chromaRowSize
+    ? scratch.crRows
+    : new Float32Array(chromaRowSize);
+  const fr = Math.fround;
+  const lr = I420_LUMA.r;
+  const lg = I420_LUMA.g;
+  const lb = I420_LUMA.b;
+  const cbDiv = 2 * (1 - lb);
+  const crDiv = 2 * (1 - lr);
+  const { r: yr, g: yg, b: yb, offset: yo } = I420_LUMA_FIXED;
   for (let y = 0; y < height; y++) {
-    for (let cx = 0; cx < chromaWidth; cx++) {
-      const i0 = y * width + cx * 2;
-      cbRows[y * chromaWidth + cx] = (cb[i0] + cb[i0 + 1]) / 2;
-      crRows[y * chromaWidth + cx] = (cr[i0] + cr[i0 + 1]) / 2;
+    let o = y * width * 4;
+    let p = y * width;
+    let row = y * chromaWidth;
+    for (let cx = 0; cx < chromaWidth; cx++, o += 8, p += 2, row++) {
+      const r0 = rgba[o];
+      const g0 = rgba[o + 1];
+      const b0 = rgba[o + 2];
+      out[p] = (yr * r0 + yg * g0 + yb * b0 + yo) >> 15;
+      const rn0 = r0 / 255;
+      const gn0 = g0 / 255;
+      const bn0 = b0 / 255;
+      const yn0 = lr * rn0 + lg * gn0 + lb * bn0;
+      const cb0 = 128 + (224 * (bn0 - yn0)) / cbDiv;
+      const cr0 = 128 + (224 * (rn0 - yn0)) / crDiv;
+      const o1 = o + 4;
+      const r1 = rgba[o1];
+      const g1 = rgba[o1 + 1];
+      const b1 = rgba[o1 + 2];
+      out[p + 1] = (yr * r1 + yg * g1 + yb * b1 + yo) >> 15;
+      const rn1 = r1 / 255;
+      const gn1 = g1 / 255;
+      const bn1 = b1 / 255;
+      const yn1 = lr * rn1 + lg * gn1 + lb * bn1;
+      cbRows[row] = (fr(cb0) + fr(128 + (224 * (bn1 - yn1)) / cbDiv)) / 2;
+      crRows[row] = (fr(cr0) + fr(128 + (224 * (rn1 - yn1)) / crDiv)) / 2;
     }
   }
   // Vertical: the 8-tap filter, rows past either edge repeat the edge row.

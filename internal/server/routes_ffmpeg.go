@@ -28,6 +28,13 @@ func registerFFmpegRoutes(api chi.Router) {
 		r.Get("/jobs/{id}", ffmpegJobStatus)
 		r.Get("/jobs/{id}/output", ffmpegJobOutput)
 		r.Delete("/jobs/{id}", deleteFFmpegJob)
+		r.Get("/export/encoders", ffmpegExportEncoders)
+		r.Post("/export", createFFmpegExport)
+		r.Post("/export/{id}/frames", ffmpegExportFrame)
+		r.Post("/export/{id}/audio", ffmpegExportAudio)
+		r.Post("/export/{id}/finish", finishFFmpegExport)
+		r.Get("/export/{id}/output", ffmpegExportOutput)
+		r.Delete("/export/{id}", deleteFFmpegExport)
 	})
 }
 
@@ -300,4 +307,115 @@ func probeFFmpeg(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response.Success(w, result, "")
+}
+
+func ffmpegExportEncoders(w http.ResponseWriter, r *http.Request) {
+	codec := strings.TrimSpace(r.URL.Query().Get("codec"))
+	status := ffmpeg.Resolve()
+	if !status.Available {
+		response.Fail(w, http.StatusServiceUnavailable, status.Error)
+		return
+	}
+	available, err := ffmpeg.AvailableExportEncoders(status.Path, codec)
+	if err != nil {
+		response.Fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.Success(w, map[string]any{
+		"platform":  ffmpeg.PlatformName(),
+		"codec":     codec,
+		"available": available,
+	}, "")
+}
+
+func createFFmpegExport(w http.ResponseWriter, r *http.Request) {
+	var req ffmpeg.ExportRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+		response.Fail(w, http.StatusBadRequest, "无效的请求体")
+		return
+	}
+	session, err := ffmpeg.DefaultExportManager().Create(req)
+	if err != nil {
+		response.Fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.Success(w, map[string]any{"id": session.ID}, "")
+}
+
+func ffmpegExportFrame(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	session, ok := ffmpeg.DefaultExportManager().Get(id)
+	if !ok {
+		response.Fail(w, http.StatusNotFound, "导出会话不存在")
+		return
+	}
+	n, err := session.WriteFrame(r.Body, r.ContentLength)
+	if err != nil {
+		session.Fail(err)
+		response.Fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.Success(w, map[string]any{"frames": session.Frames(), "bytes": n, "outputBytes": session.CurrentOutputBytes()}, "")
+}
+
+func ffmpegExportAudio(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	session, ok := ffmpeg.DefaultExportManager().Get(id)
+	if !ok {
+		response.Fail(w, http.StatusNotFound, "导出会话不存在")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
+	n, err := session.WriteAudio(r.Body)
+	if err != nil {
+		session.Fail(err)
+		response.Fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.Success(w, map[string]any{"bytes": n}, "")
+}
+
+func finishFFmpegExport(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	session, ok := ffmpeg.DefaultExportManager().Get(id)
+	if !ok {
+		response.Fail(w, http.StatusNotFound, "导出会话不存在")
+		return
+	}
+	if err := session.Finish(r.Context()); err != nil {
+		response.Fail(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	_, _, _, size, ok := session.OutputFile()
+	if !ok {
+		response.Fail(w, http.StatusInternalServerError, "输出文件未生成")
+		return
+	}
+	response.Success(w, map[string]any{"id": id, "size": size}, "")
+}
+
+func ffmpegExportOutput(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	session, ok := ffmpeg.DefaultExportManager().Get(id)
+	if !ok {
+		response.Fail(w, http.StatusNotFound, "导出会话不存在")
+		return
+	}
+	path, name, mime, _, ready := session.OutputFile()
+	if !ready || path == "" {
+		response.Fail(w, http.StatusConflict, "导出尚未完成")
+		return
+	}
+	w.Header().Set("Content-Type", mime)
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
+	http.ServeFile(w, r, path)
+}
+
+func deleteFFmpegExport(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	if !ffmpeg.DefaultExportManager().Drop(id) {
+		response.Fail(w, http.StatusNotFound, "导出会话不存在")
+		return
+	}
+	response.Success(w, nil, "已删除")
 }

@@ -322,6 +322,9 @@ func CloseDefault() {
 	if defaultManager != nil {
 		defaultManager.Close()
 	}
+	if defaultExportManager != nil {
+		defaultExportManager.Close()
+	}
 }
 
 // Close 取消所有作业并等待执行协程退出。

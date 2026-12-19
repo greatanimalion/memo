@@ -6,7 +6,8 @@ import {
   toVideoColorSpace,
   type OutputColorSpec,
 } from "./color-output";
-import { rgbaToI420Bt709 } from "./yuv420-sdr";
+import { createI420Scratch, rgbaToI420Bt709, type I420Scratch } from "./yuv420-sdr";
+import { CpuFrameConverter } from "./yuv420-worker-client";
 import { isSoftwareGpuAdapter, requestRenderAdapter } from "../video/renderer-factory";
 import { takeHdrPayload } from "../color/hdr-payload";
 import { CODEC_MAP, type VideoExportSettings, type ExportError } from "./types";
@@ -50,6 +51,10 @@ export class WebCodecsBackend implements EncoderBackend {
   readonly needsFrameThrottling = true;
   readonly normalizesProResToH264 = true;
   readonly audioBeforeVideo = true;
+
+  get supportsPipelining(): boolean {
+    return true;
+  }
 
   private readonly mediabunny: MediaBunnyModule;
   private readonly hardwareAcceleration: HardwarePreference;
@@ -103,6 +108,11 @@ export class WebCodecsBackend implements EncoderBackend {
   private metaSent = false;
   private packetChain: Promise<void> = Promise.resolve();
   private packetError: unknown = null;
+  private smartAddChain: Promise<void> = Promise.resolve();
+  private i420Scratch: I420Scratch | null = null;
+  private frameConverter: CpuFrameConverter | null = null;
+  private cpuFrameMs = 0;
+  private cpuFrameCount = 0;
 
   readonly smartRender: SmartRenderMuxer = {
     enable: () => { this.smartEnabled = true; },
@@ -167,6 +177,12 @@ export class WebCodecsBackend implements EncoderBackend {
     this.audioPriming = null;
     this.audioFrameCount = 0;
     this.audioSampleRate = settings.audioSettings.sampleRate;
+    this.smartAddChain = Promise.resolve();
+    this.i420Scratch = null;
+    this.frameConverter?.dispose();
+    this.frameConverter = null;
+    this.cpuFrameMs = 0;
+    this.cpuFrameCount = 0;
     this.tagMovChannelLayout = settings.format === "mov" && settings.audioSettings.channels === 6;
     this.movieMetadata = null;
     this.chapterMarkers = settings.embedChapters && (settings.format === "mp4" || settings.format === "mov")
@@ -277,6 +293,9 @@ export class WebCodecsBackend implements EncoderBackend {
     }
     const adapter = await requestRenderAdapter();
     this.useCpuFrames = adapter ? isSoftwareGpuAdapter(adapter) : !!globalThis.navigator?.gpu;
+    console.info(
+      `[export-webcodecs] codec=${videoCodec} hw=${selectedHardwareAcceleration} cpuFrames=${this.useCpuFrames} adapter=${adapter ? (isSoftwareGpuAdapter(adapter) ? "software" : "hardware") : "none"} ${settings.width}x${settings.height}@${settings.frameRate}`,
+    );
     this.outputColor = outputColorForExport(project, settings.hdr);
     if (this.outputColor && this.smartEnabled) {
       throw { code: "INVALID_SETTINGS", message: "Smart render copies untagged source packets, so it cannot be combined with Rec.2020 or HDR output.", phase: "preparing", recoverable: false } satisfies ExportError;
@@ -361,6 +380,10 @@ export class WebCodecsBackend implements EncoderBackend {
       await track.source.add(track.text);
       track.source.close();
     }
+    if (this.useCpuFrames) {
+      this.frameConverter = await CpuFrameConverter.create();
+      if (this.frameConverter) console.info("[export-webcodecs] cpu-frame-conversion=worker");
+    }
   }
 
   async addAudioBuffer(buffer: AudioBuffer): Promise<void> {
@@ -432,14 +455,46 @@ export class WebCodecsBackend implements EncoderBackend {
   }
 
   private softwareFrame(frame: ImageBitmap, timestampSec: number, durationSec: number): VideoFrame {
-    // SwiftShader can leave GPU-backed input stuck in the WebCodecs queue. A
-    // CPU-backed frame also lets the social presets retain limited-range 4:2:0.
-    const pixels = this.readPixels(frame);
-    const init = { codedWidth: frame.width, codedHeight: frame.height, timestamp: Math.round(timestampSec * 1e6), duration: Math.round(durationSec * 1e6) };
-    if (frame.width % 2 || frame.height % 2) return new VideoFrame(pixels.data, { ...init, format: "RGBA" });
-    return new VideoFrame(rgbaToI420Bt709(pixels.data, frame.width, frame.height), {
-      ...init, format: "I420", colorSpace: { primaries: "bt709", transfer: "bt709", matrix: "bt709", fullRange: false },
-    });
+    const startedAt = performance.now();
+    try {
+      // SwiftShader can leave GPU-backed input stuck in the WebCodecs queue. A
+      // CPU-backed frame also lets the social presets retain limited-range 4:2:0.
+      const pixels = this.readPixels(frame);
+      const init = { codedWidth: frame.width, codedHeight: frame.height, timestamp: Math.round(timestampSec * 1e6), duration: Math.round(durationSec * 1e6) };
+      if (frame.width % 2 || frame.height % 2) return new VideoFrame(pixels.data, { ...init, format: "RGBA" });
+      if (!this.i420Scratch || this.i420Scratch.width !== frame.width || this.i420Scratch.height !== frame.height) {
+        this.i420Scratch = createI420Scratch(frame.width, frame.height);
+      }
+      return new VideoFrame(rgbaToI420Bt709(pixels.data, frame.width, frame.height, undefined, this.i420Scratch), {
+        ...init, format: "I420", colorSpace: { primaries: "bt709", transfer: "bt709", matrix: "bt709", fullRange: false },
+      });
+    } finally {
+      this.cpuFrameMs += performance.now() - startedAt;
+      this.cpuFrameCount++;
+    }
+  }
+
+  private async createCpuFrame(
+    frame: ImageBitmap,
+    timestampSec: number,
+    durationSec: number,
+  ): Promise<VideoFrame> {
+    const converter = this.frameConverter;
+    if (!converter) return this.softwareFrame(frame, timestampSec, durationSec);
+    const width = frame.width;
+    const height = frame.height;
+    const init = { codedWidth: width, codedHeight: height, timestamp: Math.round(timestampSec * 1e6), duration: Math.round(durationSec * 1e6) };
+    const startedAt = performance.now();
+    try {
+      const buffer = await converter.convert(frame, width, height);
+      if (width % 2 || height % 2) return new VideoFrame(buffer, { ...init, format: "RGBA" });
+      return new VideoFrame(buffer, {
+        ...init, format: "I420", colorSpace: { primaries: "bt709", transfer: "bt709", matrix: "bt709", fullRange: false },
+      });
+    } finally {
+      this.cpuFrameMs += performance.now() - startedAt;
+      this.cpuFrameCount++;
+    }
   }
 
   async addVideoFrame(
@@ -452,11 +507,19 @@ export class WebCodecsBackend implements EncoderBackend {
       throw new Error("Encoder backend not started");
     }
     const { VideoSample } = this.mediabunny;
-    const videoSample = this.outputColor
-      ? this.toColorManagedSample(frame, timestampSec, durationSec, this.outputColor)
-      : this.useCpuFrames
-        ? new VideoSample(this.softwareFrame(frame, timestampSec, durationSec))
-        : new VideoSample(frame, { timestamp: timestampSec, duration: durationSec });
+    let videoSample;
+    try {
+      if (this.outputColor) {
+        videoSample = this.toColorManagedSample(frame, timestampSec, durationSec, this.outputColor);
+      } else if (this.useCpuFrames) {
+        videoSample = new VideoSample(await this.createCpuFrame(frame, timestampSec, durationSec));
+      } else {
+        videoSample = new VideoSample(frame, { timestamp: timestampSec, duration: durationSec });
+      }
+    } catch (error) {
+      try { frame.close(); } catch {}
+      throw error;
+    }
     let released = false;
     const release = () => {
       if (released) return;
@@ -476,6 +539,9 @@ export class WebCodecsBackend implements EncoderBackend {
   }
 
   async finalize(): Promise<void> {
+    await this.smartAddChain;
+    this.frameConverter?.dispose();
+    this.frameConverter = null;
     this.videoSource?.close();
     if (this.smartEnabled) {
       await this.packetChain;
@@ -485,6 +551,9 @@ export class WebCodecsBackend implements EncoderBackend {
     await this.output?.finalize();
     if (!this.smartEnabled && this.encodedVideoFrames !== this.submittedVideoFrames) {
       throw new Error(`The video encoder produced ${this.encodedVideoFrames} of ${this.submittedVideoFrames} frames. Retry with a lower resolution or a different codec.`);
+    }
+    if (this.cpuFrameCount > 0) {
+      console.info(`[export-webcodecs] cpu-frames=${this.cpuFrameCount} cpu-avg=${(this.cpuFrameMs / this.cpuFrameCount).toFixed(1)}ms`);
     }
     const patchAudio = (this.audioPriming !== null || this.tagMovChannelLayout) && this.audioFrameCount > 0;
     if (patchAudio || this.sphericalVr || this.chapterMarkers.length) {
@@ -512,6 +581,8 @@ export class WebCodecsBackend implements EncoderBackend {
   }
 
   async abort(): Promise<void> {
+    this.frameConverter?.dispose();
+    this.frameConverter = null;
     for (const release of this.pendingFrameReleases) release();
     // Output.cancel force-closes each attached source. A subsequent source.close
     // asks WebCodecs to flush that already-closed encoder.
@@ -623,7 +694,13 @@ export class WebCodecsBackend implements EncoderBackend {
     this.encoder = encoder;
   }
 
-  private async addSmartFrame(frame: ImageBitmap, timestampSec: number, durationSec: number): Promise<void> {
+  private addSmartFrame(frame: ImageBitmap, timestampSec: number, durationSec: number): Promise<void> {
+    const run = this.smartAddChain.then(() => this.addSmartFrameNow(frame, timestampSec, durationSec));
+    this.smartAddChain = run.catch(() => undefined);
+    return run;
+  }
+
+  private async addSmartFrameNow(frame: ImageBitmap, timestampSec: number, durationSec: number): Promise<void> {
     try {
       if (this.packetError) throw this.packetError;
       if (!this.encoder) {
@@ -633,7 +710,7 @@ export class WebCodecsBackend implements EncoderBackend {
       const encoder = this.encoder!;
       while (encoder.encodeQueueSize > 8) await new Promise((resolve) => setTimeout(resolve, 1));
       const videoFrame = this.useCpuFrames
-        ? this.softwareFrame(frame, timestampSec, durationSec)
+        ? await this.createCpuFrame(frame, timestampSec, durationSec)
         : new VideoFrame(frame, { timestamp: Math.round(timestampSec * 1e6), duration: Math.round(durationSec * 1e6) });
       try {
         encoder.encode(videoFrame, { keyFrame: this.forceKeyFrame });
@@ -648,6 +725,7 @@ export class WebCodecsBackend implements EncoderBackend {
   }
 
   private async endEncodeRun(): Promise<void> {
+    await this.smartAddChain;
     const encoder = this.encoder;
     if (!encoder) return;
     this.encoder = null;

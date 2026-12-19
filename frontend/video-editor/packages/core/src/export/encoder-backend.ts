@@ -91,9 +91,15 @@ export interface EncoderBackend {
   abort(): Promise<void>;
 }
 
+export interface EncoderBackendContext {
+  readonly settings: VideoExportSettings;
+  readonly project: Project;
+}
+
 export type EncoderBackendFactory = (
   mediabunny: typeof import("mediabunny") | null,
-) => EncoderBackend;
+  context: EncoderBackendContext,
+) => EncoderBackend | null | Promise<EncoderBackend | null>;
 
 // Held here (not in export-engine) so the app entry can register a native
 // backend without statically pulling the whole export engine.

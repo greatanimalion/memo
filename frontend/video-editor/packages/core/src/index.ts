@@ -74,9 +74,10 @@ export { scanSourceForSmartRender } from "./export/smart-render-scan";
 export * from "./export/source-fingerprint";
 export * from "./export/progress-estimator";
 
-export type { EncoderBackend, SmartRenderMuxer } from "./export/encoder-backend";
+export type { EncoderBackend, EncoderBackendContext, SmartRenderMuxer } from "./export/encoder-backend";
 
 export { WebCodecsBackend } from "./export/webcodecs-backend";
+export { FfmpegExportBackend } from "./export/ffmpeg-export-backend";
 
 export { resolveWebCodecsExportLimits } from "./export/webcodecs-limits";
 export { checkBrowserExportCapability, getVideoExportValidationError } from "./export/browser-capabilities";

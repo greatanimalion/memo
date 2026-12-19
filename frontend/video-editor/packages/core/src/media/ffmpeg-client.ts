@@ -71,6 +71,18 @@ function currentBackend(): FFmpegBackendConfig {
 }
 
 /** 由宿主应用启动时注入实际端口与访问令牌。 */
+export function getFFmpegBackendConfig(): FFmpegBackendConfig {
+  return currentBackend();
+}
+
+export function ffmpegBackendUrl(path: string): string {
+  return backendUrl(path);
+}
+
+export function getFFmpegAuthHeaders(): Record<string, string> {
+  return authHeaders();
+}
+
 export function configureFFmpegBackend(config: Partial<FFmpegBackendConfig>): void {
   backendOverride = { ...backendOverride, ...config };
   (globalThis as any).__OPENREEL_FFMPEG_BACKEND__ = { ...currentBackend() };

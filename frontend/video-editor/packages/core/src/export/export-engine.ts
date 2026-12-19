@@ -263,14 +263,20 @@ export class ExportEngine {
     }
 
     const encoderBackendFactory = getEncoderBackendFactory();
-    const backend: EncoderBackend = encoderBackendFactory
-      ? encoderBackendFactory(this.mediabunny)
-      : new WebCodecsBackend(this.mediabunny!, {
-          ...webCodecsEncoderOptions(fullSettings.encoderChoice),
-          ...(exportOptions.encoderPreference === "prefer-software" && !isHardwareChoice(fullSettings.encoderChoice)
-            ? { hardwareAcceleration: "prefer-software" as const }
-            : {}),
-        });
+    let nativeBackend: EncoderBackend | null = null;
+    if (encoderBackendFactory) {
+      try {
+        nativeBackend = await encoderBackendFactory(this.mediabunny, { settings: fullSettings, project });
+      } catch (error) {
+        console.warn("[export] native encoder backend unavailable, falling back to WebCodecs:", error);
+      }
+    }
+    const backend: EncoderBackend = nativeBackend ?? new WebCodecsBackend(this.mediabunny!, {
+      ...webCodecsEncoderOptions(fullSettings.encoderChoice),
+      ...(exportOptions.encoderPreference === "prefer-software" && !isHardwareChoice(fullSettings.encoderChoice)
+        ? { hardwareAcceleration: "prefer-software" as const }
+        : {}),
+    });
 
     if (backend.normalizesProResToH264 && isVendorEncoder(fullSettings.encoderChoice)) {
       throw new Error("Selecting a specific hardware encoder requires the desktop app.");

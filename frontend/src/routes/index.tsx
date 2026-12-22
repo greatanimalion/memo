@@ -6,13 +6,7 @@ import SettingPage from "@renderer/pages/settings/settings";
 import MemoPage from "@renderer/pages/memo/memo";
 import DiaryPage from "@renderer/pages/diary/diary";
 import PersonPage from "@renderer/pages/person/person";
-// web 页面已注销（保留页面文件，仅移除路由入口）
-// import WebPage from "@renderer/pages/web/web";
-// dev 下由 vite 别名指向 video-eager.tsx（静态导入），build 指向 video.tsx（懒加载）
-import VideoPage from "@video-entry";
 import BookPage from "@renderer/pages/book/book";
-import CanvasPage from "@renderer/pages/canvas";
-import CanvasProjectPage from "@renderer/pages/canvas/project";
 import { handleWindowOp } from "@renderer/utils/windowControls";
 
 
@@ -70,11 +64,7 @@ export const routes: RouteObject[] = [
       { path: "settings", element: <SettingPage /> },
       { path: "diary", element: <DiaryPage /> },
       { path: "person", element: <PersonPage /> },
-      // { path: "web", element: <WebPage /> },
       { path: "book", element: <BookPage /> },
-      { path: "canvas", element: <CanvasPage /> },
-      { path: "video", element: <VideoPage /> },
-      { path: "canvas/:id", element: <CanvasProjectPage /> },
     ],
   },
 ];

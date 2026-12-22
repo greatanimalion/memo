@@ -2,7 +2,6 @@
 import Header from "@renderer/components/Header";
 import Sidebar from "@renderer/components/Sidebar";
 import useAppStore from "@renderer/store/app";
-import { ConfigProvider } from "antd";
 import { useRef } from "react";
 const MainLayout = () => {
   const AppStore = useAppStore()
